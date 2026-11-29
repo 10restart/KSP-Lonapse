@@ -447,8 +447,8 @@ im_009_4__v02	im_009_4	im_009	4	kerbal_b	flight.chatter	intercom				0	Sería la 
 im_010_1	im_010_1	im_010	1	kerbal_a	flight.chatter	intercom				0	Creo que me he dejado la llave de casa en el traje de entreno.	I think I left my house key in the training suit.	calm	chatter	both	idle	any	any	any	any	any						
 im_010_2	im_010_2	im_010	2	kerbal_b	flight.chatter	intercom				0	¿Y cómo vas a entrar al volver?	So how will you get in when we're back?	calm	chatter	both	idle	any	any	any	any	any						
 im_010_3	im_010_3	im_010	3	kerbal_a	flight.chatter	intercom				0	Por la ventana. Ya soy astronauta.	Through the window. I'm an astronaut now.	calm	chatter	both	idle	any	any	any	any	any						
-im_011_1	im_011_1	im_011	1	kerbal_a	flight.chatter	intercom				0	Mira, una nube con forma de cohete.	Look, a cloud shaped like a rocket.	calm	chatter	both	idle	any	any	any	any	any						
-im_011_1__v02	im_011_1	im_011	1	kerbal_a	flight.chatter	intercom				0	{other}, esa nube parece un cohete.	{other}, that cloud looks like a rocket.	calm	chatter	both	idle	any	any	any	any	any						
+im_011_1	im_011_1	im_011	1	kerbal_a	flight.chatter	intercom			air	0	Mira, una nube con forma de cohete.	Look, a cloud shaped like a rocket.	calm	chatter	both	idle	any	any	any	any	any						
+im_011_1__v02	im_011_1	im_011	1	kerbal_a	flight.chatter	intercom			air	0	{other}, esa nube parece un cohete.	{other}, that cloud looks like a rocket.	calm	chatter	both	idle	any	any	any	any	any						
 im_011_2	im_011_2	im_011	2	kerbal_b	flight.chatter	intercom				0	Estamos encima de las nubes. Todas parecen nubes.	We're above the clouds. They all look like clouds.	calm	chatter	both	idle	any	any	any	any	any						
 im_013_1	im_013_1	im_013	1	kerbal_a	flight.chatter	intercom				0	¿Cuánto falta?	How much longer?	calm	chatter	both	idle	any	any	any	any	any						
 im_013_1__v02	im_013_1	im_013	1	kerbal_a	flight.chatter	intercom				0	{other}, ¿cuánto falta?	{other}, how much longer?	calm	chatter	both	idle	any	any	any	any	any						

@@ -201,7 +201,7 @@ sr_009	sr_009	sr_009	1	mission_control	flight.chatter	radio				0	Buena trayector
 sr_010	sr_010	sr_010	1	mission_control	flight.chatter	radio			climb_ms>0	0	Altitud subiendo bien. Ni un susto.	Altitude rising nicely. Not a single scare.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_011	sr_011	sr_011	1	mission_control	flight.chatter	radio			climb_ms>0	0	Ascenso limpio. Los ingenieros sonríen.	Clean ascent. The engineers are smiling.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_012	sr_012	sr_012	1	kerbal_a	flight.chatter	radio				0	El cielo se pone oscuro. Qué bonito.	The sky is getting dark. How pretty.	calm	chatter	both	ascent	any	any	any	any	any						
-sr_013_1	sr_013_1	sr_013	1	kerbal_a	flight.chatter	radio				0	Control, ya casi no hay aire fuera.	Control, there's almost no air outside now.	calm	chatter	both	ascent	any	any	any	any	any						
+sr_013_1	sr_013_1	sr_013	1	kerbal_a	flight.chatter	radio			air	0	Control, ya casi no hay aire fuera.	Control, there's almost no air outside now.	calm	chatter	both	ascent	any	any	any	any	any						
 sr_013_2	sr_013_2	sr_013	2	mission_control	flight.chatter	radio				0	Correcto. No abráis la ventana.	Correct. Don't open the window.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_014_1	sr_014_1	sr_014	1	kerbal_a	flight.chatter	radio				0	Inclinando según el plan.	Pitching over as planned.	calm	chatter	both	ascent	any	any	any	any	any						
 sr_014_2	sr_014_2	sr_014	2	mission_control	flight.chatter	radio				0	Lo vemos. Perfecto.	We see it. Perfect.	calm	chatter	m	ascent	any	any	any	any	any						

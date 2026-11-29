@@ -235,7 +235,7 @@ re_des_s3_1	re_des_s3_1	re_des_s3	1	kerbal_a	flight.chatter	radio				0	Por debaj
 re_des_s3_2	re_des_s3_2	re_des_s3	2	mission_control	flight.chatter	radio				0	Recibido, descenso nominal.	Copy, descent nominal.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s4_1	re_des_s4_1	re_des_s4	1	mission_control	flight.chatter	radio				0	Os tenemos a la vista.	We have you in sight.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s4_2	re_des_s4_2	re_des_s4	2	kerbal_a	flight.chatter	radio				0	Recibido, bajando suave.	Copy, coming down easy.	calm	chatter	both	descent	any	any	any	any	any						
-re_des_s5_1	re_des_s5_1	re_des_s5	1	mission_control	flight.chatter	radio				0	Equipos de rescate en camino.	Recovery teams on the way.	calm	chatter	m	descent	any	any	any	any	any						
+re_des_s5_1	re_des_s5_1	re_des_s5	1	mission_control	flight.chatter	radio			kerbin	0	Equipos de rescate en camino.	Recovery teams on the way.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s5_2	re_des_s5_2	re_des_s5	2	kerbal_a	flight.chatter	radio				0	Recibido, aquí los esperamos.	Copy, we will wait for them here.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_s11_1	re_des_s11_1	re_des_s11	1	kerbal_a	flight.chatter	radio				0	Fin del salto, bajando.	End of the hop, coming down.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_s11_2	re_des_s11_2	re_des_s11	2	mission_control	flight.chatter	radio				0	Recibido. Buen vuelo corto.	Copy. Good short flight.	calm	chatter	m	descent	any	any	any	any	any						
@@ -243,7 +243,7 @@ re_des_01	re_des_01	re_des_01	1	kerbal_a	flight.chatter	radio				0	Descenso esta
 re_des_02	re_des_02	re_des_02	1	mission_control	flight.chatter	radio				0	Zona de aterrizaje despejada.	Landing zone clear.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_03	re_des_03	re_des_03	1	kerbal_a	flight.chatter	radio				0	Veo el suelo.	I see the ground.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_04	re_des_04	re_des_04	1	mission_control	flight.chatter	radio				0	Velocidad de caída nominal.	Fall rate nominal.	calm	chatter	m	descent	any	any	any	any	any						
-re_des_08	re_des_08	re_des_08	1	mission_control	flight.chatter	radio				0	El rescate os espera abajo.	Recovery is waiting below.	calm	chatter	m	descent	any	any	any	any	any						
+re_des_08	re_des_08	re_des_08	1	mission_control	flight.chatter	radio			kerbin	0	El rescate os espera abajo.	Recovery is waiting below.	calm	chatter	m	descent	any	any	any	any	any						
 re_dten_s1_1	re_dten_s1_1	re_dten_s1	1	mission_control	flight.chatter	radio				0	Bajáis demasiado rápido.	You're coming down too fast.	tense	chatter	m	descent	ground	any	any	any	any						
 re_dten_s1_1__v02	re_dten_s1_1	re_dten_s1	1	mission_control	flight.chatter	radio				0	Demasiado rápido, {vessel}.	Too fast, {vessel}.	tense	chatter	m	descent	ground	any	any	any	any						
 re_dten_s1_2	re_dten_s1_2	re_dten_s1	2	kerbal_a	flight.chatter	radio				0	¡Recibido, lo sabemos!	Copy, we know!	tense	chatter	both	descent	ground	any	any	any	any						
