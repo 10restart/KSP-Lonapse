@@ -190,6 +190,9 @@ namespace Lonapse
         {
             string phase = !string.IsNullOrEmpty(debugSlotPhase) ? debugSlotPhase : CurrentPhase;
             var c = SubtitleSlots.ConditionsFor(phase, Body);
+            // the world has an atmosphere: clouds, max Q and air pressure lines
+            try { Vessel av = FlightGlobals.ActiveVessel; if (av != null && av.mainBody != null && av.mainBody.atmosphere) c.Add("air"); }
+            catch (Exception) { }
             c.AddRange(VesselConditions());
             return c;
         }
