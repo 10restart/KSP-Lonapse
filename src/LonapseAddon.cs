@@ -922,6 +922,7 @@ namespace Lonapse
             try
             {
                 if (!started) return;
+                lastStageAt = Time.unscaledTime;
                 stress.AddImpulse(settings.tuning.impulseStage);
                 stagePoll.Activated(Time.unscaledTime);
                 PlayCabinSeparation(stage);
@@ -934,6 +935,7 @@ namespace Lonapse
         private float evaFallSince;      // when the first fall of this series began
         private float evaFallLastRagdoll;// last time the kerbal was a ragdoll
         private float lastEvaFall = -1e9f;
+        private float lastStageAt = -1e9f;   // last staging: a lander leaving its descent stage is no touchdown
 
         /// <summary>An EVA kerbal that ragdolls on the ground (a trip, a fall, a hard landing) gets eva_fall lines
         /// instead of the touchdown lines. A series of falls (tumbling, getting up and falling again) counts as one:
@@ -979,8 +981,11 @@ namespace Lonapse
                 if (to == Vessel.Situations.ORBITING && !a.host.isEVA
                     && (from == Vessel.Situations.FLYING || from == Vessel.Situations.SUB_ORBITAL))
                     director.OnOrbitReached();
-                // an EVA kerbal goes LANDED and FLYING on every hop: no touchdown there, a fall has its own lines
-                if ((to == Vessel.Situations.LANDED || to == Vessel.Situations.SPLASHED) && !a.host.isEVA
+                // an EVA kerbal goes LANDED and FLYING on every hop: no touchdown there, a fall has its own lines.
+                // An ascent stage that decouples from a descent stage on the ground is LANDED for a moment too:
+                // right after staging and not coming down, that is a split, not a touchdown.
+                bool split = Time.unscaledTime - lastStageAt < 3f && a.host.verticalSpeed > -1.0;
+                if ((to == Vessel.Situations.LANDED || to == Vessel.Situations.SPLASHED) && !a.host.isEVA && !split
                     && (from == Vessel.Situations.FLYING || from == Vessel.Situations.SUB_ORBITAL))
                     beeps.OnTouchdown(to == Vessel.Situations.SPLASHED); // checks CanStartAudio itself
             }
