@@ -137,6 +137,18 @@ namespace Lonapse
 
     public static class PacingRules
     {
+        /// <summary>How long after a split (s) KSP can report the part that leaves as landed.</summary>
+        public const float SplitWindow = 1f;
+        /// <summary>Climbing faster than this (m/s) when it split. A hovering skycrane is below it.</summary>
+        public const double SplitClimb = 0.2;
+
+        /// <summary>A touchdown that is no landing: the vessel split a moment ago while it stood on the ground or
+        /// climbed. The values are from the split itself, because the speed of a soft landing is already 0 at contact.</summary>
+        public static bool SplitTouchdown(float sinceSplit, bool groundedAtSplit, double climbAtSplit)
+        {
+            return sinceSplit >= 0f && sinceSplit < SplitWindow && (groundedAtSplit || climbAtSplit > SplitClimb);
+        }
+
         /// <summary>From this light delay (seconds) on, scenes with one delayed turn are picked over long ping-pong.</summary>
         public const float LongLightDelay = 3f;
 
