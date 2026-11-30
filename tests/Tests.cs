@@ -2790,6 +2790,26 @@ public static class Tests
                   string.Join(", ", wIds.ToArray()) + " / chats " + chatsWarp + " and " + chatsNoWarp + " without warp / soi "
                   + (soi != null && RuntimeLines.Fill(soi, 0, wv, wn, out ws, out we) ? RuntimeSpeech.Spoken(ws) + " / " + we : "no fill"));
         }
+        {
+            // air and kerbin lines: blocked without the tag, there with it
+            var worldErr = new List<string>(); var worldBad = new List<string>(); int worldLines = 0;
+            var airIds = new List<string> { "la_lau_s6_1", "la_lau_s7_1", "lx_calm_06_1", "lx_tense_02_1", "lx_tense_12_1", "re_des_s1_1", "re_des_s2_1", "re_des_s3_1", "re_dten_s3_1", "re_dten_s4_1", "sr_012", "sr_013_1", "im_011_1" };
+            var homeIds = new List<string> { "re_des_s5_1", "re_des_08", "cm_007_1", "sr_032_2", "sr_033", "sr_023_2", "sr_024", "re_sd_s1_2", "re_sd_s3_2", "em_079_2", "em_081_2", "rx_calm_07_1", "rx_calm_19_1", "im_068_1" };
+            var worldVals = new Dictionary<string, string> { { "vessel", "Kerbal X" } };
+            var worldPer = new Dictionary<string, string> { { "other", "Bob" }, { "self", "Bill" } };
+            foreach (string path in System.IO.Directory.GetFiles(rtDir, "*.tsv"))
+                foreach (DialogueLine line in DialogueTable.Parse(System.IO.File.ReadAllLines(path), path, worldErr).Lines)
+                {
+                    bool air = airIds.Contains(line.Id);
+                    if (!air && !homeIds.Contains(line.Id)) continue;
+                    worldLines++;
+                    Dictionary<string, double> wNums; Dictionary<string, string[]> wNames;
+                    int without = DialogueTable.Resolve(line, worldVals, worldPer, null, air ? new[] { "away", "chute" } : new[] { "away", "air", "chute" }, out wNums, out wNames).Count;
+                    int with = DialogueTable.Resolve(line, worldVals, worldPer, null, air ? new[] { "away", "air", "chute" } : new[] { "kerbin" }, out wNums, out wNames).Count;
+                    if (without != 0 || with == 0) worldBad.Add(line.Id + " " + without + "/" + with);
+                }
+            Check(worldLines == airIds.Count + homeIds.Count && worldBad.Count == 0, "air and kerbin lines only play where they fit (" + worldLines + " lines)", string.Join(", ", worldBad.ToArray()));
+        }
         // runtime chats: chat_<name>_<seq>, two kerbals take turns, self and other per speaker
         var chats = RuntimeLines.Chats(rtAll);
         var nA = new Dictionary<string, string[]>(fullN);

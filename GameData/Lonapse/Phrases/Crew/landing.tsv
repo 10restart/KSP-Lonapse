@@ -77,11 +77,11 @@ re_td_s4_2	re_td_s4_2	re_td_s4	2	kerbal_a	flight.touchdown	radio				0	Confirmado
 re_td_01	re_td_01	re_td_01	1	kerbal_a	flight.touchdown	radio				0	Aterrizados.	Landed.	none	chatter	both	landed	any	any	any	any	any						
 re_td_02	re_td_02	re_td_02	1	mission_control	flight.touchdown	radio				0	Contacto. Apagad los sistemas.	Contact. Power down the systems.	none	chatter	m	landed	any	any	any	any	any						
 re_sd_s1_1	re_sd_s1_1	re_sd_s1	1	kerbal_a	flight.splashdown	radio				0	Amerizaje.	Splashdown.	none	chatter	both	landed	any	any	any	any	any						
-re_sd_s1_2	re_sd_s1_2	re_sd_s1	2	mission_control	flight.splashdown	radio				0	Confirmado. Rescate en camino.	Confirmed. Recovery on the way.	none	chatter	m	landed	any	any	any	any	any						
+re_sd_s1_2	re_sd_s1_2	re_sd_s1	2	mission_control	flight.splashdown	radio			kerbin	0	Confirmado. Rescate en camino.	Confirmed. Recovery on the way.	none	chatter	m	landed	any	any	any	any	any						
 re_sd_s2_1	re_sd_s2_1	re_sd_s2	1	mission_control	flight.splashdown	radio				0	Os vemos en el agua.	We see you in the water.	none	chatter	m	landed	any	any	any	any	any						
 re_sd_s2_2	re_sd_s2_2	re_sd_s2	2	kerbal_a	flight.splashdown	radio				0	Flotando, tripulación bien.	Floating, crew fine.	none	chatter	both	landed	any	any	any	any	any						
 re_sd_s3_1	re_sd_s3_1	re_sd_s3	1	kerbal_a	flight.splashdown	radio				0	Agua tranquila aquí.	Calm water here.	none	chatter	both	landed	any	any	any	any	any						
-re_sd_s3_2	re_sd_s3_2	re_sd_s3	2	mission_control	flight.splashdown	radio				0	Recibido. Llegan los barcos.	Copy. Ships are coming.	none	chatter	m	landed	any	any	any	any	any						
+re_sd_s3_2	re_sd_s3_2	re_sd_s3	2	mission_control	flight.splashdown	radio			kerbin	0	Recibido. Llegan los barcos.	Copy. Ships are coming.	none	chatter	m	landed	any	any	any	any	any						
 re_sd_01	re_sd_01	re_sd_01	1	kerbal_a	flight.splashdown	radio				0	Estamos a flote.	We're afloat.	none	chatter	both	landed	any	any	any	any	any						
 re_sd_02	re_sd_02	re_sd_02	1	mission_control	flight.splashdown	radio				0	Amerizaje limpio.	Clean splashdown.	none	chatter	m	landed	any	any	any	any	any						
 em_072	em_072	em_072	1	kerbal_a	flight.touchdown	radio				0	¡Tocamos suelo!	Ground contact!	none	chatter	both	any	any	any	any	any	any						
@@ -98,11 +98,11 @@ em_076_2	em_076_2	em_076	2	mission_control	flight.touchdown	radio				0	Parados d
 em_077	em_077	em_077	1	kerbal_a	flight.touchdown	radio				0	Qué bien se está en tierra firme.	Solid ground feels so good.	none	chatter	both	any	any	any	any	any	any						
 em_078	em_078	em_078	1	kerbal_a	flight.splashdown	radio				0	¡Al agua!	Into the water!	none	chatter	both	any	any	any	any	any	any						
 em_079_1	em_079_1	em_079	1	kerbal_a	flight.splashdown	radio				0	Amerizaje. Todos bien.	Splashdown. All fine.	none	chatter	both	any	any	any	any	any	any						
-em_079_2	em_079_2	em_079	2	mission_control	flight.splashdown	radio				0	Recibido. Ya va el barco.	Copy. The boat is on its way.	none	chatter	m	any	any	any	any	any	any						
+em_079_2	em_079_2	em_079	2	mission_control	flight.splashdown	radio			kerbin	0	Recibido. Ya va el barco.	Copy. The boat is on its way.	none	chatter	m	any	any	any	any	any	any						
 em_080_1	em_080_1	em_080	1	mission_control	flight.splashdown	radio				0	Amerizaje confirmado. ¿Flotáis?	Splashdown confirmed. Are you floating?	none	chatter	m	any	any	any	any	any	any						
 em_080_2	em_080_2	em_080	2	kerbal_a	flight.splashdown	radio				0	Flotamos. Y nos mareamos un poco.	We're floating. And a bit seasick.	none	chatter	both	any	any	any	any	any	any						
 em_081_1	em_081_1	em_081	1	kerbal_a	flight.splashdown	radio				0	Qué chapuzón.	What a splash.	none	chatter	both	any	any	any	any	any	any						
-em_081_2	em_081_2	em_081	2	mission_control	flight.splashdown	radio				0	Recibido. Bienvenidos a casa.	Copy. Welcome home.	none	chatter	m	any	any	any	any	any	any						
+em_081_2	em_081_2	em_081	2	mission_control	flight.splashdown	radio			kerbin	0	Recibido. Bienvenidos a casa.	Copy. Welcome home.	none	chatter	m	any	any	any	any	any	any						
 em_082	em_082	em_082	1	kerbal_a	flight.splashdown	radio				0	Agua por todas partes.	Water everywhere.	none	chatter	both	any	any	any	any	any	any						
 em_083_1	em_083_1	em_083	1	kerbal_a	flight.splashdown	radio				0	¡Plof! Estamos en el agua.	Splash! We're in the water.	none	chatter	both	any	any	any	any	any	any						
 em_083_2	em_083_2	em_083	2	mission_control	flight.splashdown	radio				0	Confirmado. No abráis la escotilla todavía.	Confirmed. Don't open the hatch yet.	none	chatter	m	any	any	any	any	any	any						
@@ -227,15 +227,15 @@ re_ten_01	re_ten_01	re_ten_01	1	kerbal_a	flight.chatter	radio				0	La temperatur
 re_ten_02	re_ten_02	re_ten_02	1	kerbal_a	flight.chatter	radio				0	La aceleración aplasta.	The g-load is crushing.	tense	chatter	both	reentry	gforce	any	any	any	any						
 re_ten_04	re_ten_04	re_ten_04	1	mission_control	flight.chatter	radio				0	Señal entrecortada por el plasma.	Signal breaking up in the plasma.	tense	chatter	m	reentry	plasma	any	any	any	any						
 re_ten_05	re_ten_05	re_ten_05	1	kerbal_a	flight.chatter	radio				0	La cápsula oscila mucho.	The capsule is swaying a lot.	tense	chatter	both	reentry	spin	any	any	any	any						
-re_des_s1_1	re_des_s1_1	re_des_s1	1	mission_control	flight.chatter	radio				0	Pronto, altura de paracaídas.	Chute altitude soon.	calm	chatter	m	descent	any	any	any	prechute	any						
+re_des_s1_1	re_des_s1_1	re_des_s1	1	mission_control	flight.chatter	radio			air chute	0	Pronto, altura de paracaídas.	Chute altitude soon.	calm	chatter	m	descent	any	any	any	prechute	any						
 re_des_s1_2	re_des_s1_2	re_des_s1	2	kerbal_a	flight.chatter	radio				0	Recibido, listos para armar.	Copy, ready to arm.	calm	chatter	both	descent	any	any	any	prechute	any						
-re_des_s2_1	re_des_s2_1	re_des_s2	1	kerbal_a	flight.chatter	radio				0	Paracaídas armados.	Chutes armed.	calm	chatter	both	descent	any	any	any	prechute	any						
+re_des_s2_1	re_des_s2_1	re_des_s2	1	kerbal_a	flight.chatter	radio			air chute	0	Paracaídas armados.	Chutes armed.	calm	chatter	both	descent	any	any	any	prechute	any						
 re_des_s2_2	re_des_s2_2	re_des_s2	2	mission_control	flight.chatter	radio				0	Recibido, se abrirán solos.	Copy, they'll open on their own.	calm	chatter	m	descent	any	any	any	prechute	any						
-re_des_s3_1	re_des_s3_1	re_des_s3	1	kerbal_a	flight.chatter	radio				0	Por debajo de la velocidad del sonido.	Below the speed of sound.	calm	chatter	both	descent	any	any	any	any	any						
+re_des_s3_1	re_des_s3_1	re_des_s3	1	kerbal_a	flight.chatter	radio			air	0	Por debajo de la velocidad del sonido.	Below the speed of sound.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_s3_2	re_des_s3_2	re_des_s3	2	mission_control	flight.chatter	radio				0	Recibido, descenso nominal.	Copy, descent nominal.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s4_1	re_des_s4_1	re_des_s4	1	mission_control	flight.chatter	radio				0	Os tenemos a la vista.	We have you in sight.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s4_2	re_des_s4_2	re_des_s4	2	kerbal_a	flight.chatter	radio				0	Recibido, bajando suave.	Copy, coming down easy.	calm	chatter	both	descent	any	any	any	any	any						
-re_des_s5_1	re_des_s5_1	re_des_s5	1	mission_control	flight.chatter	radio				0	Equipos de rescate en camino.	Recovery teams on the way.	calm	chatter	m	descent	any	any	any	any	any						
+re_des_s5_1	re_des_s5_1	re_des_s5	1	mission_control	flight.chatter	radio			kerbin	0	Equipos de rescate en camino.	Recovery teams on the way.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_s5_2	re_des_s5_2	re_des_s5	2	kerbal_a	flight.chatter	radio				0	Recibido, aquí los esperamos.	Copy, we will wait for them here.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_s11_1	re_des_s11_1	re_des_s11	1	kerbal_a	flight.chatter	radio				0	Fin del salto, bajando.	End of the hop, coming down.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_s11_2	re_des_s11_2	re_des_s11	2	mission_control	flight.chatter	radio				0	Recibido. Buen vuelo corto.	Copy. Good short flight.	calm	chatter	m	descent	any	any	any	any	any						
@@ -243,15 +243,15 @@ re_des_01	re_des_01	re_des_01	1	kerbal_a	flight.chatter	radio				0	Descenso esta
 re_des_02	re_des_02	re_des_02	1	mission_control	flight.chatter	radio				0	Zona de aterrizaje despejada.	Landing zone clear.	calm	chatter	m	descent	any	any	any	any	any						
 re_des_03	re_des_03	re_des_03	1	kerbal_a	flight.chatter	radio				0	Veo el suelo.	I see the ground.	calm	chatter	both	descent	any	any	any	any	any						
 re_des_04	re_des_04	re_des_04	1	mission_control	flight.chatter	radio				0	Velocidad de caída nominal.	Fall rate nominal.	calm	chatter	m	descent	any	any	any	any	any						
-re_des_08	re_des_08	re_des_08	1	mission_control	flight.chatter	radio				0	El rescate os espera abajo.	Recovery is waiting below.	calm	chatter	m	descent	any	any	any	any	any						
+re_des_08	re_des_08	re_des_08	1	mission_control	flight.chatter	radio			kerbin	0	El rescate os espera abajo.	Recovery is waiting below.	calm	chatter	m	descent	any	any	any	any	any						
 re_dten_s1_1	re_dten_s1_1	re_dten_s1	1	mission_control	flight.chatter	radio				0	Bajáis demasiado rápido.	You're coming down too fast.	tense	chatter	m	descent	ground	any	any	any	any						
 re_dten_s1_1__v02	re_dten_s1_1	re_dten_s1	1	mission_control	flight.chatter	radio				0	Demasiado rápido, {vessel}.	Too fast, {vessel}.	tense	chatter	m	descent	ground	any	any	any	any						
 re_dten_s1_2	re_dten_s1_2	re_dten_s1	2	kerbal_a	flight.chatter	radio				0	¡Recibido, lo sabemos!	Copy, we know!	tense	chatter	both	descent	ground	any	any	any	any						
 re_dten_s2_1	re_dten_s2_1	re_dten_s2	1	kerbal_a	flight.chatter	radio				0	El suelo se acerca rápido.	The ground is coming up fast.	tense	chatter	both	descent	ground	any	any	any	any						
 re_dten_s2_2	re_dten_s2_2	re_dten_s2	2	mission_control	flight.chatter	radio				0	Recibido. Preparaos para el golpe.	Copy. Brace for impact.	tense	chatter	m	descent	ground	any	any	any	any						
-re_dten_s3_1	re_dten_s3_1	re_dten_s3	1	kerbal_a	flight.chatter	radio				0	Giramos bajo los paracaídas.	We're spinning under the chutes.	tense	chatter	both	descent	spin	any	any	chuteopen	any						
+re_dten_s3_1	re_dten_s3_1	re_dten_s3	1	kerbal_a	flight.chatter	radio			air chute	0	Giramos bajo los paracaídas.	We're spinning under the chutes.	tense	chatter	both	descent	spin	any	any	chuteopen	any						
 re_dten_s3_2	re_dten_s3_2	re_dten_s3	2	mission_control	flight.chatter	radio				0	Recibido, se calmará pronto.	Copy, it will settle soon.	tense	chatter	m	descent	spin	any	any	chuteopen	any						
-re_dten_s4_1	re_dten_s4_1	re_dten_s4	1	kerbal_a	flight.chatter	radio				0	¡Fuerte tirón del paracaídas!	Hard jolt from the chute!	tense	chatter	both	descent	impulse	any	any	chuteopen	any						
+re_dten_s4_1	re_dten_s4_1	re_dten_s4	1	kerbal_a	flight.chatter	radio			air chute	0	¡Fuerte tirón del paracaídas!	Hard jolt from the chute!	tense	chatter	both	descent	impulse	any	any	chuteopen	any						
 re_dten_s4_2	re_dten_s4_2	re_dten_s4	2	mission_control	flight.chatter	radio				0	Recibido. ¿Todos bien?	Copy. Everyone okay?	tense	chatter	m	descent	impulse	any	any	chuteopen	any						
 re_dten_s4_3	re_dten_s4_3	re_dten_s4	3	kerbal_a	flight.chatter	radio				0	Sí, todos bien. Solo el susto.	Yes, all fine. Just a scare.	tense	chatter	both	descent	impulse	any	any	chuteopen	any						
 re_dten_02	re_dten_02	re_dten_02	1	mission_control	flight.chatter	radio				0	Altura baja, velocidad alta.	Low altitude, high speed.	tense	chatter	m	descent	ground	any	any	any	any						
@@ -425,8 +425,8 @@ rx_calm_06_1	rx_calm_06_1	rx_calm_06	1	kerbal_a	flight.chatter	radio				0	Contro
 rx_calm_06_1__v02	rx_calm_06_1	rx_calm_06	1	kerbal_a	flight.chatter	radio				0	Control, ¿cuándo puedo abrir los paracaídas?	Control, when can I open the parachutes?	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_06_2	rx_calm_06_2	rx_calm_06	2	mission_control	flight.chatter	radio				0	Un rato. Primero hay que frenar.	A while. First you need to slow down.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_06_2__v02	rx_calm_06_2	rx_calm_06	2	mission_control	flight.chatter	radio				0	Todavía no. Te avisamos cuando sea seguro.	Not yet. We'll tell you when it's safe.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_07_1	rx_calm_07_1	rx_calm_07	1	mission_control	flight.chatter	radio				0	Trayectoria limpia. Vas directo a casa.	Clean trajectory. You're heading straight home.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_07_1__v02	rx_calm_07_1	rx_calm_07	1	mission_control	flight.chatter	radio				0	Todo en orden. El camino a casa está despejado.	All in order. The way home is clear.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_07_1	rx_calm_07_1	rx_calm_07	1	mission_control	flight.chatter	radio			kerbin	0	Trayectoria limpia. Vas directo a casa.	Clean trajectory. You're heading straight home.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_07_1__v02	rx_calm_07_1	rx_calm_07	1	mission_control	flight.chatter	radio			kerbin	0	Todo en orden. El camino a casa está despejado.	All in order. The way home is clear.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_07_2	rx_calm_07_2	rx_calm_07	2	kerbal_a	flight.chatter	radio				0	Me gusta cómo suena eso.	I like the sound of that.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_07_2__v02	rx_calm_07_2	rx_calm_07	2	kerbal_a	flight.chatter	radio				0	Recibido. Casa suena muy bien.	Copy. Home sounds really good.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_08_1	rx_calm_08_1	rx_calm_08	1	kerbal_a	flight.chatter	radio				0	Las vibraciones son suaves. Mejor de lo esperado.	The vibrations are gentle. Better than expected.	calm	chatter	both	reentry	any	any	any	any	any						
@@ -448,7 +448,7 @@ rx_calm_11_2__v02	rx_calm_11_2	rx_calm_11	2	kerbal_a	flight.chatter	radio				0	L
 rx_calm_12_1	rx_calm_12_1	rx_calm_12	1	kerbal_a	flight.chatter	radio				0	Control, el cielo se vuelve azul otra vez.	Control, the sky is turning blue again.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_12_1__v02	rx_calm_12_1	rx_calm_12	1	kerbal_a	flight.chatter	radio				0	Control, el negro se está volviendo azul.	Control, the black is turning blue.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_12_2	rx_calm_12_2	rx_calm_12	2	mission_control	flight.chatter	radio				0	Bienvenidos de vuelta a la atmósfera.	Welcome back to the atmosphere.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_12_2__v02	rx_calm_12_2	rx_calm_12	2	mission_control	flight.chatter	radio				0	Ese azul significa que ya casi estás en casa.	That blue means you're almost home.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_12_2__v02	rx_calm_12_2	rx_calm_12	2	mission_control	flight.chatter	radio			kerbin	0	Ese azul significa que ya casi estás en casa.	That blue means you're almost home.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_13_1	rx_calm_13_1	rx_calm_13	1	mission_control	flight.chatter	radio				0	Pronto perderemos la radio. Nos vemos al otro lado.	We'll lose radio soon. See you on the other side.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_13_1__v02	rx_calm_13_1	rx_calm_13	1	mission_control	flight.chatter	radio				0	Se acerca el silencio de radio. Hasta pronto.	Radio silence is coming. See you soon.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_13_2	rx_calm_13_2	rx_calm_13	2	kerbal_a	flight.chatter	radio				0	Recibido. Hasta luego, control.	Copy. See you later, control.	calm	chatter	both	reentry	any	any	any	any	any						
@@ -473,8 +473,8 @@ rx_calm_18_1	rx_calm_18_1	rx_calm_18	1	kerbal_a	flight.chatter	radio				0	Contro
 rx_calm_18_1__v02	rx_calm_18_1	rx_calm_18	1	kerbal_a	flight.chatter	radio				0	Control, ¿cuántas piezas llegarán abajo?	Control, how many pieces will make it down?	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_18_2	rx_calm_18_2	rx_calm_18	2	mission_control	flight.chatter	radio				0	Esa es la idea. La mayor parte.	That's the idea. Most of it.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_18_2__v02	rx_calm_18_2	rx_calm_18	2	mission_control	flight.chatter	radio				0	Todas las importantes. Te lo prometo.	All the important ones. I promise.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_19_1	rx_calm_19_1	rx_calm_19	1	mission_control	flight.chatter	radio				0	El equipo de rescate ya está avisado.	The recovery team has been told.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_19_1__v02	rx_calm_19_1	rx_calm_19	1	mission_control	flight.chatter	radio				0	Los equipos de rescate se preparan para tu llegada.	Recovery teams are getting ready for your arrival.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_19_1	rx_calm_19_1	rx_calm_19	1	mission_control	flight.chatter	radio			kerbin	0	El equipo de rescate ya está avisado.	The recovery team has been told.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_19_1__v02	rx_calm_19_1	rx_calm_19	1	mission_control	flight.chatter	radio			kerbin	0	Los equipos de rescate se preparan para tu llegada.	Recovery teams are getting ready for your arrival.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_calm_19_2	rx_calm_19_2	rx_calm_19	2	kerbal_a	flight.chatter	radio				0	Algo frío para beber al llegar, por favor.	Something cold to drink when I land, please.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_19_2__v02	rx_calm_19_2	rx_calm_19	2	kerbal_a	flight.chatter	radio				0	Recibido. Un vaso de agua fría, por favor.	Copy. A glass of cold water, please.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_20_1	rx_calm_20_1	rx_calm_20	1	kerbal_a	flight.chatter	radio				0	Interfaz de entrada superada. Sigo de una pieza.	Past entry interface. Still in one piece.	calm	chatter	both	reentry	any	any	any	any	any						
@@ -500,7 +500,7 @@ rx_calm_24_2__v02	rx_calm_24_2	rx_calm_24	2	mission_control	flight.chatter	radio
 rx_calm_25_1	rx_calm_25_1	rx_calm_25	1	kerbal_a	flight.chatter	radio				0	Seguimos estables. Todos bien aquí.	We're still steady. Everyone is fine here.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_25_1__v02	rx_calm_25_1	rx_calm_25	1	kerbal_a	flight.chatter	radio				0	Todo en calma. Seguimos enteros.	All calm. We're still in one piece.	calm	chatter	both	reentry	any	any	any	any	any						
 rx_calm_25_2	rx_calm_25_2	rx_calm_25	2	mission_control	flight.chatter	radio				0	Recibido. Seguid así.	Copy. Keep it up.	calm	chatter	m	reentry	any	any	any	any	any						
-rx_calm_25_2__v02	rx_calm_25_2	rx_calm_25	2	mission_control	flight.chatter	radio				0	Perfecto. Un poco más y estáis en casa.	Perfect. A bit more and you're home.	calm	chatter	m	reentry	any	any	any	any	any						
+rx_calm_25_2__v02	rx_calm_25_2	rx_calm_25	2	mission_control	flight.chatter	radio			kerbin	0	Perfecto. Un poco más y estáis en casa.	Perfect. A bit more and you're home.	calm	chatter	m	reentry	any	any	any	any	any						
 rx_tense_01_1	rx_tense_01_1	rx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡Control, esto tiembla muchísimo!	Control, this is shaking like crazy!	tense	chatter	both	reentry	any	any	any	any	any						
 rx_tense_01_1__v02	rx_tense_01_1	rx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡Control, todo se sacude aquí dentro!	Control, everything is rattling in here!	tense	chatter	both	reentry	any	any	any	any	any						
 rx_tense_01_2	rx_tense_01_2	rx_tense_01	2	mission_control	flight.chatter	radio				0	Lo vemos. Aguanta, es normal en la entrada.	We see it. Hold on, it's normal on entry.	tense	chatter	m	reentry	any	any	any	any	any						

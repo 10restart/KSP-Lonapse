@@ -179,7 +179,7 @@ namespace Lonapse
         /// <summary>Conditions a version can have: the flight phases, kerbin (at Kerbin) and away (anywhere else).
         /// Same list as CONDITIONS in audio/build_lonapse.py.</summary>
         public static readonly string[] Conditions = { "prelaunch", "launch", "ascent", "orbit", "coast", "reentry",
-                                                       "descent", "landed", "blackout", "kerbin", "away",
+                                                       "descent", "landed", "blackout", "kerbin", "away", "air",
                                                        // parts on the vessel (ChatterDirector.VesselConditions)
                                                        "solar", "antenna", "legs", "ladder", "docking", "heatshield",
                                                        "chute", "engine", "strut", "probe", "rcs",

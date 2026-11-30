@@ -585,7 +585,7 @@ def validate(rows):
 
 # Conditions a version can start with: "[landed] You're on the ground." Same as SubtitleSlots.Conditions in C#.
 CONDITIONS = ["prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "landed", "blackout",
-              "kerbin", "away",
+              "kerbin", "away", "air",
               # parts and experiments on the vessel
               "solar", "antenna", "legs", "ladder", "docking", "heatshield", "chute", "engine", "strut", "probe", "rcs",
               "goo", "sciencejr", "thermometer", "barometer", "seismic", "gravity", "magnetometer",

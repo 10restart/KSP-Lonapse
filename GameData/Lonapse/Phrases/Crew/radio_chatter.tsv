@@ -123,7 +123,7 @@ cm_005_2	cm_005_2	cm_005	2	mission_control	flight.chatter	radio				0	Normalmente
 cm_005_3	cm_005_3	cm_005	3	kerbal_a	flight.chatter	radio				0	Brillante.	Brilliant.	calm	chatter	both	idle	any	any	any	any	any						
 cm_006_1	cm_006_1	cm_006	1	kerbal_a	flight.chatter	radio				0	Control, ¿alguna vez nos miráis desde abajo?	Control, do you ever look up at us?	calm	chatter	both	idle	any	any	any	any	any						
 cm_006_2	cm_006_2	cm_006	2	mission_control	flight.chatter	radio				0	Cada cinco minutos. Es nuestro trabajo.	Every five minutes. It's the job.	calm	chatter	m	idle	any	any	any	any	any						
-cm_007_1	cm_007_1	cm_007	1	kerbal_a	flight.chatter	radio				0	Veo el centro espacial desde aquí. Creo que saluda.	I can see the space center from here. I think it's waving.	calm	chatter	both	idle	any	any	any	any	any						
+cm_007_1	cm_007_1	cm_007	1	kerbal_a	flight.chatter	radio			kerbin	0	Veo el centro espacial desde aquí. Creo que saluda.	I can see the space center from here. I think it's waving.	calm	chatter	both	idle	any	any	any	any	any						
 cm_007_2	cm_007_2	cm_007	2	mission_control	flight.chatter	radio				0	Es el becario. Lleva así toda la mañana.	That's the intern. He's been at it all morning.	calm	chatter	m	idle	any	any	any	any	any						
 cm_008_1	cm_008_1	cm_008	1	kerbal_a	flight.chatter	radio				0	Control, he encontrado un botón nuevo.	Control, I found a new button.	calm	chatter	both	idle	any	any	any	any	any						
 cm_008_2	cm_008_2	cm_008	2	mission_control	flight.chatter	radio				0	No lo pulses.	Don't press it.	calm	chatter	m	idle	any	any	any	any	any						

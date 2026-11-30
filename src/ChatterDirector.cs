@@ -190,6 +190,9 @@ namespace Lonapse
         {
             string phase = !string.IsNullOrEmpty(debugSlotPhase) ? debugSlotPhase : CurrentPhase;
             var c = SubtitleSlots.ConditionsFor(phase, Body);
+            // the world has an atmosphere: clouds, max Q and air pressure lines
+            try { if (AirAt(LineBody)) c.Add("air"); }
+            catch (Exception) { }
             c.AddRange(VesselConditions());
             HomeConditions(c);
             return c;
@@ -264,6 +267,22 @@ namespace Lonapse
             vesselCondsAt = clock;
             vesselCondsId = v != null ? v.id : Guid.Empty;
             return r;
+        }
+
+        /// <summary>An atmosphere a vessel can fly in. Stock KSP gives the star one too, and there are no clouds there.</summary>
+        private static bool AirAt(CelestialBody b) { return b != null && b.atmosphere && !b.isStar; }
+
+        /// <summary>The body the lines are about: the one of bodyOverride as in Body, else the body of the vessel.</summary>
+        private CelestialBody LineBody
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(bodyOverride) && bodyOverride != FlightPhase.GenericBody)
+                    foreach (CelestialBody b in FlightGlobals.Bodies)
+                        if (b != null && FlightPhase.BodyKey(b.bodyName) == bodyOverride) return b;
+                Vessel v = FlightGlobals.ActiveVessel;
+                return v != null ? v.mainBody : null;
+            }
         }
 
         /// <summary>A scene with slots or versions can be played only when every line can be filled now
