@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.1
+
+A small update that focuses on fixing bugs where the crew were announcing landings that never happened and stops clicks from falling through the Lonapse windows. It also aims to fix "generic" body callouts when around a modded planet. And orbiting Earth in RSS should say Earth and not Kerbin anymore.
+
+### Changed
+
+- **Lines that fit the world.** Some recovery and space center lines now only play at your home world. Some cloud, max Q and air pressure lines need a body with an atmosphere, so they can still play at places like Eve, Duna and Laythe. Thanks to 10restart.
+
+### Fixed
+
+- Clicks on a Lonapse window no longer reach the game's UI under it, like part menus, staging, the navball, the toolbar and the editor tabs. Thanks to Clayell.
+- Lines about a modded planet say its real name instead of "Generic". A probe's first orbit and landing also count per modded planet now, instead of once for all of them.
+- With a modded home world, lines about home name that world instead of Kerbin, and lines for at home play there too. Jokes about the Mun and Moho only play when home is Kerbin.
+- Biome names read better in English subtitles. Lines like "a walk in South Pole" are reworded so they fit any biome name.
+- Staging off a descent stage that stays on the ground no longer counts as a touchdown. Thanks to 10restart.
+
+### For modders
+
+- New `when` condition `air`. It holds when the vessel's body has an atmosphere.
+- `kerbin` and `away` now follow the home world, also a modded one. New condition `stock` holds when home is Kerbin, and the new slot `{home}` gives the name of the home world.
+- The repo now has a `Lonapse.csproj` and `Lonapse.sln`, so you can build from Visual Studio or Rider. `build.sh` still works and now references `UnityEngine.UIModule`. It picks the KSP 1.12 DLLs when a newer game sits next to them, or the folder in `KSP_MANAGED`.
+
 ## 1.0.0
 
 Lonapse hits 1.0! Your kerbals now talk through the big moments of a flight, from the pad all the way back home. You can also give your own craft custom voicelines for action groups, right in the VAB or SPH, and your probes can beep for them too. Probes got a lot more personality, with more science talk, relief after a scare and nervous beeps in a reentry blackout. There's a ton of new dialogue on top, and the faces and the audio got a good round of fixes.

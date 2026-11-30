@@ -2,7 +2,7 @@
 
 ## 1.0.1
 
-A small update that keeps the crew from announcing landings that never happened, keeps home talk at home, and stops clicks from falling through the Lonapse windows.
+A small update that focuses on fixing bugs where the crew were announcing landings that never happened and stops clicks from falling through the Lonapse windows. It also aims to fix "generic" body callouts when around a modded planet. And orbiting Earth in RSS should say Earth and not Kerbin anymore.
 
 ### Changed
 
@@ -10,7 +10,7 @@ A small update that keeps the crew from announcing landings that never happened,
 
 ### Fixed
 
-- Clicks on a Lonapse window no longer reach the game's UI under it, like part menus, staging, the navball, the toolbar and the editor tabs.
+- Clicks on a Lonapse window no longer reach the game's UI under it, like part menus, staging, the navball, the toolbar and the editor tabs. Thanks to Clayell.
 - Lines about a modded planet say its real name instead of "Generic". A probe's first orbit and landing also count per modded planet now, instead of once for all of them.
 - With a modded home world, lines about home name that world instead of Kerbin, and lines for at home play there too. Jokes about the Mun and Moho only play when home is Kerbin.
 - Biome names read better in English subtitles. Lines like "a walk in South Pole" are reworded so they fit any biome name.
