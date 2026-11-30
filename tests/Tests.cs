@@ -4723,6 +4723,11 @@ public static class Tests
                   && r.band == "calm" && !r.crewOnly && r.maxAge == 600f && r.priority == EventPriority.Soi, "events: SOI enter Mun", r.ToString());
             Check(!so.OnSoiChange(30, "Mun", "mun", false, 60, 600, out r), "events: SOI same body within soiCooldown is a duplicate", null);
             Check(so.OnSoiChange(40, "Kerbin", "kerbin", true, 60, 600, out r) && r.topic == "home" && r.body == "kerbin", "events: SOI home body gives topic home", null);
+            Check(PacingRules.SplitTouchdown(0.09f, true, 0.0) && PacingRules.SplitTouchdown(0.09f, false, 12.0)
+                  && !PacingRules.SplitTouchdown(0.5f, false, -0.5) && !PacingRules.SplitTouchdown(0.5f, false, 0.0)
+                  && !PacingRules.SplitTouchdown(0.5f, false, -8.0) && !PacingRules.SplitTouchdown(1.5f, true, 0.0)
+                  && !PacingRules.SplitTouchdown(1e9f, true, 12.0),
+                  "touchdown: leaving a descent stage is no landing, a skycrane drop or a soft landing is", null);
             Check(so.OnSoiChange(50, "Mun", "mun", false, 60, 600, out r), "events: SOI a different body always fires", null);
             Check(so.OnSoiChange(111, "Mun", "mun", false, 60, 600, out r), "events: SOI same body after the cooldown fires", null);
             Check(!so.OnSoiChange(200, null, "x", false, 60, 600, out r) && !so.OnSoiChange(200, "", "x", false, 60, 600, out r), "events: SOI without a body is ignored", null);

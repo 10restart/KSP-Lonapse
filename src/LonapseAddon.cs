@@ -459,6 +459,7 @@ namespace Lonapse
             GameEvents.onVesselCrewWasModified.Add(OnVesselCrewWasModified);
             GameEvents.onVesselWasModified.Add(OnVesselWasModified);
             GameEvents.onPartUndock.Add(OnPartUndock);
+            GameEvents.onPartDeCouple.Add(OnPartDeCouple);
             GameEvents.onVesselGoOffRails.Add(OnVesselGoOffRails);
             GameEvents.onCrewOnEva.Add(OnCrewMoved);
             GameEvents.onCrewOnEva.Add(OnCrewOnEva);
@@ -487,6 +488,7 @@ namespace Lonapse
             GameEvents.onVesselCrewWasModified.Remove(OnVesselCrewWasModified);
             GameEvents.onVesselWasModified.Remove(OnVesselWasModified);
             GameEvents.onPartUndock.Remove(OnPartUndock);
+            GameEvents.onPartDeCouple.Remove(OnPartDeCouple);
             GameEvents.onVesselGoOffRails.Remove(OnVesselGoOffRails);
             GameEvents.onCrewOnEva.Remove(OnCrewMoved);
             GameEvents.onCrewOnEva.Remove(OnCrewOnEva);
@@ -512,8 +514,30 @@ namespace Lonapse
         private void OnVesselCrewWasModified(Vessel v) { roster.dirty = true; }
         private void OnVesselWasModified(Vessel v) { roster.dirty = true; dockGeo.dirty = true; chutes.dirty = true; }
 
+        // Fires before the vessel splits, also for a decoupler used from the part menu or an action group
+        private void OnPartDeCouple(Part p)
+        {
+            try { NoteSplit(p != null ? p.vessel : null); }
+            catch (Exception e) { Log.Exception("OnPartDeCouple", e); }
+        }
+
+        /// <summary>Remembers how the active vessel was when it split. The first note counts: the staging event of the
+        /// same split can come after it, with the new vessel.</summary>
+        private void NoteSplit(Vessel v)
+        {
+            if (!started || v == null || !ReferenceEquals(v, FlightGlobals.ActiveVessel)) return;
+            float now = Time.unscaledTime;
+            if (now - splitAt < 0.1f) return;
+            splitAt = now;
+            splitGrounded = v.situation == Vessel.Situations.LANDED || v.situation == Vessel.Situations.SPLASHED
+                            || v.situation == Vessel.Situations.PRELAUNCH;
+            splitClimb = v.verticalSpeed;
+        }
+
         private void OnPartUndock(Part p)
         {
+            try { NoteSplit(p != null ? p.vessel : null); }
+            catch (Exception e) { Log.Exception("OnPartUndock split", e); }
             roster.dirty = true;
             dockGeo.dirty = true;
             // moving away from the ship we just left must not trigger an approach call
@@ -922,7 +946,7 @@ namespace Lonapse
             try
             {
                 if (!started) return;
-                lastStageAt = Time.unscaledTime;
+                NoteSplit(FlightGlobals.ActiveVessel);
                 stress.AddImpulse(settings.tuning.impulseStage);
                 stagePoll.Activated(Time.unscaledTime);
                 PlayCabinSeparation(stage);
@@ -935,7 +959,10 @@ namespace Lonapse
         private float evaFallSince;      // when the first fall of this series began
         private float evaFallLastRagdoll;// last time the kerbal was a ragdoll
         private float lastEvaFall = -1e9f;
-        private float lastStageAt = -1e9f;   // last staging: a lander leaving its descent stage is no touchdown
+        // the last split of the vessel: a lander leaving its descent stage is no touchdown
+        private float splitAt = -1e9f;
+        private bool splitGrounded;
+        private double splitClimb;
 
         /// <summary>An EVA kerbal that ragdolls on the ground (a trip, a fall, a hard landing) gets eva_fall lines
         /// instead of the touchdown lines. A series of falls (tumbling, getting up and falling again) counts as one:
@@ -983,8 +1010,8 @@ namespace Lonapse
                     director.OnOrbitReached();
                 // an EVA kerbal goes LANDED and FLYING on every hop: no touchdown there, a fall has its own lines.
                 // An ascent stage that decouples from a descent stage on the ground is LANDED for a moment too:
-                // right after staging and not coming down, that is a split, not a touchdown.
-                bool split = Time.unscaledTime - lastStageAt < 3f && a.host.verticalSpeed > -1.0;
+                // that is a split, not a touchdown.
+                bool split = PacingRules.SplitTouchdown(Time.unscaledTime - splitAt, splitGrounded, splitClimb);
                 if ((to == Vessel.Situations.LANDED || to == Vessel.Situations.SPLASHED) && !a.host.isEVA && !split
                     && (from == Vessel.Situations.FLYING || from == Vessel.Situations.SUB_ORBITAL))
                     beeps.OnTouchdown(to == Vessel.Situations.SPLASHED); // checks CanStartAudio itself
