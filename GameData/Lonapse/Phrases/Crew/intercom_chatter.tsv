@@ -701,8 +701,8 @@ im_067_1	im_067_1	im_067	1	kerbal_a	flight.chatter	intercom				0	¿Cuántas vuel
 im_067_1__v02	im_067_1	im_067	1	kerbal_a	flight.chatter	intercom				0	{other}, ¿cuántas vueltas llevamos?	{other}, how many laps have we done?	calm	chatter	both	orbit	any	any	any	any	any						
 im_067_2	im_067_2	im_067	2	kerbal_b	flight.chatter	intercom				0	He perdido la cuenta en la tercera.	I lost count at the third.	calm	chatter	both	orbit	any	any	any	any	any						
 im_067_3	im_067_3	im_067	3	kerbal_a	flight.chatter	intercom				0	Yo en la segunda.	I lost it at the second.	calm	chatter	both	orbit	any	any	any	any	any						
-im_068_1	im_068_1	im_068	1	kerbal_a	flight.chatter	intercom				0	Mira, ahí abajo está nuestra casa.	Look, there's our home down there.	calm	chatter	both	orbit	any	any	any	any	any						
-im_068_1__v02	im_068_1	im_068	1	kerbal_a	flight.chatter	intercom				0	{other}, mira. Nuestra casa.	{other}, look. Home.	calm	chatter	both	orbit	any	any	any	any	any						
+im_068_1	im_068_1	im_068	1	kerbal_a	flight.chatter	intercom			kerbin	0	Mira, ahí abajo está nuestra casa.	Look, there's our home down there.	calm	chatter	both	orbit	any	any	any	any	any						
+im_068_1__v02	im_068_1	im_068	1	kerbal_a	flight.chatter	intercom			kerbin	0	{other}, mira. Nuestra casa.	{other}, look. Home.	calm	chatter	both	orbit	any	any	any	any	any						
 im_068_2	im_068_2	im_068	2	kerbal_b	flight.chatter	intercom				0	¿Cuál?	Which one?	calm	chatter	both	orbit	any	any	any	any	any						
 im_068_3	im_068_3	im_068	3	kerbal_a	flight.chatter	intercom				0	La azul. La grande. Toda.	The blue one. The big one. All of it.	calm	chatter	both	orbit	any	any	any	any	any						
 im_073_1	im_073_1	im_073	1	kerbal_a	flight.chatter	intercom				0	¿Quién sale primero?	Who goes out first?	calm	chatter	both	landed	any	any	any	any	any						

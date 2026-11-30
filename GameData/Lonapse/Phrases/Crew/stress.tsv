@@ -200,7 +200,7 @@ sr_008	sr_008	sr_008	1	kerbal_a	flight.chatter	radio				0	Subiendo. Todo en verd
 sr_009	sr_009	sr_009	1	mission_control	flight.chatter	radio				0	Buena trayectoria. Seguid así.	Good trajectory. Keep it up.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_010	sr_010	sr_010	1	mission_control	flight.chatter	radio			climb_ms>0	0	Altitud subiendo bien. Ni un susto.	Altitude rising nicely. Not a single scare.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_011	sr_011	sr_011	1	mission_control	flight.chatter	radio			climb_ms>0	0	Ascenso limpio. Los ingenieros sonríen.	Clean ascent. The engineers are smiling.	calm	chatter	m	ascent	any	any	any	any	any						
-sr_012	sr_012	sr_012	1	kerbal_a	flight.chatter	radio				0	El cielo se pone oscuro. Qué bonito.	The sky is getting dark. How pretty.	calm	chatter	both	ascent	any	any	any	any	any						
+sr_012	sr_012	sr_012	1	kerbal_a	flight.chatter	radio			air	0	El cielo se pone oscuro. Qué bonito.	The sky is getting dark. How pretty.	calm	chatter	both	ascent	any	any	any	any	any						
 sr_013_1	sr_013_1	sr_013	1	kerbal_a	flight.chatter	radio			air	0	Control, ya casi no hay aire fuera.	Control, there's almost no air outside now.	calm	chatter	both	ascent	any	any	any	any	any						
 sr_013_2	sr_013_2	sr_013	2	mission_control	flight.chatter	radio				0	Correcto. No abráis la ventana.	Correct. Don't open the window.	calm	chatter	m	ascent	any	any	any	any	any						
 sr_014_1	sr_014_1	sr_014	1	kerbal_a	flight.chatter	radio				0	Inclinando según el plan.	Pitching over as planned.	calm	chatter	both	ascent	any	any	any	any	any						
@@ -216,8 +216,8 @@ sr_021	sr_021	sr_021	1	kerbal_a	flight.chatter	radio				0	Empezamos a notar el a
 sr_022_1	sr_022_1	sr_022	1	kerbal_a	flight.chatter	radio				0	Control, aquí empieza a brillar.	Control, it's starting to glow here.	calm	chatter	both	reentry	any	any	any	any	any						
 sr_022_2	sr_022_2	sr_022	2	mission_control	flight.chatter	radio				0	Normal. Escudo por delante.	Normal. Shield forward.	calm	chatter	m	reentry	any	any	any	any	any						
 sr_023_1	sr_023_1	sr_023	1	kerbal_a	flight.chatter	radio				0	Control, ¿cómo vamos?	Control, how are we doing?	calm	chatter	both	reentry	any	any	any	any	any						
-sr_023_2	sr_023_2	sr_023	2	mission_control	flight.chatter	radio				0	Muy bien. Vais a casa.	Very well. You're coming home.	calm	chatter	m	reentry	any	any	any	any	any						
-sr_024	sr_024	sr_024	1	kerbal_a	flight.chatter	radio				0	Volvemos a casa. Con algo de calor.	Heading home. With a bit of heat.	calm	chatter	both	reentry	any	any	any	any	any						
+sr_023_2	sr_023_2	sr_023	2	mission_control	flight.chatter	radio			kerbin	0	Muy bien. Vais a casa.	Very well. You're coming home.	calm	chatter	m	reentry	any	any	any	any	any						
+sr_024	sr_024	sr_024	1	kerbal_a	flight.chatter	radio			kerbin	0	Volvemos a casa. Con algo de calor.	Heading home. With a bit of heat.	calm	chatter	both	reentry	any	any	any	any	any						
 sr_025	sr_025	sr_025	1	mission_control	flight.chatter	radio				0	Trayectoria de entrada correcta.	Entry trajectory looks right.	calm	chatter	m	reentry	any	any	any	any	any						
 sr_026	sr_026	sr_026	1	kerbal_a	flight.chatter	radio				0	El escudo trabaja. Nosotros, también.	The shield is working. So are we.	calm	chatter	both	reentry	any	any	any	any	any						
 sr_027	sr_027	sr_027	1	mission_control	flight.chatter	radio				0	Ya estáis abajo del todo. Casi.	You're almost all the way down. Almost.	calm	chatter	m	descent	any	any	any	any	any						
@@ -227,8 +227,8 @@ sr_029_2	sr_029_2	sr_029	2	mission_control	flight.chatter	radio				0	Pronto lo p
 sr_030	sr_030	sr_030	1	kerbal_a	flight.chatter	radio				0	Todo listo para bajar. Manos quietas.	All set for the way down. Hands still.	calm	chatter	both	descent	any	any	any	any	any						
 sr_031	sr_031	sr_031	1	kerbal_a	flight.chatter	radio				0	Bajando suave. Como una pluma gorda.	Coming down softly. Like a fat feather.	calm	chatter	both	descent	any	any	any	any	any						
 sr_032_1	sr_032_1	sr_032	1	kerbal_a	flight.chatter	radio				0	Control, ¿hay alguien esperando abajo?	Control, is anyone waiting down there?	calm	chatter	both	descent	any	any	any	any	any						
-sr_032_2	sr_032_2	sr_032	2	mission_control	flight.chatter	radio				0	Todo el centro espacial. Con tarta.	The whole space center. With cake.	calm	chatter	m	descent	any	any	any	any	any						
-sr_033	sr_033	sr_033	1	mission_control	flight.chatter	radio				0	Descenso estable. Casi en casa.	Stable descent. Almost home.	calm	chatter	m	descent	any	any	any	any	any						
+sr_032_2	sr_032_2	sr_032	2	mission_control	flight.chatter	radio			kerbin	0	Todo el centro espacial. Con tarta.	The whole space center. With cake.	calm	chatter	m	descent	any	any	any	any	any						
+sr_033	sr_033	sr_033	1	mission_control	flight.chatter	radio			kerbin	0	Descenso estable. Casi en casa.	Stable descent. Almost home.	calm	chatter	m	descent	any	any	any	any	any						
 sr_034	sr_034	sr_034	1	kerbal_a	flight.chatter	radio				0	Altura bajando. Nervios subiendo.	Altitude dropping. Nerves rising.	calm	chatter	both	descent	any	any	any	any	any						
 sr_035	sr_035	sr_035	1	mission_control	flight.chatter	radio				0	Lo hacéis muy bien. Ya queda poco.	You're doing very well. Not long now.	calm	chatter	m	descent	any	any	any	any	any						
 tm_001	tm_001	tm_001	1	mission_control	flight.chatter	radio				0	Os estamos vigilando de cerca.	We're watching you closely.	tense	chatter	m	any	any	any	any	any	any						

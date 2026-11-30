@@ -187,6 +187,8 @@ its commands, like "revisad" or "mantened". This holds for every version of a li
 in the singular, or a one-kerbal capsule will hear only a small part of them. The check is in
 `ChatterDirector.SlotsOk` ([ChatterDirector.cs](../src/ChatterDirector.cs)).
 
+The `air` tag holds when the body has an atmosphere. A star does not count.
+
 Use `job_a=scientist` or `job_b=pilot` to check a participant's job. Use `trait_a=nervous` for a personality
 trait. `job_a!=scientist` checks that A has another job. A missing participant does not pass either job check.
 These checks also work for the selected kerbal in reports and replies.

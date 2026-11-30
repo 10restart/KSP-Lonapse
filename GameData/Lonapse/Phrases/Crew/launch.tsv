@@ -553,7 +553,7 @@ lx_tense_01_1	lx_tense_01_1	lx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡C
 lx_tense_01_1__v02	lx_tense_01_1	lx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡Control, el cohete se sacude entero!	Control, the whole rocket is shaking!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_01_2	lx_tense_01_2	lx_tense_01	2	mission_control	flight.chatter	radio				0	Lo vemos. Aguanta, pronto se calma.	We see it. Hang on, it settles soon.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_01_2__v02	lx_tense_01_2	lx_tense_01	2	mission_control	flight.chatter	radio				0	Normal en esta fase. Aguanta.	Normal in this phase. Hold on.	tense	chatter	m	launch	any	any	any	any	any						
-lx_tense_02_1	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio				0	Presión dinámica alta. Cuidado con el acelerador.	High dynamic pressure. Careful with the throttle.	tense	chatter	m	launch	any	any	any	any	any						
+lx_tense_02_1	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air	0	Presión dinámica alta. Cuidado con el acelerador.	High dynamic pressure. Careful with the throttle.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_02_1__v02	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air	0	Mucha presión del aire. Baja un poco el empuje.	Lots of air pressure. Ease off the thrust a little.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_02_2	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Recibido! ¡Bajo un poco!	Copy! Easing off!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_02_2__v02	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Entendido! ¡Reduciendo!	Understood! Throttling down!	tense	chatter	both	launch	any	any	any	any	any						
@@ -593,7 +593,7 @@ lx_tense_11_1	lx_tense_11_1	lx_tense_11	1	kerbal_a	flight.chatter	radio				0	¡N
 lx_tense_11_1__v02	lx_tense_11_1	lx_tense_11	1	kerbal_a	flight.chatter	radio				0	¡No llego a los mandos!	I can't reach the controls!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_11_2	lx_tense_11_2	lx_tense_11	2	mission_control	flight.chatter	radio				0	No hace falta. Deja que el cohete trabaje.	No need. Let the rocket do the work.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_11_2__v02	lx_tense_11_2	lx_tense_11	2	mission_control	flight.chatter	radio				0	Tranquilidad. El piloto automático lo tiene.	Easy. The autopilot has it.	tense	chatter	m	launch	any	any	any	any	any						
-lx_tense_12_1	lx_tense_12_1	lx_tense_12	1	mission_control	flight.chatter	radio				0	La presión sube. Ya casi pasas lo peor.	Pressure rising. You're almost past the worst.	tense	chatter	m	launch	any	any	any	any	any						
+lx_tense_12_1	lx_tense_12_1	lx_tense_12	1	mission_control	flight.chatter	radio			air	0	La presión sube. Ya casi pasas lo peor.	Pressure rising. You're almost past the worst.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_12_1__v02	lx_tense_12_1	lx_tense_12	1	mission_control	flight.chatter	radio			air	0	Casi en presión máxima. Aguanta.	Almost at max Q. Hang on.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_12_2	lx_tense_12_2	lx_tense_12	2	kerbal_a	flight.chatter	radio				0	¡Que pase rápido!	Make it pass quickly!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_12_2__v02	lx_tense_12_2	lx_tense_12	2	kerbal_a	flight.chatter	radio				0	¡Avísame cuando termine!	Tell me when it's over!	tense	chatter	both	launch	any	any	any	any	any						
