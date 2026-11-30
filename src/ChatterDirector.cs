@@ -191,7 +191,35 @@ namespace Lonapse
             string phase = !string.IsNullOrEmpty(debugSlotPhase) ? debugSlotPhase : CurrentPhase;
             var c = SubtitleSlots.ConditionsFor(phase, Body);
             c.AddRange(VesselConditions());
+            HomeConditions(c);
             return c;
+        }
+
+        /// <summary>kerbin means the home world, also a modded one that is not called Kerbin, and away means anywhere
+        /// else. stock means the home world is Kerbin.</summary>
+        private void HomeConditions(System.Collections.Generic.List<string> c)
+        {
+            try
+            {
+                CelestialBody home = FlightGlobals.GetHomeBody();
+                if (home == null) return;
+                string name = Names.OfHome();
+                if (name == "Kerbin") c.Add("stock");
+                string key = FlightPhase.BodyKey(home.bodyName);
+                bool at;
+                if (!string.IsNullOrEmpty(bodyOverride) && !string.IsNullOrEmpty(bodyNameOverride)) at = bodyNameOverride == name;
+                else if (!string.IsNullOrEmpty(bodyOverride) && bodyOverride != FlightPhase.GenericBody) at = bodyOverride == key;
+                else
+                {
+                    Vessel v = ActiveVessel;
+                    if (v == null || v.mainBody == null) return;
+                    at = ReferenceEquals(v.mainBody, home);
+                }
+                c.Remove("kerbin");
+                c.Remove("away");
+                c.Add(at ? "kerbin" : "away");
+            }
+            catch (Exception e) { Log.Exception("Home conditions", e); }
         }
 
         private System.Collections.Generic.List<string> vesselConds;
@@ -279,9 +307,10 @@ namespace Lonapse
             Func<int, System.Collections.Generic.IDictionary<string, string>> per = null;
             if (sc.IsIntercom) per = i => names;
             // flight values and conditions once per frame: a pick checks hundreds of scenes
-            if (slotCacheClock != clock || slotCacheValues == null || slotCacheDebugPhase != debugSlotPhase || slotCacheBody != Body)
+            if (slotCacheClock != clock || slotCacheValues == null || slotCacheDebugPhase != debugSlotPhase || slotCacheBody != Body || slotCacheBodyName != bodyNameOverride)
             {
                 slotCacheBody = Body;
+                slotCacheBodyName = bodyNameOverride;
                 slotCacheValues = SlotFlightValues();
                 slotCacheConds = SlotConditions();
                 slotCacheClock = clock;
@@ -292,7 +321,7 @@ namespace Lonapse
         private System.Collections.Generic.Dictionary<string, string> slotCacheValues;
         private System.Collections.Generic.List<string> slotCacheConds;
         private float slotCacheClock = -1f;
-        private string slotCacheDebugPhase, slotCacheBody;
+        private string slotCacheDebugPhase, slotCacheBody, slotCacheBodyName;
 
         /// <summary>The flight values for the subtitle slots, and with the runtime voice on also every number of
         /// RuntimeNumbers ({fuel}, {ec} ...), so a recorded line can have a version that says them.</summary>
@@ -324,16 +353,20 @@ namespace Lonapse
                     Vessel named = v.isEVA ? ShipNear(v, out sd) : v;
                     vessel = named != null ? Names.Of(named) : null;   // stock craft are named #autoLOC_...
                     alt = v.altitude;
-                    if (v.mainBody != null) here = v.mainBody.bodyName;
+                    here = Names.OfBody(v.mainBody);
                 }
             }
             catch (Exception) { }
-            if (!string.IsNullOrEmpty(bodyOverride)) here = char.ToUpperInvariant(bodyOverride[0]) + bodyOverride.Substring(1);
+            // "generic" is a key and no name, so without an event name the vessel's body stays
+            if (!string.IsNullOrEmpty(bodyOverride) && !string.IsNullOrEmpty(bodyNameOverride)) here = bodyNameOverride;
+            else if (!string.IsNullOrEmpty(bodyOverride) && bodyOverride != FlightPhase.GenericBody) here = char.ToUpperInvariant(bodyOverride[0]) + bodyOverride.Substring(1);
             if (here == "Mun") here = "the Mun";   // as KSP writes it, a capital at a sentence start
             string probe = null;
             try { if (host.probeMode) probe = host.ProbeDisplayName; } catch (Exception) { }   // the subtitle name of the probe
             var values = SubtitleSlots.FlightValues(host.missionTime, LonapseAddon.DayLength(), here, vessel, alt, probe);
             if (!string.IsNullOrEmpty(here)) values["body"] = here;
+            string home = Names.OfHome();
+            if (!string.IsNullOrEmpty(home)) values["home"] = home;
             return values;
         }
 

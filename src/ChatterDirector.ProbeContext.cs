@@ -291,7 +291,7 @@ namespace Lonapse
             {
                 string job = crew.persona != null ? crew.persona.trait : "";
                 if (job == "engineer" && nums.ContainsKey("ec")) { topic = "crew-power"; es = "Batería al {ec} por ciento. Gracias por el informe."; en = "Battery at {ec} percent. Thanks for the report."; }
-                else if (job == "scientist" && names.ContainsKey("biome")) { topic = "crew-science"; es = "Estamos sobre {biome}. Veamos qué podemos medir."; en = "We're over {biome}. Let's see what we can measure."; }
+                else if (job == "scientist" && names.ContainsKey("biome")) { topic = "crew-science"; es = "Estamos sobre {biome}. Veamos qué podemos medir."; en = "We're over the {biome} area. Let's see what we can measure."; }
                 else if (job == "pilot" && nums.ContainsKey("node_min")) { topic = "crew-node"; es = "{node_min} minutos hasta la maniobra. Tenemos tiempo."; en = "{node_min} minutes until the maneuver. We have time."; }
             }
             if (crew == null && !hail && !FlightPhase.IsSerious(CurrentPhase))

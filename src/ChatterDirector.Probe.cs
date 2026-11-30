@@ -527,7 +527,9 @@ namespace Lonapse
             if (!link) { why = "no link"; return EvGo.Wait; }
 
             string saved = bodyOverride;
+            string savedName = bodyNameOverride;
             bodyOverride = string.IsNullOrEmpty(r.body) ? null : r.body;
+            bodyNameOverride = r.bodyName;
             try
             {
                 // a sleeping probe does not answer: Mission Control still says its lines (power_low "nap time")
@@ -554,7 +556,7 @@ namespace Lonapse
                              + (asleep ? ", MC only (asleep)" : ""));
                 }
             }
-            finally { bodyOverride = saved; }
+            finally { bodyOverride = saved; bodyNameOverride = savedName; }
 
             airEventPrio = Math.Max(airEventPrio, Math.Max(1, r.priority));
             if (progress > target * 0.5f) progress = target * 0.5f;

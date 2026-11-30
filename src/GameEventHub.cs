@@ -116,7 +116,7 @@ namespace Lonapse
                 if (science.Tick(now, tu.scienceCooldown, out r))
                 {
                     Log.Info("Event science (from the queue): topic " + r.topic);
-                    string bn = v != null && v.mainBody != null ? v.mainBody.bodyName : null;
+                    string bn = v != null ? Names.OfBody(v.mainBody) : null;
                     // runtime voice: a science talk, like an experiment that did not have to wait
                     bool talk = Enabled && cfg.eventScience && host.director != null && science.firedSubject != null
                                 && host.director.RuntimeScienceTakeover(science.firedSubject, science.firedAmount, bn);
@@ -189,7 +189,7 @@ namespace Lonapse
                 if (!Enabled || !IsActive(d.host) || d.to == null) return;
                 host.PlaySoiSfx();   // the ping has its own setting and does not depend on the spoken event
                 if (host.subtitles != null)
-                    host.subtitles.Note("SOI change: " + (d.from != null ? d.from.bodyName + " to " : "") + d.to.bodyName, false);
+                    host.subtitles.Note("SOI change: " + (d.from != null ? Names.OfBody(d.from) + " to " : "") + Names.OfBody(d.to), false);
                 if (!host.settings.eventSoi) return;
                 // no welcome while the crew panics or the ship is in plasma
                 if (lastPanic || lastPlasma) { Log.Debug("SOI change to " + d.to.bodyName + " skipped (panic or plasma)"); return; }
@@ -200,6 +200,7 @@ namespace Lonapse
                 if (soi.OnSoiChange(now, d.to.bodyName, FlightPhase.BodyKey(d.to.bodyName), isHome, tu.soiCooldown,
                                     EventWatchers.MaxAgeFor(EventWatchers.SoiEnter, tu.eventMaxAge, tu.eventMaxAge), out r))
                 {
+                    r.bodyName = Names.OfBody(d.to);
                     Log.Info("Event soi_enter: " + (d.from != null ? d.from.bodyName : "?") + " -> " + d.to.bodyName);
                     Send(r);
                 }
@@ -218,7 +219,7 @@ namespace Lonapse
                 // every experiment counts for {sci_flight} and {exp_runs}, also one in a cooldown
                 if (host.director != null) host.director.NoteExperiment(data.subjectID, data.dataAmount);
                 // runtime voice with a link: experiments run close together become one science talk, no cooldown
-                string bodyName = v.mainBody != null ? v.mainBody.bodyName : null;
+                string bodyName = Names.OfBody(v.mainBody);
                 if (host.director != null && host.director.ScienceBatchTakes(data.subjectID, data.dataAmount, bodyName)) return;
                 // the rest waits for the results dialog: the player may still reset the data
                 sentSubjects.Remove(data.subjectID);
@@ -284,7 +285,7 @@ namespace Lonapse
             Tuning tu = host.settings.tuning;
             EventRequest r;
             if (science.OnExperiment(now, p.subject, p.bodyKey, tu.scienceCooldown, tu.scienceTopicCooldown,
-                                     EventWatchers.MaxAgeFor(EventWatchers.Science, tu.eventMaxAge, tu.eventMaxAge), out r, p.amount))
+                                     EventWatchers.MaxAgeFor(EventWatchers.Science, tu.eventMaxAge, tu.eventMaxAge), out r, p.amount, p.body))
             {
                 Log.Info("Event science: " + p.subject + " -> topic " + r.topic);
                 // runtime voice: an EVA experiment, or any without a link, as a chat with the biome and the body

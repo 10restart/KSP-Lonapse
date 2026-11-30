@@ -14,6 +14,8 @@ namespace Lonapse
 
         /// <summary>Body key for {body} lines while an event or the debug tab plays a scene. Null: the sample body.</summary>
         public string bodyOverride;
+        /// <summary>The name of that body in the lines. Empty: the name of the key, or of the vessel's body for generic.</summary>
+        private string bodyNameOverride;
 
         private bool Effects { get { return host.settings.personalityEffects; } }
 
@@ -581,12 +583,14 @@ namespace Lonapse
             if (!host.roster.AnyoneCanSpeak() && ev != EventWatchers.CrewLost) { why = "no conscious crew"; return EvGo.Wait; }
 
             string saved = bodyOverride;
+            string savedName = bodyNameOverride;
             bodyOverride = string.IsNullOrEmpty(r.body) ? null : r.body;
+            bodyNameOverride = r.bodyName;
             try
             {
                 why = QueueEvent(r, blackout, preempt);
             }
-            finally { bodyOverride = saved; }
+            finally { bodyOverride = saved; bodyNameOverride = savedName; }
             if (why != null && why.StartsWith("wait:", StringComparison.Ordinal)) { why = why.Substring(5); return EvGo.Wait; }
             if (why != null) return EvGo.Drop;
             airEventPrio = Math.Max(airEventPrio, Math.Max(1, r.priority));

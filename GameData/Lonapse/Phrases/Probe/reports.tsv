@@ -66,7 +66,7 @@ pk_mpo_hail_01_2	pk_mpo_hail_01_2	pk_mpo_hail_01	2	mission_control	flight.probe_
 pk_mpo_hail_02_1	pk_mpo_hail_02_1	pk_mpo_hail_02	1	probe	flight.probe_hail	radio				0		[beeps a new finding]	calm	chatter	both	idle	any	any	any	any	mpo	proud					
 pk_mpo_hail_02_2	pk_mpo_hail_02_2	pk_mpo_hail_02	2	mission_control	flight.probe_hail	radio				0	¿Otro descubrimiento? Apúntalo, lo miramos luego.	Another discovery? Write it down, we'll look later.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_hail_03_1	pk_mpo_hail_03_1	pk_mpo_hail_03	1	probe	flight.probe_hail	radio				0		[beeps a question]	calm	chatter	both	idle	any	any	any	any	mpo	curious					
-pk_mpo_hail_03_2	pk_mpo_hail_03_2	pk_mpo_hail_03	2	mission_control	flight.probe_hail	radio				0	No, MPO, todavía no vamos a Moho.	No, MPO, we're not going to Moho yet.	calm	chatter	m	idle	any	any	any	any	mpo						
+pk_mpo_hail_03_2	pk_mpo_hail_03_2	pk_mpo_hail_03	2	mission_control	flight.probe_hail	radio			stock	0	No, MPO, todavía no vamos a Moho.	No, MPO, we're not going to Moho yet.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_hail_03_3	pk_mpo_hail_03_3	pk_mpo_hail_03	3	probe	flight.probe_hail	radio				0		[beeps impatiently]	calm	chatter	both	idle	any	any	any	any	mpo	offended					
 pk_mpo_hail_04_1	pk_mpo_hail_04_1	pk_mpo_hail_04	1	probe	flight.probe_hail	radio				0		[beeps warmly]	calm	chatter	both	idle	any	any	any	any	mpo	happy					
 pk_mpo_hail_04_2	pk_mpo_hail_04_2	pk_mpo_hail_04	2	mission_control	flight.probe_hail	radio				0	Hola, MPO. Hoy suenas contento.	Hi, MPO. You sound happy today.	calm	chatter	m	idle	any	any	any	any	mpo						
@@ -236,7 +236,7 @@ px_mpo_hail_01_2	px_mpo_hail_01_2	px_mpo_hail_01	2	mission_control	flight.probe_
 px_mpo_hail_02_1	px_mpo_hail_02_1	px_mpo_hail_02	1	probe	flight.probe_hail	radio				0		[beeps very loudly]	calm	chatter	both	idle	any	any	any	any	mpo	curious					
 px_mpo_hail_02_2	px_mpo_hail_02_2	px_mpo_hail_02	2	mission_control	flight.probe_hail	radio				0	Te oímos, MPO. Y los vecinos también.	We hear you, MPO. So do the neighbors.	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_hail_03_1	px_mpo_hail_03_1	px_mpo_hail_03	1	probe	flight.probe_hail	radio				0		[beeps impatiently]	calm	chatter	both	idle	any	any	any	any	mpo	bored					
-px_mpo_hail_03_2	px_mpo_hail_03_2	px_mpo_hail_03	2	mission_control	flight.probe_hail	radio				0	Sí, Moho sigue en su sitio. Todavía no vamos.	Yes, Moho is still where it was. We're not going yet.	calm	chatter	m	idle	any	any	any	any	mpo						
+px_mpo_hail_03_2	px_mpo_hail_03_2	px_mpo_hail_03	2	mission_control	flight.probe_hail	radio			stock	0	Sí, Moho sigue en su sitio. Todavía no vamos.	Yes, Moho is still where it was. We're not going yet.	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mtm_hail_01_1	px_mtm_hail_01_1	px_mtm_hail_01	1	probe	flight.probe_hail	radio				0		[beeps steadily]	calm	chatter	both	idle	any	any	any	any	mtm	proud					
 px_mtm_hail_01_2	px_mtm_hail_01_2	px_mtm_hail_01	2	mission_control	flight.probe_hail	radio				0	Rumbo estable, MTM. Buen trabajo.	Steady course, MTM. Good work.	calm	chatter	m	idle	any	any	any	any	mtm						
 px_mtm_hail_02_1	px_mtm_hail_02_1	px_mtm_hail_02	1	probe	flight.probe_hail	radio				0		[beeps a long sigh]	calm	chatter	both	idle	any	any	any	any	mtm	bored					

@@ -185,7 +185,9 @@ namespace Lonapse
                                                        "chute", "engine", "strut", "probe", "rcs",
                                                        // science experiments on the vessel
                                                        "goo", "sciencejr", "thermometer", "barometer", "seismic",
-                                                       "gravity", "magnetometer" };
+                                                       "gravity", "magnetometer",
+                                                       // the home world is Kerbin, for lines that name a stock body
+                                                       "stock" };
 
         /// <summary>The vessel condition of a ModuleScienceExperiment experimentID, null for another one.</summary>
         public static string ExperimentCondition(string experimentId)
@@ -641,6 +643,7 @@ namespace Lonapse
                     return say == null ? null : RuntimeSpeech.MarkName(say);
                 case "body":
                 case "here":
+                case "home":
                     string body = v.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? v.Substring(4) : v;
                     return RuntimeSpeech.MarkRaw(RuntimeLines.BodySpoken(body));
                 default:

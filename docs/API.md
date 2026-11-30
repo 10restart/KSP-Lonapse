@@ -193,15 +193,16 @@ These checks also work for the selected kerbal in reports and replies.
 
 Flight and part tags include `prelaunch`, `launch`, `ascent`, `coast`, `reentry`, `descent`, `blackout`, `kerbin`,
 `away`, `solar`, `antenna`, `legs`, `ladder`, `docking`, `heatshield`, `chute`, `engine`, `strut`, `probe`, `rcs`,
-`goo`, `sciencejr`, `thermometer`, `barometer`, `seismic`, `gravity` and `magnetometer`. `kerbin` means at Kerbin,
-including orbit. It does not mean landed or at a modded home world.
+`goo`, `sciencejr`, `thermometer`, `barometer`, `seismic`, `gravity`, `magnetometer` and `stock`. `kerbin` means at the home world, including orbit and also a modded home
+world. It does not mean landed. `away` means anywhere else. `stock` means the home world is Kerbin, so use it for a
+line that names a stock body.
 
 Lonapse first checks the conditions and whether the variables are available. It then picks from the matching
 rows with the highest `prefer`. If a preferred row needs a missing value, another row can still play. Equal
 preferences share the choice, with repetition memory helping avoid lines you just heard. `prefer` does not
 change the event's `priority`.
 
-Use `{body}` for the event's planetary body, `{here}` for the vessel's body, and `{vessel}`, `{probe}` or `{target}` for
+Use `{body}` for the event's planetary body, `{here}` for the vessel's body, `{home}` for the home world, and `{vessel}`, `{probe}` or `{target}` for
 names. Values such as `{ec}`, `{fuel}`, `{height_m}`, `{sci}` and `{funds}` come from the flight. If a value is
 missing, an alternative that needs it cannot play. Your mod's values use the `x_` prefix.
 

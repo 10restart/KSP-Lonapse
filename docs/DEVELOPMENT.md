@@ -28,6 +28,8 @@ Shared paired fragments live in `GameData/Lonapse/Phrases/choices.tsv` and load 
 The validator checks their translations and variables as well as the category minimum.
 
 You need your own KSP 1.12 install, because the plugin compiles against the game's DLLs in `KSP_Data/Managed/`.
+When those are the newer `netstandard` ones and `KSP_x64_Data/Managed/` has the 1.12 DLLs, the scripts use that
+folder. Set `KSP_MANAGED` to pick a folder yourself.
 Those can't be in the repo. The scripts are bash and need Mono (`mcs` and `mono`), Python 3 and `zip`. On Windows
 that means WSL or Git Bash with Mono. Module Manager, RasterPropMonitor and DeepFreeze are optional, only for testing
 the patches and the compat code.

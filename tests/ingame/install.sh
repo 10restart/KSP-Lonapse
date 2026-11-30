@@ -36,7 +36,13 @@ if [[ $REMOVE -eq 1 ]]; then
   exit 0
 fi
 
-MG="$KSP_DIR/KSP_Data/Managed"
+# The plugin is built for KSP 1.12. A newer game in KSP_Data has a netstandard.dll, then the 1.12 DLLs in
+# KSP_x64_Data are used when they are there. KSP_MANAGED picks another folder.
+MG="${KSP_MANAGED:-$KSP_DIR/KSP_Data/Managed}"
+if [[ -z "${KSP_MANAGED:-}" && ( ! -f "$MG/Assembly-CSharp.dll" || -f "$MG/netstandard.dll" ) ]]; then
+  ALT="$KSP_DIR/KSP_x64_Data/Managed"
+  if [[ -f "$ALT/Assembly-CSharp.dll" && ! -f "$ALT/netstandard.dll" ]]; then MG="$ALT"; fi
+fi
 [[ -f "$MG/Assembly-CSharp.dll" ]] || { echo "ERROR: Assembly-CSharp.dll not found in: $MG" >&2; exit 1; }
 command -v mcs >/dev/null || { echo "ERROR: mcs not found (install mono)" >&2; exit 1; }
 refs=()

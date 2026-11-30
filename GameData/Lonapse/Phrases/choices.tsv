@@ -96,7 +96,7 @@ silly_ship_name	v10	Seguramente Bien	Probably Fine
 silly_ship_name	v11	Otra Vez No	Not Again
 strange_dream	v01	el Kraken	the Kraken
 strange_dream	v02	una ballena espacial gigante	a giant space whale
-strange_dream	v03	una nuM de queso	a Mun made of cheese
+strange_dream	v03	una luna de queso	a moon made of cheese
 strange_dream	v04	un puntal que hablaba	a strut that could talk
 strange_dream	v05	un róver con sentimientos	a rover with feelings
 strange_dream	v06	un propulsor que quería un abrazo	a booster that wanted a hug
@@ -189,7 +189,7 @@ control_room_rumor	v11	el próximo cohete no tiene asientos	the next rocket has 
 annoying_song	v01	la canción de la cuenta atrás	the countdown song
 annoying_song	v02	la canción de los aperitivos	the snack song
 annoying_song	v03	esa musiquilla de los anuncios	that jingle from the ads
-annoying_song	v04	nibréK, dulce nibréK	Kerbin, Sweet Kerbin
+annoying_song	v04	{home}, dulce {home}	{home}, Sweet {home}
 annoying_song	v05	la música del vídeo de seguridad	the theme from the safety video
 annoying_song	v06	el vals del atraque	the docking waltz
 annoying_song	v07	la nana de la plataforma	the launch pad lullaby

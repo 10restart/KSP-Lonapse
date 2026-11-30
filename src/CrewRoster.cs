@@ -382,6 +382,32 @@ namespace Lonapse
             if (v == null) return "none";
             try { return Localize(v.vesselName); } catch (Exception) { return "?"; }
         }
+
+        /// <summary>The name of a body in the lines, null without a body. Only for text: FlightPhase.BodyKey and the
+        /// saved keys need the internal bodyName.</summary>
+        public static string OfBody(CelestialBody b)
+        {
+            if (b == null) return null;
+            try
+            {
+                bool english = KSP.Localization.Localizer.CurrentLanguage == "en-us";
+                CelestialBody home = FlightGlobals.GetHomeBody();
+                bool stockStar = home != null && RuntimeLines.BodyTitle(home.bodyName, BodyDisplay(home), english, false) == "Kerbin";
+                return RuntimeLines.BodyTitle(b.bodyName, BodyDisplay(b), english, stockStar);
+            }
+            catch (Exception) { return b.bodyName; }
+        }
+
+        /// <summary>The name of the home world in the lines, null when there is none yet.</summary>
+        public static string OfHome()
+        {
+            try { return OfBody(FlightGlobals.GetHomeBody()); } catch (Exception) { return null; }
+        }
+
+        private static string BodyDisplay(CelestialBody b)
+        {
+            return string.IsNullOrEmpty(b.bodyDisplayName) ? null : Localize(b.bodyDisplayName);
+        }
     }
 
     public class CrewRoster

@@ -141,14 +141,14 @@ tp_home_1__v09	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de
 tp_home_1__v10	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de menos el aire fresco.	I miss fresh air.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_1__v11	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de menos el ruido de la ciudad.	I miss the noise of the city.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_1__v12	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de menos las puertas normales.	I miss doors that just open.	calm	chatter	both	idle	any	any	any	any	any						
-tp_home_1__v13	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de menos nibréK. Hasta la cafetería.	I miss Kerbin. Even the KSC cafeteria.	calm	chatter	both	idle	any	any	any	any	any						
+tp_home_1__v13	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	Echo de menos {home}. Hasta la cafetería.	I miss {home}. Even the KSC cafeteria.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_1__v14	tp_home_1	tp_home	1	kerbal_a	flight.chatter	intercom				0	{other}, ¿echas de menos {missed_comfort}?	{other}, do you miss {missed_comfort}?	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_2	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom				0	Yo también. Un poco.	Me too. A little.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_2__v02	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom				0	Yo también. No se lo digas a Control.	Me too. Don't tell Control.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_2__v03	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom				0	Un poco. Echo de menos {missed_comfort}.	A bit. I miss {missed_comfort}.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_2__v14	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom				0	A veces. Sobre todo {missed_comfort}.	Sometimes. Mostly {missed_comfort}.	calm	chatter	both	idle	any	any	any	any	any						
-tp_home_2__v25	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom			kerbin	1	Seguimos en nibréK, {other}.	We're still at Kerbin, {other}.	calm	chatter	both	idle	any	any	any	any	any						
-tp_home_2__v26	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom			orbit kerbin	1	nibréK está justo ahí. Mira por la ventana.	Kerbin is right there. Look out the window.	calm	chatter	both	idle	any	any	any	any	any						
+tp_home_2__v25	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom			kerbin	1	Seguimos en {home}, {other}.	We're still at {home}, {other}.	calm	chatter	both	idle	any	any	any	any	any						
+tp_home_2__v26	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom			orbit kerbin	1	{home} está justo ahí. Mira por la ventana.	{home} is right there. Look out the window.	calm	chatter	both	idle	any	any	any	any	any						
 tp_home_2__v27	tp_home_2	tp_home	2	kerbal_b	flight.chatter	intercom			prelaunch	1	Ni siquiera hemos despegado, {other}.	We haven't even launched, {other}.	calm	chatter	both	idle	any	any	any	any	any						
 tp_game_1	tp_game_1	tp_game	1	kerbal_a	flight.chatter	intercom				0	¿Jugamos a algo?	Want to play a game?	calm	chatter	both	coast	any	any	any	any	any						
 tp_game_1__v02	tp_game_1	tp_game	1	kerbal_a	flight.chatter	intercom				0	Juguemos a {cabin_game}.	Let's play {cabin_game}.	calm	chatter	both	coast	any	any	any	any	any						
@@ -250,6 +250,6 @@ tp_home_when_2__v09	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter
 tp_home_when_2__v10	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio				0	El presupuesto está en órbita. Pero pronto.	The budget is in orbit. But soon.	calm	chatter	m	coast	any	any	any	any	any						
 tp_home_when_2__v11	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio				0	Contabilidad está de vacaciones. Pero pronto.	Accounting is on holiday. But soon.	calm	chatter	m	coast	any	any	any	any	any						
 tp_home_when_2__v12	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio				0	Pronto. Dejad de preguntar.	Soon. Stop asking.	calm	chatter	m	coast	any	any	any	any	any						
-tp_home_when_2__v13	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio			kerbin	1	Seguís en nibréK. Paciencia.	You're still at Kerbin. Patience.	calm	chatter	m	coast	any	any	any	any	any						
+tp_home_when_2__v13	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio			kerbin	1	Seguís en {home}. Paciencia.	You're still at {home}. Patience.	calm	chatter	m	coast	any	any	any	any	any						
 tp_home_when_2__v14	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio			kerbin	1	Acabáis de salir. Tranquilos.	You only just left. Relax.	calm	chatter	m	coast	any	any	any	any	any						
 tp_home_when_2__v15	tp_home_when_2	tp_home_when	2	mission_control	flight.chatter	radio			landed	1	Primero tenéis que despegar.	You have to take off first.	calm	chatter	m	coast	any	any	any	any	any						

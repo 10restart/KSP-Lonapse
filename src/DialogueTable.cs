@@ -388,7 +388,7 @@ namespace Lonapse
             if (string.IsNullOrEmpty(value)) return;
             string[] pair;
             if (spokenNames != null && spokenNames.TryGetValue(key, out pair) && pair.Length > 1 && pair[1] == value) { names[key] = pair; return; }
-            string speech = key == "body" || key == "here" ? RuntimeLines.BodySpoken(value.StartsWith("the ") ? value.Substring(4) : value)
+            string speech = key == "body" || key == "here" || key == "home" ? RuntimeLines.BodySpoken(value.StartsWith("the ") ? value.Substring(4) : value)
                 : RuntimeSpeech.Respell(RuntimeLines.CleanName(value));
             names[key] = new[] { speech, value };
         }

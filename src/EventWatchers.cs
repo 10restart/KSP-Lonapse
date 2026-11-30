@@ -14,6 +14,7 @@ namespace Lonapse
         public string band;      // calm tense panic
         public string topic;     // science: experiment id (EventWatchers.ExperimentId). soi_enter: "home". Else "any".
         public string body;      // FlightPhase.BodyKey of the body the line is about ({body}), "" when none
+        public string bodyName;  // the name of that body in the lines, "" when none. The key says "generic" for every modded body
         public string trait;     // required speaker trait, "" = any (the director applies traitPreference itself)
         public bool crewOnly;    // no Mission Control line (signal_lost: MC cannot hear the crew)
         public float maxAge;     // s the director may keep it pending before it drops it
@@ -96,6 +97,7 @@ namespace Lonapse
             r.band = band;
             r.topic = string.IsNullOrEmpty(topic) ? Any : topic;
             r.body = body ?? "";
+            r.bodyName = "";
             r.trait = "";
             r.crewOnly = crewOnly;
             r.maxAge = maxAge < 0f ? 0f : maxAge;
@@ -139,7 +141,7 @@ namespace Lonapse
         /// <summary>A queued experiment older than this (s) is dropped: a remark long after it sounds wrong.</summary>
         public const double MaxWait = 120.0;
 
-        private struct Queued { public string topic; public string body; public double since; public double maxAge; public string subject; public float amount; }
+        private struct Queued { public string topic; public string body; public string bodyName; public double since; public double maxAge; public string subject; public float amount; }
 
         /// <summary>The subject id and data amount of the experiment of the last request (OnExperiment or Tick), for
         /// the runtime voice.</summary>
@@ -159,7 +161,7 @@ namespace Lonapse
         /// (false, Tick gives it later). The same topic within topicCooldown, or already queued, is ignored.
         /// </summary>
         public bool OnExperiment(double now, string subjectID, string bodyKey, double cooldown, double topicCooldown,
-                                 double maxAge, out EventRequest r, float amount = 0f)
+                                 double maxAge, out EventRequest r, float amount = 0f, string bodyName = null)
         {
             r = default(EventRequest);
             string id = EventWatchers.ExperimentId(subjectID);
@@ -171,12 +173,13 @@ namespace Lonapse
             if (now - lastAny < cooldown || queue.Count > 0)
             {
                 if (queue.Count < MaxQueued)
-                    queue.Add(new Queued { topic = topic, body = bodyKey, since = now, maxAge = maxAge, subject = subjectID, amount = amount });
+                    queue.Add(new Queued { topic = topic, body = bodyKey, bodyName = bodyName, since = now, maxAge = maxAge, subject = subjectID, amount = amount });
                 return false;
             }
             firedSubject = subjectID;
             firedAmount = amount;
             r = Fire(now, topic, bodyKey, maxAge);
+            r.bodyName = bodyName ?? "";
             return true;
         }
 
@@ -191,6 +194,7 @@ namespace Lonapse
             firedSubject = q.subject;
             firedAmount = q.amount;
             r = Fire(now, q.topic, q.body, q.maxAge);
+            r.bodyName = q.bodyName ?? "";
             return true;
         }
 

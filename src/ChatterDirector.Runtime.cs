@@ -110,7 +110,7 @@ namespace Lonapse
             get
             {
                 Vessel v = ActiveVessel;
-                return v != null && v.mainBody != null ? v.mainBody.bodyName : null;
+                return v != null ? Names.OfBody(v.mainBody) : null;
             }
         }
 
@@ -165,7 +165,7 @@ namespace Lonapse
                 english = english.Replace("{body}", b[1]);
 
             }
-            else if (e.Body == FlightPhase.GenericBody && FlightPhase.BodyKey(BodyName) == FlightPhase.GenericBody)
+            else if (e.Body == FlightPhase.GenericBody && Body == FlightPhase.GenericBody)
             {
                 // a modded planet: its own name instead of "the planet"
                 string[] b = BodyNames(BodyName);
@@ -488,8 +488,10 @@ namespace Lonapse
             double dd;
             if (BaseFlightValues().TryGetValue("day", out day) && double.TryParse(day, System.Globalization.NumberStyles.Any,
                 System.Globalization.CultureInfo.InvariantCulture, out dd)) nums["day"] = dd;
-            string[] b = BodyNames(v.mainBody != null ? v.mainBody.bodyName : null);
+            string[] b = BodyNames(Names.OfBody(v.mainBody));
             if (b != null) { names["body"] = b; names["here"] = b; }
+            string[] homeNames = BodyNames(Names.OfHome());
+            if (homeNames != null) names["home"] = homeNames;
             string[] vn = v.isEVA ? ShipNames() : VesselNames();
             if (vn != null) names["vessel"] = vn;
             try
@@ -525,7 +527,7 @@ namespace Lonapse
                     double left = o.EndUT - Planetarium.GetUniversalTime();
                     CelestialBody nb = o.nextPatch != null ? o.nextPatch.referenceBody : null;
                     if (left > 0) nums["soi_h"] = left / 3600.0;
-                    string[] nn = nb != null ? BodyNames(nb.bodyName) : null;
+                    string[] nn = nb != null ? BodyNames(Names.OfBody(nb)) : null;
                     if (left > 0 && nn != null) names["next"] = nn;
                 }
             }
@@ -1490,7 +1492,7 @@ namespace Lonapse
             if (rng.NextDouble() >= 0.6 || count + 7 > Capacity || radioSilent || mcBlackout || !host.signal.connected) return;
             var nums = new Dictionary<string, double> { { "height_m", h }, { "vspeed_ms", -v.verticalSpeed } };
             var names = new Dictionary<string, string[]>();
-            string[] b = BodyNames(v.mainBody != null ? v.mainBody.bodyName : null);
+            string[] b = BodyNames(Names.OfBody(v.mainBody));
             if (b != null) names["body"] = b;
             string[] own = VesselNames();
             if (own != null) names["vessel"] = own;

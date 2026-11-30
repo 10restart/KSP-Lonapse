@@ -1488,6 +1488,13 @@ namespace Lonapse
             }
         }
 
+        /// <summary>Modded bodies all share the generic key, so a milestone there needs the internal body name. Stock
+        /// bodies keep their key, it is in the saves.</summary>
+        private string MilestoneBody(Vessel v)
+        {
+            return sample.body == FlightPhase.GenericBody && v.mainBody != null ? v.mainBody.bodyName : sample.body;
+        }
+
         /// <summary>True once per vessel and body, the first landing there this session (milestone).</summary>
         public bool ProbeFirstLanding()
         {
@@ -1495,7 +1502,7 @@ namespace Lonapse
             try
             {
                 Vessel v = FlightGlobals.ActiveVessel;
-                return v != null && milestones.TakeLanding(v.id.ToString(), sample.body);
+                return v != null && milestones.TakeLanding(v.id.ToString(), MilestoneBody(v));
             }
             catch (Exception) { return false; }
         }
@@ -1519,7 +1526,9 @@ namespace Lonapse
                     if (moment != null)
                     {
                         Log.Info("Probe rover moment: " + moment);
-                        director.PlayEvent(EventWatchers.Make(ProbeRules.RoverEvent, "calm", moment, sample.body, false, 10f, EventPriority.Soi));
+                        EventRequest rr = EventWatchers.Make(ProbeRules.RoverEvent, "calm", moment, sample.body, false, 10f, EventPriority.Soi);
+                        rr.bodyName = Names.OfBody(v.mainBody);
+                        director.PlayEvent(rr);
                     }
                 }
                 probeMomentPoll -= dt;
@@ -1528,11 +1537,13 @@ namespace Lonapse
                 if (settings.probeMilestones)
                 {
                     bool orbiting = v.situation == Vessel.Situations.ORBITING;
-                    string m = milestones.Update(v.id.ToString(), missionTime, dayLength, orbiting, v.LandedOrSplashed, sample.body);
+                    string m = milestones.Update(v.id.ToString(), missionTime, dayLength, orbiting, v.LandedOrSplashed, MilestoneBody(v));
                     if (m != null)
                     {
                         Log.Info("Probe milestone: " + m + " (" + sample.body + ")");
-                        director.PlayEvent(EventWatchers.Make(ProbeRules.MilestoneEvent, "calm", m, sample.body, false, 120f, EventPriority.Science));
+                        EventRequest mr = EventWatchers.Make(ProbeRules.MilestoneEvent, "calm", m, sample.body, false, 120f, EventPriority.Science);
+                        mr.bodyName = Names.OfBody(v.mainBody);
+                        director.PlayEvent(mr);
                     }
                 }
                 if (gateOpen && settings.probeTransmit)

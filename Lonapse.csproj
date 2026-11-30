@@ -11,7 +11,9 @@
     <!-- the KSP install comes from $KSP_DIR or the first line of .ksp_dir, same as build.sh -->
     <KspDir Condition="'$(KSP_DIR)' != ''">$(KSP_DIR)</KspDir>
     <KspDir Condition="'$(KspDir)' == '' And Exists('$(MSBuildThisFileDirectory).ksp_dir')">$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory).ksp_dir').Trim().Split('%0A')[0].Trim())</KspDir>
-    <Managed>$(KspDir)/KSP_Data/Managed</Managed>
+    <Managed>$(KSP_MANAGED)</Managed>
+    <Managed Condition="'$(Managed)' == '' And (!Exists('$(KspDir)/KSP_Data/Managed/Assembly-CSharp.dll') Or Exists('$(KspDir)/KSP_Data/Managed/netstandard.dll')) And Exists('$(KspDir)/KSP_x64_Data/Managed/Assembly-CSharp.dll') And !Exists('$(KspDir)/KSP_x64_Data/Managed/netstandard.dll')">$(KspDir)/KSP_x64_Data/Managed</Managed>
+    <Managed Condition="'$(Managed)' == ''">$(KspDir)/KSP_Data/Managed</Managed>
   </PropertyGroup>
 
   <ItemGroup>

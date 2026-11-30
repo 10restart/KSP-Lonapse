@@ -2810,6 +2810,7 @@ public static class Tests
                 else if (ck.Value.Key == ">" || ck.Value.Key == ">=") cv[ck.Key] = Math.Max(cv[ck.Key], n + 1);
                 else cv[ck.Key] = n;
             }
+            cv["tag_stock"] = 1;
             string actorA = c[0].TraitA ?? "pilot", actorB = c[0].TraitB ?? "engineer";
             if (!RuntimeLines.ChatFits(c, sit, cv, nA, nB, actorA, actorB)) badChat.Add(c[0].Id + " does not fit with values and actors that meet its checks");
         }
@@ -4722,6 +4723,35 @@ public static class Tests
             Check(so.OnSoiChange(0, "Mun", "mun", false, 60, 600, out r) && r.ev == "soi_enter" && r.topic == "any" && r.body == "mun"
                   && r.band == "calm" && !r.crewOnly && r.maxAge == 600f && r.priority == EventPriority.Soi, "events: SOI enter Mun", r.ToString());
             Check(!so.OnSoiChange(30, "Mun", "mun", false, 60, 600, out r), "events: SOI same body within soiCooldown is a duplicate", null);
+            {
+                string phraseDir = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse/Phrases/Crew"));
+                var homeErr = new List<string>();
+                Func<string, string, DialogueLine> lineOf = (file, id) =>
+                    DialogueTable.Parse(System.IO.File.ReadAllLines(System.IO.Path.Combine(phraseDir, file)), file, homeErr).Lines.Find(x => x.Id == id);
+                Dictionary<string, double> hn; Dictionary<string, string[]> hm; string hes, hen;
+                var earth = new Dictionary<string, string> { { "home", "Earth" }, { "other", "Bob" } };
+                DialogueLine homeLine = lineOf("voyage.tsv", "tp_home_when_2"), munLine = lineOf("radio_chatter.tsv", "cm_160_1");
+                int atHome = homeLine.Alternatives.FindIndex(x => x.English.Contains("{home}"));
+                var there = DialogueTable.Resolve(homeLine, earth, null, null, new[] { "kerbin" }, out hn, out hm);
+                bool said = RuntimeLines.FillText(homeLine.Alternatives[atHome].Spanish, homeLine.Alternatives[atHome].English, hn, hm, out hes, out hen) && hen == "You're still at Earth. Patience.";
+                bool awayOk = !DialogueTable.Resolve(homeLine, earth, null, null, new[] { "away" }, out hn, out hm).Contains(atHome);
+                int munModded = DialogueTable.Resolve(munLine, earth, null, null, new[] { "away" }, out hn, out hm).Count;
+                int munStock = DialogueTable.Resolve(munLine, earth, null, null, new[] { "away", "stock" }, out hn, out hm).Count;
+                Check(there.Contains(atHome) && said && awayOk && munModded == 0 && munStock > 0,
+                      "bodies: {home} names a modded home world, and a Mun line needs the stock system", hen + " / " + munModded + " / " + munStock);
+            }
+            Check(RuntimeLines.BodyTitle("Earth", "Earth^N", true, false) == "Earth" && RuntimeLines.BodyTitle("Kerbin", "Earth", true, false) == "Earth"
+                  && RuntimeLines.BodyTitle("Moon", "the Moon^N", true, false) == "Moon" && RuntimeLines.BodyTitle("Mun", "the Mun^N", true, true) == "Mun"
+                  && RuntimeLines.BodyTitle("Kerbin", "Кербин", false, true) == "Kerbin" && RuntimeLines.BodyTitle("Foo", "#LOC_Foo", true, true) == "Foo"
+                  && RuntimeLines.BodyTitle("Sun", "The Sun^N", true, true) == "Kerbol" && RuntimeLines.BodyTitle("Sun", "the Sun^N", true, false) == "Sun"
+                  && RuntimeLines.BodyTitle("Foo", null, true, true) == "Foo" && RuntimeLines.BodySpoken("the Mun") == "la Mun",
+                  "bodies: lines use the name of a modded body, never the generic key", null);
+            {
+                var nq = new ScienceWatcher(); EventRequest nr;
+                bool first = nq.OnExperiment(0, "crewReport@a", "generic", 30, 60, 600, out nr, 0f, "Earth") && nr.bodyName == "Earth";
+                nq.OnExperiment(1, "mysteryGoo@a", "generic", 30, 60, 600, out nr, 0f, "Moon");
+                Check(first && nq.Tick(40, 30, out nr) && nr.bodyName == "Moon" && nr.body == "generic", "events: a queued science result keeps its body name", null);
+            }
             Check(so.OnSoiChange(40, "Kerbin", "kerbin", true, 60, 600, out r) && r.topic == "home" && r.body == "kerbin", "events: SOI home body gives topic home", null);
             Check(so.OnSoiChange(50, "Mun", "mun", false, 60, 600, out r), "events: SOI a different body always fires", null);
             Check(so.OnSoiChange(111, "Mun", "mun", false, 60, 600, out r), "events: SOI same body after the cooldown fires", null);

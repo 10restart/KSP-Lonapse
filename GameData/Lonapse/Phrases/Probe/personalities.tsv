@@ -59,9 +59,9 @@ pk_mpo_chat_01_2	pk_mpo_chat_01_2	pk_mpo_chat_01	2	probe	flight.probe_chat	radio
 pk_mpo_chat_01_3	pk_mpo_chat_01_3	pk_mpo_chat_01	3	mission_control	flight.probe_chat	radio				0	¿Todo? Vale.	Everything? Okay.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_chat_02_1	pk_mpo_chat_02_1	pk_mpo_chat_02	1	mission_control	flight.probe_chat	radio				0	Tu antena se oye desde el otro lado del sistema.	Your antenna can be heard from the other side of the system.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_chat_02_2	pk_mpo_chat_02_2	pk_mpo_chat_02	2	probe	flight.probe_chat	radio				0		[beeps proudly]	calm	chatter	both	idle	any	any	any	any	mpo	proud					
-pk_mpo_chat_03_1	pk_mpo_chat_03_1	pk_mpo_chat_03	1	mission_control	flight.probe_chat	radio				0	MPO, ¿todavía piensas en Moho?	MPO, still thinking about Moho?	calm	chatter	m	idle	any	any	any	any	mpo						
+pk_mpo_chat_03_1	pk_mpo_chat_03_1	pk_mpo_chat_03	1	mission_control	flight.probe_chat	radio			stock	0	MPO, ¿todavía piensas en Moho?	MPO, still thinking about Moho?	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_chat_03_2	pk_mpo_chat_03_2	pk_mpo_chat_03	2	probe	flight.probe_chat	radio				0		[beeps dreamily]	calm	chatter	both	idle	any	any	any	any	mpo	happy					
-pk_mpo_chat_03_3	pk_mpo_chat_03_3	pk_mpo_chat_03	3	mission_control	flight.probe_chat	radio				0	Siempre Moho.	Always Moho.	calm	chatter	m	idle	any	any	any	any	mpo						
+pk_mpo_chat_03_3	pk_mpo_chat_03_3	pk_mpo_chat_03	3	mission_control	flight.probe_chat	radio			stock	0	Siempre Moho.	Always Moho.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_chat_04_1	pk_mpo_chat_04_1	pk_mpo_chat_04	1	mission_control	flight.probe_chat	radio				0	¿No tienes demasiado frío aquí, observador?	Isn't it too cold for you here, observer?	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_chat_04_2	pk_mpo_chat_04_2	pk_mpo_chat_04	2	probe	flight.probe_chat	radio				0		[beeps a cold complaint]	calm	chatter	both	idle	any	any	any	any	mpo	bored					
 pk_mpo_chat_05_1	pk_mpo_chat_05_1	pk_mpo_chat_05	1	mission_control	flight.probe_chat	radio				0	Te construyeron para el calor. Esto son vacaciones para ti.	They built you for the heat. This is a vacation for you.	calm	chatter	m	idle	any	any	any	any	mpo						
@@ -81,7 +81,7 @@ pk_mpo_pl_2	pk_mpo_pl_2	pk_mpo_pl	2	mission_control	flight.part_lost	radio				0	
 pk_mpo_pl_3	pk_mpo_pl_3	pk_mpo_pl	3	probe	flight.part_lost	radio				0		[beeps relieved]	tense	warning	both	any	any	any	any	any	mpo	happy					
 pk_mpo_pn_1	pk_mpo_pn_1	pk_mpo_pn	1	mission_control	flight.plan_node	radio				0	MPO, tenemos un plan de maniobra.	MPO, we have a burn plan.	none	chatter	m	any	any	any	any	any	mpo						
 pk_mpo_pn_2	pk_mpo_pn_2	pk_mpo_pn	2	probe	flight.plan_node	radio				0		[beeps hopefully]	none	chatter	both	any	any	any	any	any	mpo	curious					
-pk_mpo_pn_3	pk_mpo_pn_3	pk_mpo_pn	3	mission_control	flight.plan_node	radio				0	No, no es hacia Moho.	No, it's not to Moho.	none	chatter	m	any	any	any	any	any	mpo						
+pk_mpo_pn_3	pk_mpo_pn_3	pk_mpo_pn	3	mission_control	flight.plan_node	radio			stock	0	No, no es hacia Moho.	No, it's not to Moho.	none	chatter	m	any	any	any	any	any	mpo						
 pk_mpo_pow_low_1	pk_mpo_pow_low_1	pk_mpo_pow_low	1	probe	flight.power_low	radio				0		[beeps faintly]	tense	warning	both	any	any	any	any	any	mpo	sleepy					
 pk_mpo_pow_low_2	pk_mpo_pow_low_2	pk_mpo_pow_low	2	mission_control	flight.power_low	radio				0	Energía baja, MPO. Hasta un observador tiene que cerrar los ojos.	Low power, MPO. Even an observer has to close its eyes.	tense	warning	m	any	any	any	any	any	mpo						
 pk_mpo_pow_ok_1	pk_mpo_pow_ok_1	pk_mpo_pow_ok	1	probe	flight.power_ok	radio				0		[beeps eagerly]	calm	chatter	both	any	any	any	any	any	mpo	happy					
@@ -93,7 +93,7 @@ pk_mpo_sleepy_01_2	pk_mpo_sleepy_01_2	pk_mpo_sleepy_01	2	probe	flight.probe_slee
 pk_mpo_sleepy_02_1	pk_mpo_sleepy_02_1	pk_mpo_sleepy_02	1	mission_control	flight.probe_sleepy	radio				0	Descansa, observador. Los datos pueden esperar.	Rest, observer. The data can wait.	calm	chatter	m	idle	any	any	any	any	mpo						
 pk_mpo_sleepy_02_2	pk_mpo_sleepy_02_2	pk_mpo_sleepy_02	2	probe	flight.probe_sleepy	radio				0		[beeps reluctantly]	calm	chatter	both	idle	any	any	any	any	mpo	sleepy					
 pk_mpo_splash_1	pk_mpo_splash_1	pk_mpo_splash	1	probe	flight.splashdown	radio				0		[beeps indignantly]	none	chatter	both	any	any	any	any	any	mpo	offended					
-pk_mpo_splash_2	pk_mpo_splash_2	pk_mpo_splash	2	mission_control	flight.splashdown	radio				0	Agua. Lo contrario de Moho. Lo siento, MPO.	Water. The opposite of Moho. Sorry, MPO.	none	chatter	m	any	any	any	any	any	mpo						
+pk_mpo_splash_2	pk_mpo_splash_2	pk_mpo_splash	2	mission_control	flight.splashdown	radio			stock	0	Agua. Lo contrario de Moho. Lo siento, MPO.	Water. The opposite of Moho. Sorry, MPO.	none	chatter	m	any	any	any	any	any	mpo						
 pk_mpo_stg_1	pk_mpo_stg_1	pk_mpo_stg	1	probe	flight.staging	radio				0		[beeps a farewell]	none	chatter	both	any	any	any	any	separation	mpo	happy					
 pk_mpo_stg_2	pk_mpo_stg_2	pk_mpo_stg	2	mission_control	flight.staging	radio				0	Una pieza menos, MPO. Más ligero para la ciencia.	One part less, MPO. Lighter for science.	none	chatter	m	any	any	any	any	separation	mpo						
 pk_mpo_td_1	pk_mpo_td_1	pk_mpo_td	1	probe	flight.touchdown	radio				0		[beeps in surprise]	none	chatter	both	any	any	any	any	any	mpo	curious					
@@ -551,7 +551,7 @@ px_mk2drone_sleepy_01_2	px_mk2drone_sleepy_01_2	px_mk2drone_sleepy_01	2	probe	fl
 px_mk2drone_sleepy_01_3	px_mk2drone_sleepy_01_3	px_mk2drone_sleepy_01	3	mission_control	flight.probe_sleepy	radio				0	Bien. Todos dormiremos mejor.	Good. We'll all sleep better.	calm	chatter	m	idle	any	any	any	any	mk2drone						
 px_mpo_chat_01_1	px_mpo_chat_01_1	px_mpo_chat_01	1	mission_control	flight.probe_chat	radio				0	MPO, ¿hace bastante calor ahí?	MPO, is it warm enough out there?	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_chat_01_2	px_mpo_chat_01_2	px_mpo_chat_01	2	probe	flight.probe_chat	radio				0		[beeps grumpily]	calm	chatter	both	idle	any	any	any	any	mpo	bored					
-px_mpo_chat_01_3	px_mpo_chat_01_3	px_mpo_chat_01	3	mission_control	flight.probe_chat	radio				0	Ya, no es Moho. Lo sabemos.	Right, it's not Moho. We know.	calm	chatter	m	idle	any	any	any	any	mpo						
+px_mpo_chat_01_3	px_mpo_chat_01_3	px_mpo_chat_01	3	mission_control	flight.probe_chat	radio			stock	0	Ya, no es Moho. Lo sabemos.	Right, it's not Moho. We know.	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_chat_02_1	px_mpo_chat_02_1	px_mpo_chat_02	1	mission_control	flight.probe_chat	radio				0	MPO, tu antena ha tapado otra señal.	MPO, your antenna drowned out another signal.	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_chat_02_2	px_mpo_chat_02_2	px_mpo_chat_02	2	probe	flight.probe_chat	radio				0		[beeps loudly]	calm	chatter	both	idle	any	any	any	any	mpo	proud					
 px_mpo_chat_02_3	px_mpo_chat_02_3	px_mpo_chat_02	3	mission_control	flight.probe_chat	radio				0	Sí, es muy grande. Baja un poco el volumen.	Yes, it's very big. Turn it down a little.	calm	chatter	m	idle	any	any	any	any	mpo						
@@ -565,7 +565,7 @@ px_mpo_chat_05_1	px_mpo_chat_05_1	px_mpo_chat_05	1	mission_control	flight.probe_
 px_mpo_chat_05_2	px_mpo_chat_05_2	px_mpo_chat_05	2	probe	flight.probe_chat	radio				0		[beeps proudly]	calm	chatter	both	idle	any	any	any	any	mpo	proud					
 px_mpo_chat_06_1	px_mpo_chat_06_1	px_mpo_chat_06	1	mission_control	flight.probe_chat	radio				0	MPO, ¿qué tal la vista desde aquí?	MPO, how's the view from here?	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_chat_06_2	px_mpo_chat_06_2	px_mpo_chat_06	2	probe	flight.probe_chat	radio				0		[beeps thoughtfully]	calm	chatter	both	idle	any	any	any	any	mpo	curious					
-px_mpo_chat_06_3	px_mpo_chat_06_3	px_mpo_chat_06	3	mission_control	flight.probe_chat	radio				0	Ya lo sé. Moho se ve más grande de cerca.	I know. Moho looks bigger up close.	calm	chatter	m	idle	any	any	any	any	mpo						
+px_mpo_chat_06_3	px_mpo_chat_06_3	px_mpo_chat_06	3	mission_control	flight.probe_chat	radio			stock	0	Ya lo sé. Moho se ve más grande de cerca.	I know. Moho looks bigger up close.	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_sleepy_01_1	px_mpo_sleepy_01_1	px_mpo_sleepy_01	1	mission_control	flight.probe_sleepy	radio				0	MPO, ¿te has quedado a la sombra?	MPO, stuck in the shade?	calm	chatter	m	idle	any	any	any	any	mpo						
 px_mpo_sleepy_01_2	px_mpo_sleepy_01_2	px_mpo_sleepy_01	2	probe	flight.probe_sleepy	radio				0		[beeps sleepily]	calm	chatter	both	idle	any	any	any	any	mpo	sleepy					
 px_mpo_sleepy_01_3	px_mpo_sleepy_01_3	px_mpo_sleepy_01	3	mission_control	flight.probe_sleepy	radio				0	El sol vuelve pronto. Aguanta.	The sun comes back soon. Hang on.	calm	chatter	m	idle	any	any	any	any	mpo						

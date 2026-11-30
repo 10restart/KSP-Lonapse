@@ -407,7 +407,7 @@ cm_157_2	cm_157_2	cm_157	2	mission_control	flight.chatter	radio				0	Abajo. Cuan
 cm_158_1	cm_158_1	cm_158	1	kerbal_a	flight.chatter	radio				0	Control, he hecho cien fotos. Todas de mi cara.	Control, I took a hundred photos. All of my face.	calm	chatter	both	idle	any	tourist	any	any	any						
 cm_158_2	cm_158_2	cm_158	2	mission_control	flight.chatter	radio				0	Haz una de la ventana. Por variar.	Take one of the window. For a change.	calm	chatter	m	idle	any	tourist	any	any	any						
 cm_159	cm_159	cm_159	1	kerbal_a	flight.chatter	radio				0	Es el mejor viaje de mi vida. Bueno, el único.	Best trip of my life. Well, the only one.	calm	chatter	both	idle	any	tourist	any	any	any						
-cm_160_1	cm_160_1	cm_160	1	kerbal_a	flight.chatter	radio				0	Control, ¿la Mun es de queso?	Control, is the Mun made of cheese?	calm	chatter	both	idle	any	any	dim	any	any						
+cm_160_1	cm_160_1	cm_160	1	kerbal_a	flight.chatter	radio			stock	0	Control, ¿la Mun es de queso?	Control, is the Mun made of cheese?	calm	chatter	both	idle	any	any	dim	any	any						
 cm_160_2	cm_160_2	cm_160	2	mission_control	flight.chatter	radio				0	No.	No.	calm	chatter	m	idle	any	any	dim	any	any						
 cm_160_3	cm_160_3	cm_160	3	kerbal_a	flight.chatter	radio				0	¿Seguro? Huele raro.	Sure? It smells funny.	calm	chatter	both	idle	any	any	dim	any	any						
 cm_160_4	cm_160_4	cm_160	4	mission_control	flight.chatter	radio				0	Eso es la nave.	That's the ship.	calm	chatter	m	idle	any	any	dim	any	any						

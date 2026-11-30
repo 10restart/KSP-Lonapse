@@ -1096,8 +1096,26 @@ namespace Lonapse
         {
             if (string.IsNullOrEmpty(bodyName)) return "";
             string s;
-            if (StockSpoken.TryGetValue(bodyName.Trim().ToLowerInvariant(), out s)) return s;
-            return RuntimeSpeech.Respell(CleanName(bodyName));
+            string n = NoArticle(CleanName(bodyName));
+            if (StockSpoken.TryGetValue(n.ToLowerInvariant(), out s)) return s;
+            return RuntimeSpeech.Respell(n);
+        }
+
+        static string NoArticle(string name)
+        {
+            return name != null && name.Length > 4 && name.StartsWith("the ", StringComparison.OrdinalIgnoreCase) ? name.Substring(4) : name;
+        }
+
+        /// <summary>The name players know a body by. Planet packs can keep the internal name (Kerbin) and only change
+        /// the display name (Earth), so the display name wins. For a stock body it only wins in an English game, because
+        /// KSP translates it and the subtitles are English. stockStar: the star is Kerbol, which KSP calls Sun.</summary>
+        public static string BodyTitle(string bodyName, string displayName, bool englishGame, bool stockStar)
+        {
+            string raw = CleanName(bodyName), shown = NoArticle(CleanName(displayName));
+            if (raw == "Sun" && stockStar) return "Kerbol";
+            if (string.IsNullOrEmpty(shown) || shown.StartsWith("#", StringComparison.Ordinal)) return raw;
+            bool stock = FlightPhase.BodyKey(raw) != FlightPhase.GenericBody;
+            return stock && !englishGame ? raw : shown;
         }
 
         /// <summary>English body name for a subtitle: "the Mun", else the name as KSP gives it (without a ^N suffix).</summary>

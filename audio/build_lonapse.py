@@ -185,7 +185,7 @@ NUMBER_SLOTS = ["alt_km", "climb_ms", "pe_km", "ap_km", "speed", "fuel", "day", 
                 "sci_left", "sci_first", "con_sci", "con_rep", "sunrises", "eva_mins", "ship_m", "jet", "on_eva", "pair_m",
                 "link", "apart", "a_eva", "b_eva", "has_solar", "has_rcs", "has_legs", "is_tourist",
                 "temp_c", "press_kpa", "grav_g", "sci_flight", "exp_runs", "exp_count", "data_sent", "resource_pct", "splashed", "eva_thrusting", "eva_grounded", "sci_new", "sci_sit"]
-NAME_SLOTS = ["here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "resource"]
+NAME_SLOTS = ["here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "resource", "home"]
 RUNTIME_PERSONS = ["other", "self", "kerbal"]
 # On every flight, also without the runtime voice (Slots.Flight)
 FLIGHT_SLOTS = ["day", "here", "vessel", "alt_km", "probe"]
@@ -588,7 +588,9 @@ CONDITIONS = ["prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "des
               "kerbin", "away",
               # parts and experiments on the vessel
               "solar", "antenna", "legs", "ladder", "docking", "heatshield", "chute", "engine", "strut", "probe", "rcs",
-              "goo", "sciencejr", "thermometer", "barometer", "seismic", "gravity", "magnetometer"]
+              "goo", "sciencejr", "thermometer", "barometer", "seismic", "gravity", "magnetometer",
+              # the home world is Kerbin
+              "stock"]
 COND_RE = re.compile(r"^\[([^\]]*)\]\s*(.*)$")
 
 

@@ -632,7 +632,7 @@ namespace Lonapse
             KerbalVoice k = ScienceKerbal();
             if (k == null) return "nobody aboard can report (only tourists?)";
             Vessel v = ActiveVessel;
-            string bn = v.mainBody != null ? v.mainBody.bodyName : null;
+            string bn = Names.OfBody(v.mainBody);
             Log.Info("Runtime voice: science talk from the Debug tab, " + topic + " (" + subjectId + ")");
             if (!ScienceTalk(topic, subjectId, amount, bn, k)) return "no science talk fits " + topic + " here";
             return "science talk " + lastTalkId + (lastTalkSpecial ? " (fits only now)" : "") + ", " + k.displayName + ", " + topic;
@@ -651,7 +651,7 @@ namespace Lonapse
             KerbalVoice k = ScienceKerbal();
             if (k == null) return "nobody aboard can report (only tourists?)";
             Vessel v = ActiveVessel;
-            var b = new SciBatch { first = clock, last = clock, body = v.mainBody != null ? v.mainBody.bodyName : null };
+            var b = new SciBatch { first = clock, last = clock, body = Names.OfBody(v.mainBody) };
             var names = new List<string>();
             for (int i = 0; i < 3 && topics.Count > 0; i++)
             {

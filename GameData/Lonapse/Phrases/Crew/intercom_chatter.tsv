@@ -217,7 +217,7 @@ chat_badass_1__v02	chat_badass_1	chat_badass	1	kerbal_a	chat	intercom			trait_a=
 chat_badass_2	chat_badass_2	chat_badass	2	kerbal_b	chat	intercom				0	Vamos a la velocidad del plan de vuelo.	We're going at flight plan speed.	calm	chatter	both	any	any	any	any	any	any						
 chat_badass_2__v02	chat_badass_2	chat_badass	2	kerbal_b	chat	intercom				0	No. Y suelta el acelerador.	No. And let go of the throttle.	calm	chatter	both	any	any	any	any	any	any						
 chat_badass_3	chat_badass_3	chat_badass	3	kerbal_a	chat	intercom				0	El plan de vuelo es para cobardes.	Flight plans are for cowards.	calm	chatter	both	any	any	any	any	any	any						
-chat_dimdim_1	chat_dimdim_1	chat_dimdim	1	kerbal_a	chat	intercom			trait_a=dim trait_b=dim	0	{other}, ¿la Mun está hecha de queso?	{other}, is the Mun made of cheese?	calm	chatter	both	any	any	any	any	any	any						
+chat_dimdim_1	chat_dimdim_1	chat_dimdim	1	kerbal_a	chat	intercom			trait_a=dim trait_b=dim stock	0	{other}, ¿la Mun está hecha de queso?	{other}, is the Mun made of cheese?	calm	chatter	both	any	any	any	any	any	any						
 chat_dimdim_2	chat_dimdim_2	chat_dimdim	2	kerbal_b	chat	intercom				0	Claro. ¿Por qué crees que es amarilla?	Of course. Why do you think it's yellow?	calm	chatter	both	any	any	any	any	any	any						
 chat_dimdim_3	chat_dimdim_3	chat_dimdim	3	kerbal_a	chat	intercom				0	Pensaba que era por la luz. Ahora tengo hambre.	I thought it was the light. Now I'm hungry.	calm	chatter	both	any	any	any	any	any	any						
 intercom_calm_s1_1	intercom_calm_s1_1	intercom_calm_s1	1	kerbal_a	flight.chatter	intercom				0	¿Has visto eso por la ventana?	Did you see that out the window?	calm	chatter	both	idle	any	any	any	any	any						
@@ -265,7 +265,7 @@ intercom_calm_s9_2	intercom_calm_s9_2	intercom_calm_s9	2	kerbal_b	flight.chatter
 intercom_calm_s9_3	intercom_calm_s9_3	intercom_calm_s9	3	kerbal_a	flight.chatter	intercom				0	Qué tranquilizador.	How reassuring.	calm	chatter	both	idle	any	any	any	any	any						
 intercom_calm_s10_1	intercom_calm_s10_1	intercom_calm_s10	1	kerbal_a	flight.chatter	intercom				0	Mira, una luna.	Look, a moon.	calm	chatter	both	orbit	any	any	any	any	any						
 intercom_calm_s10_1__v02	intercom_calm_s10_1	intercom_calm_s10	1	kerbal_a	flight.chatter	intercom				0	{other}, mira, una luna.	{other}, look, a moon.	calm	chatter	both	orbit	any	any	any	any	any						
-intercom_calm_s10_2	intercom_calm_s10_2	intercom_calm_s10	2	kerbal_b	flight.chatter	intercom				0	Es la Mun.	It's the Mun.	calm	chatter	both	orbit	any	any	any	any	any						
+intercom_calm_s10_2	intercom_calm_s10_2	intercom_calm_s10	2	kerbal_b	flight.chatter	intercom			stock	0	Es la Mun.	It's the Mun.	calm	chatter	both	orbit	any	any	any	any	any						
 intercom_calm_s10_3	intercom_calm_s10_3	intercom_calm_s10	3	kerbal_a	flight.chatter	intercom				0	Ya lo sé.	I know.	calm	chatter	both	orbit	any	any	any	any	any						
 intercom_calm_s10_3__v02	intercom_calm_s10_3	intercom_calm_s10	3	kerbal_a	flight.chatter	intercom				0	Ya lo sé, {other}.	I know, {other}.	calm	chatter	both	orbit	any	any	any	any	any						
 intercom_calm_s11_1	intercom_calm_s11_1	intercom_calm_s11	1	kerbal_a	flight.chatter	intercom				0	Me pica la nariz.	My nose itches.	calm	chatter	both	idle	any	any	any	any	any						
@@ -310,8 +310,8 @@ ic_staging_1__v02	ic_staging_1	ic_staging	1	kerbal_a	flight.chatter	intercom				
 ic_staging_2	ic_staging_2	ic_staging	2	kerbal_b	flight.chatter	intercom				0	Solo quería ver si funcionaba.	I just wanted to see if it worked.	calm	chatter	both	idle	any	any	any	any	any						
 ic_staging_2__v02	ic_staging_2	ic_staging	2	kerbal_b	flight.chatter	intercom				0	Solo quería ver si funcionaba, {other}.	I just wanted to see if it worked, {other}.	calm	chatter	both	idle	any	any	any	any	any						
 ic_staging_3	ic_staging_3	ic_staging	3	kerbal_a	flight.chatter	intercom				0	Funciona.	It works.	calm	chatter	both	idle	any	any	any	any	any						
-ic_mun_joke_1	ic_mun_joke_1	ic_mun_joke	1	kerbal_a	flight.chatter	intercom				0	¿Sabes por qué la Mun no tiene amigos?	Do you know why the Mun has no friends?	calm	chatter	both	idle	any	any	any	any	any						
-ic_mun_joke_1__v02	ic_mun_joke_1	ic_mun_joke	1	kerbal_a	flight.chatter	intercom				0	{other}, ¿sabes por qué la Mun no tiene amigos?	{other}, know why the Mun has no friends?	calm	chatter	both	idle	any	any	any	any	any						
+ic_mun_joke_1	ic_mun_joke_1	ic_mun_joke	1	kerbal_a	flight.chatter	intercom			stock	0	¿Sabes por qué la Mun no tiene amigos?	Do you know why the Mun has no friends?	calm	chatter	both	idle	any	any	any	any	any						
+ic_mun_joke_1__v02	ic_mun_joke_1	ic_mun_joke	1	kerbal_a	flight.chatter	intercom			stock	0	{other}, ¿sabes por qué la Mun no tiene amigos?	{other}, know why the Mun has no friends?	calm	chatter	both	idle	any	any	any	any	any						
 ic_mun_joke_2	ic_mun_joke_2	ic_mun_joke	2	kerbal_b	flight.chatter	intercom				0	¿Por qué?	Why?	calm	chatter	both	idle	any	any	any	any	any						
 ic_mun_joke_3	ic_mun_joke_3	ic_mun_joke	3	kerbal_a	flight.chatter	intercom				0	Porque siempre nos da la espalda.	Because it always turns its back on us.	calm	chatter	both	idle	any	any	any	any	any						
 ic_philosophy_1	ic_philosophy_1	ic_philosophy	1	kerbal_a	flight.chatter	intercom				0	Si nadie nos mira, ¿seguimos girando?	If nobody watches us, are we still spinning?	calm	chatter	both	idle	any	any	any	any	any						
@@ -372,9 +372,9 @@ ic_jellyfish_1	ic_jellyfish_1	ic_jellyfish	1	kerbal_a	flight.chatter	intercom			
 ic_jellyfish_2	ic_jellyfish_2	ic_jellyfish	2	kerbal_b	flight.chatter	intercom				0	Tú no tienes pelo.	You don't have hair.	calm	chatter	both	orbit	any	any	any	any	any						
 ic_jellyfish_2__v02	ic_jellyfish_2	ic_jellyfish	2	kerbal_b	flight.chatter	intercom				0	Estás calvo, {other}.	You're bald, {other}.	calm	chatter	both	orbit	any	any	any	any	any						
 ic_jellyfish_3	ic_jellyfish_3	ic_jellyfish	3	kerbal_a	flight.chatter	intercom				0	Por eso es tan triste.	That's why it's so sad.	calm	chatter	both	orbit	any	any	any	any	any						
-ic_rock_1	ic_rock_1	ic_rock	1	kerbal_a	flight.chatter	intercom				0	He traído una piedra de Kerbin como recuerdo.	I brought a rock from Kerbin as a souvenir.	calm	chatter	both	idle	any	any	any	any	any						
+ic_rock_1	ic_rock_1	ic_rock	1	kerbal_a	flight.chatter	intercom				0	He traído una piedra de {home} como recuerdo.	I brought a rock from {home} as a souvenir.	calm	chatter	both	idle	any	any	any	any	any						
 ic_rock_2	ic_rock_2	ic_rock	2	kerbal_b	flight.chatter	intercom				0	¿Por qué? Vivimos allí.	Why? We live there.	calm	chatter	both	idle	any	any	any	any	any						
-ic_rock_2__v02	ic_rock_2	ic_rock	2	kerbal_b	flight.chatter	intercom				0	Vivimos en nibréK, {other}.	We live on Kerbin, {other}.	calm	chatter	both	idle	any	any	any	any	any						
+ic_rock_2__v02	ic_rock_2	ic_rock	2	kerbal_b	flight.chatter	intercom				0	Vivimos en {home}, {other}.	We live on {home}, {other}.	calm	chatter	both	idle	any	any	any	any	any						
 ic_rock_3	ic_rock_3	ic_rock	3	kerbal_a	flight.chatter	intercom				0	Por si la echo de menos.	In case I miss it.	calm	chatter	both	idle	any	any	any	any	any						
 ic_lake_1	ic_lake_1	ic_lake	1	kerbal_a	flight.chatter	intercom				0	Déjame pilotar un rato.	Let me fly for a while.	calm	chatter	both	idle	any	any	any	any	any						
 ic_lake_1__v02	ic_lake_1	ic_lake	1	kerbal_a	flight.chatter	intercom				0	{other}, déjame pilotar.	{other}, let me fly.	calm	chatter	both	idle	any	any	any	any	any						
