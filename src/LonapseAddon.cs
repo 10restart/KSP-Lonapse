@@ -511,7 +511,7 @@ namespace Lonapse
             GameEvents.onGUIApplicationLauncherDestroyed.Remove(OnAppLauncherDestroyed);
         }
 
-        private void OnVesselChange(Vessel v) { roster.dirty = true; }
+        private void OnVesselChange(Vessel v) { roster.dirty = true; switchAt = Time.unscaledTime; }
         private void OnVesselCrewWasModified(Vessel v) { roster.dirty = true; }
         private void OnVesselWasModified(Vessel v) { roster.dirty = true; dockGeo.dirty = true; chutes.dirty = true; }
 
@@ -964,6 +964,8 @@ namespace Lonapse
         private float splitAt = -1e9f;
         private bool splitGrounded;
         private double splitClimb;
+        // the last vessel switch: switching to a plane on the runway is no touchdown either
+        private float switchAt = -1e9f;
 
         /// <summary>An EVA kerbal that ragdolls on the ground (a trip, a fall, a hard landing) gets eva_fall lines
         /// instead of the touchdown lines. A series of falls (tumbling, getting up and falling again) counts as one:
@@ -1011,8 +1013,9 @@ namespace Lonapse
                     director.OnOrbitReached();
                 // an EVA kerbal goes LANDED and FLYING on every hop: no touchdown there, a fall has its own lines.
                 // An ascent stage that decouples from a descent stage on the ground is LANDED for a moment too:
-                // that is a split, not a touchdown.
-                bool split = PacingRules.SplitTouchdown(Time.unscaledTime - splitAt, splitGrounded, splitClimb);
+                // that is a split, not a touchdown. So is switching to a vessel that already stands on the ground.
+                bool split = PacingRules.SplitTouchdown(Time.unscaledTime - splitAt, splitGrounded, splitClimb)
+                             || PacingRules.SwitchTouchdown(Time.unscaledTime - switchAt);
                 if ((to == Vessel.Situations.LANDED || to == Vessel.Situations.SPLASHED) && !a.host.isEVA && !split
                     && (from == Vessel.Situations.FLYING || from == Vessel.Situations.SUB_ORBITAL))
                     beeps.OnTouchdown(to == Vessel.Situations.SPLASHED); // checks CanStartAudio itself

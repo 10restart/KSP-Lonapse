@@ -149,6 +149,17 @@ namespace Lonapse
             return sinceSplit >= 0f && sinceSplit < SplitWindow && (groundedAtSplit || climbAtSplit > SplitClimb);
         }
 
+        /// <summary>How long after a vessel switch (s) KSP can still report the new vessel as landed.</summary>
+        public const float SwitchWindow = 2f;
+
+        /// <summary>A touchdown right after switching to a vessel that already stands on the ground. KSP updates the
+        /// situation of the new active vessel a moment after the switch, so it goes from FLYING to LANDED without
+        /// any landing.</summary>
+        public static bool SwitchTouchdown(float sinceSwitch)
+        {
+            return sinceSwitch >= 0f && sinceSwitch < SwitchWindow;
+        }
+
         /// <summary>From this light delay (seconds) on, scenes with one delayed turn are picked over long ping-pong.</summary>
         public const float LongLightDelay = 3f;
 

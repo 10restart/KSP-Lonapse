@@ -63,6 +63,10 @@ file is checked against the pinned sha256), packs the zip with `pack_zip.sh` and
 the release. That zip is the only file on the release, so CKAN always picks it. Locally `package.sh` uses the same
 `pack_zip.sh`.
 
+`GameData/Lonapse/Lonapse-Changelog.cfg` is the in-game changelog for the Kerbal Changelog mod. It is generated from
+`CHANGELOG.md` by `tools/changelog_cfg.py`, which `build.sh` and `package.sh` run. Never edit it by hand. Edit
+`CHANGELOG.md` and run `./package.sh`. The release workflow regenerates it and stops when the committed file differs.
+
 `build.sh` compiles with `mcs` against the game's own DLLs in `KSP_Data/Managed/` and copies the result to
 `GameData/Lonapse/Plugins/Lonapse.dll`. It also installs every other file players get: the phrase tables, the docs,
 the sounds and the runtime voice in `PluginData/Runtime` (when `fetch_runtime.sh` has run). It only writes inside
