@@ -271,7 +271,7 @@ namespace Lonapse
             var rs = new ActionReply { entry = ActionEntry(def, true, template, reply.Text), what = what };
             string kind = RuntimeDelivery.KindFor("mc", rs.entry.Band, rs.entry.Severity, rs.entry.Event);
             if (kind == null || RuntimeVoice.Missing(kind) != null) return null;
-            Voice.Request(kind, template, r =>
+            Voice.Request(kind, template, reply.Text, r =>
             {
                 if (r.clip == null) { Log.Debug("Action group " + what + ": no answer, " + (r.error ?? "Piper gave no clip")); return; }
                 if (rs.lineGone) { UnityEngine.Object.Destroy(r.clip); return; }
@@ -365,7 +365,7 @@ namespace Lonapse
             Log.Info("Action group " + what + ": \"" + line.Text + "\" (" + who + ")"
                      + (line.Spanish.Length == 0 ? ", put into Spanish as \"" + e.Spanish + "\"" : ""));
             ActionReply reply = AskActionReply(def, McCanAnswer() ? ActionVoiceDefaults.Library.ReplyFor(line, rng) : null, what);
-            Voice.Request(kind, template, r =>
+            Voice.Request(kind, template, line.Text, r =>
             {
                 actionPending = Math.Max(0, actionPending - 1);
                 if (r.clip == null)

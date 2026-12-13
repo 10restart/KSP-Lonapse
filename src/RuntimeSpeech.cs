@@ -5,11 +5,17 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace Lonapse
 {
     public static class RuntimeSpeech
     {
+        static volatile bool english;
+        /// <summary>English mode (the englishVoice setting): lines are spoken in English with the English voices.
+        /// Set through RuntimeVoice.SetLanguage, read by the Piper dispatcher thread too.</summary>
+        public static bool English { get { return english; } set { english = value; } }
+
         /// <summary>Marks a name in a Spanish template: "‹Jebediah›, aquí Control." The name is spoken as itself,
         /// the rest becomes loñapsE.</summary>
         public const char NameOpen = '‹', NameClose = '›';
@@ -54,6 +60,28 @@ namespace Lonapse
                 i = close + 1;
             }
             return sb.ToString();
+        }
+
+        // espeak reads "m/s" as "m slash s", "km" as "k m" and "EVA" as one word: these say them in full.
+        // A unit only counts right after a number, so "m" in a word or a name stays.
+        static readonly KeyValuePair<Regex, string>[] EnglishUnits = {
+            new KeyValuePair<Regex, string>(new Regex(@"(?<=\d) ?km/s\b"), " kilometers per second"),
+            new KeyValuePair<Regex, string>(new Regex(@"(?<=\d) ?m/s\b"), " meters per second"),
+            new KeyValuePair<Regex, string>(new Regex(@"(?<=\d) ?km\b"), " kilometers"),
+            new KeyValuePair<Regex, string>(new Regex(@"\bEVA\b"), "E V A"),
+        };
+
+        /// <summary>
+        /// The text an English voice reads: the English line without the name marks, with units said in full
+        /// ("2,240 m/s" becomes "2,240 meters per second"). Names need no respelling, the English voices read them as
+        /// they are written.
+        /// </summary>
+        public static string SpokenEnglish(string english)
+        {
+            if (string.IsNullOrEmpty(english)) return "";
+            string s = Unmarked(english).Trim();
+            foreach (var u in EnglishUnits) s = u.Key.Replace(s, u.Value);
+            return s;
         }
 
         /// <summary>
@@ -442,14 +470,32 @@ namespace Lonapse
     {
         public string Kind, Voice;
         public double PitchSt, Tempo = 1.0, NoiseScale = 0.667, NoiseW = 0.8;
+        /// <summary>The speaker in a voice with more than one (Piper speaker_id), -1 for a voice with one.</summary>
+        public int SpeakerId = -1;
+        /// <summary>How much faster the line ends up than Piper's own speed. Piper speaks slower by the pitch shift
+        /// divided by this, and the shift speeds it up again. 1: the speed stays (loñapsE). English sounded choppy
+        /// when stretched all the way, and too fast in game without any stretch (x1.41 at 6 semitones, with the tense
+        /// tempo and the kerbal's own pitch on top).</summary>
+        public double SpeedUp = 1.0;
 
-        public double LengthScale { get { return Math.Pow(2.0, PitchSt / 12.0) / Tempo; } }
+        public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
             new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 5.0 },
             new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 4.0 },
             new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
+        };
+
+        /// <summary>The voices of English mode (RuntimeVoice.English), picked by ear from sample lines. The men are
+        /// two speakers of libritts (CC BY 4.0, 904 speakers), the woman is ljspeech (public domain). Both are high
+        /// quality and trained from scratch: the medium English voices said words one by one. Only a little stretch
+        /// and a lower noise_w, the full stretch and the default rhythm sounded choppy in English. One semitone higher than loñapsE,
+        /// these voices are deeper.</summary>
+        public static readonly RuntimeDelivery[] AllEnglish = {
+            new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 6.0, NoiseW = 0.5, SpeedUp = 1.15 },
+            new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 5.0, NoiseW = 0.5, SpeedUp = 1.15 },
+            new RuntimeDelivery { Kind = "mc", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15 },
         };
 
         // BAND_DELIVERY, MC_LIVELY_* and PANIC_NOISE_* in build_lonapse.py: a runtime line must sound like the
@@ -465,6 +511,9 @@ namespace Lonapse
         public static readonly string[] Kinds = { "mc", "mc.tense", "mc.mc_panic", "mc.callout", "m", "m.tense", "m.callout",
                                                   "f", "f.tense", "f.callout" };
         public const double PanicNoise = 0.90, PanicNoiseW = 1.10;
+        /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
+        /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
+        public const double TenseNoise = 0.90;
 
         /// <summary>
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
@@ -496,19 +545,24 @@ namespace Lonapse
         }
 
         /// <summary>The delivery of a kind (see KindFor). Null for an unknown kind.</summary>
-        public static RuntimeDelivery For(string kind)
+        public static RuntimeDelivery For(string kind) { return For(kind, RuntimeSpeech.English); }
+
+        public static RuntimeDelivery For(string kind, bool english)
         {
             string b = BaseKind(kind);
             RuntimeDelivery basis = null;
-            foreach (RuntimeDelivery d in All) if (d.Kind == b) basis = d;
+            foreach (RuntimeDelivery d in english ? AllEnglish : All) if (d.Kind == b) basis = d;
             if (basis == null) return null;
             string band = b == kind ? "calm" : kind.Substring(b.Length + 1);
             double[] bd;
             if (!Bands.TryGetValue(band, out bd)) return null;
             bool mc = b == "mc";
-            var r = new RuntimeDelivery { Kind = kind, Voice = basis.Voice, PitchSt = basis.PitchSt + bd[1], Tempo = bd[0] };
-            if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; r.NoiseW = McLivelyNoiseW; }
-            else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; r.NoiseW = PanicNoiseW; }
+            var r = new RuntimeDelivery { Kind = kind, Voice = basis.Voice, PitchSt = basis.PitchSt + bd[1], Tempo = bd[0],
+                                          NoiseScale = basis.NoiseScale, NoiseW = basis.NoiseW, SpeakerId = basis.SpeakerId, SpeedUp = basis.SpeedUp };
+            // a looser rhythm made English choppy, so the English voices keep their own noise_w in every band
+            if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; if (!english) r.NoiseW = McLivelyNoiseW; }
+            else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; if (!english) r.NoiseW = PanicNoiseW; }
+            if (band == "tense") r.NoiseScale = TenseNoise;
             return r;
         }
     }

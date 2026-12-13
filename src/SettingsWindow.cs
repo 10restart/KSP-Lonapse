@@ -594,6 +594,12 @@ namespace Lonapse
                 Hint(why != null ? "Not available: " + why
                      : "All dialogue is spoken at runtime. Piper and the bundled voices are required (Windows or Linux).");
             }
+            bool wasEnglish = s.englishVoice;
+            s.englishVoice = Toggle(s.englishVoice, "Speak English instead of loñapsE");
+            if (s.englishVoice != wasEnglish) RuntimeVoice.SetLanguage(s.englishVoice);
+            Hint(s.englishVoice
+                 ? "The kerbals and Mission Control say the subtitle text with English voices. Switching loads every voice again, so the radio is quiet for a moment."
+                 : "The kerbals speak loñapsE, the Kerbal language. The subtitles show what they say.");
             s.runtimeReports = Toggle(s.runtimeReports, "Mission Control reports with numbers");
             Hint("Now and then: orbit, altitude, speed, fuel or the mission day, read out with the real values.");
             s.runtimeScience = Toggle(s.runtimeScience, "Science points and contract funds");

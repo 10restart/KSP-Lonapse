@@ -450,6 +450,7 @@ namespace Lonapse
         public bool lightDelay = false;             // MC answers later far from Kerbin (up to lightDelayMax s)
         public bool runtimeVoice = true;            // lines spoken at runtime by Piper (names, bodies, extra rows). On by default
         public bool runtimeReports = true;          // with runtimeVoice: Mission Control reads out real values now and then
+        public bool englishVoice = false;           // the kerbals speak English (the subtitle text) instead of loñapsE
         /// <summary>Mod folders (GameData/&lt;Mod&gt;/Lonapse) whose lines the player muted, split by commas.</summary>
         public string mutedMods = "";
         /// <summary>The Mods tab shows the tools for modders (reload, test, the last events).</summary>
@@ -809,6 +810,19 @@ namespace Lonapse
             catch (Exception e) { Log.Warn("Rename to Lonapse: could not copy the old settings (" + e.Message + ")"); }
         }
 
+        /// <summary>Only the englishVoice value from the settings file, without a full Load (that wants the probe
+        /// linesets loaded first). False when the file or the value is missing.</summary>
+        public static bool ReadEnglishVoice()
+        {
+            bool v = false;
+            string path = FilePath;
+            if (!File.Exists(path)) return false;
+            ConfigNode root = ConfigNode.Load(path);
+            ConfigNode n = root != null ? (root.GetNode(NodeName) ?? root.GetNode(LegacyNodeName)) : null;
+            if (n != null) n.TryGetValue("englishVoice", ref v);
+            return v;
+        }
+
         public static Settings Load()
         {
             Settings s = new Settings();
@@ -897,6 +911,7 @@ namespace Lonapse
                 n.TryGetValue("lightDelay", ref s.lightDelay);
                 s.runtimeVoice = true; // retained legacy field; all speech now requires runtime synthesis
                 n.TryGetValue("runtimeReports", ref s.runtimeReports);
+                n.TryGetValue("englishVoice", ref s.englishVoice);
                 n.TryGetValue("runtimeScience", ref s.runtimeScience);
                 n.TryGetValue("actionVoicelines", ref s.actionVoicelines);
                 n.TryGetValue("actionVoiceDefaults", ref s.actionVoiceDefaults);
@@ -1069,6 +1084,7 @@ namespace Lonapse
                 n.AddValue("rogerBeep", rogerBeep);
                 n.AddValue("lightDelay", lightDelay);
                 n.AddValue("runtimeReports", runtimeReports);
+                n.AddValue("englishVoice", englishVoice);
                 n.AddValue("runtimeScience", runtimeScience);
                 n.AddValue("actionVoicelines", actionVoicelines);
                 n.AddValue("actionVoiceDefaults", actionVoiceDefaults);

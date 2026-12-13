@@ -247,6 +247,7 @@ namespace Lonapse
                 ProbeLinesetNodes.Load();   // before the settings: a PROBE_VOICE there may name a lineset
                 settings = Settings.Load();
                 if (settings.migrated) { settings.migrated = false; settings.Save(); } // write the new keys once
+                RuntimeVoice.SetLanguage(settings.englishVoice); // nothing happens when the Space Center already set it
                 Log.verbose = settings.verboseLog;
                 RefreshKeys();
             }

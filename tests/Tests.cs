@@ -3069,10 +3069,33 @@ public static class Tests
                 && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
                 && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
                 && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 5.0) < 1e-9
-                && fP.Kind == "f.tense" && fP.NoiseScale == 0.667 && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 4.0) < 1e-9
+                && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 4.0) < 1e-9
                 && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 5.5) < 1e-9
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
+            {
+                RuntimeDelivery enM = RuntimeDelivery.For("m.tense", true), enMc = RuntimeDelivery.For("mc", true);
+                RuntimeDelivery esM = RuntimeDelivery.For("m.tense", false), esMc = RuntimeDelivery.For("mc", false);
+                Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == -1
+                      && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
+                      && enM.PitchSt == esM.PitchSt + 1 && enM.Tempo == esM.Tempo
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 6 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 5 / 12.0) / 1.10) < 1e-9
+                      && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
+                      && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
+                      "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");
+                bool was = RuntimeSpeech.English;
+                RuntimeSpeech.English = true;
+                bool byFlag = RuntimeDelivery.For("mc").Voice == "en_US-libritts-high";
+                RuntimeSpeech.English = false;
+                byFlag &= RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium";
+                RuntimeSpeech.English = was;
+                Check(byFlag, "voices: the English flag picks the voice set", "");
+                string enSp = RuntimeSpeech.SpokenEnglish("‹Jebediah›, closing at 12 m/s. We're 82 km up, 2.3 km/s. EVA ready, Commander Valentina.");
+                Check(enSp == "Jebediah, closing at 12 meters per second. We're 82 kilometers up, 2.3 kilometers per second. E V A ready, Commander Valentina."
+                      && RuntimeSpeech.SpokenEnglish(null) == "" && RuntimeSpeech.SpokenEnglish("  ") == ""
+                      && RuntimeSpeech.SpokenEnglish("The km sign, Kim's m/s.") == "The km sign, Kim's m/s.",
+                      "speech: English mode reads the subtitle, units in full only after a number", enSp);
+            }
             // every kind a line can ask for is loaded at the save start, and the crew kinds fit the worker cap: a flight
             // never stops a Piper process and loads a model again (that cut the audio)
             var kinds = new HashSet<string>();

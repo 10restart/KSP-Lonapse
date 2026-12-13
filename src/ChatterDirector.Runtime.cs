@@ -196,7 +196,7 @@ namespace Lonapse
             n.LonapseText = RuntimeSpeech.Spoken(spanish);
             n.English = english;
             var rt = new RuntimeLine { entry = n, kind = kind, required = required };
-            Voice.Request(kind, spanish, r =>
+            Voice.Request(kind, spanish, english, r =>
             {
                 if (r.clip == null) { rt.failed = true; runtimeFailed++; return; }
                 PhraseClips.SetRuntimeClip(n, r.clip);
@@ -323,6 +323,37 @@ namespace Lonapse
             }
             u.rt = null;
             return rt.required ? TurnSkip : TurnGo;
+        }
+
+        /// <summary>The head item keys up a transmission: the radio opens, Mission Control's bed, burst or quindar in,
+        /// or the click that opens an intercom chat. The click between two turns is not held: it is the roger of the
+        /// line before.</summary>
+        bool OpensTransmission(Utterance u)
+        {
+            switch (u.who)
+            {
+                case UttKind.RadioOpen: case UttKind.BedStart: case UttKind.StaticBurst: return true;
+                case UttKind.ControlFx: return u.folder == "beeps/quindar_in";
+                case UttKind.IntercomClick: return !chatStarted;
+                default: return false;
+            }
+        }
+
+        /// <summary>The first voice line after the head, before the transmission ends, still waits for Piper. Its
+        /// wait starts here and counts toward the same limit as RuntimeTurn, so a slow line is still dropped in time.</summary>
+        bool NextLineRendering()
+        {
+            for (int i = 1; i < count; i++)
+            {
+                Utterance n = queue[(head + i) % Capacity];
+                if (n.who == UttKind.RadioClose || n.who == UttKind.BedStop || n.who == UttKind.RogerBeep) return false;
+                if (n.who != UttKind.CrewLine && n.who != UttKind.ControlLine && n.who != UttKind.IntercomLine) continue;
+                RuntimeLine rt = n.rt;
+                if (rt == null || rt.clip != null || rt.failed) return false;
+                if (rt.waitFrom < 0f) rt.waitFrom = clock;
+                return clock - rt.waitFrom < (rt.required ? RuntimeMaxWaitRequired : RuntimeMaxWait);
+            }
+            return false;
         }
 
         /// <summary>Called when a crew line starts: the kerbal Mission Control answers next.</summary>
@@ -1357,7 +1388,7 @@ namespace Lonapse
             for (int i = 0; i < entries.Count; i++)
             {
                 int idx = i;
-                Voice.Request(RuntimeDelivery.KindFor(KindFor((chat[i].Role == "partner" || string.IsNullOrEmpty(chat[i].Role) && i % 2 != 0) ? b : a), entries[i].Band, entries[i].Severity, entries[i].Event), spanish[i], r =>
+                Voice.Request(RuntimeDelivery.KindFor(KindFor((chat[i].Role == "partner" || string.IsNullOrEmpty(chat[i].Role) && i % 2 != 0) ? b : a), entries[i].Band, entries[i].Severity, entries[i].Event), spanish[i], entries[i].English, r =>
                 {
                     if (r.clip == null) failed = true;
                     clips[idx] = r.clip;
@@ -1636,7 +1667,7 @@ namespace Lonapse
                 Log.Info("Runtime voice: reply " + x.entry.ClipKey + " (" + x.speaker.displayName + ") to " + t.Id);
             };
             if (rp != null)
-                Voice.Request(RuntimeDelivery.KindFor(KindFor(rp.speaker), rp.entry.Band, rp.entry.Severity, rp.entry.Event), rp.spanish, r =>
+                Voice.Request(RuntimeDelivery.KindFor(KindFor(rp.speaker), rp.entry.Band, rp.entry.Severity, rp.entry.Event), rp.spanish, rp.entry.English, r =>
                 {
                     if (rp == null) { if (r.clip != null) UnityEngine.Object.Destroy(r.clip); return; }
                     rp.clip = r.clip;
@@ -1644,7 +1675,7 @@ namespace Lonapse
                     if (r.clip == null) runtimeFailed++;
                     reply();
                 });
-            Voice.Request(RuntimeDelivery.KindFor("mc", e.Band, e.Severity, e.Event), spanish, r =>
+            Voice.Request(RuntimeDelivery.KindFor("mc", e.Band, e.Severity, e.Event), spanish, e.English, r =>
             {
                 if (report) reportPending = false;
                 mcDone = true;
@@ -1837,7 +1868,7 @@ namespace Lonapse
             finally { reportKerbal = null; }
             if (rp == null) return;
             float asked = clock;
-            Voice.Request(RuntimeDelivery.KindFor(KindFor(rp.speaker), rp.entry.Band, rp.entry.Severity, rp.entry.Event), rp.spanish, r =>
+            Voice.Request(RuntimeDelivery.KindFor(KindFor(rp.speaker), rp.entry.Band, rp.entry.Severity, rp.entry.Event), rp.spanish, rp.entry.English, r =>
             {
                 if (r.clip == null) { runtimeFailed++; return; }
                 if (clock - asked > RecordedReplyMaxWait || !CanChat(rp.speaker) || count + 4 > Capacity || radioSilent
