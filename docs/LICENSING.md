@@ -13,8 +13,8 @@ The GPL covers espeak-ng in the runtime voice, not the Lonapse code.
    (CC BY 4.0), see [LICENSE-CC-BY-4.0](../LICENSE-CC-BY-4.0). Credit: "Lonapse by D3rpyy".
 
 3. **The runtime voice** in `GameData/Lonapse/PluginData/Runtime` (Piper, piper-phonemize, ONNX Runtime, espeak-ng
-   and three voice models) is not part of Lonapse. Each part keeps its own license: MIT, GPL-3.0-or-later
-   (espeak-ng, see [LICENSE-GPL-3.0](../LICENSE-GPL-3.0)), CC0, Apache-2.0 and the Unlicense. The texts and the source links are in
+   and five voice models) is not part of Lonapse. Each part keeps its own license: MIT, GPL-3.0-or-later
+   (espeak-ng, see [LICENSE-GPL-3.0](../LICENSE-GPL-3.0)), CC0, Apache-2.0, the Unlicense, CC BY 4.0 and public domain. The texts and the source links are in
    `PluginData/Runtime/LICENSES` (in the repo: [runtime/licenses](../runtime/licenses/README.md)). Lonapse only
    starts Piper as a separate program. The source code of Piper, piper-phonemize and espeak-ng is on GitHub at
    the commits listed in [runtime/licenses](../runtime/licenses/README.md#source-code).

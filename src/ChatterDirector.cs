@@ -991,6 +991,8 @@ namespace Lonapse
             if (IsRadioItem(u.who) && !cfg.radioEnabled) return StartResult.Skip;
             if (u.who == UttKind.PingPattern && !cfg.beepsEnabled) return StartResult.Skip;
             if (IsIntercomItem(u.who) && !cfg.intercomEnabled) { abortChat = true; return StartResult.Skip; }
+            // the key-up waits for the voice: a squelch or quindar with a second of silence after it sounded broken
+            if (OpensTransmission(u) && NextLineRendering()) return StartResult.Wait;
             if (WarpOver(u.entry))
             {
                 // a line about the warp, and the warp is over

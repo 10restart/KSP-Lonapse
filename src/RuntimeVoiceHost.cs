@@ -23,6 +23,9 @@ namespace Lonapse
         {
             try
             {
+                // the language first, so the voices of the right language load
+                try { RuntimeSpeech.English = Settings.ReadEnglishVoice(); }
+                catch (Exception e) { Log.Exception("RuntimeVoiceHost language", e); }
                 string why = RuntimeVoice.Missing("mc");
                 if (why != null) { Log.Info("Runtime voice: no voices loaded at the save start (" + why + ")"); return; }
                 RuntimeVoice v = RuntimeVoice.Shared;

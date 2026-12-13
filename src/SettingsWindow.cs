@@ -460,17 +460,17 @@ namespace Lonapse
             s.muted = Toggle(s.muted, muteLabel);
 
             Header("Chatter");
+            bool wasEnglish = s.englishVoice;
+            s.englishVoice = Toggle(s.englishVoice, "Speak English instead of loñapsE");
+            if (s.englishVoice != wasEnglish) RuntimeVoice.SetLanguage(s.englishVoice);
+            Hint(s.englishVoice
+                 ? "The kerbals and Mission Control say the subtitle text with English voices. Switching loads every voice again, so the radio is quiet for a moment."
+                 : "The kerbals speak loñapsE, the Kerbal language. The subtitles show what they say.");
             s.radioEnabled = Toggle(s.radioEnabled, "Radio with Mission Control");
             s.intercomEnabled = Toggle(s.intercomEnabled, "Intercom between kerbals");
             s.beepsEnabled = Toggle(s.beepsEnabled, "Telemetry beeps");
             s.warpChatter = Toggle(s.warpChatter, "Chatter during time warp");
             Hint("Calm talk goes on in time warp. Events wait until the warp ends. With the runtime voice Mission Control also talks about the warp.");
-            if (s.warpChatter)
-            {
-                s.tuning.warpRateGain = Mathf.Round(Slider("Warp: more talk per 10x", s.tuning.warpRateGain, 0f, 2f, "0.00") * 20f) / 20f;
-                s.tuning.warpPitchGain = Mathf.Round(Slider("Warp: faster voices per 10x", s.tuning.warpPitchGain, 0f, 0.2f, "0.00") * 100f) / 100f;
-                Hint("The faster the warp, the more the crew talks and the faster they sound. 0 turns it off.");
-            }
             s.evaGroup = Toggle(s.evaGroup, "Nearby kerbals join the radio (EVA, other ships)");
             Hint("On EVA, other kerbals on EVA within 150 m talk with Mission Control too. Kerbals in other vessels within 2.3 km (a kerbal outside, a lander) talk with the crew over the radio, also without a link to Mission Control.");
             s.rateMultiplier = Mathf.Round(Row("Radio amount", s.rateMultiplier, 0.25f, 4f, s.rateMultiplier, "0.0#'x'") * 20f) / 20f;
@@ -488,6 +488,12 @@ namespace Lonapse
             float g = Row("Intercom gap", tu.intercomInterval, 30f, 900f, tu.intercomInterval / 60f, "0.#' min'");
             tu.intercomInterval = Mathf.Round(g / 10f) * 10f;
             Hint("Average time between two crew chats on a calm flight. Stress makes it shorter.");
+            if (s.warpChatter)
+            {
+                s.tuning.warpRateGain = Mathf.Round(Slider("Warp: more talk per 10x", s.tuning.warpRateGain, 0f, 2f, "0.00") * 20f) / 20f;
+                s.tuning.warpPitchGain = Mathf.Round(Slider("Warp: faster voices per 10x", s.tuning.warpPitchGain, 0f, 0.2f, "0.00") * 100f) / 100f;
+                Hint("The faster the warp, the more the crew talks and the faster they sound. 0 turns it off.");
+            }
 
             Header("Launch countdown");
             GUILayout.BeginHorizontal();

@@ -9,7 +9,7 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour
     {
-        public const string Version = "1.0.1";
+        public const string Version = "1.1.0";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
@@ -247,6 +247,7 @@ namespace Lonapse
                 ProbeLinesetNodes.Load();   // before the settings: a PROBE_VOICE there may name a lineset
                 settings = Settings.Load();
                 if (settings.migrated) { settings.migrated = false; settings.Save(); } // write the new keys once
+                RuntimeVoice.SetLanguage(settings.englishVoice); // nothing happens when the Space Center already set it
                 Log.verbose = settings.verboseLog;
                 RefreshKeys();
             }

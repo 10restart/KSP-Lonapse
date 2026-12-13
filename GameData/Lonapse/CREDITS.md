@@ -56,7 +56,7 @@ part of Lonapse. Each part keeps its own licence. The texts are in `PluginData/R
 | [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | Michael Hansen | MIT |
 | [espeak-ng](https://github.com/espeak-ng/espeak-ng) 1.52 (rhasspy fork) | the espeak-ng contributors | GPL-3.0-or-later |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.14.1 | Microsoft | MIT |
-| The three voices below | see the table below | CC0, Apache-2.0, Unlicense |
+| The five voices below | see the tables below | CC0, Apache-2.0, Unlicense, CC BY 4.0, public domain |
 
 The program files are unchanged from the Piper release. The voices are changed: their weights are quantized to int8
 and the decoder is kept at float32 (`audio/quantize_runtime_voices.py`). The source code of Piper, piper-phonemize
@@ -80,6 +80,20 @@ model weights. All three are permissive, and the Apache-2.0 voice needs this att
 The recorded clips are rendered with these models. Changed copies of the same three models ship in
 `GameData/Lonapse/PluginData/Runtime/voices` for the runtime voice. The change: the weights are quantized to int8
 with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept at float32. See the README, Runtime voice files.
+
+English mode (the "Speak English instead of loñapsE" setting) uses two more voices from the same place, only at
+runtime. They ship as changed copies in the same way. Licences from their model cards, checked on 2026-12-13. Both
+are trained from scratch, so no weights come from a voice with a non-commercial dataset (many English Piper voices
+are finetuned from lessac, whose dataset is not free):
+
+| Voice | Used for | Model card license | sha256 of the original .onnx |
+|---|---|---|---|
+| `en_US-libritts-high` | male crew (speaker 410), Mission Control (speaker 400) | CC BY 4.0 | `9127a559e11603f10b366d1a20ac7426826081dbc521de4c2420c57728d73f0f` |
+| `en_US-ljspeech-high` | female crew | public domain | `5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a` |
+
+`en_US-libritts-high` is trained on LibriTTS (Heiga Zen, Viet Dang, Rob Clark, Yu Zhang, Ron J. Weiss, Ye Jia,
+Zhifeng Chen and Yonghui Wu, https://www.openslr.org/60/), licensed under CC BY 4.0. The model is by Michael Hansen
+(rhasspy/piper-voices). Lonapse ships a changed copy: weights quantized to int8, decoder kept at float32.
 
 Piper phonemizes through espeak-ng, so espeak-ng (GPL-3.0-or-later) is also part of the pipeline. Whether
 audio produced by a GPL program falls under the GPL is a legal question this project has not settled. The

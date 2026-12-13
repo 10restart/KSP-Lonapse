@@ -87,7 +87,7 @@ namespace Lonapse
     }
     public class Settings
     {
-        public bool radioEnabled = true, countdownAutoStage, countdownDown, voiceCompressor, subtitles;
+        public bool radioEnabled = true, countdownAutoStage, countdownDown, voiceCompressor, subtitles, englishVoice;
         public float voiceBoostDb, calloutVolume = 1f;
     }
     public class ChatterDirector

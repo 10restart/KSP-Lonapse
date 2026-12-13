@@ -993,7 +993,7 @@ namespace Lonapse
             int token = ++previewToken;
             string who = mc ? "Mission Control" : intercom ? "intercom" : "radio";
             previewStatus = "generating speech";
-            RuntimeVoice.Shared.Request(kind, template, r =>
+            RuntimeVoice.Shared.Request(kind, template, l.Text, r =>
             {
                 if (destroyed || token != previewToken) { if (r.clip != null) Destroy(r.clip); return; }
                 if (r.clip == null)

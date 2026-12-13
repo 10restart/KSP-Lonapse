@@ -369,7 +369,7 @@ namespace Lonapse
             string kind = RuntimeDelivery.KindFor(e.Role == "mc" ? "mc" : female ? "f" : "m", e.Band, e.Severity, e.Event);
             if (kind == null || RuntimeVoice.Missing(kind) != null) { ready(null); return; }
             string spanish = e.RuntimeSpanish ?? e.SpanishRtVersion(0) ?? e.Spanish;
-            RuntimeVoice.Shared.Request(kind, spanish, result => ready(result.clip));
+            RuntimeVoice.Shared.Request(kind, spanish, e.English, result => ready(result.clip));
         }
 
         /// <summary>Clip for a row. A crew row falls back to the other gender, so a line is never lost.

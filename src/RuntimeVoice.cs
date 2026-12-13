@@ -37,6 +37,7 @@ namespace Lonapse
             public string error;
             public int generation;
             public string warmKind;   // a warm-up line: the kind it loads
+            public bool english;      // the language the line was made for
         }
 
         sealed class Worker
@@ -98,6 +99,37 @@ namespace Lonapse
         int generation;
         readonly HashSet<string> warmPending = new HashSet<string>();
 
+        /// <summary>English mode: the kerbals speak the English text with the English voices instead of loñapsE.</summary>
+        public static bool English { get { return RuntimeSpeech.English; } }
+
+        /// <summary>Main thread: switches the voice language. The running Piper processes hold the voices of the old
+        /// language, so they stop, lines still on the way fail and fall back like any failed line, and every voice
+        /// loads again in the new language. A switch to the same language does nothing.</summary>
+        public static void SetLanguage(bool toEnglish)
+        {
+            if (RuntimeSpeech.English == toEnglish) return;
+            RuntimeSpeech.English = toEnglish;
+            lock (missingCache) missingCache.Clear();
+            Log.Info("Runtime voice: language " + (toEnglish ? "English" : "loñapsE"));
+            if (shared == null || shared.disposed) return;
+            shared.Restart();
+            if (Missing("mc") == null)
+                foreach (string kind in RuntimeDelivery.Kinds) shared.Warm(kind);
+            else Log.Warn("Runtime voice: " + Missing("mc"));
+        }
+
+        void Restart()
+        {
+            lock (workers)
+            {
+                foreach (Worker w in workers.Values) Stop(w);
+                workers.Clear();
+            }
+            warmPending.Clear();
+            warmQueue.Clear();
+            lock (gate) { speechCache.Clear(); speechCacheOrder.Clear(); speechCacheSize = 0; }
+        }
+
         /// <summary>A scene that asked for lines ends: their done callbacks are dropped, the lines still in Piper
         /// finish without a clip. Main thread.</summary>
         public void DropCallbacks() { generation++; }
@@ -151,21 +183,46 @@ namespace Lonapse
             return null;
         }
 
+        // kinds waiting for their warm-up, calm voices first
+        readonly List<string> warmQueue = new List<string>();
+
         /// <summary>Starts the Piper process of a kind (m, f, mc) in the background and speaks one short line it throws
-        /// away, so the model is loaded before the first real line.</summary>
+        /// away, so the model is loaded before the first real line. One voice at a time: the next one loads when the
+        /// warm-up line of the one before is done. All of them at once took every core for seconds and the game audio
+        /// crackled. A line for a voice that is still waiting starts that voice itself.</summary>
         public void Warm(string kind)
         {
-            if (Missing(kind) != null || Loaded(kind)) return;
-            warmPending.Add(kind);
-            Request(kind, "Hola.", null, kind);
+            if (Missing(kind) != null || Loaded(kind) || warmQueue.Contains(kind)) return;
+            int at = warmQueue.Count;
+            // a calm voice ("mc", "m", "f") goes before the band voices, so the common lines are ready first
+            if (kind.IndexOf('.') < 0)
+                for (int i = 0; i < warmQueue.Count; i++) if (warmQueue[i].IndexOf('.') >= 0) { at = i; break; }
+            warmQueue.Insert(at, kind);
+            PumpWarm();
+        }
+
+        void PumpWarm()
+        {
+            while (warmPending.Count == 0 && warmQueue.Count > 0)
+            {
+                string kind = warmQueue[0];
+                warmQueue.RemoveAt(0);
+                if (Missing(kind) != null || Loaded(kind)) continue;
+                warmPending.Add(kind);
+                Request(kind, "Hola.", "Hello.", null, kind);
+            }
         }
 
         /// <summary>
-        /// Speaks a Spanish template (names marked with RuntimeSpeech.MarkName) in the voice of a kind. done runs on
-        /// the main thread (from Tick) with the clip, or with an error. done null: a warm-up line, no clip is made.
+        /// Speaks a Spanish template (names marked with RuntimeSpeech.MarkName) in the voice of a kind, or in English
+        /// mode the English text of the line (its subtitle). done runs on the main thread (from Tick) with the clip,
+        /// or with an error. done null: a warm-up line, no clip is made.
         /// Never blocks: the Piper process starts and gets the line on the dispatcher thread.
         /// </summary>
-        public void Request(string kind, string spanishTemplate, Action<Result> done) { Request(kind, spanishTemplate, done, null); }
+        public void Request(string kind, string spanishTemplate, string englishText, Action<Result> done)
+        {
+            Request(kind, spanishTemplate, englishText, done, null);
+        }
 
         // Cache processed PCM, not AudioClips: each request owns its playback clip, so one scene cannot
         // destroy a clip still used by another. Bound to 16 MiB of samples and 128 sentences.
@@ -174,11 +231,20 @@ namespace Lonapse
         readonly Queue<string> speechCacheOrder = new Queue<string>();
         int speechCacheSize;
 
-        void Request(string kind, string spanishTemplate, Action<Result> done, string warmKind)
+        void Request(string kind, string spanishTemplate, string englishText, Action<Result> done, string warmKind)
         {
-            var job = new Job { id = "rt" + Interlocked.Increment(ref counter), spoken = RuntimeSpeech.Spoken(spanishTemplate),
-                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind };
+            bool en = RuntimeSpeech.English;
+            var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
+                                spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
+                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en };
             if (disposed) return;
+            if (job.spoken.Length == 0)
+            {
+                // a line without English text has nothing to say in English mode
+                job.error = "no " + (en ? "English" : "Spanish") + " text for this line";
+                lock (gate) finished.Enqueue(job);
+                return;
+            }
             job.cacheKey = kind + "\n" + job.spoken;
             if (done != null)
                 lock (gate)
@@ -213,7 +279,7 @@ namespace Lonapse
 
         void Send(string kind, Job job)
         {
-            string why = Missing(kind);
+            string why = job.english != RuntimeSpeech.English ? "the voice language changed" : Missing(kind);
             Worker w = null;
             if (why == null) why = GetWorker(kind, out w);
             if (why != null)
@@ -224,7 +290,9 @@ namespace Lonapse
             }
             job.pitchSt = w.delivery.PitchSt;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
-            string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken) + ", \"output_file\": " + RuntimeSpeech.Json(job.wavPath) + "}\n";
+            string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
+                          + (w.delivery.SpeakerId >= 0 ? ", \"speaker_id\": " + w.delivery.SpeakerId : "")
+                          + ", \"output_file\": " + RuntimeSpeech.Json(job.wavPath) + "}\n";
             byte[] bytes = new UTF8Encoding(false).GetBytes(json);
             try
             {
@@ -302,7 +370,7 @@ namespace Lonapse
                 w.errReader = new Thread(() => ErrLoop(ww)) { IsBackground = true, Name = "Lonapse Piper err " + kind };
                 w.errReader.Start();
                 workers[kind] = w;
-                Log.Info("Runtime voice: started Piper for " + kind + " (" + d.Voice + ", length scale "
+                Log.Info("Runtime voice: started Piper for " + kind + " (" + d.Voice + (d.SpeakerId >= 0 ? " speaker " + d.SpeakerId : "") + ", length scale "
                          + d.LengthScale.ToString("0.000") + ", noise " + d.NoiseScale.ToString("0.000") + ") in " + sw.ElapsedMilliseconds + " ms");
                 return null;
             }
@@ -385,11 +453,12 @@ namespace Lonapse
         /// <summary>Main thread, every frame: makes the clips of finished lines and calls their done.</summary>
         public void Tick()
         {
+            PumpWarm();
             while (true)
             {
                 Job j;
                 lock (gate) { if (finished.Count == 0) return; j = finished.Dequeue(); }
-                if (j.warmKind != null) warmPending.Remove(j.warmKind);
+                if (j.warmKind != null) { warmPending.Remove(j.warmKind); PumpWarm(); }
                 if (j.generation != generation) j.done = null; // asked by a scene that has ended
                 if (j.error == null && j.samples != null && j.warmKind == null && j.samples.Length <= SpeechCacheSamples)
                     lock (gate)

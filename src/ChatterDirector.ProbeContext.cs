@@ -168,7 +168,7 @@ namespace Lonapse
             int remaining = speech.Count;
             var clips = new AudioClip[remaining];
             bool failed = false;
-            Action<int, string, string> render = (index, spoken, subtitle) => Voice.Request(RuntimeDelivery.KindFor(cabin ? KindFor(crew) : "mc", band, "chatter", stressTalk ? ProbeRules.StressEvent : "probe_chat"), spoken, r =>
+            Action<int, string, string> render = (index, spoken, subtitle) => Voice.Request(RuntimeDelivery.KindFor(cabin ? KindFor(crew) : "mc", band, "chatter", stressTalk ? ProbeRules.StressEvent : "probe_chat"), spoken, subtitle, r =>
             {
                 clips[index] = r.clip;
                 failed |= r.clip == null;

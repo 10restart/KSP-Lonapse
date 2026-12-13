@@ -4,7 +4,7 @@
 </picture>
 
 [![KSP 1.12.x](https://img.shields.io/badge/KSP-1.12.x-blue)](https://www.kerbalspaceprogram.com/)
-[![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-green)](CHANGELOG.md)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-green)](CHANGELOG.md)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 [![Audio: CC BY 4.0](https://img.shields.io/badge/audio-CC%20BY%204.0-lightgrey)](LICENSE-CC-BY-4.0)
 [![Runtime voice: GPL-3.0 and others](https://img.shields.io/badge/runtime%20voice-GPL--3.0%20%2B%20MIT%20%2B%20others-lightgrey)](runtime/licenses/README.md)
@@ -21,6 +21,10 @@ Each kerbal has their own voice based on their gender, and their own personality
 
 loñapsE is the language of the kerbals. Under the hood it is Spanish with every word spelled backwards ("Separación" becomes "nóicarapeS"), rendered
 with a text to speech voice and pitched up. It sounds like a real language without being one you can follow. If you are not fluent in loñapsE, the English subtitles show what your Kerbals are saying. They are on by default.
+
+Rather hear English? Turn on **Speak English instead of loñapsE** at the top of the General tab. Then the kerbals and
+Mission Control say the subtitle text with English voices, still pitched up, and the launch countdown counts in
+English too. Only one language is loaded at a time, so switching takes a few seconds.
 
 ## What it does
 
@@ -57,7 +61,7 @@ with a text to speech voice and pitched up. It sounds like a real language witho
 
 ## Install
 
-1. Download `Lonapse-1.0.1.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
+1. Download `Lonapse-1.1.0.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
 2. Copy the `GameData/Lonapse` folder into the `GameData` folder of your KSP install.
 
 That's all. Lonapse's only dependency is Module Manager, which you almost certainly have already. The mod is available for install via the CKAN. Additionally, the mod is available on [SpaceDock](https://spacedock.info/mod/4786/Lonapse).
@@ -243,6 +247,7 @@ names. Players who do not like the lines of one mod can turn them off in the Mod
 ## Known limits
 
 - Subtitles are English only.
+- English mode speaks the English subtitle text as it is written, so a few lines may sound stiffer than they read.
 - Not everything has been tried in every situation. I need help with this! If something sounds wrong, please open an issue and attach your `KSP.log`.
   Lines from this mod start with `[Lonapse]`.
 
@@ -281,7 +286,7 @@ own computer. Lonapse does not download anything.
 | Piper | `piper.exe`, `piper_phonemize.dll` | 1.2.0, release [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) of [rhasspy/piper](https://github.com/rhasspy/piper) and [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | MIT |
 | espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
 | ONNX Runtime | `onnxruntime.dll`, `onnxruntime_providers_shared.dll` | the build in that Piper release, [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
-| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the three voices in [audio/CREDITS.md](audio/CREDITS.md), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense |
+| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the five voices in [audio/CREDITS.md](audio/CREDITS.md) (three for loñapsE, two for English mode), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense, CC BY 4.0, public domain |
 
 The program files for Windows and Linux are unchanged from the official Piper release. On Linux the libraries are
 stored under the name Piper loads, so there are no symlinks in the zip. You can check the files yourself, or look the
@@ -301,6 +306,8 @@ hashes up on [VirusTotal](https://www.virustotal.com):
 | `voices/es_ES-davefx-medium.onnx` | `558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034` |
 | `voices/es_MX-claude-high.onnx` | `d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe` |
 | `voices/es_MX-ald-medium.onnx` | `07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468` |
+| `voices/en_US-libritts-high.onnx` | `353d587a9caf9e81d71c278e651113928fb362ba82ad3bb3ff4883111732c3bb` |
+| `voices/en_US-ljspeech-high.onnx` | `8e282de7b60f26bc5224ff0b4d6e25332e49af33f4da3563547a38ee24c17319` |
 
 There is no runtime voice on macOS. The macOS build of this Piper release is missing its libraries and cannot start.
 There is no recorded-voice fallback on a Mac. I play KSP for Windows under Proton, so the Linux build is not tested
@@ -326,12 +333,12 @@ have not tested this with any antivirus program. If yours blocks it, compare the
 Inspired by [Chatterer](https://github.com/Athlonic/Chatterer). Lonapse contains none of its code or sounds.
 
 The speech-rendering source fixtures used [Piper](https://github.com/OHF-Voice/piper1-gpl), a neural text to speech engine,
-with three Spanish voice models. Their credits are in [audio/CREDITS.md](audio/CREDITS.md). The beeps and static are
+with three Spanish voice models, and English mode uses two English ones. Their credits are in [audio/CREDITS.md](audio/CREDITS.md). The beeps and static are
 synthesized.
 
 The runtime voice uses [Piper 1.2.0](https://github.com/rhasspy/piper) by Michael Hansen, with
 [piper-phonemize](https://github.com/rhasspy/piper-phonemize), [espeak-ng](https://github.com/espeak-ng/espeak-ng)
-and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices from
+and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices plus two English voices from
 [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). See Runtime voice files above.
 
 I wrote the mod with help from Claude (an AI assistant) for code and documentation. The design, the testing in game
