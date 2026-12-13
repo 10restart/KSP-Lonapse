@@ -4778,6 +4778,9 @@ public static class Tests
                   && !PacingRules.SplitTouchdown(0.5f, false, -8.0) && !PacingRules.SplitTouchdown(1.5f, true, 0.0)
                   && !PacingRules.SplitTouchdown(1e9f, true, 12.0),
                   "touchdown: leaving a descent stage is no landing, a skycrane drop or a soft landing is", null);
+            Check(PacingRules.SwitchTouchdown(0.07f) && PacingRules.SwitchTouchdown(1.9f) && !PacingRules.SwitchTouchdown(2.5f)
+                  && !PacingRules.SwitchTouchdown(-1f) && !PacingRules.SwitchTouchdown(1e9f),
+                  "touchdown: switching to a vessel on the runway is no landing, a landing seconds later is", null);
             Check(so.OnSoiChange(50, "Mun", "mun", false, 60, 600, out r), "events: SOI a different body always fires", null);
             Check(so.OnSoiChange(111, "Mun", "mun", false, 60, 600, out r), "events: SOI same body after the cooldown fires", null);
             Check(!so.OnSoiChange(200, null, "x", false, 60, 600, out r) && !so.OnSoiChange(200, "", "x", false, 60, 600, out r), "events: SOI without a body is ignored", null);
