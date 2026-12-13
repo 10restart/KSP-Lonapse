@@ -44,7 +44,9 @@ for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.
 done
 for key in countdown_01 countdown_02 countdown_03 countdown_04 countdown_05 countdown_06 countdown_07 \
            countdown_08 countdown_09 countdown_10 countdown_liftoff countdown_abort; do
-  grep -qx "GameData/Lonapse/Sounds/countdown/${key}_m.ogg" <<<"$LIST" || { echo "ERROR: $key recording missing from the zip" >&2; exit 1; }
+  for lang in m en; do
+    grep -qx "GameData/Lonapse/Sounds/countdown/${key}_${lang}.ogg" <<<"$LIST" || { echo "ERROR: $key recording ($lang) missing from the zip" >&2; exit 1; }
+  done
 done
 # old table locations and schemas must not ship again
 for f in Phrases/Crew/chats.tsv Phrases/Crew/chatter.tsv Phrases/Crew/cabin.tsv \

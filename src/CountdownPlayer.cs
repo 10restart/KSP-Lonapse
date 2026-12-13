@@ -1,4 +1,5 @@
-// Plays the Lonapse launch countdown on the Mission Control channel: quindar in, onU .. zeiD one per second,
+// Plays the Lonapse launch countdown on the Mission Control channel: quindar in, onU .. zeiD one per second
+// (One .. Ten in English mode),
 // "¡eugepseD!" (liftoff), quindar out. Chatter is held while it runs. Optional auto-staging on liftoff.
 // Stops when the gate closes, the radio is turned off, or the vessel leaves the pad (the player staged early).
 using System;
@@ -17,18 +18,20 @@ namespace Lonapse
         private Guid preparedVessel;
         private bool disposed;
         private int preparedGeneration = -1;
+        private bool preparedEnglish;
         private string preparationError;
 
         void Prepare()
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
             if (disposed || !PhraseClips.Loaded || vessel == null || host.director == null) return;
-            if (preparedGeneration != PhraseClips.SceneGeneration || preparedVessel != vessel.id)
+            bool english = host.settings.englishVoice;   // the setting, not RuntimeVoice: the countdown needs no runtime voice
+            if (preparedGeneration != PhraseClips.SceneGeneration || preparedVessel != vessel.id || preparedEnglish != english)
             {
                 if (Running) return;
-                // GameDatabase owns these clips. Never destroy them on a vessel or scene change.
+                // GameDatabase owns these clips. Never destroy them on a vessel, scene or language change.
                 speech.Clear(); preparedLines.Clear(); preparationError = null;
-                preparedGeneration = PhraseClips.SceneGeneration; preparedVessel = vessel.id;
+                preparedGeneration = PhraseClips.SceneGeneration; preparedVessel = vessel.id; preparedEnglish = english;
             }
             if (speech.Count > 0 || preparationError != null) return;
             // Fixed recordings are ready when KSP loads GameData, independent of Piper availability or load.
@@ -39,7 +42,7 @@ namespace Lonapse
                 if (entry == null) { preparationError = "no countdown dialogue for " + key; continue; }
                 PhraseEntry line = host.director.ResolveSpeechLine(entry);
                 if (line == null) { preparationError = "no matching countdown speech"; continue; }
-                AudioClip clip = GameDatabase.Instance.GetAudioClip(LaunchCountdown.AudioUrl(key));
+                AudioClip clip = GameDatabase.Instance.GetAudioClip(LaunchCountdown.AudioUrl(key, english));
                 if (clip == null) { preparationError = "missing countdown recording " + key; continue; }
                 preparedLines[key] = line;
                 speech[key] = clip;

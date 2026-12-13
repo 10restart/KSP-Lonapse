@@ -3248,12 +3248,15 @@ public static class Tests
             {
                 countdownLines++;
                 string kind = RuntimeDelivery.KindFor("mc", line.Get("band"), line.Get("severity"), line.Event);
-                string audio = System.IO.Path.Combine(baseDir, "../../GameData/" + LaunchCountdown.AudioUrl(line.Id) + ".ogg");
-                countdownSpeech &= kind == null && System.IO.File.Exists(audio)
-                                   && System.IO.File.ReadAllBytes(audio).Length > 1000;
+                foreach (bool english in new[] { false, true })
+                {
+                    string audio = System.IO.Path.Combine(baseDir, "../../GameData/" + LaunchCountdown.AudioUrl(line.Id, english) + ".ogg");
+                    countdownSpeech &= kind == null && System.IO.File.Exists(audio)
+                                       && System.IO.File.ReadAllBytes(audio).Length > 1000;
+                }
             }
         Check(countdownSpeech && countdownLines == 12 && countdownErrors.Count == 0,
-              "countdown: all ten numbers, liftoff and abort have recordings and bypass runtime synthesis", countdownLines.ToString());
+              "countdown: all ten numbers, liftoff and abort have loñapsE and English recordings and bypass runtime synthesis", countdownLines.ToString());
         Check(RpmPageText.Escape("a [b] c") == "a [[]b] c", "rpm: an opening bracket is escaped as [[]", RpmPageText.Escape("a [b] c"));
         Check(RpmPageText.Escape("x $&$ y").IndexOf("$&$", StringComparison.Ordinal) < 0
               && RpmPageText.Escape("$&$&$&$").IndexOf("$&$", StringComparison.Ordinal) < 0,

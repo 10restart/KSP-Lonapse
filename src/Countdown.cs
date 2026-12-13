@@ -10,7 +10,14 @@ namespace Lonapse
         public const int Liftoff = Numbers + 1;
         public const string AbortKey = "countdown_abort";
 
-        public static string AudioUrl(string key) { return "Lonapse/Sounds/countdown/" + key + "_m"; }
+        public static string AudioUrl(string key) { return AudioUrl(key, false); }
+
+        /// <summary>The recording of a countdown line: _m is loñapsE, _en English mode
+        /// (audio/build_countdown_en.py).</summary>
+        public static string AudioUrl(string key, bool english)
+        {
+            return "Lonapse/Sounds/countdown/" + key + (english ? "_en" : "_m");
+        }
 
         public readonly float leadIn, step;
         public bool Running { get; private set; }
