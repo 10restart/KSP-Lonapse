@@ -65,6 +65,12 @@ jobs:
               fail=1
             fi
           done
+          # the Kerbal Changelog file is made from CHANGELOG.md, so a stale one ships an old in-game changelog
+          python3 -I tools/changelog_cfg.py CHANGELOG.md "$RUNNER_TEMP/Lonapse-Changelog.cfg" >/dev/null
+          if ! cmp -s "$RUNNER_TEMP/Lonapse-Changelog.cfg" GameData/Lonapse/Lonapse-Changelog.cfg; then
+            echo "::error::GameData/Lonapse/Lonapse-Changelog.cfg is older than CHANGELOG.md. Run ./package.sh locally and commit GameData/Lonapse."
+            fail=1
+          fi
           exit $fail
 
       - name: Set up Python for the runtime voices
