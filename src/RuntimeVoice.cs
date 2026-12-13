@@ -120,11 +120,16 @@ namespace Lonapse
 
         void Restart()
         {
+            List<Worker> old;
             lock (workers)
             {
-                foreach (Worker w in workers.Values) Stop(w);
+                old = new List<Worker>(workers.Values);
                 workers.Clear();
             }
+            // Stop waits up to half a second per process for it to exit: ten of them on the main thread froze the
+            // game for seconds after a language switch
+            foreach (Worker w in old) w.dead = true;
+            new Thread(() => { foreach (Worker w in old) Stop(w); }) { IsBackground = true, Name = "Lonapse Piper stop" }.Start();
             warmPending.Clear();
             warmQueue.Clear();
             lock (gate) { speechCache.Clear(); speechCacheOrder.Clear(); speechCacheSize = 0; }
@@ -363,6 +368,7 @@ namespace Lonapse
                 // below the game: loading a model and the first line take all cores for a moment, KSP keeps its frames
                 try { w.proc.PriorityClass = ProcessPriorityClass.BelowNormal; }
                 catch (Exception e) { Log.Info("Runtime voice: Piper priority not lowered (" + e.Message + ")"); }
+                SetAffinity(w.proc, kind);
                 w.stdin = w.proc.StandardInput.BaseStream;
                 Worker ww = w;
                 w.reader = new Thread(() => ReadLoop(ww)) { IsBackground = true, Name = "Lonapse Piper " + kind };
@@ -379,6 +385,41 @@ namespace Lonapse
                 w.dead = true;
                 return "Piper did not start: " + e.Message;
             }
+        }
+
+        static bool affinityLogged;
+
+        /// <summary>The logical cores Piper may use: all but a quarter (at least 2), which stay free for the game.
+        /// Below 4 cores there is no limit. Bit i is core i.</summary>
+        public static long AffinityMask(int cores)
+        {
+            int n = Math.Min(cores, 64);
+            if (n < 4) return 0;
+            int keep = Math.Max(2, n / 4);
+            long mask = 0;
+            for (int i = keep; i < n; i++) mask |= 1L << i;
+            return mask;
+        }
+
+        /// <summary>Piper (ONNX Runtime) takes a thread on nearly every core for each line, and the lower priority does
+        /// not help under Proton: the game audio crackled while a line rendered. Each Piper process leaves the first
+        /// quarter of the logical cores to the game. Measured under Proton on 8 cores with 16 threads: as fast as on
+        /// all of them. Native Linux Piper sets its own thread affinity, so there it changes nothing.</summary>
+        static void SetAffinity(Process p, string kind)
+        {
+            long mask = AffinityMask(Environment.ProcessorCount);
+            if (mask == 0) return;
+            try
+            {
+                p.ProcessorAffinity = new IntPtr(mask);
+                if (!affinityLogged)
+                {
+                    affinityLogged = true;
+                    int n = Math.Min(Environment.ProcessorCount, 64), keep = Math.Max(2, n / 4);
+                    Log.Info("Runtime voice: Piper runs on cores " + keep + " to " + (n - 1) + ", the game keeps 0 to " + (keep - 1));
+                }
+            }
+            catch (Exception e) { Log.Info("Runtime voice: Piper " + kind + " affinity not set (" + e.Message + ")"); }
         }
 
         static void MakeExecutable(string path)

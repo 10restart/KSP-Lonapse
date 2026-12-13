@@ -18,7 +18,7 @@ Your kerbals can now speak English! Turn it on at the top of the General tab and
 ### Fixed
 
 - The radio squelch, the quindar tone and the intercom click no longer play a moment before the voice. They now wait until the line is ready.
-- The game audio could crackle for a few seconds while the voices loaded. They now load one at a time.
+- The game audio could crackle while the voices loaded and right after a line. The voices now load one at a time, Piper leaves a quarter of the CPU cores to the game, and switching the language no longer holds up the game while the old voices stop.
 - Switching to a vessel that already stands on the ground no longer plays the touchdown lines (#18).
 - KSP.log now lists the Lonapse DLL with its version instead of v0.0.0.0.
 
