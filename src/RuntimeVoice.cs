@@ -363,6 +363,7 @@ namespace Lonapse
                 // below the game: loading a model and the first line take all cores for a moment, KSP keeps its frames
                 try { w.proc.PriorityClass = ProcessPriorityClass.BelowNormal; }
                 catch (Exception e) { Log.Info("Runtime voice: Piper priority not lowered (" + e.Message + ")"); }
+                SetAffinity(w.proc, kind);
                 w.stdin = w.proc.StandardInput.BaseStream;
                 Worker ww = w;
                 w.reader = new Thread(() => ReadLoop(ww)) { IsBackground = true, Name = "Lonapse Piper " + kind };
@@ -379,6 +380,26 @@ namespace Lonapse
                 w.dead = true;
                 return "Piper did not start: " + e.Message;
             }
+        }
+
+        static bool affinityLogged;
+
+        /// <summary>Piper (ONNX Runtime) takes a thread on nearly every core for each line, and the priority does not
+        /// help under Proton: the game audio crackled while a line rendered. Each Piper process only gets the upper
+        /// half of the logical cores, the game keeps the lower half. Measured under Proton on 8 cores with 16
+        /// threads: as fast as all 16 (hyperthreads add nothing). Native Linux Piper may set its own thread affinity.</summary>
+        static void SetAffinity(Process p, string kind)
+        {
+            int n = Math.Min(Environment.ProcessorCount, 64);
+            if (n < 4) return;
+            long mask = 0;
+            for (int i = n / 2; i < n; i++) mask |= 1L << i;
+            try
+            {
+                p.ProcessorAffinity = new IntPtr(mask);
+                if (!affinityLogged) { affinityLogged = true; Log.Info("Runtime voice: Piper runs on cores " + (n / 2) + " to " + (n - 1) + " of " + n); }
+            }
+            catch (Exception e) { Log.Info("Runtime voice: Piper " + kind + " affinity not set (" + e.Message + ")"); }
         }
 
         static void MakeExecutable(string path)
