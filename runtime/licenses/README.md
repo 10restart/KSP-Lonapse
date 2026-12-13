@@ -13,12 +13,14 @@ These files ship in `GameData/Lonapse/PluginData/Runtime/LICENSES`. They cover t
 | Voice `es_ES-davefx-medium` | `voices/es_ES-davefx-medium.onnx(.json)` | CC0 | `CC0-1.0.txt`, `es_ES-davefx-medium-MODEL_CARD.md` |
 | Voice `es_MX-claude-high` | `voices/es_MX-claude-high.onnx(.json)` | Apache-2.0 | `Apache-2.0.txt`, `es_MX-claude-high-MODEL_CARD.md` |
 | Voice `es_MX-ald-medium` | `voices/es_MX-ald-medium.onnx(.json)` | Unlicense | `Unlicense.txt`, `es_MX-ald-medium-MODEL_CARD.md` |
+| Voice `en_US-libritts-high` | `voices/en_US-libritts-high.onnx(.json)` | CC BY 4.0 (LibriTTS, credit in CREDITS.md) | `CC-BY-4.0.txt`, `en_US-libritts-high-MODEL_CARD.md` |
+| Voice `en_US-ljspeech-high` | `voices/en_US-ljspeech-high.onnx(.json)` | public domain | `en_US-ljspeech-high-MODEL_CARD.md` |
 
 ## Where the files come from
 
 - The program files are unchanged from the Piper release
   [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) (`piper_windows_amd64.zip`,
-  `piper_linux_x86_64.tar.gz`). Files not needed for Spanish are left out (`libtashkeel_model.ort`, `pkgconfig`,
+  `piper_linux_x86_64.tar.gz`). Files Lonapse does not need are left out (`libtashkeel_model.ort`, `pkgconfig`,
   the `espeak-ng` and `piper_phonemize` command line tools). On Linux the libraries are stored under the name the
   program loads, without the symlinks of the release.
 - The voices come from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) v1.0.0. They are

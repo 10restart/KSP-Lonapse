@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # Runtime voice: puts together everything that ships in GameData/Lonapse/PluginData/Runtime, in
 # audio/build/runtime/Runtime/. package.sh zips that folder and build.sh installs it.
-#   windows/  Piper 1.2.0 for Windows (release 2023.11.14-2), unchanged, without the files Spanish does not need
+#   windows/  Piper 1.2.0 for Windows (release 2023.11.14-2), unchanged, without the files Lonapse does not need
 #   linux/    the same for Linux x86-64. The libraries are stored under the name piper loads, without symlinks.
-#   voices/   the three voices with int8 weights and a float32 decoder (audio/quantize_runtime_voices.py)
+#   voices/   the five voices (three loñapsE, two for English mode) with int8 weights and a float32 decoder
+#             (audio/quantize_runtime_voices.py)
 #   LICENSES/ runtime/licenses from the repo
 # macOS: the Piper release for macOS has no .dylib files and cannot start, so there is no macos/ folder. Lonapse
 # then plays the recorded lines only.
@@ -39,6 +40,8 @@ declare -A VOICE_SHA=(
   [es_ES-davefx-medium]=558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034
   [es_MX-claude-high]=d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe
   [es_MX-ald-medium]=07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468
+  [en_US-libritts-high]=353d587a9caf9e81d71c278e651113928fb362ba82ad3bb3ff4883111732c3bb
+  [en_US-ljspeech-high]=8e282de7b60f26bc5224ff0b4d6e25332e49af33f4da3563547a38ee24c17319
 )
 
 # the .onnx.json of each voice as it ships. The ald config on Hugging Face says "PhonemeType.ESPEAK", a known
@@ -47,13 +50,18 @@ declare -A JSON_SHA=(
   [es_ES-davefx-medium]=0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842
   [es_MX-claude-high]=1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d
   [es_MX-ald-medium]=5a71498158e04afc8099bfd019c7e87c68eb9d042505a2b1a87e5c1ac2b1a61d
+  [en_US-libritts-high]=2efdc6d7f954588b8180132cbd9b8001933fdd00932c92bc92fd0d2028a9eb3d
+  [en_US-ljspeech-high]=7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14
 )
 # the original voices (audio/CREDITS.md), only downloaded when the runtime voices have to be made
 HF="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es"
+HF_EN="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en"
 ORIGINALS=(
   "es_ES-davefx-medium|$HF/es_ES/davefx/medium|6658b03b1a6c316ee4c265a9896abc1393353c2d9e1bca7d66c2c442e222a917"
   "es_MX-claude-high|$HF/es_MX/claude/high|3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0"
   "es_MX-ald-medium|$HF/es_MX/ald/medium|019b3803293c93e34a206dd2e53a3889209a514e786fd7144f7b70196c579b63"
+  "en_US-libritts-high|$HF_EN/en_US/libritts/high|9127a559e11603f10b366d1a20ac7426826081dbc521de4c2420c57728d73f0f"
+  "en_US-ljspeech-high|$HF_EN/en_US/ljspeech/high|5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a"
 )
 
 sha() { sha256sum "$1" | cut -d' ' -f1; }
@@ -124,7 +132,7 @@ if ! voices_ok; then
   voices_ok || { echo "ERROR: the new voices differ from the pinned sha256 (other onnx or onnxruntime version?)" >&2; exit 1; }
 fi
 for v in "${!VOICE_SHA[@]}"; do cp "$VOICES/$v.onnx" "$VOICES/$v.onnx.json" "$OUT/voices/"; done
-echo "Checked: the three voices"
+echo "Checked: the ${#VOICE_SHA[@]} voices"
 
 # ---- licences ----
 cp "$REPO"/runtime/licenses/* "$OUT/LICENSES/"

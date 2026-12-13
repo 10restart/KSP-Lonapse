@@ -51,7 +51,7 @@ python3 -I audio/build_clips.py --install   # build the sounds and copy them int
 ```
 
 `fetch_runtime.sh` puts the runtime voice together in `audio/build/runtime/Runtime` (not in git): Piper 1.2.0 for
-Windows and Linux from the pinned release, the three voices and the licence texts from `runtime/licenses`. Every
+Windows and Linux from the pinned release, the five voices and the licence texts from `runtime/licenses`. Every
 download and every voice is checked against a pinned sha256. The voices come from `audio/build/runtime_voices`. When
 they are missing, pass `--python <python with onnx and onnxruntime>` and the script makes them with
 `audio/quantize_runtime_voices.py`. The source of Piper, piper-phonemize and espeak-ng is not zipped: the docs

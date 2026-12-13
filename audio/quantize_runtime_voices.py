@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the runtime voices: the three Piper voices with int8 weights, the decoder kept at float32.
+"""Makes the runtime voices: the five Piper voices (three loñapsE, two English) with int8 weights, the decoder kept at float32.
 
 The runtime voice (PluginData/Runtime/voices) uses smaller copies of the build voices in audio/voices/. ONNX Runtime
 quantize_dynamic turns the weights into 8 bit (QUInt8). The decoder, the last part of the model that makes the
@@ -25,7 +25,12 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-VOICES = ["es_ES-davefx-medium", "es_MX-claude-high", "es_MX-ald-medium"]
+VOICES = ["es_ES-davefx-medium", "es_MX-claude-high", "es_MX-ald-medium",
+          # English mode (the englishVoice setting)
+          "en_US-libritts-high", "en_US-ljspeech-high"]
+# Voices quantized whole, decoder included. None: it costs little noise in the English voices, but Piper's ONNX Runtime
+# 1.14 renders an int8 decoder about five times slower (libritts-high: 7.2 s for a 6 s line, 1.4 s with the float decoder).
+WHOLE = set()
 TEXT = "lortnoC, im ollidacob es ah odapacse. oL oev. aV aicah al allitocse."
 
 
@@ -82,6 +87,8 @@ def main():
             sys.exit("ERROR: missing %s(.json)" % src)
         dst = args.out / src.name
         dec, first = decoder_nodes(onnx.load(str(src)))
+        if v in WHOLE:
+            dec, first = [], "nowhere (quantized whole)"
         quantize_dynamic(str(src), str(dst), weight_type=QuantType.QUInt8, nodes_to_exclude=dec)
         shutil.copy(str(src) + ".json", str(dst) + ".json")
         print("%s: decoder from %s, %d nodes kept float32, %.1f MB -> %.1f MB" % (

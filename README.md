@@ -281,7 +281,7 @@ own computer. Lonapse does not download anything.
 | Piper | `piper.exe`, `piper_phonemize.dll` | 1.2.0, release [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) of [rhasspy/piper](https://github.com/rhasspy/piper) and [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | MIT |
 | espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
 | ONNX Runtime | `onnxruntime.dll`, `onnxruntime_providers_shared.dll` | the build in that Piper release, [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
-| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the three voices in [audio/CREDITS.md](audio/CREDITS.md), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense |
+| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the five voices in [audio/CREDITS.md](audio/CREDITS.md) (three for loñapsE, two for English mode), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense, CC BY 4.0, public domain |
 
 The program files for Windows and Linux are unchanged from the official Piper release. On Linux the libraries are
 stored under the name Piper loads, so there are no symlinks in the zip. You can check the files yourself, or look the
@@ -301,6 +301,8 @@ hashes up on [VirusTotal](https://www.virustotal.com):
 | `voices/es_ES-davefx-medium.onnx` | `558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034` |
 | `voices/es_MX-claude-high.onnx` | `d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe` |
 | `voices/es_MX-ald-medium.onnx` | `07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468` |
+| `voices/en_US-libritts-high.onnx` | `353d587a9caf9e81d71c278e651113928fb362ba82ad3bb3ff4883111732c3bb` |
+| `voices/en_US-ljspeech-high.onnx` | `8e282de7b60f26bc5224ff0b4d6e25332e49af33f4da3563547a38ee24c17319` |
 
 There is no runtime voice on macOS. The macOS build of this Piper release is missing its libraries and cannot start.
 There is no recorded-voice fallback on a Mac. I play KSP for Windows under Proton, so the Linux build is not tested
@@ -331,7 +333,7 @@ synthesized.
 
 The runtime voice uses [Piper 1.2.0](https://github.com/rhasspy/piper) by Michael Hansen, with
 [piper-phonemize](https://github.com/rhasspy/piper-phonemize), [espeak-ng](https://github.com/espeak-ng/espeak-ng)
-and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices from
+and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices plus two English voices from
 [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). See Runtime voice files above.
 
 I wrote the mod with help from Claude (an AI assistant) for code and documentation. The design, the testing in game
