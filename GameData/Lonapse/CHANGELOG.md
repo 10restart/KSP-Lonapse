@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.1.0
+
+Your kerbals can now speak English! Turn it on at the top of the General tab and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages: tense moments sound livelier, and the radio no longer clicks open a second before anyone talks.
+
+### New
+
+- **English mode.** Turn on "Speak English instead of loñapsE" in the General tab. The kerbals and Mission Control then say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Only one language is loaded at a time, so switching takes a few seconds. Thanks to MiddleSand for the idea (#17).
+- **Kerbal Changelog support.** With the Kerbal Changelog mod installed, you can read what changed in Lonapse in game. Thanks to 10restart (#15).
+
+### Changed
+
+- Tense lines sound livelier, the intonation varies more. This goes for loñapsE and English.
+- The English switch is the first setting under Chatter, and the time warp sliders now sit under the intercom gap slider.
+- The download is bigger, about 230 MB instead of 100 MB, because of the two English voices.
+
+### Fixed
+
+- The radio squelch, the quindar tone and the intercom click no longer play a moment before the voice. They now wait until the line is ready.
+- The game audio could crackle for a few seconds while the voices loaded. They now load one at a time.
+- Switching to a vessel that already stands on the ground no longer plays the touchdown lines (#18).
+- KSP.log now lists the Lonapse DLL with its version instead of v0.0.0.0.
+
+### For modders
+
+- Lines added through the API work in English mode as they are. The english text you already give is what gets spoken.
+- `audio/build_countdown_en.py` renders the English countdown, and the release workflow checks that the Kerbal Changelog file matches CHANGELOG.md.
+
 ## 1.0.1
 
 A small update that focuses on fixing bugs where the crew were announcing landings that never happened and stops clicks from falling through the Lonapse windows. It also aims to fix "generic" body callouts when around a modded planet. And orbiting Earth in RSS should say Earth and not Kerbin anymore.

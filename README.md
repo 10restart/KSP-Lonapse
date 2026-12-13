@@ -4,7 +4,7 @@
 </picture>
 
 [![KSP 1.12.x](https://img.shields.io/badge/KSP-1.12.x-blue)](https://www.kerbalspaceprogram.com/)
-[![Version 1.0.1](https://img.shields.io/badge/version-1.0.1-green)](CHANGELOG.md)
+[![Version 1.1.0](https://img.shields.io/badge/version-1.1.0-green)](CHANGELOG.md)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
 [![Audio: CC BY 4.0](https://img.shields.io/badge/audio-CC%20BY%204.0-lightgrey)](LICENSE-CC-BY-4.0)
 [![Runtime voice: GPL-3.0 and others](https://img.shields.io/badge/runtime%20voice-GPL--3.0%20%2B%20MIT%20%2B%20others-lightgrey)](runtime/licenses/README.md)
@@ -21,6 +21,10 @@ Each kerbal has their own voice based on their gender, and their own personality
 
 loñapsE is the language of the kerbals. Under the hood it is Spanish with every word spelled backwards ("Separación" becomes "nóicarapeS"), rendered
 with a text to speech voice and pitched up. It sounds like a real language without being one you can follow. If you are not fluent in loñapsE, the English subtitles show what your Kerbals are saying. They are on by default.
+
+Rather hear English? Turn on **Speak English instead of loñapsE** at the top of the General tab. Then the kerbals and
+Mission Control say the subtitle text with English voices, still pitched up, and the launch countdown counts in
+English too. Only one language is loaded at a time, so switching takes a few seconds.
 
 ## What it does
 
@@ -57,7 +61,7 @@ with a text to speech voice and pitched up. It sounds like a real language witho
 
 ## Install
 
-1. Download `Lonapse-1.0.1.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
+1. Download `Lonapse-1.1.0.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
 2. Copy the `GameData/Lonapse` folder into the `GameData` folder of your KSP install.
 
 That's all. Lonapse's only dependency is Module Manager, which you almost certainly have already. The mod is available for install via the CKAN. Additionally, the mod is available on [SpaceDock](https://spacedock.info/mod/4786/Lonapse).
@@ -243,6 +247,7 @@ names. Players who do not like the lines of one mod can turn them off in the Mod
 ## Known limits
 
 - Subtitles are English only.
+- English mode speaks the English subtitle text as it is written, so a few lines may sound stiffer than they read.
 - Not everything has been tried in every situation. I need help with this! If something sounds wrong, please open an issue and attach your `KSP.log`.
   Lines from this mod start with `[Lonapse]`.
 
@@ -328,7 +333,7 @@ have not tested this with any antivirus program. If yours blocks it, compare the
 Inspired by [Chatterer](https://github.com/Athlonic/Chatterer). Lonapse contains none of its code or sounds.
 
 The speech-rendering source fixtures used [Piper](https://github.com/OHF-Voice/piper1-gpl), a neural text to speech engine,
-with three Spanish voice models. Their credits are in [audio/CREDITS.md](audio/CREDITS.md). The beeps and static are
+with three Spanish voice models, and English mode uses two English ones. Their credits are in [audio/CREDITS.md](audio/CREDITS.md). The beeps and static are
 synthesized.
 
 The runtime voice uses [Piper 1.2.0](https://github.com/rhasspy/piper) by Michael Hansen, with
