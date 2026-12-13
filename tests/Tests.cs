@@ -3095,6 +3095,12 @@ public static class Tests
                       && RuntimeSpeech.SpokenEnglish(null) == "" && RuntimeSpeech.SpokenEnglish("  ") == ""
                       && RuntimeSpeech.SpokenEnglish("The km sign, Kim's m/s.") == "The km sign, Kim's m/s.",
                       "speech: English mode reads the subtitle, units in full only after a number", enSp);
+                string foreign = RuntimeSpeech.SpokenEnglish("Good work, Союз. [CWA] F-16 pack 飞机 is home, 天宫 too.");
+                Check(foreign.IndexOf("Soyus", StringComparison.Ordinal) >= 0 && foreign.IndexOf("Tien Gong", StringComparison.Ordinal) >= 0
+                      && foreign.StartsWith("Good work, ", StringComparison.Ordinal) && foreign.IndexOf("F-16 pack ", StringComparison.Ordinal) >= 0
+                      && !System.Linq.Enumerable.Any(foreign, c => char.IsLetter(c) && c > '\u024F')
+                      && RuntimeSpeech.ForeignRespelled("Jebediah, café") == "Jebediah, café",
+                      "speech: English mode respells Russian and Chinese names in Latin letters, Latin text stays", foreign);
             }
             // every kind a line can ask for is loaded at the save start, and the crew kinds fit the worker cap: a flight
             // never stops a Piper process and loads a model again (that cut the audio)

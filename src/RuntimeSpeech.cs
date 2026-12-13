@@ -79,9 +79,36 @@ namespace Lonapse
         public static string SpokenEnglish(string english)
         {
             if (string.IsNullOrEmpty(english)) return "";
-            string s = Unmarked(english).Trim();
+            string s = ForeignRespelled(Unmarked(english).Trim());
             foreach (var u in EnglishUnits) s = u.Key.Replace(s, u.Value);
             return s;
+        }
+
+        static bool IsForeignLetter(char c) { return char.IsLetter(c) && c > '\u024F'; }
+
+        /// <summary>Every run of non-Latin letters (a Russian or Chinese vessel or kerbal name) respelled in Latin
+        /// letters with Respell: the English espeak voice cannot read Han at all and reads Cyrillic badly. The
+        /// respelling is made for Spanish, an English voice still says it about right ("Союз" becomes "Soyus").</summary>
+        public static string ForeignRespelled(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return text ?? "";
+            int i = 0;
+            while (i < text.Length && !IsForeignLetter(text[i])) i++;
+            if (i == text.Length) return text;
+            var sb = new StringBuilder(text.Length + 8);
+            sb.Append(text, 0, i);
+            while (i < text.Length)
+            {
+                if (!IsForeignLetter(text[i])) { sb.Append(text[i]); i++; continue; }
+                int start = i;
+                while (i < text.Length && IsForeignLetter(text[i])) i++;
+                string word = Respell(text.Substring(start, i - start));
+                // keep words apart: "pack飞机" would run into one word
+                if (start > 0 && char.IsLetterOrDigit(text[start - 1])) sb.Append(' ');
+                sb.Append(word);
+                if (i < text.Length && char.IsLetterOrDigit(text[i])) sb.Append(' ');
+            }
+            return sb.ToString();
         }
 
         /// <summary>
