@@ -2,12 +2,12 @@
 
 ## 1.1.0
 
-Your kerbals can now speak English! Install the new [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages: tense moments sound livelier, and the radio no longer clicks open a second before anyone talks.
+Your kerbals can now speak English! Install the new [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages to make them sound a bit livelier. Additionally, you can now enter your own custom lines for any contract!
 
 ### New
 
-- **English mode.** With [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) installed, the kerbals and Mission Control say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Lonapse switches it on by itself the first time it finds the pack. After that "Speak English instead of loñapsE" in the General tab switches between the two, and your choice sticks. Only one language is loaded at a time, so switching takes a few seconds, and the game audio can crackle briefly while the voices load. Thanks to MiddleSand for the idea (#17).
-- **Lines for contracts.** When you accept a contract, Lonapse asks what Mission Control should say when it's finished or fails, with the funds, science and reputation as values. The crew answers those lines like the usual contract lines, and has 14 new answers for finished and failed contracts. Change it later in the new Contracts tab, or turn the question off there. Contract packs, Contract Configurator ones included, can ship lines per contract type with a short `LONAPSE_CONTRACT_LINE` node. Both only need English, Lonapse makes the loñapsE.
+- **English mode.** With [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) installed, the kerbals and Mission Control say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Lonapse switches it on by itself the first time it finds the pack. After that "Speak English instead of loñapsE" in the General tab switches between the two, and your choice sticks. Only one language is loaded at a time, so switching takes a few seconds, and the game audio can crackle briefly while the voices load. Vessel and part names in Russian or Chinese are spelled out so the English voices can say them.
+- **Lines for contracts.** When you accept a contract, Lonapse asks what Mission Control should say when it's finished or fails. Type `<funds>`, `<science>` or `<rep>` in a line and Mission Control says what the contract pays, or in a failure line what it costs. The window lists every value you can use, and Save tells you when a line would never play. The crew answers those lines like the usual contract lines, and has 14 new answers for finished and failed contracts. Change your lines later in the new Contracts tab during a flight, try them with Test, or turn the question off there. Contract packs, Contract Configurator ones included, can ship lines per contract type with a short `LONAPSE_CONTRACT_LINE` node. Both only need English, Lonapse makes the loñapsE.
 - **Kerbal Changelog support.** With the Kerbal Changelog mod installed, you can read what changed in Lonapse in game. Thanks to 10restart (#15).
 
 ### Changed
@@ -15,19 +15,21 @@ Your kerbals can now speak English! Install the new [Lonapse - English Voices](h
 - Tense lines sound livelier, the intonation varies more. This goes for loñapsE and English.
 - The English switch is the first setting under Chatter, and the time warp sliders now sit under the intercom gap slider.
 - The English voices are a separate download of about 128 MB. They have their own folder, so replacing `GameData/Lonapse` on an update keeps them.
-- The men sound about two semitones higher, in loñapsE and English, at the same speed. The lowest voices, Jebediah among them, sounded like a person instead of a kerbal.
+- The men sound about two semitones higher, in loñapsE and English, at the same speed. The lowest voices are shifted up to sound more like a Kerbal for low-pitch Kerbals.
 - The download is smaller, about 83 MB instead of 100 MB. Windows and Linux now share one copy of the espeak-ng data, and it only holds Spanish and English.
 
 ### Fixed
 
 - The radio squelch, the quindar tone and the intercom click no longer play a moment before the voice. They now wait until the line is ready.
 - The game audio could crackle while the voices loaded and right after a line. The voices now load one at a time, Piper leaves a quarter of the CPU cores to the game, and switching the language no longer holds up the game while the old voices stop.
-- Switching to a vessel that already stands on the ground no longer plays the touchdown lines (#18).
+- Switching to a vessel that already stands on the ground no longer plays the touchdown lines.
 - KSP.log now lists the Lonapse DLL with its version instead of v0.0.0.0.
 
 ### For modders
 
 - Lines added through the API work in English mode as they are. The english text you already give is what gets spoken.
+- Contract packs can give each contract type its own lines with a `LONAPSE_CONTRACT_LINE` node (`contract`, `on = completed` or `failed`, `english`, optional `spanish`). See `docs/api/example_contract_lines.cfg`. A line with an unknown value is left out with an error in KSP.log.
+- A `contract` registration in a table also takes the contract type name of a Contract Configurator contract. Before, every Contract Configurator contract had the same class name, `ConfiguredContract`, so they could not be told apart.
 - `audio/build_countdown_en.py` renders the English countdown, and the release workflow checks that the Kerbal Changelog file matches CHANGELOG.md.
 
 ## 1.0.1
