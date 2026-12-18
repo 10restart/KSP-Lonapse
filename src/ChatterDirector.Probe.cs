@@ -293,7 +293,8 @@ namespace Lonapse
         {
             if (appendOverlap) return true;           // no crew bursts in probe mode
             Settings cfg = host.settings;
-            if (!cfg.probePetTalk || !host.signal.connected) return true;
+            // the settings test button plays pet talk even when pet talk is off
+            if (!cfg.probePetTalk && !testFire || !host.signal.connected) return true;
             Predicate<PhraseScene> fits = x => ProbeRules.SceneFits(ProbeRules.ShapeOf(x), false, true)
                 && (!host.stationMode || ProbeTense || x.Lines.Count > 0 && x.Lines[0].Role == "mc");
             if (ProbeAsleep)

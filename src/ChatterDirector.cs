@@ -1843,7 +1843,8 @@ namespace Lonapse
             if (count + 10 > Capacity) return;
             holdoff = 0f;
             bucket = null; // a test always plays
-            Fire(false);
+            testFire = true;
+            try { Fire(false); } finally { testFire = false; }
             progress = 0f;
             target = U(0.6f, 1.4f);
             Log.Info("Test exchange queued at stress " + host.stress.stress.ToString("0.00"));

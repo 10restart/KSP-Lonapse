@@ -7,6 +7,7 @@ namespace Lonapse
     public partial class ChatterDirector
     {
         bool probeContextPending;
+        bool testFire;                  // set while the settings test button fires
         float probeContextAt = -1000f;
         readonly Dictionary<string, float> probeTopics = new Dictionary<string, float>();
         Guid contextVessel;
