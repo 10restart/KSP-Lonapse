@@ -480,13 +480,32 @@ namespace Lonapse
             return r;
         }
 
-        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, shape. Null when it fails.</summary>
-        public static float[] FromPiperWav(byte[] wav, double pitchSemitones)
+        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), shape. Null when it fails.</summary>
+        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0)
         {
             int rate;
             float[] x = ReadWav(wav, out rate);
             if (x == null || rate <= 0) return null;
-            return Shape(Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0)));
+            float[] y = Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0));
+            if (highCutHz > 0) y = LowPass(y, OutRate, highCutHz);
+            return Shape(y);
+        }
+
+        /// <summary>Second order low-pass (RBJ biquad, Q 0.707). Before Shape, so the line keeps its loudness.</summary>
+        public static float[] LowPass(float[] x, int rate, double hz)
+        {
+            if (x == null || rate <= 0 || hz <= 0 || hz >= rate / 2.0) return x;
+            double w = 2 * Math.PI * hz / rate, c = Math.Cos(w), al = Math.Sin(w) / (2 * 0.7071);
+            double a0 = 1 + al, b0 = (1 - c) / 2 / a0, b1 = (1 - c) / a0, b2 = b0, a1 = -2 * c / a0, a2 = (1 - al) / a0;
+            var y = new float[x.Length];
+            double x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+            for (int i = 0; i < x.Length; i++)
+            {
+                double v = b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+                x2 = x1; x1 = x[i]; y2 = y1; y1 = v;
+                y[i] = (float)v;
+            }
+            return y;
         }
     }
 
@@ -504,6 +523,8 @@ namespace Lonapse
         /// when stretched all the way, and too fast in game without any stretch (x1.41 at 6 semitones, with the tense
         /// tempo and the kerbal's own pitch on top).</summary>
         public double SpeedUp = 1.0;
+        /// <summary>Low-pass after the shift in Hz, 0 for none (RuntimeSpeech.LowPass).</summary>
+        public double HighCutHz;
 
         public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
@@ -517,11 +538,12 @@ namespace Lonapse
         /// <summary>The voices of English mode (RuntimeVoice.English), picked by ear from sample lines. The men are
         /// two speakers of libritts (CC BY 4.0, 904 speakers), the woman is ljspeech (public domain). Both are high
         /// quality and trained from scratch: the medium English voices said words one by one. Only a little stretch
-        /// and a lower noise_w, the full stretch and the default rhythm sounded choppy in English. One semitone higher than loñapsE,
-        /// these voices are deeper.</summary>
+        /// and a lower noise_w, the full stretch and the default rhythm sounded choppy in English. The men are one semitone
+        /// higher than loñapsE, these voices are deeper. The woman stays at 4: ljspeech is a high voice, at 5 semitones and a
+        /// high kerbal pitch on top its s sounds hissed. The cut at 7.5 kHz takes away the rest of that hiss.</summary>
         public static readonly RuntimeDelivery[] AllEnglish = {
             new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 6.0, NoiseW = 0.5, SpeedUp = 1.15 },
-            new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 5.0, NoiseW = 0.5, SpeedUp = 1.15 },
+            new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15, HighCutHz = 7500 },
             new RuntimeDelivery { Kind = "mc", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15 },
         };
 
@@ -585,7 +607,8 @@ namespace Lonapse
             if (!Bands.TryGetValue(band, out bd)) return null;
             bool mc = b == "mc";
             var r = new RuntimeDelivery { Kind = kind, Voice = basis.Voice, PitchSt = basis.PitchSt + bd[1], Tempo = bd[0],
-                                          NoiseScale = basis.NoiseScale, NoiseW = basis.NoiseW, SpeakerId = basis.SpeakerId, SpeedUp = basis.SpeedUp };
+                                          NoiseScale = basis.NoiseScale, NoiseW = basis.NoiseW, SpeakerId = basis.SpeakerId, SpeedUp = basis.SpeedUp,
+                                          HighCutHz = basis.HighCutHz };
             // a looser rhythm made English choppy, so the English voices keep their own noise_w in every band
             if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; if (!english) r.NoiseW = McLivelyNoiseW; }
             else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; if (!english) r.NoiseW = PanicNoiseW; }

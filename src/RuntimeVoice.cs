@@ -32,7 +32,7 @@ namespace Lonapse
         sealed class Job
         {
             public string id, spoken, wavPath, cacheKey;
-            public double pitchSt;
+            public double pitchSt, highCutHz;
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -335,6 +335,7 @@ namespace Lonapse
                 return;
             }
             job.pitchSt = w.delivery.PitchSt;
+            job.highCutHz = w.delivery.HighCutHz;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
                           + (w.delivery.SpeakerId >= 0 ? ", \"speaker_id\": " + w.delivery.SpeakerId : "")
@@ -490,7 +491,7 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt);
+                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz);
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }

@@ -1702,6 +1702,27 @@ public static class Tests
         Check(y != null && Math.Abs(secs - want) < 0.06 && Math.Abs(rms + 20.0) < 1.0 && 20 * Math.Log10(peak) <= -1.85,
               "runtime voice: shift by +3 st shortens by the ratio, silence trimmed, -20 dB RMS, peak under -1.9 dBFS",
               string.Format("{0:0.000} s (want about {1:0.000}), rms {2:0.0} dB, peak {3:0.0} dBFS", secs, want, rms, 20 * Math.Log10(Math.Max(peak, 1e-9))));
+        {
+            // the high cut: a 2 kHz tone passes, a 14 kHz tone (the hiss a high kerbal pitch gives) loses more than 15 dB
+            Func<double, double> through = toneHz =>
+            {
+                var tone = new float[44100];
+                for (int i = 0; i < tone.Length; i++) tone[i] = (float)Math.Sin(2 * Math.PI * toneHz * i / 44100.0);
+                float[] cut = RuntimeSpeech.LowPass(tone, 44100, 7500);
+                double pin = 0, pout = 0;
+                for (int i = 4410; i < tone.Length; i++) { pin += tone[i] * tone[i]; pout += cut[i] * cut[i]; }
+                return 10 * Math.Log10(pout / pin);
+            };
+            double low = through(2000), high = through(14000);
+            Check(Math.Abs(low) < 0.5 && high < -15, "runtime voice: the 7.5 kHz cut keeps 2 kHz and takes the hiss at 14 kHz",
+                  string.Format("2 kHz {0:0.0} dB, 14 kHz {1:0.0} dB", low, high));
+            float[] cutLine = RuntimeSpeech.FromPiperWav(ms.ToArray(), 3.0, 7500);
+            double cutRms = cutLine == null ? -240 : RuntimeSpeech.GatedRmsDb(cutLine);
+            Check(cutLine != null && Math.Abs(cutRms + 20.0) < 1.0, "runtime voice: a cut line keeps the -20 dB RMS of the others", cutRms.ToString("0.0") + " dB");
+            RuntimeDelivery f = RuntimeDelivery.For("f.tense", true), fes = RuntimeDelivery.For("f", false), m = RuntimeDelivery.For("m", true);
+            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 4.0 && fes.HighCutHz == 0 && m.HighCutHz == 0,
+                  "runtime voice: only the English woman has the high cut, in every band", null);
+        }
         // pitch: count zero crossings, 220 Hz times the ratio
         // over the middle half second only, so the padding and fades do not count
         int zc = 0, a = y == null ? 0 : y.Length / 2 - 11025, b = a + 22050;
