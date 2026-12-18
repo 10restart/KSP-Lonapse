@@ -111,6 +111,23 @@ public static class Tests
                   && ContractLines.Problem("Hello <scince>", false, 1, 1, 1).Contains("isn't a value")
                   && ContractLines.Problem("", false, 0, 0, 0) == null,
                   "contract lines: a line with a value the contract doesn't have, or an unknown value, gets a reason", ContractLines.Problem("Nice, <science> science!", false, 1000, 0, 2));
+            {
+                var replyRows = new List<string> {
+                    "id\tline\tscene\tseq\tspeaker\ttrigger\tchannel\tto\twhen\tspanish\tenglish",
+                    "r_done\tr_done\tr_done\t1\tcrew\treply\tradio\tcon_funds con_done*\t\t¿Nos toca algo?\tDo we get a cut?",
+                    "r_fail\tr_fail\tr_fail\t1\tcrew\treply\tradio\tcon_fail*\t\tUy.\tOops.",
+                };
+                var replyErr = new List<string>();
+                List<RuntimeTemplate> replies = RuntimeLines.ParseAll(new[] { new KeyValuePair<string, IList<string>>("replies.tsv", replyRows) }, replyErr);
+                RuntimeTemplate own = parsed.Find(t => t.Kind == "contract_done" && t.On.Contains(topic));
+                RuntimeTemplate ownFail = parsed.Find(t => t.Kind == "contract_failed" && t.On.Contains(topic));
+                RuntimeTemplate rDone = replies.Find(t => t.Id == "r_done"), rFail = replies.Find(t => t.Id == "r_fail");
+                Check(replyErr.Count == 0 && own != null && ownFail != null && rDone != null && rFail != null
+                      && RuntimeLines.Answers(rDone, own.Id, own.Kind) && !RuntimeLines.Answers(rFail, own.Id, own.Kind)
+                      && RuntimeLines.Answers(rFail, ownFail.Id, ownFail.Kind) && !RuntimeLines.Answers(rDone, ownFail.Id, ownFail.Kind),
+                      "contract lines: the crew answers a pack's or player's contract line like a shipped one, done and failed apart",
+                      string.Join("; ", replyErr.ToArray()));
+            }
             string sciTopic = RuntimeLines.ContractTopic(parsed, "MyPack_SciProbe");
             RuntimeTemplate sciLine = parsed.Find(t => sciTopic != null && t.On.Contains(sciTopic) && t.Kind.StartsWith("contract_") && t.Versions.Count > 0);
             string sciEs = sciLine == null ? null : sciLine.Versions[0][0];

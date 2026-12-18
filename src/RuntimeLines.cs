@@ -779,6 +779,9 @@ namespace Lonapse
             if (reply == null || reply.Kind != "reply" || string.IsNullOrEmpty(lineId)) return false;
             if (reply.To.Count == 0) return lineKind == "report" || lineKind == "warp" || lineKind == "sunrise" || lineKind == "eva"
                                          || lineKind == RecordedKind;
+            // a line of a contract pack or the player (ContractLines, ids cl_...) gets the replies of the shipped contract lines
+            if (lineId.StartsWith("cl_", StringComparison.Ordinal) && lineKind != null && lineKind.StartsWith("contract_", StringComparison.Ordinal))
+                lineId = lineKind == "contract_failed" ? "con_fail" : "con_done";
             lineId = CanonicalId(lineId);
             foreach (string original in reply.To)
             {
