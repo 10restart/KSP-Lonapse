@@ -51,7 +51,9 @@ python3 -I audio/build_clips.py --install   # build the sounds and copy them int
 ```
 
 `fetch_runtime.sh` puts the runtime voice together in `audio/build/runtime/Runtime` (not in git): Piper 1.2.0 for
-Windows and Linux from the pinned release, the five voices and the licence texts from `runtime/licenses`. Every
+Windows and Linux from the pinned release, the three loñapsE voices and the licence texts from `runtime/licenses`.
+The two English voices go to `audio/build/runtime/LonapseEnglishVoices` with the licence texts from
+`runtime/licenses-english`, laid out as the separate mod Lonapse - English Voices. Every
 download and every voice is checked against a pinned sha256. The voices come from `audio/build/runtime_voices`. When
 they are missing, pass `--python <python with onnx and onnxruntime>` and the script makes them with
 `audio/quantize_runtime_voices.py`. The source of Piper, piper-phonemize and espeak-ng is not zipped: the docs
@@ -61,7 +63,13 @@ When a GitHub release is published, `.github/workflows/release.yml` does the sam
 packages in `runtime/requirements.txt`, runs `fetch_runtime.sh` (Piper and the original voices are downloaded and every
 file is checked against the pinned sha256), packs the zip with `pack_zip.sh` and uploads `Lonapse-<version>.zip` to
 the release. That zip is the only file on the release, so CKAN always picks it. Locally `package.sh` uses the same
-`pack_zip.sh`.
+`pack_zip.sh`. It stops when an English voice ends up in the zip.
+
+The English voices are a separate mod with its own repo, https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices.
+`pack_english.sh <version> <checkout of that repo>` zips them with the README and `.version` file of that repo. Its
+release workflow checks out this repo at the ref in its `LONAPSE_REF` file and runs `fetch_runtime.sh` and
+`pack_english.sh`. The pack only needs a release when the English voices change. When they do, release the pack
+first and Lonapse after it. `build.sh` installs the pack into `GameData/LonapseEnglishVoices` of the test install.
 
 `GameData/Lonapse/Lonapse-Changelog.cfg` is the in-game changelog for the Kerbal Changelog mod. It is generated from
 `CHANGELOG.md` by `tools/changelog_cfg.py`, which `build.sh` and `package.sh` run. Never edit it by hand. Edit

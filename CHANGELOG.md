@@ -2,18 +2,18 @@
 
 ## 1.1.0
 
-Your kerbals can now speak English! Turn it on at the top of the General tab and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages: tense moments sound livelier, and the radio no longer clicks open a second before anyone talks.
+Your kerbals can now speak English! Install the new [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages: tense moments sound livelier, and the radio no longer clicks open a second before anyone talks.
 
 ### New
 
-- **English mode.** Turn on "Speak English instead of loñapsE" in the General tab. The kerbals and Mission Control then say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Only one language is loaded at a time, so switching takes a few seconds. Thanks to MiddleSand for the idea (#17).
+- **English mode.** With [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) installed, the kerbals and Mission Control say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Lonapse switches it on by itself the first time it finds the pack. After that "Speak English instead of loñapsE" in the General tab switches between the two, and your choice sticks. Only one language is loaded at a time, so switching takes a few seconds. Thanks to MiddleSand for the idea (#17).
 - **Kerbal Changelog support.** With the Kerbal Changelog mod installed, you can read what changed in Lonapse in game. Thanks to 10restart (#15).
 
 ### Changed
 
 - Tense lines sound livelier, the intonation varies more. This goes for loñapsE and English.
 - The English switch is the first setting under Chatter, and the time warp sliders now sit under the intercom gap slider.
-- The download is bigger, about 230 MB instead of 100 MB, because of the two English voices.
+- The English voices are a separate download of about 128 MB, so Lonapse itself stays about 100 MB. They have their own folder, so replacing `GameData/Lonapse` on an update keeps them.
 
 ### Fixed
 
