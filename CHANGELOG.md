@@ -14,6 +14,7 @@ Your kerbals can now speak English! Install the new [Lonapse - English Voices](h
 - Tense lines sound livelier, the intonation varies more. This goes for loñapsE and English.
 - The English switch is the first setting under Chatter, and the time warp sliders now sit under the intercom gap slider.
 - The English voices are a separate download of about 128 MB. They have their own folder, so replacing `GameData/Lonapse` on an update keeps them.
+- The men sound about two semitones higher, in loñapsE and English, at the same speed. The lowest voices, Jebediah among them, sounded like a person instead of a kerbal.
 - The download is smaller, about 83 MB instead of 100 MB. Windows and Linux now share one copy of the espeak-ng data, and it only holds Spanish and English.
 
 ### Fixed

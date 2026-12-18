@@ -530,7 +530,7 @@ namespace Lonapse
 
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
-            new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 5.0 },
+            new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 7.0 },
             new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 4.0 },
             new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
         };
@@ -542,7 +542,7 @@ namespace Lonapse
         /// higher than loñapsE, these voices are deeper. The woman stays at 4: ljspeech is a high voice, at 5 semitones and a
         /// high kerbal pitch on top its s sounds hissed. The cut at 7.5 kHz takes away the rest of that hiss.</summary>
         public static readonly RuntimeDelivery[] AllEnglish = {
-            new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 6.0, NoiseW = 0.5, SpeedUp = 1.15 },
+            new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 8.0, NoiseW = 0.5, SpeedUp = 1.15 },
             new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15, HighCutHz = 7500 },
             new RuntimeDelivery { Kind = "mc", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15 },
         };

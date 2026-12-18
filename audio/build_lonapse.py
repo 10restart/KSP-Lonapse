@@ -89,7 +89,7 @@ VOICES = {
 # (asetrate, so formants move up too, which gives the small, bright Kerbal sound). Piper renders slower by
 # the same ratio, so the tempo after the shift is the natural one times the band tempo below.
 DELIVERY = {
-    "m":  dict(voice="es_ES-davefx-medium", pitch_st=5.0),   # male crew
+    "m":  dict(voice="es_ES-davefx-medium", pitch_st=7.0),   # male crew (was 5.0, the lowest kerbals sounded like people)
     "f":  dict(voice="es_MX-claude-high", pitch_st=4.0),     # female crew
     "mc": dict(voice="es_MX-ald-medium", pitch_st=3.0),      # Mission Control (was 2.0, sounded flat)
 }

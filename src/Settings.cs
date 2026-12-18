@@ -218,7 +218,7 @@ namespace Lonapse
         public static readonly string[] SignedFields = { "faceExpressionSign" };
 
         /// <summary>Schema version of the saved TUNING node. Bump when defaults of existing fields change.</summary>
-        public const int CurrentVersion = 19;
+        public const int CurrentVersion = 21;
 
         /// <summary>
         /// Fields whose defaults changed in version 3. A file written by an older version gets these reset to
@@ -686,6 +686,12 @@ namespace Lonapse
                 // now. Players who want it can turn it on again in the Crew tab.
                 lightDelay = false;
                 reset.Add("lightDelay on -> off");
+            }
+            if (fromVersion == 20)
+            {
+                // A test build raised the men with this slider (1.08), but the slider speeds them up too. The voice itself
+                // is two semitones higher now at the same tempo, so the slider goes back. Only that build's default moves.
+                ResetIfOld(reset, "genderPitchMale", 1.08f, 1.08f);
             }
             tuningVersion = Tuning.CurrentVersion;
             return reset;

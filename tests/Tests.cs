@@ -479,6 +479,11 @@ public static class Tests
             Tuning mt = new Tuning();
             float defA = DcMath.CrewVoicePitch(1.05f, false, 0.5f, 0.2f, 0.5f, 1.12f, mt.genderPitchFemale, mt.genderPitchMale, 1f, false);
             Near(defA, DcMath.CrewPitch(1.05f, 0.5f, 0.2f, 0.5f, 1.12f), 1e-6, "voice mixer: default sliders change nothing");
+            double manSt = 0, manEnSt = 0;
+            foreach (RuntimeDelivery d in RuntimeDelivery.All) if (d.Kind == "m") manSt = d.PitchSt;
+            foreach (RuntimeDelivery d in RuntimeDelivery.AllEnglish) if (d.Kind == "m") manEnSt = d.PitchSt;
+            Check(manSt == 7.0 && manEnSt == 8.0, "voice mixer: the men are raised in the voice itself (same tempo), not with the slider (faster)",
+                  manSt + " " + manEnSt);
             // a high female slider: two close kerbals stay apart, nobody is pressed onto the ceiling
             float f1 = DcMath.CrewVoicePitch(1.10f, true, 0f, 0f, 0f, 1.12f, 1.3f, mt.genderPitchMale, 1f, false);
             float f2 = DcMath.CrewVoicePitch(1.12f, true, 0f, 0f, 0f, 1.12f, 1.3f, mt.genderPitchMale, 1f, false);
@@ -490,11 +495,11 @@ public static class Tests
             // the male slider leaves the women alone and the other way around
             Near(DcMath.CrewVoicePitch(1f, true, 0f, 0f, 0f, 1.12f, mt.genderPitchFemale, 1.3f, 1f, false), 1.0, 1e-6,
                  "voice mixer: the male slider does not move a female voice");
-            Near(DcMath.CrewVoicePitch(1f, false, 0f, 0f, 0f, 1.12f, 0.8f, mt.genderPitchMale, 1.2f, false), 1.2, 1e-5,
+            Near(DcMath.CrewVoicePitch(1f, false, 0f, 0f, 0f, 1.12f, 0.8f, DcMath.GenderPitchMale, 1.2f, false), 1.2, 1e-5,
                  "voice mixer: playback speed multiplies, the female slider does not move a male voice");
             // stress raises up to the ceiling, the ceiling holds before the mixer factors
-            float calm = DcMath.CrewVoicePitch(1.05f, false, 0f, 0f, 3f, 1.2f, mt.genderPitchFemale, mt.genderPitchMale, 1f, false);
-            float hot = DcMath.CrewVoicePitch(1.05f, false, 1f, 0f, 3f, 1.2f, mt.genderPitchFemale, mt.genderPitchMale, 1f, false);
+            float calm = DcMath.CrewVoicePitch(1.05f, false, 0f, 0f, 3f, 1.2f, mt.genderPitchFemale, DcMath.GenderPitchMale, 1f, false);
+            float hot = DcMath.CrewVoicePitch(1.05f, false, 1f, 0f, 3f, 1.2f, mt.genderPitchFemale, DcMath.GenderPitchMale, 1f, false);
             Check(hot > calm && hot <= 1.2f + 1e-5f, "voice mixer: stress pitch rises up to the ceiling", calm + " " + hot);
             bool sane = true;
             foreach (float bad in new[] { float.NaN, float.PositiveInfinity, -1f, 0f })
@@ -3097,9 +3102,9 @@ public static class Tests
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
                 && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
                 && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
-                && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 5.0) < 1e-9
+                && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
                 && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 4.0) < 1e-9
-                && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 5.5) < 1e-9
+                && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
             {
@@ -3108,7 +3113,7 @@ public static class Tests
                 Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == -1
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
                       && enM.PitchSt == esM.PitchSt + 1 && enM.Tempo == esM.Tempo
-                      && Math.Abs(enM.LengthScale - Math.Pow(2, 6 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 5 / 12.0) / 1.10) < 1e-9
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 7 / 12.0) / 1.10) < 1e-9
                       && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");
@@ -3183,7 +3188,7 @@ public static class Tests
         PhraseEntry x1 = mt.Get("x_1");
         Check(mixErr.Count == 0 && mt.Count == 2 && x1 != null && x1.LonapseText == LonapseText.ReverseText(x1.Spanish) && x1.Folder == "control/calm",
               "runtime voice: extra rows in the source format parse after the built table", string.Join(" ; ", mixErr.ToArray()));
-        Check(RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 5 / 12.0)) < 1e-9
+        Check(RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
               && RuntimeDelivery.For("x") == null, "runtime voice: delivery per kind like the build (voice, length scale)", null);
     }
 
@@ -4101,7 +4106,18 @@ public static class Tests
             Check(RadioNoise.Gain(2f) == 2f * RadioNoise.Gain(1f), "volume: radio static has the same doubled headroom", null);
         }
         Settings old = new Settings(); old.tuningVersion = Tuning.CurrentVersion;
-        Check(old.MigrateValues(Tuning.CurrentVersion).Count == 0 && Tuning.CurrentVersion == 19, "settings: no migration needed at the current version", null);
+        Check(old.MigrateValues(Tuning.CurrentVersion).Count == 0 && Tuning.CurrentVersion == 21, "settings: no migration needed at the current version", null);
+        {
+            Settings v20 = new Settings(); v20.tuning.genderPitchMale = 1.08f;
+            v20.MigrateValues(20);
+            Settings v19 = new Settings(); v19.tuning.genderPitchMale = 1.08f;
+            v19.MigrateValues(19);
+            Settings mine = new Settings(); mine.tuning.genderPitchMale = 1.0f;
+            mine.MigrateValues(20);
+            Check(v20.tuning.genderPitchMale == DcMath.GenderPitchMale && v19.tuning.genderPitchMale == 1.08f && mine.tuning.genderPitchMale == 1.0f,
+                  "settings: the 1.08 male slider of the test build goes back to 0.96, a value the player set stays",
+                  v20.tuning.genderPitchMale + " " + v19.tuning.genderPitchMale + " " + mine.tuning.genderPitchMale);
+        }
         Settings boostedMaster = new Settings();
         boostedMaster.masterVolume = 1.6f;
         boostedMaster.MigrateValues(17);
