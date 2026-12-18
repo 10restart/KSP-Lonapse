@@ -53,6 +53,14 @@ public static class Tests
         DialogueChoices.Configure(System.IO.File.ReadAllLines(shippedChoicePath), shippedChoiceErrors);
         Check(shippedChoiceErrors.Count == 0, "phrase pools: the shipped paired fragments load cleanly", string.Join("; ", shippedChoiceErrors.ToArray()));
         // Context prioritizes recovery and power before routine telemetry; custom linesets stay neutral.
+        {
+            var s = new Settings();
+            Check(!s.NoticeEnglishPack(false) && !s.englishVoice && !s.englishPackSeen, "english pack: nothing changes without the pack", null);
+            Check(s.NoticeEnglishPack(true) && s.englishVoice && s.englishPackSeen, "english pack: the first sight switches English on", null);
+            s.englishVoice = false;
+            Check(!s.NoticeEnglishPack(true) && !s.englishVoice, "english pack: a player who switched it off keeps loñapsE", null);
+            Check(!s.NoticeEnglishPack(false) && s.englishPackSeen, "english pack: removing the pack keeps it seen", null);
+        }
         Check(ProbeContext.Topic(12, false, true, false, false, false) == "power", "probe power outranks maneuver chatter", null);
         Check(ProbeContext.Topic(50, true, true, false, false, false) == "recovery", "probe recovery follows earlier low power", null);
         Check(ProbeContext.Topic(50, false, false, true, true, true) == "spin", "probe spin outranks biome chatter", null);

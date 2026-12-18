@@ -79,6 +79,7 @@ namespace Lonapse
         public bool CanStartAudio = true;
         public string gateReason = "open";
         public readonly Settings settings = new Settings();
+        public bool EnglishActive { get { return settings.englishVoice; } }
         public readonly ChatterDirector director = new ChatterDirector();
         public readonly VoiceChannel control = new VoiceChannel();
         public readonly VoiceChannel[] crew = new VoiceChannel[0];

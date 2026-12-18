@@ -25,7 +25,7 @@ namespace Lonapse
         {
             Vessel vessel = FlightGlobals.ActiveVessel;
             if (disposed || !PhraseClips.Loaded || vessel == null || host.director == null) return;
-            bool english = host.settings.englishVoice;   // the setting, not RuntimeVoice: the countdown needs no runtime voice
+            bool english = host.EnglishActive;   // English mode is all or nothing: no English countdown without the English voices
             if (preparedGeneration != PhraseClips.SceneGeneration || preparedVessel != vessel.id || preparedEnglish != english)
             {
                 if (Running) return;

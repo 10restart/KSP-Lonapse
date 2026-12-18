@@ -4,6 +4,8 @@
 // shaping), and Tick() on the main thread makes the AudioClip, because Unity only allows that there.
 // Files: GameData/Lonapse/PluginData/Runtime/<windows|linux|macos>/piper(.exe) with its libraries and espeak-ng-data,
 // and PluginData/Runtime/voices/<voice>.onnx(.json). KSP under Proton/Wine is the Windows player, so it uses windows/.
+// The English voices are a separate mod, Lonapse - English Voices, in GameData/LonapseEnglishVoices/PluginData/voices.
+// A folder of its own, so a manual update that replaces GameData/Lonapse keeps them.
 // It must be under PluginData: KSP loads every .dll elsewhere in GameData as a plugin, and the native Piper DLLs
 // make that loader throw, which stops the game loading.
 using System;
@@ -71,7 +73,7 @@ namespace Lonapse
         volatile bool disposed;
 
         // paths and platform are read once on the main thread (Unity calls), the dispatcher thread uses the copies
-        static string root, tempDir, platform;
+        static string root, tempDir, platform, englishPackDir;
 
         /// <summary>Main thread: reads the KSP root and the player platform. The constructor calls it.</summary>
         public static void Init()
@@ -85,6 +87,7 @@ namespace Lonapse
                 default: platform = "windows"; break;
             }
             root = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/Lonapse/PluginData/Runtime");
+            englishPackDir = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/LonapseEnglishVoices/PluginData/voices");
         }
 
         public RuntimeVoice() { Init(); }
@@ -162,7 +165,44 @@ namespace Lonapse
             get { return Path.Combine(Path.Combine(Root, Platform), Platform == "windows" ? "piper.exe" : "piper"); }
         }
 
-        public static string VoicePath(string voice) { return Path.Combine(Path.Combine(Root, "voices"), voice + ".onnx"); }
+        /// <summary>A voice in PluginData/Runtime/voices, else in Lonapse - English Voices. A missing English voice
+        /// gives the path in the pack, so the log says where it belongs.</summary>
+        public static string VoicePath(string voice)
+        {
+            string own = Path.Combine(Path.Combine(Root, "voices"), voice + ".onnx");
+            if (File.Exists(own)) return own;
+            string pack = Path.Combine(englishPackDir, voice + ".onnx");
+            return File.Exists(pack) || IsEnglishVoice(voice) ? pack : own;
+        }
+
+        static bool IsEnglishVoice(string voice)
+        {
+            foreach (RuntimeDelivery d in RuntimeDelivery.AllEnglish) if (d.Voice == voice) return true;
+            return false;
+        }
+
+        static int englishPack = -1;   // -1 not looked yet. Installing a mod needs a restart, so once is enough
+        /// <summary>Every voice of English mode is there with its config (Lonapse - English Voices installed).</summary>
+        public static bool EnglishPackInstalled
+        {
+            get
+            {
+                if (englishPack < 0)
+                {
+                    Init();
+                    bool all = true;
+                    foreach (RuntimeDelivery d in RuntimeDelivery.AllEnglish)
+                        if (!File.Exists(VoicePath(d.Voice)) || !File.Exists(VoicePath(d.Voice) + ".json")) all = false;
+                    englishPack = all ? 1 : 0;
+                    Log.Info("Runtime voice: Lonapse - English Voices " + (all ? "installed" : "not installed") + " (" + englishPackDir + ")");
+                }
+                return englishPack == 1;
+            }
+        }
+
+        /// <summary>English mode as it plays: the setting, and only with the English voices installed. Without them the
+        /// setting is kept and the kerbals speak loñapsE until the pack is back.</summary>
+        public static bool EnglishActive(bool setting) { return setting && EnglishPackInstalled; }
 
         /// <summary>Why runtime voice cannot work here, null when the files are there.</summary>
         static readonly Dictionary<string, KeyValuePair<float, string>> missingCache = new Dictionary<string, KeyValuePair<float, string>>();

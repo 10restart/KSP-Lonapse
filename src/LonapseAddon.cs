@@ -235,6 +235,9 @@ namespace Lonapse
 
         // ---------------------------------------------------------------- lifecycle
 
+        /// <summary>English mode as it plays: the setting, with Lonapse - English Voices installed.</summary>
+        public bool EnglishActive { get { return RuntimeVoice.EnglishActive(settings.englishVoice); } }
+
         /// <summary>The running flight addon, for LonapseApi. Null outside flight.</summary>
         internal static LonapseAddon Instance;
 
@@ -247,7 +250,8 @@ namespace Lonapse
                 ProbeLinesetNodes.Load();   // before the settings: a PROBE_VOICE there may name a lineset
                 settings = Settings.Load();
                 if (settings.migrated) { settings.migrated = false; settings.Save(); } // write the new keys once
-                RuntimeVoice.SetLanguage(settings.englishVoice); // nothing happens when the Space Center already set it
+                RuntimeVoiceHost.NoticeEnglishPack(settings);
+                RuntimeVoice.SetLanguage(EnglishActive); // nothing happens when the Space Center already set it
                 Log.verbose = settings.verboseLog;
                 RefreshKeys();
             }
