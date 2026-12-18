@@ -82,7 +82,8 @@ The recorded clips are rendered with these models. Changed copies of the same th
 with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept at float32. See the README, Runtime voice files.
 
 English mode (the "Speak English instead of loñapsE" setting) uses two more voices from the same place, only at
-runtime. They ship as changed copies in the same way. Licences from their model cards, checked on 2026-12-13. Both
+runtime. They ship as changed copies in the same way, in the separate mod Lonapse - English Voices
+(https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices). Licences from their model cards, checked on 2026-12-13. Both
 are trained from scratch, so no weights come from a voice with a non-commercial dataset (many English Piper voices
 are finetuned from lessac, whose dataset is not free):
 
@@ -93,7 +94,7 @@ are finetuned from lessac, whose dataset is not free):
 
 `en_US-libritts-high` is trained on LibriTTS (Heiga Zen, Viet Dang, Rob Clark, Yu Zhang, Ron J. Weiss, Ye Jia,
 Zhifeng Chen and Yonghui Wu, https://www.openslr.org/60/), licensed under CC BY 4.0. The model is by Michael Hansen
-(rhasspy/piper-voices). Lonapse ships a changed copy: weights quantized to int8, decoder kept at float32.
+(rhasspy/piper-voices). Lonapse - English Voices ships a changed copy: weights quantized to int8, decoder kept at float32.
 
 Piper phonemizes through espeak-ng, so espeak-ng (GPL-3.0-or-later) is also part of the pipeline. Whether
 audio produced by a GPL program falls under the GPL is a legal question this project has not settled. The

@@ -22,9 +22,13 @@ Each kerbal has their own voice based on their gender, and their own personality
 loñapsE is the language of the kerbals. Under the hood it is Spanish with every word spelled backwards ("Separación" becomes "nóicarapeS"), rendered
 with a text to speech voice and pitched up. It sounds like a real language without being one you can follow. If you are not fluent in loñapsE, the English subtitles show what your Kerbals are saying. They are on by default.
 
-Rather hear English? Turn on **Speak English instead of loñapsE** at the top of the General tab. Then the kerbals and
+Rather hear English? Install the separate [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack. Then the kerbals and
 Mission Control say the subtitle text with English voices, still pitched up, and the launch countdown counts in
-English too. Only one language is loaded at a time, so switching takes a few seconds.
+English too. Lonapse switches English on by itself the first time it finds the pack. After that
+**Speak English instead of loñapsE** at the top of the General tab switches between the two. Only one language is
+loaded at a time, so switching takes a few seconds. The game audio can crackle briefly
+while the voices load. The English voices are a separate download because they are
+bigger than the rest of Lonapse.
 
 ## What it does
 
@@ -63,6 +67,8 @@ English too. Only one language is loaded at a time, so switching takes a few sec
 
 1. Download `Lonapse-1.1.0.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
 2. Copy the `GameData/Lonapse` folder into the `GameData` folder of your KSP install.
+
+Want English voices? Install [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) too. It goes in its own folder, `GameData/LonapseEnglishVoices`.
 
 That's all. Lonapse's only dependency is Module Manager, which you almost certainly have already. The mod is available for install via the CKAN. Additionally, the mod is available on [SpaceDock](https://spacedock.info/mod/4786/Lonapse).
 
@@ -236,6 +242,19 @@ Lonapse picks who talks and fits it into the radio. Neither mod needs the other.
 A mod can also name its own experiments, Breaking Ground parts and contract types, so the lines use their real
 names. Players who do not like the lines of one mod can turn them off in the Mods tab.
 
+## Lines for contracts
+
+Mission Control can say something of its own when a contract is finished or failed. A contract pack, or you, can
+add a short `LONAPSE_CONTRACT_LINE` node with an English line for one of its contract types. That also works for
+Contract Configurator packs. Lonapse makes the loñapsE itself. See
+[docs/api/example_contract_lines.cfg](docs/api/example_contract_lines.cfg).
+
+You can also give your own contracts lines. When you accept a contract in Mission Control, Lonapse asks what
+Mission Control should say when it's finished, and if you like when it fails. `<funds>`, `<science>` and
+`<rep>` say the rewards, or in a failed line what it costs. `<vessel>` and `<body>` say your vessel and where it is. Leave a line empty for the usual lines. During a
+flight the **Contracts** tab shows your active contracts, where you can change the lines and try them. The lines
+are saved with your game. "Don't ask again" stops the question, the Contracts tab turns it back on. Lines only play in flight, so a contract that finishes when you recover a vessel stays quiet.
+
 ## Compatibility
 
 - Built and tested on KSP 1.12.5. Other 1.12 versions should work but I have not tried them.
@@ -284,9 +303,9 @@ own computer. Lonapse does not download anything.
 | Part | Files | Version and source | License |
 |---|---|---|---|
 | Piper | `piper.exe`, `piper_phonemize.dll` | 1.2.0, release [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) of [rhasspy/piper](https://github.com/rhasspy/piper) and [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | MIT |
-| espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
+| espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` (one copy for both platforms, only Spanish and English) | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
 | ONNX Runtime | `onnxruntime.dll`, `onnxruntime_providers_shared.dll` | the build in that Piper release, [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
-| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the five voices in [audio/CREDITS.md](audio/CREDITS.md) (three for loñapsE, two for English mode), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense, CC BY 4.0, public domain |
+| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the three loñapsE voices in [audio/CREDITS.md](audio/CREDITS.md), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense |
 
 The program files for Windows and Linux are unchanged from the official Piper release. On Linux the libraries are
 stored under the name Piper loads, so there are no symlinks in the zip. You can check the files yourself, or look the
@@ -306,8 +325,8 @@ hashes up on [VirusTotal](https://www.virustotal.com):
 | `voices/es_ES-davefx-medium.onnx` | `558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034` |
 | `voices/es_MX-claude-high.onnx` | `d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe` |
 | `voices/es_MX-ald-medium.onnx` | `07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468` |
-| `voices/en_US-libritts-high.onnx` | `353d587a9caf9e81d71c278e651113928fb362ba82ad3bb3ff4883111732c3bb` |
-| `voices/en_US-ljspeech-high.onnx` | `8e282de7b60f26bc5224ff0b4d6e25332e49af33f4da3563547a38ee24c17319` |
+
+The two English voices are in [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices), made the same way. Their hashes are in that repo's README.
 
 There is no runtime voice on macOS. The macOS build of this Piper release is missing its libraries and cannot start.
 There is no recorded-voice fallback on a Mac. I play KSP for Windows under Proton, so the Linux build is not tested
@@ -338,8 +357,9 @@ synthesized.
 
 The runtime voice uses [Piper 1.2.0](https://github.com/rhasspy/piper) by Michael Hansen, with
 [piper-phonemize](https://github.com/rhasspy/piper-phonemize), [espeak-ng](https://github.com/espeak-ng/espeak-ng)
-and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices plus two English voices from
-[rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). See Runtime voice files above.
+and [ONNX Runtime](https://github.com/microsoft/onnxruntime), and changed copies of the same three voices from
+[rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices). See Runtime voice files above. The two English
+voices ship separately in [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices).
 
 I wrote the mod with help from Claude (an AI assistant) for code and documentation. The design, the testing in game
 and the decisions are my own.
