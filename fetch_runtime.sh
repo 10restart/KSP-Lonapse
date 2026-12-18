@@ -3,6 +3,8 @@
 # audio/build/runtime/Runtime/. package.sh zips that folder and build.sh installs it.
 #   windows/  Piper 1.2.0 for Windows (release 2023.11.14-2), unchanged, without the files Lonapse does not need
 #   linux/    the same for Linux x86-64. The libraries are stored under the name piper loads, without symlinks.
+#   espeak-ng-data/  one copy for both, only what Spanish and English need (ESPEAK_KEEP). These files are the same
+#             in the Windows and the Linux release, the script checks that.
 #   voices/   the three loñapsE voices with int8 weights and a float32 decoder (audio/quantize_runtime_voices.py)
 #   LICENSES/ runtime/licenses from the repo
 # The two voices of English mode are made the same way but go to audio/build/runtime/LonapseEnglishVoices, laid out
@@ -98,7 +100,6 @@ mkdir -p "$TMP/win" && unzip -q "$DL/piper_windows_amd64.zip" -d "$TMP/win"
 for f in piper.exe piper_phonemize.dll espeak-ng.dll onnxruntime.dll onnxruntime_providers_shared.dll; do
   cp "$TMP/win/piper/$f" "$OUT/windows/"
 done
-cp -r "$TMP/win/piper/espeak-ng-data" "$OUT/windows/"
 
 mkdir -p "$TMP/linux" && tar -xzf "$DL/piper_linux_x86_64.tar.gz" -C "$TMP/linux"
 L="$TMP/linux/piper"
@@ -107,8 +108,20 @@ cp "$L/piper" "$OUT/linux/piper"
 cp -L "$L/libespeak-ng.so.1" "$OUT/linux/libespeak-ng.so.1"
 cp -L "$L/libpiper_phonemize.so.1" "$OUT/linux/libpiper_phonemize.so.1"
 cp -L "$L/libonnxruntime.so.1.14.1" "$OUT/linux/libonnxruntime.so.1.14.1"
-cp -r "$L/espeak-ng-data" "$OUT/linux/"
 chmod 755 "$OUT/linux/piper"
+
+# ---- espeak-ng-data: one shared copy with only the languages of the voices ----
+# The full folder is 19 MB per platform, about 9 MB in the zip each. The files below give the same audio as the full
+# folder (checked with noise 0 on all five voices, Windows and Linux).
+ESPEAK_KEEP=(phontab phonindex phondata intonations es_dict en_dict lang/roa/es lang/roa/es-419 lang/gmw/en lang/gmw/en-US)
+mkdir -p "$OUT/espeak-ng-data"
+for f in "${ESPEAK_KEEP[@]}"; do
+  if ! cmp -s "$TMP/win/piper/espeak-ng-data/$f" "$L/espeak-ng-data/$f"; then
+    echo "ERROR: espeak-ng-data/$f differs between the Windows and the Linux release" >&2; exit 1
+  fi
+  mkdir -p "$OUT/espeak-ng-data/$(dirname "$f")"
+  cp "$TMP/win/piper/espeak-ng-data/$f" "$OUT/espeak-ng-data/$f"
+done
 
 # ---- voices ----
 voices_ok() {
@@ -135,6 +148,13 @@ if ! voices_ok; then
   "$PY" -I "$REPO/audio/quantize_runtime_voices.py" --out "$VOICES"
   voices_ok || { echo "ERROR: the new voices differ from the pinned sha256 (other onnx or onnxruntime version?)" >&2; exit 1; }
 fi
+# every voice must speak an espeak language that is kept
+for v in "${!VOICE_SHA[@]}"; do
+  lang="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["espeak"]["voice"])' "$VOICES/$v.onnx.json")"
+  if ! grep -qixE "language[[:space:]]+$lang([[:space:]].*)?" "$OUT"/espeak-ng-data/lang/*/*; then
+    echo "ERROR: voice $v needs espeak language $lang, add it to ESPEAK_KEEP" >&2; exit 1
+  fi
+done
 for v in "${!VOICE_SHA[@]}"; do
   case "$v" in
     en_*) cp "$VOICES/$v.onnx" "$VOICES/$v.onnx.json" "$EN_OUT/PluginData/voices/" ;;

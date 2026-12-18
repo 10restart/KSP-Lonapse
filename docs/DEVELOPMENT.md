@@ -51,7 +51,9 @@ python3 -I audio/build_clips.py --install   # build the sounds and copy them int
 ```
 
 `fetch_runtime.sh` puts the runtime voice together in `audio/build/runtime/Runtime` (not in git): Piper 1.2.0 for
-Windows and Linux from the pinned release, the three loñapsE voices and the licence texts from `runtime/licenses`.
+Windows and Linux from the pinned release, one shared `espeak-ng-data` with only the Spanish and English files
+(`ESPEAK_KEEP` in the script), the three loñapsE voices and the licence texts from `runtime/licenses`. A voice whose
+espeak language is not in `ESPEAK_KEEP` stops the script.
 The two English voices go to `audio/build/runtime/LonapseEnglishVoices` with the licence texts from
 `runtime/licenses-english`, laid out as the separate mod Lonapse - English Voices. Every
 download and every voice is checked against a pinned sha256. The voices come from `audio/build/runtime_voices`. When

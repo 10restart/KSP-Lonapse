@@ -2,7 +2,8 @@
 // started once and kept running (the model loads once), fed one JSON line per sentence on stdin. Piper writes a WAV
 // and prints its path on stdout. A reader thread turns that WAV into samples (RuntimeSpeech: Kerbal shift, level
 // shaping), and Tick() on the main thread makes the AudioClip, because Unity only allows that there.
-// Files: GameData/Lonapse/PluginData/Runtime/<windows|linux|macos>/piper(.exe) with its libraries and espeak-ng-data,
+// Files: GameData/Lonapse/PluginData/Runtime/<windows|linux|macos>/piper(.exe) with its libraries, the shared
+// PluginData/Runtime/espeak-ng-data (only Spanish and English),
 // and PluginData/Runtime/voices/<voice>.onnx(.json). KSP under Proton/Wine is the Windows player, so it uses windows/.
 // The English voices are a separate mod, Lonapse - English Voices, in GameData/LonapseEnglishVoices/PluginData/voices.
 // A folder of its own, so a manual update that replaces GameData/Lonapse keeps them.
@@ -393,7 +394,7 @@ namespace Lonapse
                         + " --noise_scale " + d.NoiseScale.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)
                         + " --noise_w " + d.NoiseW.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)
                         + " --sentence_silence 0.12"
-                        + " --espeak_data \"" + Path.Combine(dir, "espeak-ng-data") + "\"",
+                        + " --espeak_data \"" + Path.Combine(Root, "espeak-ng-data") + "\"",
                     WorkingDirectory = dir,
                     UseShellExecute = false,
                     RedirectStandardInput = true,

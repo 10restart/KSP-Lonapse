@@ -24,6 +24,10 @@ The two voices of English mode are not here. They are a separate mod, Lonapse - 
   `piper_linux_x86_64.tar.gz`). Files Lonapse does not need are left out (`libtashkeel_model.ort`, `pkgconfig`,
   the `espeak-ng` and `piper_phonemize` command line tools). On Linux the libraries are stored under the name the
   program loads, without the symlinks of the release.
+- `espeak-ng-data` ships once, in `Runtime/espeak-ng-data`, for both programs. It holds only the files Spanish and
+  English need (`phontab`, `phonindex`, `phondata`, `intonations`, `es_dict`, `en_dict` and the language files
+  `es`, `es-419`, `en` and `en-US`). These files are unchanged and the same in the Windows and the Linux release.
+  The dictionaries of the other languages are left out.
 - The voices come from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) v1.0.0. They are
   changed: the weights are quantized to int8 with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept
   at float32. The script is `audio/quantize_runtime_voices.py` in the Lonapse repo. The `.onnx.json` files are

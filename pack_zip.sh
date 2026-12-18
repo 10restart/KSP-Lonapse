@@ -30,6 +30,7 @@ n=$(grep -cE '\.(wav|ogg)$' <<<"$LIST" || true)
 r=$(grep -c 'PluginData/Runtime/' <<<"$LIST" || true)
 for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.bin Fonts/OFL-1.1.txt Fonts/Jigmo-CC0.txt Fonts/README.md Lonapse-Changelog.cfg \
          PluginData/Runtime/windows/piper.exe PluginData/Runtime/linux/piper \
+         PluginData/Runtime/espeak-ng-data/phondata PluginData/Runtime/espeak-ng-data/es_dict PluginData/Runtime/espeak-ng-data/en_dict \
          Phrases/choices.tsv Phrases/Crew/reports.tsv Phrases/Crew/launch.tsv Phrases/Probe/personalities.tsv \
          Phrases/Crew/intercom_chatter.tsv Phrases/Crew/radio_chatter.tsv \
          Phrases/Probe/reports.tsv Phrases/Probe/science_talk.tsv \
@@ -56,6 +57,10 @@ for f in Phrases/Crew/chats.tsv Phrases/Crew/chatter.tsv Phrases/Crew/cabin.tsv 
          Phrases/runtime.tsv Phrases/slots_es.tsv Phrases/Runtime/deepfreeze.tsv; do
   if grep -qx "GameData/Lonapse/$f" <<<"$LIST"; then echo "ERROR: old $f is in the zip, remove it from GameData" >&2; exit 1; fi
 done
+# espeak-ng-data is shared by both platforms, never a copy per platform
+if grep -qE '^GameData/Lonapse/PluginData/Runtime/(windows|linux)/espeak-ng-data/' <<<"$LIST"; then
+  echo "ERROR: a per-platform espeak-ng-data is in the zip, fetch_runtime.sh makes one shared copy" >&2; exit 1
+fi
 # the English voices are the separate mod Lonapse - English Voices (pack_english.sh), never in this zip
 if grep -qE '/en_[A-Za-z]+-[^/]*\.onnx' <<<"$LIST"; then
   echo "ERROR: an English voice is in the zip, it belongs in Lonapse - English Voices" >&2; exit 1
