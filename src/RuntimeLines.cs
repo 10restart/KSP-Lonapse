@@ -253,6 +253,15 @@ namespace Lonapse
             return m != null ? m.On[0] : "deploy";
         }
 
+        /// <summary>The first name of a contract (ContractIdentity.Keys: guid, Contract Configurator type, class name)
+        /// that has a contract row, null when none.</summary>
+        public static string RegisteredContract(IList<RuntimeTemplate> all, IList<string> keys)
+        {
+            if (keys == null) return null;
+            foreach (string k in keys) if (Registered(all, "contract", k) != null) return k;
+            return null;
+        }
+
         /// <summary>The topic of a contract type (its class name): the on= of a mod's contract row, null when none.</summary>
         public static string ContractTopic(IList<RuntimeTemplate> all, string contractType)
         {

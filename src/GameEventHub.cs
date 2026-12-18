@@ -341,7 +341,8 @@ namespace Lonapse
             try
             {
                 if (!Enabled || c == null || !HighLogic.LoadedSceneIsFlight || host.director == null) return;
-                host.director.RuntimeContract(true, c.FundsCompletion, c.ScienceCompletion, c.ReputationCompletion, c.GetType().Name);
+                host.director.RuntimeContract(true, c.FundsCompletion, c.ScienceCompletion, c.ReputationCompletion, ContractIdentity.Keys(c));
+                if (LonapseContractLines.Current != null) LonapseContractLines.Current.Remove(c.ContractGuid);
             }
             catch (Exception e) { Log.Exception("GameEventHub.OnContractCompleted", e); }
         }
@@ -351,7 +352,8 @@ namespace Lonapse
             try
             {
                 if (!Enabled || c == null || !HighLogic.LoadedSceneIsFlight || host.director == null) return;
-                host.director.RuntimeContract(false, Math.Abs(c.FundsFailure), 0, Math.Abs(c.ReputationFailure), c.GetType().Name);
+                host.director.RuntimeContract(false, Math.Abs(c.FundsFailure), 0, Math.Abs(c.ReputationFailure), ContractIdentity.Keys(c));
+                if (LonapseContractLines.Current != null) LonapseContractLines.Current.Remove(c.ContractGuid);
             }
             catch (Exception e) { Log.Exception("GameEventHub.OnContractFailed", e); }
         }

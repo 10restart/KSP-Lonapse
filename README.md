@@ -242,6 +242,19 @@ Lonapse picks who talks and fits it into the radio. Neither mod needs the other.
 A mod can also name its own experiments, Breaking Ground parts and contract types, so the lines use their real
 names. Players who do not like the lines of one mod can turn them off in the Mods tab.
 
+## Lines for contracts
+
+Mission Control can say something of its own when a contract is finished or failed. A contract pack, or you, can
+add a short `LONAPSE_CONTRACT_LINE` node with an English line for one of its contract types. That also works for
+Contract Configurator packs. Lonapse makes the loñapsE itself. See
+[docs/api/example_contract_lines.cfg](docs/api/example_contract_lines.cfg).
+
+You can also give your own contracts lines. When you accept a contract in Mission Control, Lonapse asks what
+Mission Control should say when it's finished, and if you like when it fails. `<funds>`, `<science>` and
+`<rep>` say the rewards, or in a failed line what it costs. `<vessel>` and `<body>` say your vessel and where it is. Leave a line empty for the usual lines. During a
+flight the **Contracts** tab shows your active contracts, where you can change the lines and try them. The lines
+are saved with your game. "Don't ask again" stops the question, the Contracts tab turns it back on. Lines only play in flight, so a contract that finishes when you recover a vessel stays quiet.
+
 ## Compatibility
 
 - Built and tested on KSP 1.12.5. Other 1.12 versions should work but I have not tried them.

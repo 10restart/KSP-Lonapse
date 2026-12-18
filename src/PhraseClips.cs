@@ -128,16 +128,34 @@ namespace Lonapse
 
         static int lastRuntimeErrors;
 
-        /// <summary>runtimeTemplates from allRuntimeTemplates without the templates of the muted mods.</summary>
+        /// <summary>runtimeTemplates from allRuntimeTemplates without the templates of the muted mods, plus the lines the
+        /// player wrote in the Contracts tab.</summary>
         public static void ApplyModMutes()
         {
-            var r = new List<RuntimeTemplate>(allRuntimeTemplates.Count);
+            var r = new List<RuntimeTemplate>(allRuntimeTemplates.Count + playerContractTemplates.Count);
             foreach (RuntimeTemplate t in allRuntimeTemplates)
             {
                 string mod = ModOf(t.Where);
                 if (mod == null || !mutedMods.Contains(mod)) r.Add(t);
             }
+            r.AddRange(playerContractTemplates);
             runtimeTemplates = r;
+        }
+
+        /// <summary>The templates of the player's contract lines (LonapseContractLines), kept apart from the tables so a
+        /// change in the Contracts tab loads at once without reading every table again.</summary>
+        static List<RuntimeTemplate> playerContractTemplates = new List<RuntimeTemplate>();
+
+        /// <summary>The player's contract lines, null for none. Bad lines go to KSP.log.</summary>
+        public static string SetPlayerContractLines(IList<ContractLineSpec> specs)
+        {
+            var errors = new List<string>();
+            var rows = ContractLines.Rows(specs, ActionVoiceDefaults.Dictionary, errors);
+            playerContractTemplates = specs == null || specs.Count == 0 ? new List<RuntimeTemplate>()
+                : RuntimeLines.ParseAll(new[] { new KeyValuePair<string, IList<string>>("Contracts tab", rows) }, errors);
+            foreach (string e in errors) Log.Warn("Contract lines of the player: " + e);
+            ApplyModMutes();
+            return errors.Count > 0 ? errors[0] : null;
         }
 
         /// <summary>The muted mods from the setting ("A,B"), applied to runtimeTemplates.</summary>
@@ -196,6 +214,7 @@ namespace Lonapse
                 // other mods: GameData/<Mod>/Lonapse/*.tsv, after the Lonapse files (a duplicate id is the mod's row)
                 var modFiles = CompatLineFiles();
                 modFiles.AddRange(ModLineFiles());   // after the compat lines, so a mod's own row wins a duplicate id
+                modFiles.AddRange(ContractLineNodes.Files());   // LONAPSE_CONTRACT_LINE nodes, as a table per mod
                 files.AddRange(modFiles);
                 var rerr = new List<string>();
                 allRuntimeTemplates = RuntimeLines.ParseAll(files, rerr);

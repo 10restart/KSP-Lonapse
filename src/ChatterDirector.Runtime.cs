@@ -739,7 +739,8 @@ namespace Lonapse
                 string topic = runtimeTopic;
                 fit.RemoveAll(t => t.On.Count > 0 && (topic == null || !t.On.Contains(topic)));
                 var own = fit.FindAll(t => topic != null && t.On.Contains(topic));
-                if (own.Count > 0 && rng.NextDouble() < 0.7) fit = own;
+                // the lines a contract pack or the player gave a contract always play, a mod's .tsv row mostly
+                if (own.Count > 0 && (ContractLines.IsOwnTopic(topic) || rng.NextDouble() < 0.7)) fit = own;
             }
             // a mod event line: only the lines of that event
             if (kind == "event") { string topic = runtimeTopic; fit.RemoveAll(t => !RuntimeLines.OnFits(t, topic)); }
@@ -1552,10 +1553,14 @@ namespace Lonapse
 
         /// <summary>From GameEventHub: a contract was completed or failed. funds, sci and rep are the rewards of a
         /// completed contract, or the funds and reputation a failed one costs (positive numbers).</summary>
-        public void RuntimeContract(bool completed, double funds, double sci, double rep, string contractType = null)
+        public void RuntimeContract(bool completed, double funds, double sci, double rep, IList<string> contractKeys = null)
         {
             if (!RuntimeOn || !host.settings.runtimeScience) return;
-            if (host.probeMode && TryRuntimeProbeTopic("contract")) return;
+            // the contract with a row: the player's line, a contract pack's LONAPSE_CONTRACT_LINE, a mod's .tsv row
+            string contractType = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, contractKeys);
+            string ownTopic = RuntimeLines.ContractTopic(PhraseClips.runtimeTemplates, contractType);
+            bool own = ContractLines.IsOwnTopic(ownTopic);
+            if (host.probeMode && !own && TryRuntimeProbeTopic("contract")) return;
             var nums = new Dictionary<string, double>();
             var names = new Dictionary<string, string[]>();
             FlightValues(nums, names);
@@ -1566,7 +1571,12 @@ namespace Lonapse
             string[] cw = RuntimeLines.ContractWords(PhraseClips.runtimeTemplates, contractType);
             if (cw != null) names["contract"] = new[] { LonapseText.ReverseText(cw[0]), cw[1] };
             string kind = !completed ? "contract_failed" : nums.ContainsKey("funds") ? "contract_funds" : "contract_done";
-            runtimeTopic = RuntimeLines.ContractTopic(PhraseClips.runtimeTemplates, contractType);
+            // a contract with its own done line and no funds line: its own done line, not a general funds line. With only
+            // a failed line of its own the general funds line stays
+            if (own && kind == "contract_funds" && !PhraseClips.runtimeTemplates.Exists(t => t.Kind == kind && t.On.Contains(ownTopic))
+                && PhraseClips.runtimeTemplates.Exists(t => t.Kind == "contract_done" && t.On.Contains(ownTopic)))
+                kind = "contract_done";
+            runtimeTopic = ownTopic;
             try
             {
                 if (!QueueKind(kind, null, nums, names, ResponseDelay(host.stress.stress), false) && kind == "contract_funds")

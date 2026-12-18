@@ -7,6 +7,7 @@ Your kerbals can now speak English! Install the new [Lonapse - English Voices](h
 ### New
 
 - **English mode.** With [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) installed, the kerbals and Mission Control say the subtitle text with English voices, still pitched up like kerbals, and the launch countdown counts in English. Lonapse switches it on by itself the first time it finds the pack. After that "Speak English instead of loñapsE" in the General tab switches between the two, and your choice sticks. Only one language is loaded at a time, so switching takes a few seconds, and the game audio can crackle briefly while the voices load. Thanks to MiddleSand for the idea (#17).
+- **Lines for contracts.** When you accept a contract, Lonapse asks what Mission Control should say when it's finished or fails, with the funds, science and reputation as values. Change it later in the new Contracts tab, or turn the question off there. Contract packs, Contract Configurator ones included, can ship lines per contract type with a short `LONAPSE_CONTRACT_LINE` node. Both only need English, Lonapse makes the loñapsE.
 - **Kerbal Changelog support.** With the Kerbal Changelog mod installed, you can read what changed in Lonapse in game. Thanks to 10restart (#15).
 
 ### Changed

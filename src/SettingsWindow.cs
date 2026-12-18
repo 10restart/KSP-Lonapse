@@ -173,6 +173,8 @@ namespace Lonapse
                 hintStyle = new GUIStyle(GUI.skin.label) { wordWrap = true, fontSize = 11 };
                 hintStyle.normal.textColor = new Color(0.68f, 0.72f, 0.78f);
                 hintStyle.margin = new RectOffset(4, 4, 0, 4);
+                problemStyle = new GUIStyle(hintStyle) { richText = false };
+                problemStyle.normal.textColor = new Color(1f, 0.54f, 0.48f);
                 lowStyle = new GUIStyle(GUI.skin.label);
                 lowStyle.normal.textColor = new Color(1f, 0.35f, 0.3f);
             }
@@ -230,7 +232,7 @@ namespace Lonapse
             return c.text;
         }
 
-        private GUIStyle headerStyle, valueStyle, hintStyle, toggleStyle;
+        private GUIStyle headerStyle, valueStyle, hintStyle, toggleStyle, problemStyle;
 
         /// <summary>Small grey line under a control that says what it does.</summary>
         private void Hint(string text)
@@ -299,14 +301,14 @@ namespace Lonapse
 
         // ------------------------------------------------ tabs
 
-        private static readonly string[] AllTabs = { "General", "Sound", "Crew", "Probes", "Subtitles", "Mods", "Advanced", "Debug" };
-        private const int TabGeneral = 0, TabSound = 1, TabCrew = 2, TabProbes = 3, TabSubtitles = 4, TabMods = 5, TabAdvanced = 6, TabDebug = 7;
+        private static readonly string[] AllTabs = { "General", "Sound", "Crew", "Probes", "Subtitles", "Mods", "Contracts", "Advanced", "Debug" };
+        private const int TabGeneral = 0, TabSound = 1, TabCrew = 2, TabProbes = 3, TabSubtitles = 4, TabMods = 5, TabContracts = 6, TabAdvanced = 7, TabDebug = 8;
         private int tab;
         private int pendingTab = -1;   // applied on the next Layout event
         private int pendingModTools = -1;   // Mods tab: 1 open, 0 fold the tools for modders, on the next Layout event
         private string pendingPos;     // subtitle position preset, applied on the next Layout event (it shows or hides sliders)
         private string pendingSignalMode; // signal mode, applied on the next Layout event (fixed shows a slider)
-        private readonly Vector2[] scrolls = new Vector2[8];
+        private readonly Vector2[] scrolls = new Vector2[9];
 
         // phrase test (Debug tab).
         private static readonly string[] TestEvents =
@@ -414,7 +416,7 @@ namespace Lonapse
                     }
                 }
                 if (tab >= AllTabs.Length) tab = TabGeneral;
-                int nt = GUILayout.SelectionGrid(tab, AllTabs, 4);
+                int nt = GUILayout.SelectionGrid(tab, AllTabs, 3);
                 if (nt != tab) pendingTab = nt;
                 GUILayout.Space(4f);
                 // no horizontal scrollbar: nothing in a tab may be wider than the window, or the value at the right of a
@@ -430,6 +432,7 @@ namespace Lonapse
                     case TabProbes: DrawProbes(s); break;
                     case TabSubtitles: DrawSubtitles(s); break;
                     case TabMods: DrawMods(s); break;
+                    case TabContracts: DrawContracts(s); break;
                     case TabAdvanced: DrawAdvanced(s); break;
                     default: DrawDebug(s); break;
                 }
@@ -677,7 +680,7 @@ namespace Lonapse
         private void UpdateTypingLock()
         {
             string f = GUI.GetNameOfFocusedControl();
-            bool typing = visible && (f == NameField || f == NewNameField);
+            bool typing = visible && (f == NameField || f == NewNameField || (f != null && f.StartsWith(ContractField, StringComparison.Ordinal)));
             if (typing == typingLock) return;
             try
             {
@@ -1037,6 +1040,115 @@ namespace Lonapse
 
         /// <summary>Mods tab: the other mods that ship lines for Lonapse (GameData/&lt;Mod&gt;/Lonapse), a toggle per
         /// mod, and the tools for modders: reload the lines, test an event, the last mod events.</summary>
+        // ------------------------------------------------ contracts
+
+        private const string ContractField = "lonapse_contract_";
+        /// <summary>The text in each contract's two fields (finished, fails), by ContractGuid, until it is saved.</summary>
+        private readonly Dictionary<Guid, string[]> contractDrafts = new Dictionary<Guid, string[]>();
+        /// <summary>Why the last Save of a contract did not save, by ContractGuid.</summary>
+        private readonly Dictionary<Guid, string> contractProblems = new Dictionary<Guid, string>();
+        /// <summary>The active contracts, read on the Layout event so Layout and Repaint draw the same controls.</summary>
+        private readonly List<Contracts.Contract> shownContracts = new List<Contracts.Contract>();
+        private float contractsPruned = -1f;
+
+        /// <summary>The player's own line per active contract: Mission Control says it when the contract is finished.</summary>
+        private void DrawContracts(Settings s)
+        {
+            LonapseContractLines store = LonapseContractLines.Current;
+            if (Event.current.type == EventType.Layout)
+            {
+                shownContracts.Clear();
+                if (Contracts.ContractSystem.Instance != null)
+                    foreach (Contracts.Contract c in Contracts.ContractSystem.Instance.Contracts)
+                        if (c != null && c.ContractState == Contracts.Contract.State.Active) shownContracts.Add(c);
+                // lines of contracts that ended outside a flight (or were cancelled) are forgotten, now and then. Not with
+                // an empty list: the contracts of a game that is still loading would take every line with them
+                if (store != null && shownContracts.Count > 0 && Time.realtimeSinceStartup - contractsPruned > 10f)
+                {
+                    contractsPruned = Time.realtimeSinceStartup;
+                    var active = new List<Guid>();
+                    foreach (Contracts.Contract c in shownContracts) active.Add(c.ContractGuid);
+                    store.Prune(active);
+                }
+            }
+            Header("Your lines for contracts");
+            Hint("Type what Mission Control says when a contract is finished or fails, in English. Lonapse makes the loñapsE itself. "
+                 + "<funds>, <science> and <rep> say the funds, science and reputation it pays, in a failed line what it costs. "
+                 + "<vessel> is your vessel. The lines are saved with this game and go when the contract ends.");
+            s.askContractLine = Toggle(s.askContractLine, "Ask for a line when I accept a contract in Mission Control");
+            if (store == null) { Hint("Not available in this game."); return; }
+            if (shownContracts.Count == 0) { Hint("No active contracts."); return; }
+            foreach (Contracts.Contract c in shownContracts)
+            {
+                Guid g = c.ContractGuid;
+                string[] saved = { store.Get(g), store.Get(g, true) };
+                string[] draft;
+                if (!contractDrafts.TryGetValue(g, out draft)) draft = (string[])saved.Clone();
+                GUILayout.Label(c.Title ?? c.GetType().Name, headerStyle);
+                string[] typed = new string[2];
+                for (int k = 0; k < 2; k++)
+                {
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label(k == 0 ? "Finished" : "Fails", GUILayout.Width(60f));
+                    GUI.SetNextControlName(ContractField + g.ToString("N") + k);
+                    typed[k] = GUILayout.TextField(draft[k] ?? "", 200);
+                    GUILayout.EndHorizontal();
+                }
+                if (typed[0] != draft[0] || typed[1] != draft[1]) contractDrafts[g] = typed;
+                bool changed = typed[0] != saved[0] || typed[1] != saved[1];
+                GUILayout.BeginHorizontal();
+                GUI.enabled = changed;
+                if (GUILayout.Button("Save"))
+                {
+                    string bad = ContractLines.Problem(typed[0], false, c.FundsCompletion, c.ScienceCompletion, c.ReputationCompletion);
+                    if (bad != null) bad = "Finished: " + bad;
+                    else
+                    {
+                        bad = ContractLines.Problem(typed[1], true, c.FundsFailure, 0, c.ReputationFailure);
+                        if (bad != null) bad = "Fails: " + bad;
+                    }
+                    if (bad != null) contractProblems[g] = bad;
+                    else
+                    {
+                        contractProblems.Remove(g);
+                        store.Set(g, typed[0], typed[1]);
+                        contractDrafts.Remove(g);
+                        GUI.FocusControl(null);
+                    }
+                }
+                GUI.enabled = !changed && saved[0].Length > 0;
+                if (GUILayout.Button("Test"))
+                {
+                    host.director.RuntimeContract(true, c.FundsCompletion, c.ScienceCompletion, c.ReputationCompletion, ContractIdentity.Keys(c));
+                    try { ScreenMessages.PostScreenMessage("Lonapse: Mission Control says the line of " + c.Title, 3f); } catch (Exception) { }
+                }
+                GUI.enabled = !changed && saved[1].Length > 0;
+                if (GUILayout.Button("Test fail"))
+                {
+                    host.director.RuntimeContract(false, Math.Abs(c.FundsFailure), 0, Math.Abs(c.ReputationFailure), ContractIdentity.Keys(c));
+                    try { ScreenMessages.PostScreenMessage("Lonapse: Mission Control says the failed line of " + c.Title + " (only a test)", 3f); } catch (Exception) { }
+                }
+                GUI.enabled = saved[0].Length > 0 || saved[1].Length > 0;
+                if (GUILayout.Button("Clear"))
+                {
+                    contractProblems.Remove(g);
+                    store.Set(g, "", "");
+                    contractDrafts.Remove(g);
+                    GUI.FocusControl(null);
+                }
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+                List<string> keys = ContractIdentity.Keys(c);
+                keys.RemoveAt(0);   // without the guid: a line of a contract pack or a mod
+                string pack = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, keys);
+                string problem;
+                if (contractProblems.TryGetValue(g, out problem)) GUILayout.Label(problem, problemStyle);
+                if (saved[0].Length > 0 || saved[1].Length > 0)
+                    Hint(pack != null ? "Saved. Your lines play instead of the lines this contract already has." : "Saved.");
+                else if (pack != null) Hint("This contract has lines from a contract pack or mod.");
+            }
+        }
+
         private void DrawMods(Settings s)
         {
             ChatterDirector d = host.director;

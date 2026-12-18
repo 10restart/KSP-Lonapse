@@ -15,7 +15,7 @@ mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/DcTests.exe" \
     "$REPO/src/ChinesePronunciation.cs" "$REPO/src/ChinesePronunciation.Data.cs" \
     "$REPO/src/RpmUnicodeText.cs" "$REPO/src/RpmUnicodeFontData.cs" "$REPO/src/RpmShaderLoader.cs" \
     "$REPO/src/DialogueTable.cs" "$REPO/src/RuntimeSceneTable.cs" "$REPO/src/ProbeRuntimeTable.cs" "$REPO/src/ProbeContext.cs" "$REPO/src/RadioDsp.cs" "$REPO/src/RadioNoise.cs" "$REPO/tests/RadioDspTests.cs" \
-    "$REPO/src/ActionVoicelines.cs" "$REPO/src/EnglishSpanish.cs" "$REPO/tests/ActionVoicelineTests.cs" "$REPO/tests/Tests.cs"
+    "$REPO/src/ActionVoicelines.cs" "$REPO/src/EnglishSpanish.cs" "$REPO/src/ContractLines.cs" "$REPO/tests/ActionVoicelineTests.cs" "$REPO/tests/Tests.cs"
 mono "$OUT/DcTests.exe"
 
 # Scenario lifecycle regression: compile the real module against a small KSP contract stub.

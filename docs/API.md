@@ -475,7 +475,8 @@ put the item's ID in `registration`:
 
 - `experiment` uses the KSP experiment ID, the part before `@` in a science subject ID. Its text fills `{exp}`.
 - `device` uses the Breaking Ground deployable part name. Its text fills `{device}`.
-- `contract` uses the C# contract class name. Its text fills `{contract}`.
+- `contract` uses the C# contract class name, or the contract type name of a Contract Configurator contract. Its
+  text fills `{contract}`.
 
 Write one name in Spanish and English, without variables or alternatives. Match the articles to your sentences.
 The example soil experiment uses `análisis del suelo` and `soil analysis`, with `el {exp}` in the Spanish lines.
@@ -511,8 +512,43 @@ usable. Those values can be used in reports and intercom lines. Resource scannin
 
 Crew history values include `missions`, `flight_no`, `visits`, `landings` and `stars`. Some values are unavailable
 in game modes that do not use them. Contract rewards use `{funds}`, `{con_sci}` and `{con_rep}` when available.
-Several contracts from a mod can share a class, so registering that class does not distinguish their individual
-contract configurations.
+Every Contract Configurator contract has the same class, `ConfiguredContract`. Register its contract type name
+instead, so each contract type of a pack gets its own lines.
+
+## Lines for contract packs
+
+A contract pack doesn't need a table for its lines. A `LONAPSE_CONTRACT_LINE` config node anywhere under
+`GameData` is enough. [example_contract_lines.cfg](api/example_contract_lines.cfg) has three of them:
+
+```
+LONAPSE_CONTRACT_LINE
+{
+    contract = MyPack_MunFlyby
+    english = The Mun flyby data is in. Nice flying, everyone!
+}
+```
+
+`contract` is the Contract Configurator contract type, the name of its `CONTRACT_TYPE` node. A contract written in
+code uses its C# class name. `on` is `completed`, the default, or `failed`. `english` is what Mission Control
+says. Lonapse makes the loñapsE from it with the word list of the action group voicelines. Add `spanish` if you
+want to write the Spanish yourself. Several nodes for the same contract are alternatives.
+
+Write values as `<funds>`, not `{funds}`. KSP reads a brace in a config value as the start or end of a node.
+`<funds>`, `<science>` and `<rep>` are the rewards of the contract, in a failed line what failing costs.
+`<con_sci>` and `<con_rep>` are the same two as in the tables. `<vessel>`, `<body>`, `<day>`, `<contracts>` and
+`<funds_total>` work like in the shipped contract lines. Careful, in a contract line `<rep>` is the reward and not the
+total reputation like `{rep}` in a table. A line with another value is left out with an error in `KSP.log`. A
+line whose value the contract doesn't have is skipped, so give a contract at least one line without values.
+
+A contract with its own lines always plays one of them, never a general contract line. Without a failed line, a
+failed contract gets a general one. Lonapse turns the nodes into a contract row and lines like the ones above, so
+they show up under the pack's folder in the Mods tab and can be muted there. Bad nodes are listed in `KSP.log`
+under `[Lonapse] Contract lines`. Module Manager patches work on these nodes like on any other.
+
+Players can also give one of their own contracts a line for when it's finished and one for when it fails, when
+they accept it in Mission Control or in the Contracts tab of the Lonapse window during a flight. Those lines beat
+the pack's lines and are saved with the game. In a failed line `<funds>` and `<rep>` are what failing costs.
+Contracts that accept themselves are not asked about.
 
 ## Probe dialogue
 

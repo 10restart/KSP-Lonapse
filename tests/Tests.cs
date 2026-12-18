@@ -54,6 +54,76 @@ public static class Tests
         Check(shippedChoiceErrors.Count == 0, "phrase pools: the shipped paired fragments load cleanly", string.Join("; ", shippedChoiceErrors.ToArray()));
         // Context prioritizes recovery and power before routine telemetry; custom linesets stay neutral.
         {
+            // contract lines (LONAPSE_CONTRACT_LINE nodes and the Contracts tab) become normal contract rows
+            var dict = EnglishSpanish.Parse(new List<string> { "english\tspanish", "good\tbuena", "work\ttrabajo", "we\tnosotros",
+                                                                "got\ttenemos", "funds\tfondos", "the\tel", "data\tdatos" }, new List<string>());
+            var specs = new List<ContractLineSpec> {
+                new ContractLineSpec { Contract = "MyPack_MunFlyby", English = "Good work, we got the data!", Where = "MyPack/Lonapse/lines.cfg" },
+                new ContractLineSpec { Contract = "MyPack_MunFlyby", English = "We got <funds> funds.", Where = "MyPack/Lonapse/lines.cfg" },
+                new ContractLineSpec { Contract = "MyPack_MunFlyby", On = "failed", English = "We lost it.\tSorry.", Spanish = "Lo perdimos.", Where = "MyPack/Lonapse/lines.cfg" },
+                new ContractLineSpec { Contract = "guid-0a1b2c3d-0000-4000-8000-123456789abc", English = "Jeb's own contract is done.", Where = "Contracts tab" },
+                new ContractLineSpec { Contract = "MyPack_SciProbe", English = "We got <con_sci> science and <con_rep> reputation.", Where = "MyPack/Lonapse/lines.cfg" },
+                new ContractLineSpec { Contract = "Bad Name!", English = "x" },
+                new ContractLineSpec { Contract = "MyPack_Other", On = "accepted", English = "x" },
+                new ContractLineSpec { Contract = "MyPack_Other", English = "  " },
+            };
+            var specErrors = new List<string>();
+            List<string> rows = ContractLines.Rows(specs, dict, specErrors);
+            Check(specErrors.Count == 3, "contract lines: a bad name, a bad on= and an empty line are left out with an error", string.Join("; ", specErrors.ToArray()));
+            var parseErrors = new List<string>();
+            List<RuntimeTemplate> parsed = RuntimeLines.ParseAll(new[] { new KeyValuePair<string, IList<string>>("MyPack/Lonapse/lines.cfg", rows) }, parseErrors);
+            Check(parseErrors.Count == 0, "contract lines: the generated rows load without errors", string.Join("; ", parseErrors.ToArray()));
+            string topic = RuntimeLines.ContractTopic(parsed, "mypack_munflyby");
+            Check(topic == ContractLines.Topic("MyPack_MunFlyby") && ContractLines.IsOwnTopic(topic),
+                  "contract lines: the contract type is registered under its own topic, case does not matter", topic);
+            Check(RuntimeLines.ContractTopic(parsed, "guid-0a1b2c3d-0000-4000-8000-123456789abc") != null,
+                  "contract lines: a player's line registers the contract by its guid", null);
+            var kinds = new List<string>();
+            foreach (RuntimeTemplate t in parsed) if (t.On.Contains(topic) && t.Kind.StartsWith("contract_")) kinds.Add(t.Kind);
+            kinds.Sort();
+            Check(string.Join(",", kinds.ToArray()) == "contract_done,contract_failed,contract_funds",
+                  "contract lines: completed, completed with {funds} and failed become their own kinds", string.Join(",", kinds.ToArray()));
+            string done = null, funds = null, failed = null;
+            foreach (RuntimeTemplate t in parsed)
+            {
+                if (!t.On.Contains(topic) || t.Versions.Count == 0) continue;
+                if (t.Kind == "contract_done") done = t.Versions[0][0];
+                if (t.Kind == "contract_funds") funds = t.Versions[0][0];
+                if (t.Kind == "contract_failed") failed = t.Versions[0][0] + "|" + t.Versions[0][1];
+            }
+            Check(done != null && done.ToLowerInvariant().Contains("buena") && done.Contains("trabajo"), "contract lines: without Spanish the dictionary makes it", done);
+            Check(funds != null && funds.Contains("{funds}") && funds.Contains("fondos"), "contract lines: a slot survives the translation", funds);
+            Check(failed == "Lo perdimos.|We lost it. Sorry.", "contract lines: the given Spanish is used, a tab becomes a space", failed);
+            Check(ContractLines.Storable("Pays {funds}, {oops") == "Pays <funds>, oops" && ContractLines.TableText("Pays <funds>.") == "Pays {funds}.",
+                  "contract lines: slots are stored as <funds> (a brace breaks a config value) and loaded as {funds}", ContractLines.Storable("Pays {funds}, {oops"));
+            Check(ContractLines.Topic("A.b") != ContractLines.Topic("A_b"), "contract lines: names that differ in punctuation keep their own topic", null);
+            Check(ContractLines.TableText("Got <science> science, <Rep> rep and <reputation>.") == "Got {con_sci} science, {con_rep} rep and {con_rep}.",
+                  "contract lines: <science>, <rep> and <reputation> are the player names of the reward values", ContractLines.TableText("Got <science> science, <Rep> rep and <reputation>."));
+            Check(ContractLines.UnknownValues("Got <sciense> and <funds> and {foo}").Count == 2,
+                  "contract lines: an unknown value name is found, in either spelling", string.Join(",", ContractLines.UnknownValues("Got <sciense> and <funds> and {foo}").ToArray()));
+            var badSpec = new List<string>();
+            ContractLines.Rows(new List<ContractLineSpec> { new ContractLineSpec { Contract = "MyPack_X", English = "We got <sciense>." } }, dict, badSpec);
+            Check(badSpec.Count == 1 && badSpec[0].Contains("<sciense>"), "contract lines: a pack line with an unknown value is an error, not a silent line", badSpec.Count > 0 ? badSpec[0] : "");
+            Check(ContractLines.Problem("Nice, <science> science!", false, 1000, 0, 2) != null
+                  && ContractLines.Problem("Nice, <science> science!", false, 1000, 5, 2) == null
+                  && ContractLines.Problem("Ouch, <science> gone.", true, 1000, 5, 2) != null
+                  && ContractLines.Problem("That cost <funds> and <rep>.", true, 400, 0, 3) == null
+                  && ContractLines.Problem("Hello <scince>", false, 1, 1, 1).Contains("isn't a value")
+                  && ContractLines.Problem("", false, 0, 0, 0) == null,
+                  "contract lines: a line with a value the contract doesn't have, or an unknown value, gets a reason", ContractLines.Problem("Nice, <science> science!", false, 1000, 0, 2));
+            string sciTopic = RuntimeLines.ContractTopic(parsed, "MyPack_SciProbe");
+            RuntimeTemplate sciLine = parsed.Find(t => sciTopic != null && t.On.Contains(sciTopic) && t.Kind.StartsWith("contract_") && t.Versions.Count > 0);
+            string sciEs = sciLine == null ? null : sciLine.Versions[0][0];
+            Check(sciLine != null && sciLine.Kind == "contract_done" && sciEs.Contains("{con_sci}") && sciEs.Contains("{con_rep}"),
+                  "contract lines: science and reputation survive the translation, a line without funds is a done line", sciEs);
+            var noSci = new Dictionary<string, double> { { "con_rep", 3 } };
+            var withSci = new Dictionary<string, double> { { "con_rep", 3 }, { "con_sci", 12 } };
+            var noNames = new Dictionary<string, string[]>();
+            Check(sciLine != null && RuntimeLines.FillableVersions(sciLine, noSci, noNames).Count == 0
+                  && RuntimeLines.FillableVersions(sciLine, withSci, noNames).Count > 0,
+                  "contract lines: a science line is skipped for a contract without science", null);
+        }
+        {
             var s = new Settings();
             Check(!s.NoticeEnglishPack(false) && !s.englishVoice && !s.englishPackSeen, "english pack: nothing changes without the pack", null);
             Check(s.NoticeEnglishPack(true) && s.englishVoice && s.englishPackSeen, "english pack: the first sight switches English on", null);

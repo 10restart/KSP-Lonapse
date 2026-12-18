@@ -454,6 +454,7 @@ namespace Lonapse
         /// <summary>Lonapse - English Voices was found once. English mode then switched on by itself, after that only
         /// the player switches it (NoticeEnglishPack).</summary>
         public bool englishPackSeen = false;
+        public bool askContractLine = true;          // ask for the player's own line when a contract is accepted
 
         /// <summary>The first time Lonapse - English Voices is installed, English mode switches on: whoever installs the
         /// pack wants to hear it. Only once, so a player who switches it off keeps loñapsE, also after reinstalling the
@@ -934,6 +935,7 @@ namespace Lonapse
                 n.TryGetValue("runtimeReports", ref s.runtimeReports);
                 n.TryGetValue("englishVoice", ref s.englishVoice);
                 n.TryGetValue("englishPackSeen", ref s.englishPackSeen);
+                n.TryGetValue("askContractLine", ref s.askContractLine);
                 n.TryGetValue("runtimeScience", ref s.runtimeScience);
                 n.TryGetValue("actionVoicelines", ref s.actionVoicelines);
                 n.TryGetValue("actionVoiceDefaults", ref s.actionVoiceDefaults);
@@ -1108,6 +1110,7 @@ namespace Lonapse
                 n.AddValue("runtimeReports", runtimeReports);
                 n.AddValue("englishVoice", englishVoice);
                 n.AddValue("englishPackSeen", englishPackSeen);
+                n.AddValue("askContractLine", askContractLine);
                 n.AddValue("runtimeScience", runtimeScience);
                 n.AddValue("actionVoicelines", actionVoicelines);
                 n.AddValue("actionVoiceDefaults", actionVoiceDefaults);

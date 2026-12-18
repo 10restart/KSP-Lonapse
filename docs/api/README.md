@@ -21,6 +21,12 @@ The repair conversation shows the difference between jobs and personality traits
 `kerbal_a` and `kerbal_b` are the two participants. They keep those identities through the conversation.
 The `job` and `trait` columns stay `any` in this example so they do not block the alternatives for other kerbals.
 
+## Contract lines
+
+Copy [example_contract_lines.cfg](example_contract_lines.cfg) anywhere under `GameData/YourPack/` and change the
+contract names to the contract types of your pack. The [API guide](../API.md#lines-for-contract-packs) explains
+the fields.
+
 ## Probe linesets
 
 Copy [example_lineset.cfg](example_lineset.cfg) to `GameData/YourMod/`. Replace `myProbeCore` with your part's
