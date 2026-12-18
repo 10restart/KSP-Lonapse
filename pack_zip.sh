@@ -56,6 +56,10 @@ for f in Phrases/Crew/chats.tsv Phrases/Crew/chatter.tsv Phrases/Crew/cabin.tsv 
          Phrases/runtime.tsv Phrases/slots_es.tsv Phrases/Runtime/deepfreeze.tsv; do
   if grep -qx "GameData/Lonapse/$f" <<<"$LIST"; then echo "ERROR: old $f is in the zip, remove it from GameData" >&2; exit 1; fi
 done
+# the English voices are the separate mod Lonapse - English Voices (pack_english.sh), never in this zip
+if grep -qE '/en_[A-Za-z]+-[^/]*\.onnx' <<<"$LIST"; then
+  echo "ERROR: an English voice is in the zip, it belongs in Lonapse - English Voices" >&2; exit 1
+fi
 if grep -qE '^GameData/Lonapse/(Sounds/(crew|control)/|Phrases/(Runtime|Runtime_Probe)/)' <<<"$LIST"; then
   echo "ERROR: retired speech assets or table folders in zip" >&2; exit 1
 fi

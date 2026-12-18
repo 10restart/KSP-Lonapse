@@ -193,6 +193,20 @@ else
   echo "Runtime voice not installed: no $RT_SRC, run ./fetch_runtime.sh first"
 fi
 
+# Lonapse - English Voices, the separate mod with the voices of English mode, from audio/build/runtime/LonapseEnglishVoices
+# (./fetch_runtime.sh). Only the voices and their licences, --delete only inside its PluginData/voices.
+EN_SRC="$REPO/audio/build/runtime/LonapseEnglishVoices"
+EN_GD="$KSP_DIR/GameData/LonapseEnglishVoices"
+if [[ -d "$EN_SRC/PluginData/voices" ]]; then
+  case "$EN_GD" in */GameData/LonapseEnglishVoices) ;; *) echo "ERROR: English voices path sanity check failed" >&2; exit 1 ;; esac
+  mkdir -p "$EN_GD/PluginData/voices" "$EN_GD/LICENSES"
+  rsync -a --delete "$EN_SRC/PluginData/voices/" "$EN_GD/PluginData/voices/"
+  rsync -a "$EN_SRC/LICENSES/" "$EN_GD/LICENSES/"
+  echo "Installed Lonapse - English Voices from: $EN_SRC"
+else
+  echo "Lonapse - English Voices not installed: no $EN_SRC, run ./fetch_runtime.sh first"
+fi
+
 if [[ -f "$GD/PluginData/settings.cfg" ]]; then
   echo "Kept existing user settings: $GD/PluginData/settings.cfg"
 else

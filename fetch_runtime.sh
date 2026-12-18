@@ -3,9 +3,11 @@
 # audio/build/runtime/Runtime/. package.sh zips that folder and build.sh installs it.
 #   windows/  Piper 1.2.0 for Windows (release 2023.11.14-2), unchanged, without the files Lonapse does not need
 #   linux/    the same for Linux x86-64. The libraries are stored under the name piper loads, without symlinks.
-#   voices/   the five voices (three loñapsE, two for English mode) with int8 weights and a float32 decoder
-#             (audio/quantize_runtime_voices.py)
+#   voices/   the three loñapsE voices with int8 weights and a float32 decoder (audio/quantize_runtime_voices.py)
 #   LICENSES/ runtime/licenses from the repo
+# The two voices of English mode are made the same way but go to audio/build/runtime/LonapseEnglishVoices, laid out
+# as GameData/LonapseEnglishVoices of the separate mod Lonapse - English Voices (PluginData/voices, LICENSES from
+# runtime/licenses-english). pack_english.sh zips it, build.sh installs it.
 # macOS: the Piper release for macOS has no .dylib files and cannot start, so there is no macos/ folder. Lonapse
 # then plays the recorded lines only.
 # Every download and every shipped voice is checked against a pinned sha256.
@@ -27,6 +29,7 @@ done
 
 DL="$REPO/audio/build/runtime_download"
 OUT="$REPO/audio/build/runtime/Runtime"
+EN_OUT="$REPO/audio/build/runtime/LonapseEnglishVoices"
 VOICES="$REPO/audio/build/runtime_voices"
 PIPER="https://github.com/rhasspy/piper/releases/download/2023.11.14-2"
 
@@ -85,8 +88,9 @@ for d in "${DOWNLOADS[@]}"; do IFS='|' read -r n u s <<<"$d"; fetch "$n" "$u" "$
 
 # ---- programs ----
 case "$OUT" in */audio/build/runtime/Runtime) ;; *) echo "ERROR: output path sanity check failed" >&2; exit 1 ;; esac
-rm -rf "$OUT"
-mkdir -p "$OUT/windows" "$OUT/linux" "$OUT/voices" "$OUT/LICENSES"
+case "$EN_OUT" in */audio/build/runtime/LonapseEnglishVoices) ;; *) echo "ERROR: English output path sanity check failed" >&2; exit 1 ;; esac
+rm -rf "$OUT" "$EN_OUT"
+mkdir -p "$OUT/windows" "$OUT/linux" "$OUT/voices" "$OUT/LICENSES" "$EN_OUT/PluginData/voices" "$EN_OUT/LICENSES"
 TMP="$(mktemp -d "$REPO/audio/build/runtime_unpack.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
@@ -131,14 +135,23 @@ if ! voices_ok; then
   "$PY" -I "$REPO/audio/quantize_runtime_voices.py" --out "$VOICES"
   voices_ok || { echo "ERROR: the new voices differ from the pinned sha256 (other onnx or onnxruntime version?)" >&2; exit 1; }
 fi
-for v in "${!VOICE_SHA[@]}"; do cp "$VOICES/$v.onnx" "$VOICES/$v.onnx.json" "$OUT/voices/"; done
+for v in "${!VOICE_SHA[@]}"; do
+  case "$v" in
+    en_*) cp "$VOICES/$v.onnx" "$VOICES/$v.onnx.json" "$EN_OUT/PluginData/voices/" ;;
+    *) cp "$VOICES/$v.onnx" "$VOICES/$v.onnx.json" "$OUT/voices/" ;;
+  esac
+done
 echo "Checked: the ${#VOICE_SHA[@]} voices"
 
 # ---- licences ----
 cp "$REPO"/runtime/licenses/* "$OUT/LICENSES/"
+cp "$REPO"/runtime/licenses-english/* "$EN_OUT/LICENSES/"
 
 echo
 echo "sha256 of the shipped program files and voices (README, Runtime voice files):"
 (cd "$OUT" && find windows linux voices -maxdepth 1 -type f ! -name '*.json' | sort | while read -r f; do
   echo "  $(sha "$f")  $f"; done)
+(cd "$EN_OUT" && find PluginData/voices -maxdepth 1 -type f ! -name '*.json' | sort | while read -r f; do
+  echo "  $(sha "$f")  $f"; done)
 echo "Runtime voice ready: $OUT ($(du -sh "$OUT" | cut -f1))"
+echo "English voices ready: $EN_OUT ($(du -sh "$EN_OUT" | cut -f1))"
