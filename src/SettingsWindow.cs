@@ -467,10 +467,10 @@ namespace Lonapse
             GUI.enabled = true;
             if (s.englishVoice != wasEnglish) RuntimeVoice.SetLanguage(RuntimeVoice.EnglishActive(s.englishVoice));
             Hint(!pack
-                 ? "The kerbals speak loñapsE, the Kerbal language. Install Lonapse - English Voices (CKAN, SpaceDock or GitHub) to hear them in English."
+                 ? "The kerbals speak loñapsE, the Kerbal language. Install Lonapse - English Voices (CKAN or GitHub) to hear them in English."
                  : s.englishVoice
-                 ? "The kerbals and Mission Control say the subtitle text with English voices. Switching loads every voice again, so the radio is quiet for a moment."
-                 : "The kerbals speak loñapsE, the Kerbal language. The subtitles show what they say.");
+                 ? "The kerbals and Mission Control say the subtitle text with English voices. Switching loads every voice again. The radio is quiet for a moment and the game audio can crackle briefly while they load."
+                 : "The kerbals speak loñapsE, the Kerbal language. The subtitles show what they say. Switching loads every voice again. The radio is quiet for a moment and the game audio can crackle briefly while they load.");
             s.radioEnabled = Toggle(s.radioEnabled, "Radio with Mission Control");
             s.intercomEnabled = Toggle(s.intercomEnabled, "Intercom between kerbals");
             s.beepsEnabled = Toggle(s.beepsEnabled, "Telemetry beeps");

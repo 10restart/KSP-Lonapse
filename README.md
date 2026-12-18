@@ -26,7 +26,8 @@ Rather hear English? Install the separate [Lonapse - English Voices](https://git
 Mission Control say the subtitle text with English voices, still pitched up, and the launch countdown counts in
 English too. Lonapse switches English on by itself the first time it finds the pack. After that
 **Speak English instead of loñapsE** at the top of the General tab switches between the two. Only one language is
-loaded at a time, so switching takes a few seconds. The English voices are a separate download because they are
+loaded at a time, so switching takes a few seconds. The game audio can crackle briefly
+while the voices load. The English voices are a separate download because they are
 bigger than the rest of Lonapse.
 
 ## What it does
