@@ -5290,15 +5290,17 @@ public static class Tests
             KerbalVoice mal = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false, false);
             KerbalVoice val4 = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true);
             KerbalVoice bill4 = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false);
-            Near(fem.basePitch, 0.85 + (val4.basePitch - 0.90) / 0.22 * 0.27, 1e-5, "gender: a female pitch fills the playable range");
+            Near(fem.basePitch, 0.95 + (val4.basePitch - 0.90) / 0.22 * 0.17, 1e-5, "gender: a female pitch fills the playable range");
             var heard = new HashSet<int>(); int atLimit = 0;
             for (int n = 0; n < 300; n++)
             {
                 KerbalVoice w = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, true);
                 float p = DcMath.CrewVoicePitch(w.basePitch, true, 0f, 0f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false);
-                heard.Add((int)Math.Round((p - 0.85f) * 100)); if (p >= 1.1199f || p <= 0.8501f) atLimit++;
+                heard.Add((int)Math.Round((p - 0.95f) * 200)); if (p >= 1.1199f || p <= 0.9501f) atLimit++;
             }
             Check(heard.Count >= 20 && atLimit < 9, "gender: women do not pile up at the pitch limit", heard.Count + " pitches, " + atLimit + " at the limit");
+            Near(DcMath.CrewVoicePitch(0.5f, true, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.95, 1e-5, "gender: a woman never sounds lower than her own floor, also under G");
+            Near(DcMath.CrewVoicePitch(0.5f, false, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.85, 1e-5, "gender: men keep the lower floor");
             Near(mal.basePitch, bill4.basePitch * 0.96, 1e-5, "gender: male pitch is base x 0.96");
             Check(fem.isFemale && !mal.isFemale && !val4.isFemale, "gender: flag set for female only", null);
             Check(fem.tremRate == val4.tremRate && fem.timbre == val4.timbre && fem.rngSeed == val4.rngSeed,

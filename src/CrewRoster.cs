@@ -89,7 +89,7 @@ namespace Lonapse
                 // The raised range of the women used to end above the ceiling, so about three in ten had the same pitch.
                 // Now it fills the playable range and every name keeps a pitch of its own.
                 float place = (k.basePitch - HashPitchMin) / (HashPitchMax - HashPitchMin);
-                k.basePitch = DcMath.Lerp(DcMath.CrewPitchMin, DcMath.CrewSpreadMax, place) * pitchFemale / DcMath.GenderPitchFemale;
+                k.basePitch = DcMath.Lerp(DcMath.CrewPitchMinFemale, DcMath.CrewSpreadMax, place) * pitchFemale / DcMath.GenderPitchFemale;
             }
             else k.basePitch *= pitchMale;
             return k;
@@ -586,7 +586,7 @@ namespace Lonapse
                 group.AddRange(radio.FindAll(k => k.isFemale == f));
                 var pitch = new float[group.Count];
                 for (int i = 0; i < group.Count; i++) pitch[i] = group[i].basePitch;
-                float[] mul = DcMath.SpreadPitches(pitch, CrewPitchGap, DcMath.CrewPitchMin, DcMath.CrewSpreadMax);
+                float[] mul = DcMath.SpreadPitches(pitch, CrewPitchGap, DcMath.CrewFloor(f), DcMath.CrewSpreadMax);
                 for (int i = 0; i < group.Count; i++) group[i].pitchSpread = mul[i];
             }
         }

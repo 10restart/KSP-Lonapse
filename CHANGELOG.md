@@ -21,7 +21,7 @@ Planes get a cockpit that talks back.
 - After a crash of a plane or a rocket the crew went on joking as if nothing had happened. Now they and Mission Control talk about the wreck, kerbals in different pieces of it call each other, and a death gets its own lines for a few minutes.
 - A probe that survives a crash beeps about it with Mission Control for a while, and a lost probe can get a goodbye.
 - The crew no longer chats during a takeoff, on short final, at the touchdown or in the last seconds of a rocket landing.
-- The lowest voices can go lower, so the crew differs more.
+- The lowest male voices can go lower, so the crew differs more.
 - The women sounded too much alike. About three in ten had exactly the same pitch, now every kerbal has their own again. On the radio each voice also gets its own brightness back.
 - Action group voicelines go first now. The talk that was on the air makes room, so "gear down" no longer comes late.
 - The crew of a plane stays calm in hard turns, fast low flight and a normal descent. A dive they can barely pull out of still scares them.

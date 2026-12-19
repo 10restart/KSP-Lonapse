@@ -154,18 +154,23 @@ namespace Lonapse
         /// </summary>
         public const float CrewPitchMin = 0.85f;
 
+        /// <summary>The same for women. Lower than this they stop sounding like women.</summary>
+        public const float CrewPitchMinFemale = 0.95f;
+
+        public static float CrewFloor(bool female) { return female ? CrewPitchMinFemale : CrewPitchMin; }
+
         /// <summary>Highest pitch the crew spread uses: the default crewPitchMax, above it the voices clamp together.</summary>
         public const float CrewSpreadMax = 1.12f;
 
         /// <summary>
         /// Crew pitch: base pitch, raised by up to <paramref name="stressSemitones"/> at sk = 1, lowered up to 6% by
-        /// G strain, clamped to [CrewPitchMin, maxPitch].
+        /// G strain, clamped to [floor, maxPitch].
         /// </summary>
-        public static float CrewPitch(float basePitch, float sk, float gStrain, float stressSemitones, float maxPitch)
+        public static float CrewPitch(float basePitch, float sk, float gStrain, float stressSemitones, float maxPitch, float floor = CrewPitchMin)
         {
             float raise = (float)Math.Pow(2.0, Clamp01(sk) * stressSemitones / 12.0);
             float p = basePitch * raise * (1f - 0.06f * Clamp01(gStrain));
-            return Clamp(p, CrewPitchMin, Math.Max(CrewPitchMin + 0.01f, maxPitch));
+            return Clamp(p, floor, Math.Max(floor + 0.01f, maxPitch));
         }
 
         /// <summary>Gender baselines of the crew voices: the per-kerbal spread starts from these, the mixer sliders
@@ -189,7 +194,7 @@ namespace Lonapse
             gStrain = Finite(gStrain);
             stressSemitones = Clamp(Finite(stressSemitones), 0f, 12f);
             maxPitch = Clamp(Finite(maxPitch, CrewSpreadMax), CrewSpreadMax, 2f);
-            return CrewPitch(basePitch, sk, gStrain, stressSemitones, maxPitch, recordedPanic) * gender * speed;
+            return CrewPitch(basePitch, sk, gStrain, stressSemitones, maxPitch, recordedPanic, CrewFloor(female)) * gender * speed;
         }
 
         /// <summary>
@@ -210,9 +215,9 @@ namespace Lonapse
         /// stress raise on top, only the kerbal's own pitch and the G strain drop (panic sounded too high).
         /// </summary>
         public static float CrewPitch(float basePitch, float sk, float gStrain, float stressSemitones, float maxPitch,
-                                      bool recordedPanic)
+                                      bool recordedPanic, float floor = CrewPitchMin)
         {
-            return CrewPitch(basePitch, recordedPanic ? 0f : sk, gStrain, stressSemitones, maxPitch);
+            return CrewPitch(basePitch, recordedPanic ? 0f : sk, gStrain, stressSemitones, maxPitch, floor);
         }
 
         /// <summary>

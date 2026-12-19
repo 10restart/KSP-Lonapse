@@ -2289,7 +2289,7 @@ namespace Lonapse
             chatLimit = IntercomAbortLimit;   // a blackout chat keeps the blackout limit after the blackout ends
             // keep the two voices audibly apart even when their base pitches are close
             float nudge = DcMath.PairPitchNudge(a.Pitch, b.Pitch, Tu.intercomMinPitchGap,
-                                               DcMath.CrewPitchMin, Math.Max(DcMath.CrewPitchMin, Tu.crewPitchMax));
+                                               DcMath.CrewFloor(b.isFemale), Math.Max(DcMath.CrewPitchMin, Tu.crewPitchMax));
             for (int i = 0; i < turns; i++)
             {
                 bool second = lines != null && i < lines.Count && !string.IsNullOrEmpty(lines[i].DialogueRole) ? lines[i].DialogueRole == "partner" : (i % 2) == 1;
