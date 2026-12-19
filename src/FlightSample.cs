@@ -17,6 +17,7 @@ namespace Lonapse
         public double qKPa;
         public double vs;           // vertical speed, m/s, negative = down
         public double h;            // height above ground, m
+        public double gravity;      // local gravity, m/s2, 0 when not read
         public double srfSpeed;
         public double atmDensity;
         public double mach;
@@ -260,6 +261,7 @@ namespace Lonapse
             {
                 s.alt = DcMath.Finite(v.altitude);
                 CelestialBody b = v.mainBody;
+                s.gravity = b != null ? DcMath.Finite(b.gravParameter / ((b.Radius + s.alt) * (b.Radius + s.alt))) : 0;
                 if (!ReferenceEquals(b, lastBody))
                 {
                     lastBody = b;

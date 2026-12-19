@@ -240,6 +240,10 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Drop a vessel in flight. No traffic. Fly towards another flying vessel, traffic is said once.
 - Put a `pull_up.wav` in the folder of the Sound tab, restart and dive. Yours plays.
 - Try both languages, "Only in IVA", a quickload in flight, pause and time warp.
+- Compare the loudness with the engines at full thrust and KSP's default volume sliders, outside and in IVA. No distortion with the sliders at 100%.
+- Watch the subtitles. A repeated warning refreshes its own line and leaves the lines of the crew on the screen.
+- Lower the gear, switch the lights and brake while the crew and Mission Control talk. The line comes within about a second and no radio noise stays on.
+- Fly hard turns low over the ground at high speed. The crew stays calm.
 
 ## Docking and empty stations
 

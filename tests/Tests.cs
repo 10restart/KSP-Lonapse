@@ -108,6 +108,13 @@ public static class Tests
         FlightSample roll = Air(17, 200, 0, 3000, 1.2, 3, .33, 320, .85, .6, 1, "cruise"); roll.rollRate = 3;
         Check(CrewBand(PlaneStress(roll, 10f), 0.5f) == Band.Calm, "plane: an aileron roll stays calm", null);
 
+        // low and wild, like the first flight in the game: turns at 5 G, fast in thick air, down and up again
+        float turns = PlaneStress(Air(38, 250, 10, 200, 5, .8, .36, 340, 1.2, .6, 1, "cruise"), 60f);
+        float swoop = PlaneStress(Air(25, 200, -25, 250, 3, .5, .36, 340, 1.2, .6, 1, "cruise"), 10f);
+        float final = PlaneStress(Air(9, 125, -12, 50, 1.1, .1, .35, 330, 1.2, .6, .2, "descent"), 10f);
+        Check(CrewBand(turns, 0.3f) == Band.Calm && CrewBand(swoop, 0.3f) == Band.Calm && CrewBand(final, 0.3f) == Band.Calm,
+              "plane: hard turns, a swoop and a fast approach stay calm", turns + " " + swoop + " " + final);
+
         // real danger
         FlightSample tumble = roll; tumble.omega = 5; tumble.rollRate = 0.5;
         float tumbling = PlaneStress(tumble, 20f);
@@ -264,6 +271,19 @@ public static class Tests
               && PlaneWarnings.PullUpHeight(40, Eve) < PlaneWarnings.PullUpHeight(40, Kerbin), "warnings: thin air and low gravity warn earlier", null);
         f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 9000; f.DownTo(3000, -60);
         Check(f.Said == "", "warnings: a fast descent high up is silent", f.Said);
+
+        // the approach of the first flight in the game, with the numbers from its log
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.speed = 125; f.DownTo(235, -20); f.i.gear = GearState.Down;
+        f.DownTo(100, -8.3).DownTo(58, -10).DownTo(35, -12.3).DownTo(25, -9).DownTo(0, -7.7);
+        Check(f.Said == "height_100 height_50 height_30 height_20 height_10", "warnings: a fast approach is no reason to pull up", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(0, -18);
+        Check(f.Count("pull_up") >= 1 && f.Count("height_100") == 1, "warnings: far too hard with the wheels down still warns", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.i.height = 2; f.Fly(5, 8).Fly(3, 0).DownTo(0, -3);
+        Check(f.Said == "height_20 height_10" || f.Said == "height_30 height_20 height_10", "warnings: a short hop reads the heights too", f.Said);
+        foreach (PlaneWarning w in Enum.GetValues(typeof(PlaneWarning)))
+            if (w != PlaneWarning.None && string.IsNullOrEmpty(PlaneWarnings.Subtitle(w))) Check(false, "warnings: every warning has a subtitle", w.ToString());
+        Check(PlaneWarnings.Subtitle(PlaneWarning.Height30) == "30 meters.", "warnings: the subtitle of a height", null);
+        Check(PlaneWarnings.Boost(0.25f) == 4f && PlaneWarnings.Boost(1f) == 1.5f && PlaneWarnings.Boost(0f) == 4f, "warnings: louder at KSP's default sliders", null);
 
         // wheels
         f = new WarningFlight(Kerbin, GearState.Up); f.Fly(15, 0).DownTo(5, -2.5);

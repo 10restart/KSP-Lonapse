@@ -97,6 +97,15 @@ namespace Lonapse
             AddToLog(who, line, e.end, merge, false);
         }
 
+        /// <summary>Show a line that takes the place of the line this speaker still has on the screen. The cockpit warnings
+        /// repeat and follow each other fast, they would push every other line off the screen.</summary>
+        public void ShowInPlace(string who, string line, float seconds)
+        {
+            for (int i = 0; i < Cap; i++)
+                if (entries[i].active && entries[i].who == who) entries[i].active = false;
+            Show(who, line, seconds, settings != null ? settings.subtitleHold : SubtitleLayout.DefaultHold, true);
+        }
+
         /// <summary>
         /// An event note for the comms log only (roger beep, SOI change), never in the subtitle overlay.
         /// <paramref name="merge"/>: a repeat of the same note right after it refreshes that one instead of adding a row.

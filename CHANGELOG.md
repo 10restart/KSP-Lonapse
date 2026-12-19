@@ -7,13 +7,15 @@ Planes get a cockpit that talks back.
 ### New
 
 - **Cockpit warnings.** A plane now warns you with its own voice, in loñapsE and English. It calls pull up, stall, sinking, wheels, bank angle and traffic, and the stick rattles when you get close to a stall. The limits follow the gravity and the air of the planet you fly on. Runways and buildings count as ground, so bases made with Kerbal Konstructs should work too.
-- **Height callouts.** On the way down to land the cockpit reads out 500, 100, 50, 30, 20 and 10 meters above the ground.
+- **Height callouts.** On the way down to land the cockpit reads out 500, 100, 50, 30, 20 and 10 meters above the ground. All warnings have subtitles.
 - **Your own warning sounds.** The Sound tab has a button that opens `GameData/LonapseCustom/Warnings`. A sound you put there replaces ours, and it survives updates of Lonapse.
 - The Sound tab can turn the warnings and the height callouts off, keep them to IVA, and set their volume.
 
 ### Changed
 
 - The crew and Mission Control wait while a cockpit warning sounds.
+- Action group voicelines go first now. The talk that was on the air makes room, so "gear down" no longer comes late.
+- The crew of a plane stays calm in hard turns, fast low flight and a normal descent. A dive they can barely pull out of still scares them.
 
 ## 1.1.1
 

@@ -29,6 +29,7 @@ namespace Lonapse
         // Planes: share of a roll that counts as spin, share of pressure and plasma left in steady flight, and the
         // seconds it takes to get used to it
         public float planeRollFactor = 0.35f, planeSteadyFactor = 0.2f, planeSteadyTau = 12f;
+        public float planeGLo = 4.5f, planeGHi = 10f;   // a plane pulls G in every turn, so it takes more to scare the crew
         // attackTau: slow build-up for lasting stress (spin, G, q, heat, fuel). fastAttackTau: sudden events
         // (impulses from staging, hits, part deaths, and an imminent ground impact) still count at once.
         public float attackTau = 3.0f, fastAttackTau = 0.35f, decayTau = 9f, holdTime = 1.5f;
@@ -302,6 +303,8 @@ namespace Lonapse
             planeRollFactor = DcMath.Clamp(planeRollFactor, 0f, 1f);
             planeSteadyFactor = DcMath.Clamp(planeSteadyFactor, 0f, 1f);
             planeSteadyTau = DcMath.Clamp(planeSteadyTau, 0.5f, 300f);
+            planeGLo = DcMath.Clamp(planeGLo, 1f, 15f);
+            planeGHi = DcMath.Clamp(planeGHi, planeGLo + 0.5f, 20f);
             panicMinGap = DcMath.Clamp(panicMinGap, 2f, 60f);
             panicCooldown = DcMath.Clamp(panicCooldown, 5f, 300f);
             screamCooldown = DcMath.Clamp(screamCooldown, 10f, 600f);

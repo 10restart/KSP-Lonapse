@@ -216,8 +216,7 @@ namespace Lonapse
                 Band = def.Urgent ? "tense" : "calm", Role = "probe", Scene = "action_" + def.Key, Seq = 1, Gender = "both",
                 Beep = beep.Mood, English = beep.Subtitle, Spanish = "",
             };
-            // Abort goes before the chatter, like a warning
-            if (def.Urgent) PreemptChatter();
+            MakeRoomForAction();
             Utterance u = Enqueue(UttKind.ProbeBeep, null, def.Urgent ? 0f : U(0.05f, 0.25f), 0f, null);
             if (u == null) { DropActionReply(reply); lastActionLine = what + ": no beep, the queue is full"; return; }
             u.entry = e;
@@ -230,6 +229,21 @@ namespace Lonapse
             lastActionLine = what + ": probe " + beep.Subtitle + (reply != null ? ", Mission Control answers" : "");
             Log.Info("Action group " + what + ": probe " + beep.Mood + " " + beep.Subtitle + (reply != null ? ", Mission Control answers" : ""));
         }
+
+        /// <summary>The player pressed a key, so its line goes before everything that waits, and radio talk that is on the
+        /// air fades out, like for a callout. A line on the intercom still ends first. An action line before this one
+        /// and its answer are kept, and after the death of a kerbal nothing is cut off.</summary>
+        void MakeRoomForAction()
+        {
+            if (Somber) return;
+            for (int i = 0; i < count; i++) if (IsActionEntry(queue[(head + i) % Capacity].entry)) return;
+            if (IsActionKey(host.control.phraseKey)) return;
+            foreach (VoiceChannel c in host.crew) if (c.Busy && IsActionKey(c.phraseKey)) return;
+            PreemptChatter(false);
+        }
+
+        static bool IsActionKey(string key) { return key != null && key.StartsWith("action_", StringComparison.Ordinal); }
+        static bool IsActionEntry(PhraseEntry e) { return e != null && IsActionKey(e.ClipKey); }
 
         bool McCanAnswer()
         {
@@ -393,8 +407,8 @@ namespace Lonapse
                 PhraseClips.SetRuntimeClip(e, r.clip);
                 runtimeOnly++;
                 Func<bool> fresh = () => clock - asked < ActionMaxAge && ReferenceEquals(ActiveVessel, v);
-                // Abort goes before the chatter, like a warning. A line that is being said on the intercom still ends first.
-                if (urgent) PreemptChatter();
+                // a late answer to a key press sounds wrong, so the chatter makes room
+                MakeRoomForAction();
                 int start = count;
                 float delay = urgent ? 0f : U(0.05f, 0.25f);
                 if (mc) EnqueueMc(e.Folder, delay, e);

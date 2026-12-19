@@ -539,6 +539,14 @@ namespace Lonapse
             s.evaRadioVolume = Volume("EVA radio", s.evaRadioVolume);
             Hint("Master and blackout static run from silent to 100%. Other volume sliders can boost above their old maximum.");
 
+            Header("Cockpit warnings");
+            s.cockpitWarnings = Toggle(s.cockpitWarnings, "Cockpit warnings in planes");
+            s.heightCallouts = Toggle(s.heightCallouts, "Read out the height while landing");
+            s.warningsIvaOnly = Toggle(s.warningsIvaOnly, "Only in IVA");
+            s.warningVolume = Volume("Cockpit warnings", s.warningVolume);
+            if (GUILayout.Button("Open the folder for your own warning sounds")) CockpitWarnings.OpenCustomFolder();
+            Hint("Pull up, stall, sinking, wheels, bank angle and traffic. Your own sounds replace ours after a restart of KSP.");
+
             Header("Crew voice mixer");
             Tuning tu = s.tuning;
             tu.genderPitchMale = Mathf.Round(Row("Male pitch", tu.genderPitchMale, 0.8f, 1.3f, tu.genderPitchMale, "0.00'x'") * 100f) / 100f;
@@ -574,13 +582,6 @@ namespace Lonapse
             s.evaBreathing = Toggle(s.evaBreathing, "Helmet breathing on EVA");
             s.cabinSfx = Toggle(s.cabinSfx, "Cabin sound in IVA");
             Hint("Fans and hum in IVA, with a cabin rattle while the engines thrust. When the batteries run flat the fans power down.");
-            Header("Cockpit warnings");
-            s.cockpitWarnings = Toggle(s.cockpitWarnings, "Cockpit warnings in planes");
-            s.heightCallouts = Toggle(s.heightCallouts, "Read out the height while landing");
-            s.warningsIvaOnly = Toggle(s.warningsIvaOnly, "Only in IVA");
-            s.warningVolume = Volume("Cockpit warnings", s.warningVolume);
-            if (GUILayout.Button("Open the folder for your own warning sounds")) CockpitWarnings.OpenCustomFolder();
-            Hint("Pull up, stall, sinking, wheels, bank angle and traffic. Your own sounds replace ours after a restart of KSP.");
             Header("Sound effect volumes");
             s.hatchVolume = Volume("Hatch", s.hatchVolume);
             s.dockingVolume = Volume("Airlock (dock and undock)", s.dockingVolume);

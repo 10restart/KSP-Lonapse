@@ -125,6 +125,15 @@ namespace Lonapse
             return DcMath.Ramp(-vs, tu.groundVsLo, tu.groundVsHi) * (float)Math.Sqrt(DcMath.Ramp(tu.groundTti - tti, 0, tu.groundTtiSpan));
         }
 
+        /// <summary>Danger from the ground for a plane. A rocket that falls at the ground hits it, a plane can pull up. So
+        /// what counts is how much of the height it needs for that, by the same rule as the pull up warning.</summary>
+        public static float PlaneGround(double vs, double h, double gravity)
+        {
+            if (vs >= 0) return 0f;
+            double need = PlaneWarnings.PullUpHeight(-vs, gravity > 0 ? gravity : 9.81);
+            return DcMath.Ramp(-vs, 10, 35) * DcMath.Ramp(need / Math.Max(h, 1), 0.6, 1.4);
+        }
+
         /// <summary>
         /// Rover stress: the largest of three ramps. Rough ground at speed, air time, and tilt.
         /// Speed and roughness must both be high for the terrain term, so a flat road at low speed gives 0.
@@ -200,9 +209,9 @@ namespace Lonapse
             bool planeAir = s.plane && !s.eva && !s.landed && s.atmDensity > 0;
             double omega = planeAir ? PlaneSpin(s.omega, s.rollRate, tu.planeRollFactor) : s.omega;
             comp[Spin] = suppressG ? 0f : DcMath.Smooth(omega, tu.spinLo, tu.spinHi);
-            comp[GForce] = suppressG ? 0f : DcMath.Ramp(gF, tu.gLo, tu.gHi);
+            comp[GForce] = suppressG ? 0f : planeAir ? DcMath.Ramp(gF, tu.planeGLo, tu.planeGHi) : DcMath.Ramp(gF, tu.gLo, tu.gHi);
             comp[Q] = DcMath.Ramp(s.qKPa, tu.qLo, tu.qHi);
-            comp[Ground] = GroundComponent(s.landed, s.vs, s.h, tu);
+            comp[Ground] = planeAir ? PlaneGround(s.vs, s.h, s.gravity) : GroundComponent(s.landed, s.vs, s.h, tu);
             comp[Heat] = DcMath.Ramp(s.heatRatio, tu.heatLo, tu.heatHi);
             // On EVA the jetpack propellant is handled by the Eva component, so Fuel stays 0 there (no double count).
             comp[Fuel] = (!s.eva && s.throttle > tu.fuelThrottle && !s.landed) ? DcMath.Ramp(tu.fuelLow - s.fuelFrac, 0, tu.fuelLow) : 0f;
@@ -226,14 +235,15 @@ namespace Lonapse
             // on EVA nothing hits the kerbal: hops and bumps are no impulse
             comp[Impulse] = (suppressImpulse || s.eva) ? 0f : impulse;
 
-            // A plane stays at high pressure for minutes where a rocket passes through it. While it flies steadily the
-            // crew gets used to the pressure and the glow. Heat, G, spin and the ground keep their full weight.
+            // A plane stays at high pressure for minutes where a rocket passes through it, also in turns low over the
+            // ground, so the pressure counts for little. The crew gets used to the glow while it flies steadily. Heat,
+            // spin and the ground keep their full weight.
             bool entry = s.classifiedPhase == FlightPhase.Reentry;
             bool steady = planeAir && !entry && !suppressG && comp[Spin] < 0.05f && gF < tu.gLo;
             if (!planeAir) steadyEase = 0f;
             else steadyEase += ((steady ? 1f : 0f) - steadyEase) * DcMath.ExpAlpha(dt, steady ? tu.planeSteadyTau : 3f);
             float ease = DcMath.Lerp(1f, tu.planeSteadyFactor, steadyEase);
-            weight[Q] *= ease;
+            if (planeAir && !entry) weight[Q] *= tu.planeSteadyFactor;
             weight[Plasma] *= ease;
 
             // pressure, heat, plasma, G and spin of a plane are one fast flight too, like in a reentry

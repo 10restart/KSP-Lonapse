@@ -11,6 +11,7 @@ namespace Lonapse
     public sealed class CockpitWarnings
     {
         public const string CustomFolder = "LonapseCustom/Warnings";
+        private const string Speaker = "Cockpit";     // speaker label of the subtitles
         private const string OwnPrefix = ClipLibrary.Prefix + "warnings/";
         private const int SceneryMask = 1 << 15;      // terrain, KSC buildings and statics, the layer KSP measures height on
         private const float HoldAfter = 1.5f;         // s the crew and Mission Control wait after a warning
@@ -20,7 +21,7 @@ namespace Lonapse
         public WarningInput input;
         private readonly LonapseAddon host;
         private PlaneWarning playing;
-        private float holdLeft;
+        private float holdLeft, boost = 1f;
 
         private Vessel vessel;
         private int partCount = -1;
@@ -61,6 +62,7 @@ namespace Lonapse
             holdLeft = Math.Max(0f, holdLeft - realDt);
             if (!voice.Busy) playing = PlaneWarning.None;
             voice.userGain = shaker.userGain = cfg.warningVolume / Settings.SfxVolumeDefault;
+            boost = PlaneWarnings.Boost(host.gameGain);
             if (!ReferenceEquals(v, vessel)) { Reset(); vessel = v; }
 
             bool on = cfg.cockpitWarnings && host.CanStartAudio && !host.railsWarp && v != null && s.valid && s.plane;
@@ -78,7 +80,7 @@ namespace Lonapse
                 if (!shaker.Busy || shaker.FadingOut)
                 {
                     AudioClip c = Find(PlaneWarnings.RattleFile);
-                    if (c != null) { shaker.Play(c, 1f, 1f, true, 0.03f); Log.Info("Cockpit warning: stall rattle"); }
+                    if (c != null) { shaker.Play(c, 0.7f * boost, 1f, true, 0.03f); Log.Info("Cockpit warning: stall rattle"); Subtitle(PlaneWarnings.RattleSubtitle, 1f); }
                 }
                 holdLeft = Math.Max(holdLeft, HoldAfter);
             }
@@ -89,12 +91,18 @@ namespace Lonapse
         {
             AudioClip c = Find(PlaneWarnings.FileName(w));
             if (c == null) return;
-            voice.Play(c, 1f, 1f, false, 0f);
+            voice.Play(c, boost, 1f, false, 0f);
             playing = w;
+            Subtitle(PlaneWarnings.Subtitle(w), c.length);
             holdLeft = c.length + HoldAfter;
             Log.Info("Cockpit warning: " + w + " at " + input.height.ToString("0") + " m, vs " + input.vs.ToString("0.0") + ", speed "
                      + input.speed.ToString("0") + ", alpha " + input.alpha.ToString("0") + ", bank " + input.bank.ToString("0")
                      + ", gear " + input.gear);
+        }
+
+        private void Subtitle(string text, float seconds)
+        {
+            if (host.settings.subtitles && host.subtitles != null) host.subtitles.ShowInPlace(Speaker, text, seconds);
         }
 
         private AudioClip Find(string name)

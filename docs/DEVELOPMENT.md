@@ -436,13 +436,13 @@ reasoned starting values.
 
 | Warning, most urgent first | When |
 |---|---|
-| Pull up | Too low to stop the descent with 2 s to react and a pull of 1 G more than level flight, or a slope or wall less than 4 s ahead |
+| Pull up | Too low to stop the descent with 1.5 s to react and a pull of 1 G more than level flight, or a slope or wall less than 4 s ahead |
 | Stall | Nose more than 27 degrees above the flight path (18 with FAR), sinking, and no extra G. The rattle starts at 20 (14 with FAR) |
-| Sinking | The same as pull up with more margin |
+| Sinking | The same as pull up with more margin. With the wheels down both wait longer and need more than 10 m/s of sink |
 | Wheels | All retractable wheels up, below 150 m and about to touch land. Three times at most |
 | Bank angle | Below 300 m, more than 35 degrees near the ground up to 60 degrees from 150 m. Three times at most |
 | Traffic | Another vessel passes within 150 m in the next 20 s. Once per encounter |
-| Heights | Passed on the way down with the wheels down or fixed, after the flight has been above 60 m |
+| Heights | Passed on the way down with the wheels down or fixed. One that falls under another warning waits 1 s |
 
 - G limits use the local gravity, so a plane on Duna gets its pull up earlier than on Kerbin.
 - The height comes from KSP's own ray to the ground, which also hits buildings and statics. It is measured from the wheels.
@@ -451,7 +451,8 @@ reasoned starting values.
   and the heights are left.
 - Stall and bank need a known nose. After a change of the control point the plane first has to fly along its nose for 2 s.
 
-A more urgent warning cuts off a less urgent one. The debug overlay shows the values, and every warning is logged with them.
+A more urgent warning cuts off a less urgent one. KSP's default volume sliders leave the sound at a quarter, so `Boost`
+makes the warnings up to four times louder. The debug overlay shows the values, and every warning is logged with them.
 `audio/build_warnings.sh` renders the sounds, which are committed in `Sounds/warnings` as `<name>_lo` and `<name>_en`.
 Own sounds live in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`, outside the Lonapse folder so an update
 does not delete them.

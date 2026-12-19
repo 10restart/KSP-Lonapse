@@ -46,8 +46,9 @@ namespace Lonapse
         public const double ClimbedHeight = 60.0;  // a flight has to get this high before it can be a landing
         public const double MinSpeed = 25.0;       // slower than this the wings do not carry the plane
         public const double HoverSpeed = 60.0;     // below this, upward thrust means a vertical landing
-        public const double LandingSink = 6.0;     // wheels down: a landing this hard gets no pull up
-        public const double BellySink = 3.0;
+        public const double LandingSink = 10.0;    // wheels down: an approach sinks, and the wheels can take a hard landing
+        public const double BellySink = 6.0;
+        public const double HeightWait = 1.0;      // s a height may wait for a warning to end
         public static readonly double[] Heights = { 500, 100, 50, 30, 20, 10 };
 
         /// <summary>The stick shaker should run.</summary>
@@ -60,6 +61,8 @@ namespace Lonapse
         private bool pull, climbed, trafficSaid;
         private int wheelsSaid, bankSaid, control;
         private bool haveControl;
+        private PlaneWarning waiting;   // a height that was passed while a warning sounded
+        private double waited;
         private readonly bool[] armed = new bool[Heights.Length];
         private readonly double[] quiet = new double[7];   // real s until the warning may repeat
 
@@ -78,22 +81,25 @@ namespace Lonapse
             airTime = pullFor = pullOff = stallFor = rattleFor = sinkFor = wheelsFor = bankFor = 0;
             pull = climbed = Rattle = false;
             wheelsSaid = bankSaid = 0;
-            Active = PlaneWarning.None;
+            Active = waiting = PlaneWarning.None;
             Array.Clear(armed, 0, armed.Length);
         }
 
-        /// <summary>Height below which a sinking plane has to pull up now: 2 s to react, then a pull of 1 G more than
+        /// <summary>Height below which a sinking plane has to pull up now: 1.5 s to react, then a pull of 1 G more than
         /// level flight. A wing that carries the plane in thin air on Duna can pull that too, so the local gravity
-        /// makes the limit fit every planet.</summary>
-        public static double PullUpHeight(double sink, double gravity)
+        /// makes the limit fit every planet. With the wheels down the pilot is landing and already knows the ground is
+        /// near, so it waits longer.</summary>
+        public static double PullUpHeight(double sink, double gravity, bool landing = false)
         {
-            return Math.Min(4000, sink * 2 + sink * sink / (2 * Math.Max(0.5, gravity)));
+            double g = Math.Max(0.5, gravity);
+            return Math.Min(4000, landing ? sink * 0.8 + sink * sink / (3 * g) : sink * 1.5 + sink * sink / (2 * g));
         }
 
         /// <summary>Height below which the sink rate gets a calm warning.</summary>
-        public static double SinkingHeight(double sink, double gravity)
+        public static double SinkingHeight(double sink, double gravity, bool landing = false)
         {
-            return Math.Min(6000, sink * 5 + sink * sink / Math.Max(0.5, gravity));
+            double g = Math.Max(0.5, gravity);
+            return Math.Min(6000, landing ? sink * 2 + sink * sink / (2 * g) : sink * 4 + sink * sink / g);
         }
 
         /// <summary>The bank that gets a warning: 35 degrees near the ground, 60 from 150 m up, none above 300 m.</summary>
@@ -135,17 +141,18 @@ namespace Lonapse
             bool vertical = (i.thrustLift > 0.6 && i.speed < HoverSpeed) || (i.noseUp && i.thrustLift > 0.3);
             bool wings = i.inAir && i.speed > MinSpeed && !vertical && !i.chute;
 
-            double floor = i.gear == GearState.Down ? LandingSink : BellySink;
-            bool dive = wings && sink > floor && i.height < PullUpHeight(sink, i.gravity);
+            bool landing = i.gear != GearState.Up;   // wheels down, or wheels that are always down
+            double floor = landing ? LandingSink : BellySink;
+            bool dive = wings && sink > floor && i.height < PullUpHeight(sink, i.gravity, landing);
             // a wall ahead on short final is the end of the runway or a hangar next to it
             bool shortFinal = i.gear == GearState.Down && i.height < 30;
             bool wall = wings && i.speed > 40 && i.wallTime < 4 && !shortFinal;
             pullFor = Held(pullFor, dive || wall, dt);
             pullOff = Held(pullOff, !(dive || wall), dt);
             if (pullFor >= 0.3) pull = true;
-            else if (pullOff >= 0.5 || !wings) pull = false;
+            else if (pullOff >= 0.5 || !wings || (sink < 0 && !wall)) pull = false;   // climbing away is what it asked for
 
-            sinkFor = Held(sinkFor, wings && sink > floor && i.height < SinkingHeight(sink, i.gravity), dt);
+            sinkFor = Held(sinkFor, wings && sink > floor && i.height < SinkingHeight(sink, i.gravity, landing), dt);
 
             // Stall: nose high and the wings no longer carry. A hard turn also has the nose high, but is felt as G.
             // Supersonic and in a reentry a high nose is how you fly.
@@ -169,6 +176,8 @@ namespace Lonapse
             if (!i.trafficNear) trafficSaid = false;
 
             PlaneWarning height = HeightCall(i, sink);
+            if (height != PlaneWarning.None) { waiting = height; waited = 0; }
+            else if (waiting != PlaneWarning.None && ((waited += dt) > HeightWait || sink < 0)) waiting = PlaneWarning.None;
 
             Active = pull ? PlaneWarning.PullUp : stallFor >= 0.7 ? PlaneWarning.Stall : sinkFor >= 0.5 ? PlaneWarning.Sinking
                    : wheelsFor >= 1.5 ? PlaneWarning.Wheels : bankFor >= 1 ? PlaneWarning.BankAngle
@@ -178,8 +187,10 @@ namespace Lonapse
             if (Active != PlaneWarning.None && MaySay(Active, playing)) return Say(Active);
             // a landing call never talks over a warning, but a newer height replaces an older one
             bool clear = playing == PlaneWarning.None || playing >= PlaneWarning.Height500;
-            bool urgent = Active != PlaneWarning.None && Active <= PlaneWarning.Sinking;
-            return height != PlaneWarning.None && clear && !urgent ? height : PlaneWarning.None;
+            if (!clear || (Active != PlaneWarning.None && Active <= PlaneWarning.Stall)) return PlaneWarning.None;
+            height = waiting;
+            waiting = PlaneWarning.None;
+            return height;
         }
 
         private bool MaySay(PlaneWarning w, PlaneWarning playing)
@@ -207,7 +218,7 @@ namespace Lonapse
         private PlaneWarning HeightCall(WarningInput i, double sink)
         {
             int said = -1;
-            bool landing = climbed && i.gear != GearState.Up && sink > 0.5 && sink < 40 && !i.noseUp && i.speed > 5;
+            bool landing = i.gear != GearState.Up && sink > 0.5 && sink < 40 && !i.noseUp && i.speed > 5;
             for (int k = 0; k < Heights.Length; k++)
             {
                 if (i.height > Heights[k] * 1.5) armed[k] = true;
@@ -232,6 +243,30 @@ namespace Lonapse
             }
         }
         public const string RattleFile = "stall_rattle";
+
+        /// <summary>The subtitle, English like all subtitles.</summary>
+        public static string Subtitle(PlaneWarning w)
+        {
+            switch (w)
+            {
+                case PlaneWarning.PullUp: return "Pull up! Pull up!";
+                case PlaneWarning.Stall: return "Stall! Nose down!";
+                case PlaneWarning.Sinking: return "Sinking. Sinking.";
+                case PlaneWarning.Wheels: return "Too low. Wheels?";
+                case PlaneWarning.BankAngle: return "Bank angle. Bank angle.";
+                case PlaneWarning.Traffic: return "Traffic! Traffic!";
+                case PlaneWarning.None: return null;
+                default: return (int)Heights[w - PlaneWarning.Height500] + " meters.";
+            }
+        }
+        public const string RattleSubtitle = "(The stick rattles: close to a stall)";
+
+        /// <summary>Extra gain for the warnings. KSP's default sliders leave a quarter of the level while the engines
+        /// roar, so the warnings make up for that. With the sliders high it is small, louder would only distort.</summary>
+        public static float Boost(float gameGain)
+        {
+            return Math.Max(1f, Math.Min(4f, 1.5f / Math.Max(0.05f, gameGain)));
+        }
 
         /// <summary>Another vessel counts as traffic when both keep flying like this and pass within 150 m in 20 s.
         /// Positions and speeds are the other one minus ours.</summary>
