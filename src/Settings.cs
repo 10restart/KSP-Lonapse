@@ -26,6 +26,9 @@ namespace Lonapse
         public float fuelThrottle = 0.05f, fuelLow = 0.10f, wFuel = 0.40f;
         public float impulseTau = 4f, impulseStage = 0.20f, impulseLiftoff = 0.25f, impulsePartDie = 0.40f, wImpulse = 1.00f;
         public float warmup = 3f;
+        // Planes: share of a roll that counts as spin, share of pressure and plasma left in steady flight, and the
+        // seconds it takes to get used to it
+        public float planeRollFactor = 0.35f, planeSteadyFactor = 0.2f, planeSteadyTau = 12f;
         // attackTau: slow build-up for lasting stress (spin, G, q, heat, fuel). fastAttackTau: sudden events
         // (impulses from staging, hits, part deaths, and an imminent ground impact) still count at once.
         public float attackTau = 3.0f, fastAttackTau = 0.35f, decayTau = 9f, holdTime = 1.5f;
@@ -296,6 +299,9 @@ namespace Lonapse
             genderPitchFemale = DcMath.Clamp(DcMath.Finite(genderPitchFemale, DcMath.GenderPitchFemale), 0.8f, 1.3f);
             genderPitchMale = DcMath.Clamp(DcMath.Finite(genderPitchMale, DcMath.GenderPitchMale), 0.8f, 1.3f);
             launchCap = launchCap >= 0.5f ? 1f : 0f;
+            planeRollFactor = DcMath.Clamp(planeRollFactor, 0f, 1f);
+            planeSteadyFactor = DcMath.Clamp(planeSteadyFactor, 0f, 1f);
+            planeSteadyTau = DcMath.Clamp(planeSteadyTau, 0.5f, 300f);
             panicMinGap = DcMath.Clamp(panicMinGap, 2f, 60f);
             panicCooldown = DcMath.Clamp(panicCooldown, 5f, 300f);
             screamCooldown = DcMath.Clamp(screamCooldown, 10f, 600f);

@@ -61,7 +61,7 @@ namespace Lonapse
               .Append("  beeps ").Append(cfg.beepsEnabled).Append("  chutes ").Append(host.chutes.Count).Append('\n');
             if (host.stationMode)
                 sb.Append("station MC check-in in ").Append(host.director.stationMcLeft.ToString("0", Inv)).Append(" s\n");
-            sb.Append("mode: ").Append(host.stationMode ? "station/base" : "normal")
+            sb.Append("mode: ").Append(host.stationMode ? "station/base" : host.sample.plane ? "plane" : "normal")
               .Append("  rails warp ").Append(host.railsWarp).Append(host.warpChatter ? " (chatter)" : "").Append('\n');
             DockingWatcher dw = host.docking;
             if (dw.hasTarget)

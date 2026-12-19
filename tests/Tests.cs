@@ -45,6 +45,141 @@ public static class Tests
         for (int i = 0; i < n; i++) m.Tick(ref s, dt);
     }
 
+    static FlightSample Air(double q, double v, double vs, double h, double g, double om, double heat, double shock, double rho,
+                            double fuel, double throttle, string phase)
+    {
+        FlightSample s = Calm();
+        s.qKPa = q; s.srfSpeed = v; s.vs = vs; s.h = h; s.alt = h; s.g = g; s.omega = om; s.heatRatio = heat; s.shockTemp = shock;
+        s.atmDensity = rho; s.atmDepth = 70000; s.fuelFrac = fuel; s.throttle = throttle; s.classifiedPhase = phase;
+        return s;
+    }
+
+    // 10 s per leg after a liftoff kick. The wanted values were recorded before planes had their own rules.
+    static void RocketStays(string name, FlightSample[] legs, double[] want)
+    {
+        StressModel m = Fresh();
+        m.AddImpulse(0.25f);
+        for (int i = 0; i < legs.Length; i++)
+        {
+            Run(m, legs[i], 10f, 0.02f);
+            Near(m.stress, want[i], 2e-5, "rocket stress unchanged: " + name + ", leg " + (i + 1));
+        }
+    }
+
+    static Band CrewBand(float stress, float courage)
+    {
+        KerbalVoice k = KerbalVoice.Create("Test Kerman", courage, 0.5f, false);
+        k.UpdateStress(stress);
+        return k.band;
+    }
+
+    static float PlaneStress(FlightSample s, float seconds)
+    {
+        s.plane = true;
+        StressModel m = Fresh();
+        Run(m, s, seconds, 0.02f);
+        return m.stress;
+    }
+
+    static void PlaneTests()
+    {
+        RocketStays("launch", new[] {
+            Air(5, 100, 95, 500, 1.6, .05, .34, 320, 1.1, .9, 1, "launch"), Air(30, 450, 350, 10000, 2.2, .1, .42, 450, .29, .6, 1, "ascent"),
+            Air(42, 900, 500, 17000, 2.8, .1, .6, 1200, .08, .4, 1, "ascent"), Air(38, 1300, 400, 20000, 3.1, .1, .7, 1600, .04, .2, 1, "ascent"),
+            Air(2, 2000, 150, 40000, 2.5, .05, .6, 1500, .001, .1, 1, "ascent") },
+            new[] { 0.116878, 0.296127, 0.728721, 0.782814, 0.561264 });
+        RocketStays("tumble", new[] { Air(30, 450, 200, 10000, 4, 5, .42, 450, .29, .6, 1, "ascent") }, new[] { 0.968422 });
+        RocketStays("reentry", new[] {
+            Air(5, 2200, -120, 45000, 1, .1, .6, 1800, .002, .1, 0, "reentry"), Air(30, 1500, -250, 25000, 5, .2, .8, 1900, .03, .1, 0, "reentry"),
+            Air(12, 300, -200, 8000, 2, .2, .5, 500, .35, .1, 0, "descent") }, new[] { 0.375882, 0.536413, 0.209746 });
+        RocketStays("capsule landing", new[] {
+            Air(.5, 30, -25, 1500, 1, .1, .35, 310, 1.1, .1, 0, "descent"), Air(.03, 7, -7, 100, 1, .1, .34, 310, 1.2, .1, 0, "descent") },
+            new[] { 0.116878, 0.054839 });
+        RocketStays("dive", new[] { Air(40, 280, -250, 1500, 1, .3, .4, 360, 1.0, .1, 0, "descent") }, new[] { 0.918547 });
+
+        // steady flight, a minute each
+        float low = PlaneStress(Air(34, 250, 0, 1000, 1, 0, .35, 330, 1.09, .6, 1, "cruise"), 60f);
+        float fast = PlaneStress(Air(59, 320, 0, 500, 1, 0, .37, 350, 1.15, .6, 1, "cruise"), 60f);
+        float run = PlaneStress(Air(43, 1200, 0, 18000, 1.1, 0, .60, 1300, .06, .6, 1, "cruise"), 60f);
+        float hot = PlaneStress(Air(39, 1400, 0, 20000, 1.1, 0, .75, 1700, .04, .6, 1, "cruise"), 60f);
+        Check(CrewBand(low, 0.1f) == Band.Calm && CrewBand(fast, 0.1f) == Band.Calm && CrewBand(run, 0.5f) == Band.Calm,
+              "plane: the crew is calm in steady fast flight", low + " " + fast + " " + run);
+        Check(CrewBand(hot, 0.5f) != Band.Panic && CrewBand(hot, 0.1f) != Band.Panic, "plane: a warm speed run is no panic", hot.ToString());
+        FlightSample roll = Air(17, 200, 0, 3000, 1.2, 3, .33, 320, .85, .6, 1, "cruise"); roll.rollRate = 3;
+        Check(CrewBand(PlaneStress(roll, 10f), 0.5f) == Band.Calm, "plane: an aileron roll stays calm", null);
+
+        // real danger
+        FlightSample tumble = roll; tumble.omega = 5; tumble.rollRate = 0.5;
+        float tumbling = PlaneStress(tumble, 20f);
+        float burning = PlaneStress(Air(39, 1400, 0, 20000, 1.1, 0, .95, 1700, .04, .6, 1, "cruise"), 60f);
+        float diving = PlaneStress(Air(30, 280, -250, 1500, 1, .3, .4, 360, 1.0, .5, 0, "descent"), 5f);
+        Check(CrewBand(tumbling, 0.5f) == Band.Panic && CrewBand(burning, 0.5f) == Band.Panic && CrewBand(diving, 0.5f) == Band.Panic,
+              "plane: a tumble, overheating and a dive at the ground still panic", tumbling + " " + burning + " " + diving);
+
+        // who is a plane
+        PlaneInput g = new PlaneInput(); g.onGround = true; g.inAir = true;
+        Func<PlaneInput, double, double, PlaneInput> fly = (i, speed, climb) => { i.onGround = false; i.srfSpeed = speed; i.vs = climb; return i; };
+        Func<PlaneInput, PlaneInput, double, bool> after = (stand, air, time) =>
+        {
+            PlaneWatch w = new PlaneWatch(); w.Update(stand, 0.1);
+            for (double t = 0; t < time; t += 0.1) w.Update(air, 0.1);
+            return w.Plane;
+        };
+        PlaneInput marked = g; marked.marked = true;
+        PlaneInput jet = g; jet.mayBePlane = jet.wings = jet.jets = true;
+        PlaneInput glider = g; glider.mayBePlane = glider.wings = true;
+        PlaneInput rocket = glider; rocket.noseUp = true;
+        PlaneInput cockpitRocket = marked; cockpitRocket.noseUp = true;
+        PlaneInput rover = jet; rover.mayBePlane = false;
+        PlaneWatch pw = new PlaneWatch();
+        Check(pw.Update(marked, 0.1) && new PlaneWatch().Update(jet, 0.1) && !new PlaneWatch().Update(glider, 0.1)
+              && !new PlaneWatch().Update(cockpitRocket, 0.1) && !new PlaneWatch().Update(rover, 0.1),
+              "plane: on the ground by type or by wings and jets, not with the nose up", null);
+        Check(after(glider, fly(glider, 90, 10), 1) && !after(rocket, fly(rocket, 30, 30), 1) && !after(rover, fly(rover, 30, 3), 20),
+              "plane: a runway takeoff with wings makes one, a pad launch and a jumping rover do not", null);
+        PlaneWatch finned = new PlaneWatch();
+        finned.Update(rocket, 0.1);
+        for (int i = 0; i < 100; i++) finned.Update(fly(rocket, 30, 30), 0.1);
+        for (int i = 0; i < 6000; i++) finned.Update(fly(rocket, 1500, 100), 0.1);
+        Check(!finned.Plane, "plane: a finned rocket that flies level without jets stays a rocket", null);
+        Check(!after(cockpitRocket, fly(cockpitRocket, 400, 350), 120) && after(cockpitRocket, fly(cockpitRocket, 400, 20), 6),
+              "plane: a cockpit on a rocket is a plane only after level flight", null);
+        Check(!PlaneWatch.RunwayTakeoff(5, 0) && !PlaneWatch.RunwayTakeoff(50, 50) && PlaneWatch.RunwayTakeoff(80, 8), "plane: RunwayTakeoff", null);
+
+        // phases of a plane
+        FlightPhaseClassifier c = new FlightPhaseClassifier();
+        double clock = 0;
+        var path = new List<string>();
+        Action<double, PhaseSituation, double, double, double, double> leg = (sec, sit, climb, alt, mach, thr) =>
+        {
+            for (double end = clock + sec; clock < end; clock += 0.5)
+            {
+                PhaseInput i = new PhaseInput();
+                i.situation = sit; i.verticalSpeed = climb; i.altitude = alt; i.height = Math.Max(0, alt - 70); i.atmosphereDepth = 70000;
+                i.atmDensity = 0.5; i.mach = mach; i.throttle = thr; i.srfSpeed = mach * 320; i.plane = true;
+                string p = c.Update(i, clock);
+                if (path.Count == 0 || path[path.Count - 1] != p) path.Add(p);
+            }
+        };
+        leg(5, PhaseSituation.PRELAUNCH, 0, 70, 0, 0.5); leg(15, PhaseSituation.LANDED, 0, 70, 0.2, 1);
+        leg(60, PhaseSituation.FLYING, 15, 600, 0.6, 1); leg(300, PhaseSituation.FLYING, 0, 5000, 0.7, 0.6);
+        leg(60, PhaseSituation.FLYING, -5, 4500, 0.7, 0.5); leg(60, PhaseSituation.FLYING, 0, 20000, 4.5, 1);
+        leg(30, PhaseSituation.FLYING, -3, 20000, 4.5, 1); leg(60, PhaseSituation.FLYING, -5, 900, 0.4, 0.2);
+        leg(10, PhaseSituation.LANDED, 0, 70, 0.1, 0);
+        string flown = string.Join(" ", path.ToArray());
+        Check(flown == "prelaunch landed cruise descent landed", "plane phases: a flight is cruise until the approach", flown);
+        path.Clear();
+        leg(30, PhaseSituation.FLYING, 100, 22000, 4.5, 1); leg(30, PhaseSituation.ORBITING, 0, 80000, 0, 0);
+        leg(60, PhaseSituation.FLYING, -60, 45000, 6, 0); leg(60, PhaseSituation.FLYING, -20, 12000, 0.9, 0);
+        leg(60, PhaseSituation.FLYING, -6, 800, 0.3, 0); leg(10, PhaseSituation.LANDED, 0, 70, 0.1, 0);
+        flown = string.Join(" ", path.ToArray());
+        Check(flown == "landed ascent orbit reentry cruise descent landed", "plane phases: to orbit and back", flown);
+        Check(FlightPhase.IsIdle(FlightPhase.Cruise) && !FlightPhase.IsSerious(FlightPhase.Cruise), "plane phases: cruise is idle", null);
+        Check(!PhraseTable.PartTopicOk("rocket", false, false, false, false, true) && PhraseTable.PartTopicOk("rocket", false, false, false, false),
+              "plane: rocket scenes are for rockets", null);
+        Check(PhraseTable.IsSpaceScene("im_052") && !PhraseTable.IsSpaceScene("im_001"), "plane: space scenes are known by their id", null);
+    }
+
     public static int Main()
     {
         var shippedChoiceErrors = new List<string>();
@@ -238,6 +373,8 @@ public static class Tests
             Run(m, s, 2f, 0.02f);
             Check(m.stress > 0.68f, "reentry: imminent impact still causes panic", "stress " + m.stress.ToString("0.00"));
         }
+
+        PlaneTests();
 
         // ---- stress model ----
         Tuning tu = new Tuning();

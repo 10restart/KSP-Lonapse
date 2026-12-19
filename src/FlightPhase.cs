@@ -5,7 +5,8 @@ namespace Lonapse
 {
     /// <summary>
     /// Phase names as used in the `phase` column of the phrase TSV files, plus the matching rules.
-    /// serious = launch, ascent, reentry, descent. idle = prelaunch, orbit, coast, landed.
+    /// serious = launch, ascent, reentry, descent. idle = prelaunch, orbit, coast, cruise, landed.
+    /// cruise is a plane in the air.
     /// blackout is neither: it is set by BlackoutMachine, never by the classifier.
     /// </summary>
     public static class FlightPhase
@@ -18,6 +19,7 @@ namespace Lonapse
         public const string Coast = "coast";
         public const string Reentry = "reentry";
         public const string Descent = "descent";
+        public const string Cruise = "cruise";
         public const string Landed = "landed";
         public const string Blackout = "blackout";
         public const string Serious = "serious";
@@ -29,7 +31,7 @@ namespace Lonapse
         public static bool IsGoofy(string phase) { return IsCalm(phase); }
 
         /// <summary>The concrete phases a vessel can be in (no any/serious/idle groups).</summary>
-        public static readonly string[] All = { Prelaunch, Launch, Ascent, Orbit, Coast, Reentry, Descent, Landed, Blackout };
+        public static readonly string[] All = { Prelaunch, Launch, Ascent, Orbit, Coast, Reentry, Descent, Cruise, Landed, Blackout };
 
         public const string GenericBody = "generic";
 
@@ -48,7 +50,7 @@ namespace Lonapse
         public static bool IsCalm(string phase) { return IsIdle(phase); }
         public static bool IsIdle(string phase)
         {
-            return phase == Prelaunch || phase == Orbit || phase == Coast || phase == Landed;
+            return phase == Prelaunch || phase == Orbit || phase == Coast || phase == Cruise || phase == Landed;
         }
 
         /// <summary>
@@ -109,6 +111,7 @@ namespace Lonapse
         public double throttle;         // main throttle 0..1
         public bool isEva;
         public double srfSpeed;         // m/s
+        public bool plane;              // flies as a plane (PlaneWatch)
     }
 
     /// <summary>
@@ -135,6 +138,9 @@ namespace Lonapse
     ///     - otherwise coast.
     ///  8. Anything else: coast.
     ///
+    /// A plane in an atmosphere has its own rules (PlaneCandidate) instead of 4 and 5. Level flight is cruise, and the
+    /// rocket phases only come when the plane really does that: a fast climb high up, an entry, an approach.
+    ///
     /// Hysteresis: a new candidate must hold for HoldSeconds (5 s) before Current changes. Instant switches:
     /// the first update, prelaunch -> launch when throttle > 0, and leaving the ground (prelaunch or landed to an
     /// airborne situation) when the candidate is launch. Time going backwards (revert, quickload) restarts the hold.
@@ -152,6 +158,9 @@ namespace Lonapse
         public const double ReentryKeepMach = 1.5;
         public const double AirlessDescentHeight = 5000.0;
         public const double AirlessPoweredHeight = 20000.0;
+        public const double PlaneSinkVs = -20.0;
+        public const double PlaneApproachHeight = 1500.0;
+        public const double PlaneFlareHeight = 300.0;
 
         /// <summary>Current phase, null before the first Update.</summary>
         public string Current;
@@ -161,6 +170,7 @@ namespace Lonapse
         private bool wasOnGround;
         private bool haveGround;
         private double liftoffTime = double.NaN;
+        private bool fromSpace;   // was above the atmosphere since it last stood on the ground
 
         public void Reset()
         {
@@ -170,6 +180,7 @@ namespace Lonapse
             wasOnGround = false;
             haveGround = false;
             liftoffTime = double.NaN;
+            fromSpace = false;
         }
 
         public static bool OnGround(PhaseSituation s)
@@ -190,10 +201,12 @@ namespace Lonapse
             else if (leftGround) liftoffTime = now;
             wasOnGround = onGround;
             haveGround = true;
+            if (onGround) fromSpace = false;
+            else if (Finite(i.altitude) >= Finite(i.atmosphereDepth)) fromSpace = true;
 
             string cand = Candidate(i, now);
             // Leaving the pad is always a launch, even in the first frames when the climb rate is still small.
-            if (Current == FlightPhase.Prelaunch && !onGround && !i.isEva) cand = FlightPhase.Launch;
+            if (Current == FlightPhase.Prelaunch && !onGround && !i.isEva && !i.plane) cand = FlightPhase.Launch;
 
             if (Current == null)
             {
@@ -262,6 +275,7 @@ namespace Lonapse
             }
 
             // airborne from here
+            if (i.plane && !i.isEva && depth > 0 && alt < depth) return PlaneCandidate(vs, alt, h, depth, mach, thrust);
             if (!i.isEva && climbing && thrust && !double.IsNaN(liftoffTime))
             {
                 double since = now - liftoffTime;
@@ -294,6 +308,19 @@ namespace Lonapse
             if (descending && (h < AirlessDescentHeight || (thrust && h < AirlessPoweredHeight))) return FlightPhase.Descent;
             if (climbing && thrust && h < AirlessPoweredHeight) return FlightPhase.Ascent;
             return FlightPhase.Coast;
+        }
+
+        /// <summary>A plane in the air: cruise, unless it climbs out to orbit, comes back from space or goes down to land.
+        /// Sinking a little at high speed is no reentry, and level flight is never an ascent.</summary>
+        private string PlaneCandidate(double vs, double alt, double h, double depth, double mach, bool thrust)
+        {
+            bool climbing = vs > ClimbVs, descending = vs < DescendVs;
+            if (descending && mach >= ReentryMach && (fromSpace || (alt > 0.4 * depth && vs < PlaneSinkVs))) return FlightPhase.Reentry;
+            if (Current == FlightPhase.Reentry && fromSpace && !thrust && !climbing && mach >= ReentryKeepMach) return FlightPhase.Reentry;
+            if (climbing && mach >= ReentryMach && alt > 0.25 * depth) return FlightPhase.Ascent;
+            if (descending && (h < PlaneApproachHeight || (vs < PlaneSinkVs && h < AirlessDescentHeight))) return FlightPhase.Descent;
+            if (Current == FlightPhase.Descent && !climbing && h < PlaneFlareHeight) return FlightPhase.Descent;
+            return FlightPhase.Cruise;
         }
 
         private static double Finite(double x)

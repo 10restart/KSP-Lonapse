@@ -211,6 +211,18 @@ subtitle with the radio click and no voice. The Mods tab says `(subtitles, the r
 - In IVA, thrust at different levels, shut down, run out of fuel and fire a solid motor. The rattle follows actual thrust and fades after shutdown. Leaving IVA, pausing or turning Cabin sound off silences it. Cabin thrust noise (IVA) controls its volume independently of Cabin fan noise (IVA). Muting either slider leaves the other sound audible.
 - Watch portraits below 0.2 vessel or personal stress, both speaking and idle. Frightened stock expressions and fearful line moods must stay neutral at worst. Raise stress through 0.2 and back down to check the transition.
 
+## Planes
+
+Turn on the debug overlay and watch `mode:`, the phase and the stress parts.
+
+- Fly a plane from the runway with its type on Plane, then the same plane with its type on Ship. Both say `mode: plane`, the liftoff exchange plays without the pad, the tower or a rocket, and the launch cap is on until 10 km.
+- Fly level at 250 m/s near the ground, then fast at 18 to 20 km. The phase is `cruise` and the crew settles down. Roll a few times. Then overheat, tumble or dive at the ground and confirm the crew does get scared.
+- Let a jet and a RAPIER run out of air with fuel left. Nobody reports a lost engine.
+- Land, take off again without recovering, and confirm the launch cap is back.
+- Launch a rocket with a Mk1 cockpit on top. The overlay says `normal` on the pad and in the climb, and the usual launch lines play.
+- Launch a rocket without wings, also on Retooled. The liftoff exchange plays and the launch cap is on until 10 km.
+- Come back from orbit with a spaceplane. The phase goes reentry, cruise, descent, landed.
+
 ## Docking and empty stations
 
 - Undock from a station with a probe core on the active vessel. Expect undocking dialogue and no ignition, separation or staging tone from the stage-number change. Repeat with crew aboard and from each side of the docking connection.

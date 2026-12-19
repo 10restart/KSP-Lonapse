@@ -27,6 +27,7 @@ namespace Lonapse
         private float evaSettleLeft;  // EVA: seconds after a ragdoll in which spin and G still count as nothing
         public float motionQuietLeft; // docking: spin, G and impulse ignored, new impulses dropped
         public float belowTimer;   // how long raw has been below stress
+        public float steadyEase;   // plane: 0..1, how far the crew got used to steady fast flight
         public float lossOfControlTime; // seconds the spin component has been at or above LossOfControlSpin
 
         // CommNet blackout thresholds (set by the addon from PhysicsGlobals, these are the Physics.cfg defaults)
@@ -46,6 +47,7 @@ namespace Lonapse
             raw = stress = gF = gStrain = plasma = plasmaRaw = impulse = belowTimer = motionQuietLeft = 0f;
             lossOfControlTime = 0f;
             evaSettleLeft = 0f;
+            steadyEase = 0f;
             qv = 0;
             warmupLeft = tu.warmup;
         }
@@ -104,6 +106,16 @@ namespace Lonapse
                     other *= 1.0 - x;
             }
             return DcMath.Clamp01((float)(1.0 - (1.0 - atmospheric) * other));
+        }
+
+        /// <summary>Rotation that counts for a plane. A roll around the nose is normal flying, so it counts for
+        /// rollFactor only. Pitch and yaw, a flat spin or a tumble, count in full.</summary>
+        public static double PlaneSpin(double omega, double rollRate, float rollFactor)
+        {
+            double roll = Math.Min(Math.Abs(rollRate), omega);
+            double rest = omega * omega - roll * roll;
+            double part = roll * rollFactor;
+            return Math.Sqrt(Math.Max(0.0, rest) + part * part);
         }
 
         public static float GroundComponent(bool landed, double vs, double h, Tuning tu)
@@ -185,7 +197,9 @@ namespace Lonapse
             else gF += ((float)s.g - gF) * DcMath.ExpAlpha(dt, tu.gTau);
             gF = DcMath.Finite(gF);
 
-            comp[Spin] = suppressG ? 0f : DcMath.Smooth(s.omega, tu.spinLo, tu.spinHi);
+            bool planeAir = s.plane && !s.eva && !s.landed && s.atmDensity > 0;
+            double omega = planeAir ? PlaneSpin(s.omega, s.rollRate, tu.planeRollFactor) : s.omega;
+            comp[Spin] = suppressG ? 0f : DcMath.Smooth(omega, tu.spinLo, tu.spinHi);
             comp[GForce] = suppressG ? 0f : DcMath.Ramp(gF, tu.gLo, tu.gHi);
             comp[Q] = DcMath.Ramp(s.qKPa, tu.qLo, tu.qHi);
             comp[Ground] = GroundComponent(s.landed, s.vs, s.h, tu);
@@ -212,7 +226,18 @@ namespace Lonapse
             // on EVA nothing hits the kerbal: hops and bumps are no impulse
             comp[Impulse] = (suppressImpulse || s.eva) ? 0f : impulse;
 
-            raw = s.classifiedPhase == FlightPhase.Reentry ? CombineReentry(comp, weight) : Combine(comp, weight);
+            // A plane stays at high pressure for minutes where a rocket passes through it. While it flies steadily the
+            // crew gets used to the pressure and the glow. Heat, G, spin and the ground keep their full weight.
+            bool entry = s.classifiedPhase == FlightPhase.Reentry;
+            bool steady = planeAir && !entry && !suppressG && comp[Spin] < 0.05f && gF < tu.gLo;
+            if (!planeAir) steadyEase = 0f;
+            else steadyEase += ((steady ? 1f : 0f) - steadyEase) * DcMath.ExpAlpha(dt, steady ? tu.planeSteadyTau : 3f);
+            float ease = DcMath.Lerp(1f, tu.planeSteadyFactor, steadyEase);
+            weight[Q] *= ease;
+            weight[Plasma] *= ease;
+
+            // pressure, heat, plasma, G and spin of a plane are one fast flight too, like in a reentry
+            raw = entry || planeAir ? CombineReentry(comp, weight) : Combine(comp, weight);
             // sudden events only: impulses and an imminent ground impact
             for (int i = 0; i < fastComp.Length; i++) fastComp[i] = (i == Impulse || i == Ground) ? comp[i] : 0f;
             float rawFast = Combine(fastComp, weight);

@@ -329,11 +329,11 @@ namespace Lonapse
         private static readonly string[] TestTopics = PhraseTable.TopicCycle();
         private static readonly string[] TestPhases =
         {
-            "", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "landed", "blackout", "serious", "calm",
+            "", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "cruise", "landed", "blackout", "serious", "calm",
         };
         private static readonly string[] ForcePhases =
         {
-            null, "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "landed", "blackout",
+            null, "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "cruise", "landed", "blackout",
         };
         private static readonly string[] TestCauses =
         {

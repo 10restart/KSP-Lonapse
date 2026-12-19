@@ -11,6 +11,8 @@ namespace Lonapse
     {
         public bool valid;
         public double omega;        // rad/s
+        public double rollRate;     // rad/s around the nose, never more than omega
+        public bool plane;          // flies as a plane (PlaneWatch)
         public double g;            // geeForce_immediate, clamped 0..gClamp
         public double qKPa;
         public double vs;           // vertical speed, m/s, negative = down
@@ -73,6 +75,7 @@ namespace Lonapse
             i.throttle = throttle;
             i.isEva = eva;
             i.srfSpeed = srfSpeed;
+            i.plane = plane;
             return i;
         }
     }
@@ -158,6 +161,8 @@ namespace Lonapse
         private double evaPropFrac = 1.0, evaEcFrac = 1.0, crewDist = double.PositiveInfinity;
         private double ecFrac = 1.0, ecMax;
         private bool hasSolar, hasShield, chuteStowed, chuteOpen;
+        private bool hasWings, hasJets;
+        private readonly PlaneWatch planeWatch = new PlaneWatch();
 
         // rover roughness and air time, reset with the vessel
         private RollingStat roverAccel = new RollingStat(1f);
@@ -191,6 +196,8 @@ namespace Lonapse
             hasRestUp = false;
             stillTime = 0f;
             evaModule = null;
+            hasWings = false; hasJets = false;
+            planeWatch.Reset();
         }
 
         private void EnsureResourceIds()
@@ -320,7 +327,35 @@ namespace Lonapse
                 catch (Exception e) { evaModule = null; Log.Exception("FlightSampler.evaState", e); }
             }
             SampleRover(v, dt, ref s);
+            SamplePlane(v, dt, ref s);
             s.valid = true;
+        }
+
+        /// <summary>Plane or not, and the roll around the nose. Per tick.</summary>
+        private void SamplePlane(Vessel v, float dt, ref FlightSample s)
+        {
+            s.rollRate = 0;
+            try
+            {
+                Transform nose = v.ReferenceTransform;
+                Rigidbody rb = v.rootPart != null ? v.rootPart.rb : null;
+                if (nose != null && rb != null)
+                    s.rollRate = Math.Min(s.omega, Math.Abs(DcMath.Finite((double)Vector3.Dot(rb.angularVelocity, nose.up))));
+                PlaneInput i;
+                i.marked = v.vesselType == VesselType.Plane;
+                i.mayBePlane = v.vesselType == VesselType.Ship || v.vesselType == VesselType.Probe;
+                i.wings = hasWings;
+                i.jets = hasJets;
+                i.onGround = FlightPhaseClassifier.OnGround((PhaseSituation)s.situation);
+                i.inAir = s.atmDepth > 0 && s.alt < s.atmDepth;
+                i.noseUp = nose != null && Vector3.Dot(nose.up, (Vector3)v.upAxis) > 0.7f;
+                i.vs = s.vs;
+                i.srfSpeed = s.srfSpeed;
+                bool was = s.plane;
+                s.plane = planeWatch.Update(i, dt);
+                if (s.plane != was) Log.Info(s.plane ? "Plane mode on" : "Plane mode off");
+            }
+            catch (Exception e) { s.plane = false; Log.Exception("FlightSampler.plane", e); }
         }
 
         /// <summary>Rover: roughness from the spread of vertical acceleration, air time, tilt. Per tick.</summary>
@@ -519,6 +554,7 @@ namespace Lonapse
         {
             bool found = false;
             engineOut = false;
+            bool wings = false, jets = false;
             float now = Time.unscaledTime;
             flameoutDrop.Clear();
             foreach (ModuleEngines k in flameoutSince.Keys) flameoutDrop.Add(k);
@@ -530,9 +566,17 @@ namespace Lonapse
                 {
                     Part p = parts[i];
                     if (p == null || p.Modules == null) continue;
+                    if (!wings)
+                    {
+                        // FAR takes the stock lift module off the wings and puts its own there
+                        ModuleLiftingSurface lift = p.FindModuleImplementing<ModuleLiftingSurface>();
+                        wings = lift != null && lift.deflectionLiftCoeff > 0f || p.Modules.Contains("FARWingAerodynamicModel")
+                                || p.Modules.Contains("FARControllableSurface");
+                    }
                     for (int m = 0; m < p.Modules.Count; m++)
                     {
                         ModuleEngines e = p.Modules[m] as ModuleEngines;
+                        if (e != null && BreathesAir(e)) jets = true;
                         if (e != null && e.flameout && HasPropellantLeft(p, e))
                         {
                             float since;
@@ -553,9 +597,19 @@ namespace Lonapse
                 }
             }
             catch (Exception ex) { Log.Exception("FlightSampler.engines", ex); return false; }
+            hasWings = wings;
+            hasJets = jets;
             // engines that are no longer in flameout (relit, staged away): a new flameout counts again
             for (int i = 0; i < flameoutDrop.Count; i++) flameoutSince.Remove(flameoutDrop[i]);
             return found;
+        }
+
+        private static bool BreathesAir(ModuleEngines e)
+        {
+            if (e.propellants == null) return false;
+            for (int k = 0; k < e.propellants.Count; k++)
+                if (e.propellants[k] != null && e.propellants[k].name == "IntakeAir") return true;
+            return false;
         }
 
         // True when every propellant of the engine still has some resource available.
@@ -565,6 +619,8 @@ namespace Lonapse
         private static bool HasPropellantLeft(Part p, ModuleEngines e)
         {
             if (e.propellants == null || e.propellants.Count == 0) return false;
+            // a jet with fuel left went out for lack of air: it climbed too high, nothing broke
+            if (BreathesAir(e)) return false;
             for (int k = 0; k < e.propellants.Count; k++)
             {
                 Propellant pr = e.propellants[k];

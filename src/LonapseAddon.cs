@@ -9,7 +9,7 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
@@ -971,6 +971,12 @@ namespace Lonapse
         // the last vessel switch: switching to a plane on the runway is no touchdown either
         private float switchAt = -1e9f;
 
+        // KSP takes a vessel from PRELAUNCH to LANDED as soon as it rolls, before the takeoff. Retooled does that for a
+        // rocket that already left the pad too, for one tick.
+        private bool rolledOut;
+        private float rolledOutAt = -1e9f;
+        private const float RocketRollout = 1f;
+
         /// <summary>An EVA kerbal that ragdolls on the ground (a trip, a fall, a hard landing) gets eva_fall lines
         /// instead of the touchdown lines. A series of falls (tumbling, getting up and falling again) counts as one:
         /// the lines start when the kerbal has been calm for evaFallSettle s, or evaFallMaxWait s after the first fall.
@@ -1002,14 +1008,26 @@ namespace Lonapse
             {
                 if (!started || a.host == null || !ReferenceEquals(a.host, FlightGlobals.ActiveVessel)) return;
                 Vessel.Situations from = a.from, to = a.to;
-                if (from == Vessel.Situations.PRELAUNCH) launchPhase = true;
+                if (from == Vessel.Situations.PRELAUNCH)
+                {
+                    launchPhase = true;
+                    rolledOut = to == Vessel.Situations.LANDED;
+                    rolledOutAt = Time.unscaledTime;
+                }
                 if (to == Vessel.Situations.LANDED || to == Vessel.Situations.SPLASHED) launchPhase = false;
                 if ((from == Vessel.Situations.PRELAUNCH || from == Vessel.Situations.LANDED || from == Vessel.Situations.SPLASHED)
                     && to == Vessel.Situations.FLYING && !a.host.isEVA) // an EVA hop is no liftoff
                 {
-                    stress.AddImpulse(settings.tuning.impulseLiftoff);
+                    bool planeOff = sample.valid && sample.plane && PlaneWatch.RunwayTakeoff(a.host.srfSpeed, a.host.verticalSpeed);
+                    bool rocketOff = rolledOut && !planeOff && a.host.vesselType != VesselType.Rover
+                                     && Time.unscaledTime - rolledOutAt < RocketRollout;
+                    // a plane leaves the runway gently, and a bouncing landing would add one kick per bounce
+                    if (!planeOff) stress.AddImpulse(settings.tuning.impulseLiftoff);
+                    // every takeoff of a plane gets the launch cap, also after a landing
+                    if (planeOff || rocketOff) launchPhase = true;
                     // the liftoff exchange is for a launch from the pad or the runway, not a hop on another body
-                    if (from == Vessel.Situations.PRELAUNCH) director.OnLiftoff();
+                    if (from == Vessel.Situations.PRELAUNCH || rocketOff || (planeOff && rolledOut)) director.OnLiftoff();
+                    rolledOut = false;
                 }
                 // a new orbit from an ascent or an aerobrake, not a capture from an escape orbit
                 if (to == Vessel.Situations.ORBITING && !a.host.isEVA
@@ -1128,6 +1146,7 @@ namespace Lonapse
                     signal.Reset();
                     closing.Clear();
                     hardDockPending = false;
+                    rolledOut = false;
                     // subtitles stay: a line that is still playing keeps its subtitle after a switch
                     alarmCh.FadeOutOnce(0.5f);
                     alarmHoldLeft = 0f;

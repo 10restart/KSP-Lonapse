@@ -5,9 +5,9 @@ pair_checklist_seat_3	pair_checklist_seat_3	pair_checklist_seat	3	kerbal_a	fligh
 pair_humming_1	pair_humming_1	pair_humming	1	kerbal_a	flight.chatter	intercom				0	Si me oyes tararear, avisa.	If you hear me humming, say something.	calm	chatter	both	idle	any	any	any	any	any						
 pair_humming_2	pair_humming_2	pair_humming	2	kerbal_b	flight.chatter	intercom				0	Estás tarareando ahora mismo.	You're humming right now.	calm	chatter	both	idle	any	any	any	any	any						
 pair_humming_3	pair_humming_3	pair_humming	3	kerbal_a	flight.chatter	intercom				0	Avisaste demasiado tarde.	You told me too late.	calm	chatter	both	idle	any	any	any	any	any						
-pair_loose_pen_1	pair_loose_pen_1	pair_loose_pen	1	kerbal_a	flight.chatter	intercom				0	He encontrado un bolígrafo flotando.	I found a pen floating around.	calm	chatter	both	idle	any	any	any	any	any						
-pair_loose_pen_2	pair_loose_pen_2	pair_loose_pen	2	kerbal_b	flight.chatter	intercom				0	Es mío. Llevo rato buscándolo.	It's mine. I've been looking for it.	calm	chatter	both	idle	any	any	any	any	any						
-pair_loose_pen_3	pair_loose_pen_3	pair_loose_pen	3	kerbal_a	flight.chatter	intercom				0	Entonces lo guardaré antes de perderlo yo.	Then I'll put it away before I lose it too.	calm	chatter	both	idle	any	any	any	any	any						
+pair_loose_pen_1	pair_loose_pen_1	pair_loose_pen	1	kerbal_a	flight.chatter	intercom				0	He encontrado un bolígrafo flotando.	I found a pen floating around.	calm	chatter	both	idle	any	any	any	rocket	any						
+pair_loose_pen_2	pair_loose_pen_2	pair_loose_pen	2	kerbal_b	flight.chatter	intercom				0	Es mío. Llevo rato buscándolo.	It's mine. I've been looking for it.	calm	chatter	both	idle	any	any	any	rocket	any						
+pair_loose_pen_3	pair_loose_pen_3	pair_loose_pen	3	kerbal_a	flight.chatter	intercom				0	Entonces lo guardaré antes de perderlo yo.	Then I'll put it away before I lose it too.	calm	chatter	both	idle	any	any	any	rocket	any						
 pair_window_view_1	pair_window_view_1	pair_window_view	1	kerbal_a	flight.chatter	intercom				0	Mira esas vistas.	Look at that view.	calm	chatter	both	idle	any	any	any	any	any						
 pair_window_view_2	pair_window_view_2	pair_window_view	2	kerbal_b	flight.chatter	intercom				0	¿Por cuál ventana?	Which window?	calm	chatter	both	idle	any	any	any	any	any						
 pair_window_view_3	pair_window_view_3	pair_window_view	3	kerbal_a	flight.chatter	intercom				0	Por la que estás tapando.	The one you're blocking.	calm	chatter	both	idle	any	any	any	any	any						

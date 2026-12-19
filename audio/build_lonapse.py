@@ -158,10 +158,10 @@ BUILT_COLUMNS = ["clip_key", "event", "severity", "band", "role", "scene", "seq"
                  "trait", "persona", "topic", "core", "beep", "spanish", "lonapse_text", "folder", "body",
                  ENGLISH_COLUMN, SPANISH_RT_COLUMN]
 BODY_COLUMNS = ["key", "spanish", "english"]
-PHASES = ["any", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "landed", "blackout",
+PHASES = ["any", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "cruise", "landed", "blackout",
           "serious", "idle"]
 SERIOUS_PHASES = ["launch", "ascent", "reentry", "descent"]
-CALM_PHASES = ["prelaunch", "orbit", "coast", "landed"]
+CALM_PHASES = ["prelaunch", "orbit", "coast", "cruise", "landed"]
 CAUSES = ["any", "spin", "gforce", "q", "ground", "heat", "plasma", "fuel", "impulse", "engine_out"]
 # 17 stock bodies (lowercase bodyName, as FlightSample.body gives them) plus generic for everything else
 STOCK_BODIES = ["kerbol", "moho", "eve", "gilly", "kerbin", "mun", "minmus", "duna", "ike", "dres", "jool",
@@ -226,7 +226,10 @@ TOPICS_BY_EVENT = {
     "probe_crew": ["any", "staging"],
     # Scenes about solar panels only play on a ship that has one. Chatter also has prechute (a chute still
     # packed, none open), chuteopen and heatshield. Same as PhraseTable.ChatterTopics in C#.
-    "chatter": ["any", "solar", "prechute", "chuteopen", "heatshield"],
+    "chatter": ["any", "solar", "prechute", "chuteopen", "heatshield", "rocket"],
+    # Scenes about the pad, the tower, a rocket or being in space, a plane in an atmosphere skips them. Same as PhraseTable.LaunchTopics in C#.
+    "launch_pad": ["any", "rocket"],
+    "liftoff": ["any", "rocket"],
     "power_low": ["any", "solar"],
     "power_ok": ["any", "solar"],
 }

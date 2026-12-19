@@ -340,6 +340,10 @@ Fuel only counts for the propellants your running engines actually burn. Liquid 
 An empty solid booster never counts, so a spent SRB, sepratron or escape tower doesn't scare anyone. The vessel is only
 low on fuel when every group that counts is low.
 
+Planes count differently. On a plane in an atmosphere a roll around the nose counts for 35% (`planeRollFactor`), and
+only the strongest of spin, G, pressure, heat and plasma counts, like in a reentry. In steady flight the crew gets used
+to pressure and plasma: their weight drops to 20% (`planeSteadyFactor`) over about 12 s (`planeSteadyTau`).
+
 The parts combine as `1 - product(1 - weight * component)`. So one strong part is enough, and several medium ones add
 up. The result is smoothed: it rises over about 3 s (`attackTau`, 0.35 s for sudden events), holds 1.5 s and then
 slowly drops off (9 s). These are real seconds, also during physics warp.
@@ -405,6 +409,24 @@ and 5 m gives a short callout. This ends when you dock (with a relieved call) or
 A gentle docking doesn't stress anyone. While the docking ports are closer than 3 m (`dockGuardDist`) at low speed,
 spin, G and small bumps are ignored, for at most 5 s per approach (`dockGuardMax`). After contact this lasts another
 2 s (`dockQuietTime`). Parts breaking always count, and they end the guard right away.
+
+## Planes
+
+When you set a vessel's type to Plane, Lonapse treats it as a plane. The stock cockpits set that type by themselves. A
+Ship or Probe also counts as a plane when it has wings and jets and lies on the ground, takes off along the ground, or
+flies level for 10 s. Rovers, landers, stations and the other types never do.
+
+A vessel that goes straight up counts as a rocket until it flies level in the air for 5 s, also when its type is Plane.
+So a rocket with a cockpit on top launches like any other rocket, and a shuttle is a plane on the way back.
+
+- Stress works differently, see "How stress works".
+- In the air the phase is `cruise` instead of ascent or descent, except for a fast climb to orbit, a real entry and the
+  approach to land.
+- The launch cap holds after every takeoff along the ground.
+- Scenes with the topic `rocket` don't play in an atmosphere. They talk about the pad, the tower, a rocket or being in
+  space.
+
+The debug overlay shows `mode: plane`. The rules are in [PlaneWatch.cs](../src/PlaneWatch.cs).
 
 ## Stations and bases
 

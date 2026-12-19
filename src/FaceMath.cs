@@ -132,7 +132,7 @@ namespace Lonapse
         public static bool IsGoofyPhase(string p) { return IsCalmPhase(p); } // legacy API name
         public static bool IsCalmPhase(string p)
         {
-            return p == "idle" || p == "goofy" || p == "calm" || p == "prelaunch" || p == "orbit" || p == "coast" || p == "landed";
+            return p == "idle" || p == "goofy" || p == "calm" || p == "prelaunch" || p == "orbit" || p == "coast" || p == "cruise" || p == "landed";
         }
 
         /// <summary>Band name for the enum value of KerbalVoice.band (0 calm, 1 tense, 2 panic).</summary>

@@ -298,10 +298,10 @@ namespace Lonapse
         public static readonly string[] Genders = { "m", "f", "both" };
         // Same values as PHASES and CAUSES in audio/build_lonapse.py
         public static readonly string[] Phases = {
-            "any", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "landed", "blackout",
+            "any", "prelaunch", "launch", "ascent", "orbit", "coast", "reentry", "descent", "cruise", "landed", "blackout",
             "serious", "idle" };
         public static readonly string[] SeriousPhases = { "launch", "ascent", "reentry", "descent" };
-        public static readonly string[] CalmPhases = { "prelaunch", "orbit", "coast", "landed" };
+        public static readonly string[] CalmPhases = { "prelaunch", "orbit", "coast", "cruise", "landed" };
         public static readonly string[] Causes = {
             "any", "spin", "gforce", "q", "ground", "heat", "plasma", "fuel", "impulse", "engine_out" };
         public const string GenericBody = "generic";
@@ -330,12 +330,23 @@ namespace Lonapse
         public const string PreChuteTopic = "prechute";
         public const string ChuteOpenTopic = "chuteopen";
         public const string HeatShieldTopic = "heatshield";
+        // Scenes that talk about the pad, the tower, a rocket or being in space. A plane in an atmosphere skips them.
+        public const string RocketTopic = "rocket";
+        public static readonly string[] LaunchTopics = { "any", RocketTopic };
         public static readonly string[] SolarTopics = { "any", SolarTopic };
-        public static readonly string[] ChatterTopics = { "any", SolarTopic, PreChuteTopic, ChuteOpenTopic, HeatShieldTopic };
+        public static readonly string[] ChatterTopics = { "any", SolarTopic, PreChuteTopic, ChuteOpenTopic, HeatShieldTopic, "rocket" };
+
+        // Idle scenes that only make sense in space. They keep topic any, the dialogue contract pins their columns.
+        private static readonly string[] SpaceScenes = {
+            "cm_003", "cm_025", "cm_228", "tu_rad_12", "im_015", "im_020", "im_044", "im_052" };
+
+        /// <summary>A scene about being in space, a plane in an atmosphere skips it.</summary>
+        public static bool IsSpaceScene(string id) { return Array.IndexOf(SpaceScenes, id) >= 0; }
 
         /// <summary>A part topic only plays when the ship has that part in that state. Other topics always pass.</summary>
-        public static bool PartTopicOk(string topic, bool hasSolar, bool hasShield, bool chuteStowed, bool chuteOpen)
+        public static bool PartTopicOk(string topic, bool hasSolar, bool hasShield, bool chuteStowed, bool chuteOpen, bool plane = false)
         {
+            if (topic == RocketTopic) return !plane;
             if (topic == SolarTopic) return hasSolar;
             if (topic == HeatShieldTopic) return hasShield;
             if (topic == PreChuteTopic) return chuteStowed && !chuteOpen;
@@ -388,6 +399,7 @@ namespace Lonapse
             if (ev == "probe_rover") return RoverTopics;
             if (ev == ProbeCrewEvent) return ProbeCrewTopics;
             if (ev == "chatter") return ChatterTopics;
+            if (ev == "launch_pad" || ev == "liftoff") return LaunchTopics;
             if (ev == "power_low" || ev == "power_ok") return SolarTopics;
             return new string[] { Any };
         }

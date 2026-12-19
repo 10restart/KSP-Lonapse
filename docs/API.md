@@ -165,7 +165,7 @@ column reused the main Spanish line. New dialogue goes in `GameData/Lonapse/Phra
 `phase` describes when a flight scene fits. `band` describes how the voice sounds. For example, `phase=idle`
 with `band=calm` gives you a calm voice during the quieter parts of the flight.
 
-The `idle` phase group covers prelaunch, orbit, coast and landed. The `serious` group covers launch, ascent,
+The `idle` phase group covers prelaunch, orbit, coast, cruise and landed. `cruise` is a plane in the air. The `serious` group covers launch, ascent,
 reentry and descent. Blackout is separate from both. You can also use an individual phase, such as `orbit`.
 
 `when=orbit` checks the vessel's orbital situation for one alternative. Use `phase` for the flight scene's stage

@@ -1482,7 +1482,9 @@ namespace Lonapse
         private bool PartsOk(PhraseScene sc)
         {
             var s = host.sample;
-            return PhraseTable.PartTopicOk(sc.Topic, s.hasSolar, s.hasShield, s.chuteStowed, s.chuteOpen);
+            bool planeInAir = s.plane && s.alt < s.atmDepth;
+            if (planeInAir && PhraseTable.IsSpaceScene(sc.Id)) return false;
+            return PhraseTable.PartTopicOk(sc.Topic, s.hasSolar, s.hasShield, s.chuteStowed, s.chuteOpen, planeInAir);
         }
 
         private PhraseScene PickCore(string ev, string band, string cause, bool intercom, Predicate<PhraseScene> filter)
