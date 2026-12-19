@@ -27,11 +27,12 @@ namespace Lonapse
         public float pitchMul = 1f;   // intercom pair pitch nudge
         public PhraseEntry entry;     // Lonapse row, null for folder clips
         public Func<bool> contextValid;
+        public bool tower;            // the tower says this line, not Mission Control
         public ChatterDirector.RuntimeLine rt; // experimental: the same MC line with a crew name, rendered at runtime
 
         public void Set(UttKind k, string f, float delay, float overlap, KerbalVoice sp)
         {
-            who = k; folder = f; startDelay = delay; overlapAt = overlap; speaker = sp; pitchMul = 1f; entry = null; rt = null; contextValid = null;
+            who = k; folder = f; startDelay = delay; overlapAt = overlap; speaker = sp; pitchMul = 1f; entry = null; rt = null; contextValid = null; tower = false;
         }
     }
 
@@ -1218,7 +1219,7 @@ namespace Lonapse
                     RadioProfile p = Profile;
                     c.SetBand(p.HighPassHz, p.LowPassHz);
                     c.Play(clip, vol, pitch, false, 0f);
-                    bool tower = IsTower(u.entry);
+                    bool tower = u.tower;
                     if (tower) c.SetRadioVoice(RadioVoice.Tower);
                     else c.SetRadioVoice(RadioVoice.Control, ReceiverWeakness, true);
                     c.boost = VoiceBoost;
@@ -1348,7 +1349,7 @@ namespace Lonapse
             {
                 // an airband radio on the field: no quindar tones, no room behind it, only the key going up
                 Utterance t = Enqueue(UttKind.ControlLine, folder, delay, 0f, null);
-                if (t != null) { t.entry = e; t.rt = PlanMc(e, to); }
+                if (t != null) { t.tower = true; t.entry = e; t.rt = PlanMc(e, to); }
                 Enqueue(UttKind.ControlFx, "sfx/squelch", 0.02f, 0f, null);
                 return;
             }
@@ -1522,7 +1523,7 @@ namespace Lonapse
                 && (intercom ? IntercomPhaseOk(sc, phase) : RadioPhaseOk(sc, phase))
                 && !sc.IsProbe && CrewCanVoice(sc) && !SomberBlocks(sc) && PartsOk(sc)
                 && (intercom || BlackoutOk(sc)) && sc.PlaysAt(Body)
-                && (filter == null || filter(sc)) && SlotsOk(sc));
+                && (filter == null || filter(sc)) && (intercom || TowerAllows(sc)) && SlotsOk(sc));
             if (!intercom && ev == "chatter" && (phase == FlightPhase.Prelaunch || phase == FlightPhase.Launch))
             {
                 var phaseLines = list.FindAll(sc => sc.Phase == phase);
@@ -1777,6 +1778,7 @@ namespace Lonapse
             }
 
             KerbalVoice sp = PickRested();
+            if (sp == null && RuntimeDelivery.TowerOnAir) return false;
             if (sp == null)
             {
                 EnqueueMcFor("chatter", U(0f, 0.3f));
@@ -1905,6 +1907,8 @@ namespace Lonapse
             }
             if (count + 7 > Capacity) return;
             string planeEv = splash ? null : PlaneTouchdownEvent();
+            if (planeEv != null && clock - planeLandedAt < PlaneLandedGap) { planeLandedAt = clock; return; }   // one landing, however often it bounces
+            if (planeEv != null) planeLandedAt = clock;
             if (planeEv != null && EnqueueRadioScene(PickScene(planeEv, null, null), null, delay)) return;
             if (EnqueueRadioScene(PickScene(splash ? "splashdown" : "touchdown", null, null), null, delay)) return;
             if (PhraseClips.Loaded) return;

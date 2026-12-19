@@ -386,7 +386,7 @@ namespace Lonapse
                     WarmOnce(KindFor(host.roster.voices[i]));
                     WarmOnce(KindFor(host.roster.voices[i]) + ".tense");
                 }
-            if (!host.settings.runtimeReports) return;
+            if (!host.settings.runtimeReports || RuntimeDelivery.TowerOnAir) return;   // the tower gives no reports
             RuntimeLandCheck();
             SunriseTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps

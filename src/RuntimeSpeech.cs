@@ -564,6 +564,16 @@ namespace Lonapse
                                                   "f", "f.tense", "f.callout", "tower" };
 
         /// <summary>The events where Mission Control's part is spoken by the tower.</summary>
+        /// <summary>The plane is in the radius of the tower: the tower speaks every line of Mission Control, so there is
+        /// one voice on the air. Set by ChatterDirector.PlaneTick.</summary>
+        public static bool TowerOnAir;
+
+        /// <summary>The tower speaks Mission Control's part of this event now. A loss stays with Mission Control.</summary>
+        public static bool TowerSpeaks(string ev)
+        {
+            return IsTowerEvent(ev) || (TowerOnAir && ev != "crew_lost" && ev != "vessel_lost");
+        }
+
         public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }
         public const double PanicNoise = 0.90, PanicNoiseW = 1.10;
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
@@ -583,7 +593,7 @@ namespace Lonapse
         {
             if (ev == "countdown") return null;
             bool mc = speaker == "mc";
-            if (mc && IsTowerEvent(ev)) return "tower";   // always calm, so one Piper process is enough
+            if (mc && TowerSpeaks(ev)) return "tower";   // always calm, so one Piper process is enough
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";

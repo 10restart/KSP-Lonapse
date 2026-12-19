@@ -1,4 +1,4 @@
-// The radio of a plane: the tower at the space center, Mission Control everywhere else. PlaneRadio decides when, the
+// The radio of a plane: the tower inside its radius around the space center, Mission Control everywhere else, never both. PlaneRadio decides when, the
 // events tower_* and plane_* in Phrases/Crew/planes.tsv hold the lines. In a tower_* line the speaker mission_control
 // is the tower: its own voice, its own radio sound and no quindar tones.
 using System;
@@ -9,12 +9,29 @@ namespace Lonapse
     public partial class ChatterDirector
     {
         const float PlaneCallMaxWait = 8f;   // s a call waits for a free radio, later it no longer fits the flight
+        const float CheckinMaxWait = 30f;    // the check-in says the altitude of that moment, so it may come later
+        const string Checkin = "plane_checkin";
         readonly PlaneRadio planeRadio = new PlaneRadio();
         Vessel planeVessel;
         string planeEvent;
         float planeEventAt;
+        bool handingOver;   // the tower keeps the air until the pilot has called Mission Control
 
-        static bool IsTower(PhraseEntry e) { return e != null && RuntimeDelivery.IsTowerEvent(e.Event); }
+        float planeLandedAt = -999f;
+        const float PlaneLandedGap = 30f;    // s in which another touchdown is a bounce of the same landing
+
+        /// <summary>The tower speaks this line of Mission Control. Outside the radius only its own events, like the handoff.</summary>
+        static bool IsTower(PhraseEntry e) { return RuntimeDelivery.TowerSpeaks(e != null ? e.Event : null); }
+
+        /// <summary>The tower has work to do, small talk with Mission Control waits until the plane has left its radius. The
+        /// crew may still say something without an answer.</summary>
+        static bool TowerAllows(PhraseScene sc)
+        {
+            if (!RuntimeDelivery.TowerOnAir || sc.Event != "chatter") return true;
+            if (sc.McLines > 0) return false;
+            foreach (PhraseEntry l in sc.Lines) if (l.English != null && l.English.IndexOf("Control", StringComparison.Ordinal) >= 0) return false;
+            return true;
+        }
 
         /// <summary>Meters along the ground to the space center, infinity on another body. Planet packs move the space
         /// center, KSP knows where it is.</summary>
@@ -46,16 +63,20 @@ namespace Lonapse
         {
             FlightSample s = host.sample;
             if (!s.valid || !s.plane || s.atmDensity <= 0) return null;
-            return TowerWithin(ActiveVessel, PlaneRadio.FieldRange) ? "tower_landed" : "plane_landed";
+            return RuntimeDelivery.TowerOnAir ? "tower_landed" : "plane_landed";
         }
 
         /// <summary>Every frame. hold: something else has the air, the call waits.</summary>
         void PlaneTick(float dt, bool hold)
         {
             Vessel v = ActiveVessel;
-            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); planeEvent = null; }
+            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); planeEvent = null; handingOver = false; planeLandedAt = -999f; RuntimeDelivery.TowerOnAir = false; }
             FlightSample s = host.sample;
-            if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp) return;
+            if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
+            {
+                if (v == null || s.eva || host.probeMode) RuntimeDelivery.TowerOnAir = false;
+                return;
+            }
             WarningInput w = host.warnings.input;
             var i = new PlaneRadioInput
             {
@@ -63,26 +84,51 @@ namespace Lonapse
             };
             if (s.plane) i.towerDist = TowerDistance(v);
             PlaneCall call = planeRadio.Update(i, Time.deltaTime);
+            if (call == PlaneCall.Handoff && host.settings.towerRadio) handingOver = true;
+            else if (call != PlaneCall.None || planeRadio.Zone || !host.settings.towerRadio || !s.plane) handingOver = false;   // another call goes to who has the air by then
+            if (planeEvent == Checkin && planeRadio.Zone) planeEvent = null;   // turned back before the call
+            bool tower = host.settings.towerRadio && (planeRadio.Zone || handingOver);
+            if (tower != RuntimeDelivery.TowerOnAir)
+            {
+                RuntimeDelivery.TowerOnAir = tower;
+                Log.Info("Plane radio: " + (tower ? "inside the radius of the tower" : "Mission Control has the air"));
+            }
+            if (call == PlaneCall.Handoff && !host.settings.towerRadio) call = PlaneCall.None;
             if (call != PlaneCall.None)
             {
-                bool tower = host.settings.towerRadio && i.towerDist < (call == PlaneCall.Approach ? PlaneRadio.TowerRange : PlaneRadio.FieldRange);
                 planeEvent = PlaneRadio.Event(call, tower);
                 planeEventAt = clock;
                 if (planeEvent != null) Log.Info("Plane radio: " + planeEvent + " at " + i.height.ToString("0") + " m, tower "
                                                  + (double.IsInfinity(i.towerDist) ? "none" : (i.towerDist / 1000).ToString("0.0") + " km"));
             }
             if (planeEvent == null) return;
-            if (w.onGround || clock - planeEventAt > PlaneCallMaxWait)
+            if (w.onGround || clock - planeEventAt > (planeEvent == Checkin ? CheckinMaxWait : PlaneCallMaxWait))
             {
                 Log.Info("Plane radio: " + planeEvent + " dropped, " + (w.onGround ? "already on the ground" : "no free radio"));
-                planeEvent = null;
+                // without a goodbye to the tower the pilot still calls Mission Control
+                bool next = planeEvent == "tower_handoff" && !w.onGround;
+                planeEvent = next ? Checkin : null;
+                planeEventAt = clock;
+                if (!next) handingOver = false;
                 return;
             }
             holdoff = Math.Max(holdoff, 0.5f);   // no new chatter before the call
             if (hold || !LaunchAirFree) return;
             string ev = planeEvent;
             planeEvent = null;
-            PlayLaunchScene(ev, 0f);
+            if (ev == "tower_handoff")
+            {
+                PlayLaunchScene(ev, 0f);
+                planeEvent = Checkin;
+                planeEventAt = clock;
+                return;
+            }
+            if (ev != Checkin) { PlayLaunchScene(ev, 0f); return; }
+            // the same pilot switches the frequency, calls Mission Control and says where the plane is
+            handingOver = false;
+            RuntimeDelivery.TowerOnAir = false;
+            Log.Info("Plane radio: Mission Control has the air");
+            PlayLaunchScene(Checkin, U(1.2f, 2f), lastCrewVoice != null && host.roster.voices.Contains(lastCrewVoice) ? lastCrewVoice : null);
         }
     }
 }

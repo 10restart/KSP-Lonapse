@@ -247,10 +247,10 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 
 ## Plane radio
 
-- Load a plane on the KSC runway and wait. The tower clears it. Take off, the tower hands over to Mission Control.
+- Load a plane on the KSC runway and wait. The tower clears it. Take off and fly out. Mission Control says nothing until the tower hands over at about 18 km. Then the pilot calls Control first, with the right altitude and the right word for climbing, level or descending.
 - Fly 20 km out and back, then land. The tower answers the approach, the final and the landing, each once.
 - Fly a small circuit and go around below 100 m. The go-around is called, and so is the next approach.
-- Touch the runway and bounce. No takeoff call. Crash, and no call comes after it.
+- Touch the runway and bounce. No takeoff call, and one landing call. Crash, and no call comes after it.
 - The tower sounds lower and scratchier than Mission Control, has no beeps around it and is about as loud. Check both languages.
 - Land on the island runway, at a Kerbal Konstructs base and on Duna or Laythe. Mission Control answers there.
 - Try a probe plane, a plane without signal and the tower switched off in the Crew tab.

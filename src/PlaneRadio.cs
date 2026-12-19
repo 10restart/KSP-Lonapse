@@ -4,7 +4,7 @@ using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Approach, Final, GoAround }
+    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
@@ -24,15 +24,20 @@ namespace Lonapse
     public sealed class PlaneRadio
     {
         public const double TowerRange = 15000;    // the tower answers an approach
-        public const double FieldRange = 6000;     // on final, taking off or landing at the space center
+        public const double ZoneIn = 16000;        // the radius of the tower, measured through the air
+        public const double ZoneOut = 18000;       // a bit wider on the way out, so the edge does not flicker
+        public const double FieldRange = 6000;     // the final call
         public const double StopTime = 5;          // s on the ground that end a flight, shorter is a bounce
+
+        /// <summary>Inside the radius of the tower. There only the tower talks, outside only Mission Control.</summary>
+        public bool Zone { get; private set; }
 
         private bool known, tookOff, approached, final, low;
         private double groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
 
         public void Reset()
         {
-            known = tookOff = approached = final = low = false;
+            Zone = known = tookOff = approached = final = low = false;
             groundFor = airTime = sinceCall = approachFor = climbFor = wait = closing = 0;
             lowest = lastDist = double.PositiveInfinity;
         }
@@ -51,6 +56,9 @@ namespace Lonapse
             }
             sinceCall += dt;
             wait -= dt;
+            double away = double.IsInfinity(i.towerDist) ? i.towerDist : Math.Sqrt(i.towerDist * i.towerDist + i.height * i.height);
+            bool wasInside = Zone;
+            Zone = away < (Zone ? ZoneOut : ZoneIn);
             if (i.onGround)
             {
                 groundFor += dt;
@@ -65,6 +73,12 @@ namespace Lonapse
                 closing += ((lastDist - i.towerDist) / dt - closing) * Math.Min(1, dt);
             else closing = 0;
             lastDist = i.towerDist;
+            if (wasInside && !Zone)
+            {
+                approached = final = low = false;
+                tookOff = true;
+                return Call(PlaneCall.Handoff);
+            }
 
             if (!tookOff)
             {
@@ -117,6 +131,7 @@ namespace Lonapse
             switch (c)
             {
                 case PlaneCall.Takeoff: return tower ? "tower_airborne" : "plane_takeoff";
+                case PlaneCall.Handoff: return "tower_handoff";
                 case PlaneCall.Approach: return tower ? "tower_approach" : "plane_approach";
                 case PlaneCall.Final: return tower ? "tower_final" : null;
                 case PlaneCall.GoAround: return tower ? "tower_go_around" : "plane_go_around";

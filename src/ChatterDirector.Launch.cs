@@ -234,10 +234,10 @@ namespace Lonapse
             PlayLaunchScene("welcome_home", U(0.5f, 1.5f));
         }
 
-        void PlayLaunchScene(string ev, float delay)
+        void PlayLaunchScene(string ev, float delay, KerbalVoice sp = null)
         {
             PhraseScene sc = PickScene(ev, null, null);
-            bool ok = EnqueueRadioScene(sc, null, delay);
+            bool ok = EnqueueRadioScene(sc, sp, delay);
             Log.Info("Exchange " + ev + (ok ? ": " + sc.Id + " queued" : ": no fitting scene"));
         }
     }

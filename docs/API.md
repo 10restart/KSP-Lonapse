@@ -301,8 +301,9 @@ Flight actions:
 - `flight.reentry_heat` is an exchange at the start of an atmospheric entry: the vessel falls into the top half of
   the atmosphere at 60% of orbit speed or more, or the plasma starts to glow. It comes before the blackout, once per
   entry.
-- `flight.tower_ready`, `tower_airborne`, `tower_approach`, `tower_final`, `tower_go_around` and `tower_landed` are exchanges of a
+- `flight.tower_ready`, `tower_airborne`, `tower_handoff`, `tower_approach`, `tower_final`, `tower_go_around` and `tower_landed` are exchanges of a
   plane with the tower of the space center. The speaker `mission_control` is the tower in these rows.
+- `flight.plane_checkin` is the first call to Mission Control after the tower handed the plane over.
 - `flight.plane_takeoff`, `plane_approach`, `plane_go_around` and `plane_landed` are the same moments of a plane away from the
   space center, with Mission Control.
 - `flight.welcome_home` is an exchange when the vessel rests on the home body after a trip to space or another

@@ -266,7 +266,7 @@ public static class Tests
             {
                 if (!i.onGround) i.height = Math.Max(0.1, i.height + vs * dt);
                 i.towerDist += step;
-                string e = PlaneRadio.Event(radio.Update(i, dt), i.towerDist < PlaneRadio.TowerRange);
+                string e = PlaneRadio.Event(radio.Update(i, dt), radio.Zone);
                 if (e != null) said.Add(e);
             }
             return this;
@@ -282,7 +282,7 @@ public static class Tests
         RadioFlight f = new RadioFlight(1000, true); takeoff(f);
         f.Leg(10, 8, 2000); f.i.gear = GearState.Up; f.Leg(100, 10, 30000).Leg(120, 0, 25000);
         f.Leg(150, -5, 8000); f.i.gear = GearState.Down; f.Leg(60, -5, 2000).Leg(10, -2, 1000);
-        Check(f.Said == "tower_airborne tower_approach tower_final", "plane radio: out and back at the space center", f.Said);
+        Check(f.Said == "tower_airborne tower_handoff tower_approach tower_final", "plane radio: out and back at the space center", f.Said);
 
         f = new RadioFlight(1000, true); takeoff(f);
         f.Leg(20, 15, 2000).Leg(60, 0, 4000).Leg(45, -6, 1500); double low = f.i.height; f.Leg(20, 8, 3000);
@@ -298,7 +298,7 @@ public static class Tests
         f.Leg(200, 0, None).Leg(60, -30, None).Leg(60, 30, None);
         Check(f.Said == "", "plane radio: loaded in flight and only flying around says nothing", f.Said);
         f = new RadioFlight(20000, false); f.i.height = 6000; f.i.gear = GearState.Up; f.Leg(100, 0, 8000).Leg(100, 0, 20000);
-        Check(f.Said == "", "plane radio: passing the space center is no approach", f.Said);
+        Check(f.Said == "tower_handoff", "plane radio: passing the space center is no approach, only a handoff", f.Said);
 
         f = new RadioFlight(1000, true); takeoff(f); f.Leg(2, 3, 1000); f.i.onGround = true; f.Leg(1, 0, 1000); f.i.onGround = false; f.i.height = 0.1; f.Leg(1.5, 2, 1000);
         Check(f.Said == "", "plane radio: a bounce on the takeoff run is no takeoff", f.Said);
@@ -311,6 +311,17 @@ public static class Tests
               && RuntimeDelivery.KindFor("m", "calm", "chatter", "tower_final") == "m" && RuntimeDelivery.For("tower", true).PitchSt == 2.5
               && RuntimeDelivery.For("tower", false).PitchSt == 1.5, "plane radio: only Mission Control's part gets the tower voice", null);
 
+        f = new RadioFlight(10000, false); f.i.height = 5000; f.i.gear = GearState.Up;
+        f.Leg(20, 0, 17000); bool edge = f.radio.Zone; f.Leg(20, 0, 19000); bool left = !f.radio.Zone; f.Leg(20, 0, 17000); bool still = !f.radio.Zone; f.Leg(20, 0, 12000);
+        Check(edge && left && still && f.radio.Zone && f.Said == "tower_handoff", "plane radio: one handoff at the edge of the radius, no flicker", f.Said);
+        f = new RadioFlight(3000, false); f.i.height = 5000; f.i.gear = GearState.Up; f.Leg(60, 250, 3000);
+        Check(!f.radio.Zone && f.Said == "tower_handoff", "plane radio: climbing out straight up leaves the radius too", f.Said);
+        RuntimeDelivery.TowerOnAir = true;
+        bool one = RuntimeDelivery.KindFor("mc", "tense", "callout", "throttle_full") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "tower"
+                   && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "mc";
+        RuntimeDelivery.TowerOnAir = false;
+        Check(one && RuntimeDelivery.KindFor("mc", "calm", "chatter", "throttle_full") == "mc", "plane radio: one voice on the air inside the radius", null);
+
         // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
         var lines = new Dictionary<string, Dictionary<string, int>>();   // event, scene and seq, wordings
         foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"))
@@ -322,8 +333,8 @@ public static class Tests
             int n; lines[ev].TryGetValue(key, out n); lines[ev][key] = n + 1;
         }
         string thin = "";
-        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_approach", "tower_final", "tower_go_around", "tower_landed",
-                                      "plane_takeoff", "plane_approach", "plane_go_around", "plane_landed", "cruise_radio", "cruise_intercom" })
+        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_landed",
+                                      "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_landed", "cruise_radio", "cruise_intercom" })
         {
             var scenes = new Dictionary<string, int>();
             if (lines.ContainsKey(ev))
@@ -331,6 +342,19 @@ public static class Tests
             int total = 0; foreach (int n in scenes.Values) total += n;
             if (scenes.Count < 6 || total < 24) thin += ev + " " + scenes.Count + "/" + total + " ";
         }
+        // the check-in: the crew speaks first, with the altitude, and has lines for climbing, level and descending
+        var ways = new Dictionary<string, int>(); bool first = true;
+        foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"))
+        {
+            string[] c = row.Split('\t');
+            if (c[0].StartsWith("pl_", StringComparison.Ordinal) && c[5] == "flight.plane_checkin" && c[3] == "1")
+            {
+                first &= c[4] == "kerbal_a" && c[12].StartsWith("Control", StringComparison.Ordinal) && c[12].Contains("{alt_km}") && c[11].Contains("{alt_km}");
+                int n; ways.TryGetValue(c[9], out n); ways[c[9]] = n + 1;
+            }
+        }
+        Check(first && ways.Count == 3 && ways["climb_ms>5"] >= 8 && ways["climb_ms<-5"] >= 6 && ways["climb_ms>=-5 climb_ms<=5"] >= 8,
+              "plane radio: the pilot calls Mission Control first, whatever way the plane goes", string.Join(" ", new List<string>(ways.Keys).ToArray()));
         Check(thin == "", "plane radio: at least 24 different exchanges for every moment", thin);
     }
 

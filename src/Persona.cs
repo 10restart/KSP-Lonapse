@@ -33,8 +33,8 @@ namespace Lonapse
                 case "burn_soon": case "plan_node": case "staging": case "throttle_cut": case "throttle_full":
                 case "dock_approach": case "dock_close": case "dock_hard": case "docked":
                 case "touchdown": case "splashdown": case "chute_full": case "chute_semi": case "chute_drogue": case "soi_enter":
-                case "tower_ready": case "tower_airborne": case "tower_approach": case "tower_final": case "tower_go_around": case "tower_landed":
-                case "plane_takeoff": case "plane_approach": case "plane_go_around": case "plane_landed":
+                case "tower_ready": case "tower_airborne": case "tower_handoff": case "tower_approach": case "tower_final": case "tower_go_around": case "tower_landed":
+                case "plane_checkin": case "plane_takeoff": case "plane_approach": case "plane_go_around": case "plane_landed":
                     return "pilot";
                 case "power_low": case "power_ok": case "part_lost":
                     return "engineer";

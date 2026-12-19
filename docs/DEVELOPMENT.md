@@ -459,13 +459,17 @@ does not delete them.
 
 ## Plane radio
 
-[PlaneRadio.cs](../src/PlaneRadio.cs) decides when a plane calls: takeoff, approach, final and go-around. It has no KSP code and
+[PlaneRadio.cs](../src/PlaneRadio.cs) decides when a plane calls: takeoff, handoff, approach, final and go-around. It has no KSP code and
 the tests fly it. [ChatterDirector.Planes.cs](../src/ChatterDirector.Planes.cs) plays the exchange from
-`Phrases/Crew/planes.tsv`. Near the space center (`tower_*`) the tower answers, up to 15 km out for an approach and 6 km for the
-rest. Everywhere else (`plane_*`) it is Mission Control. `towerRadio` off gives every call to Mission Control.
+`Phrases/Crew/planes.tsv`. The tower has a radius of 16 km around the space center, up and sideways, and lets go at 18 km. Inside it
+the tower plays `tower_*`, speaks every other line Mission Control would have (`RuntimeDelivery.TowerOnAir`), and small talk with
+Mission Control and its reports stop. Leaving the radius plays `tower_handoff`, then the same
+pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps the air until that call. Outside it is all Mission Control with
+`plane_*`. `towerRadio` off gives everything to Mission Control.
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
+- Touchdowns within 30 s count as one landing, so a bounce is not announced again.
 - A call waits up to 8 s for a free radio and is dropped after that.
 - The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
   tones. It needs one more Piper process.
