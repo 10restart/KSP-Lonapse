@@ -144,6 +144,26 @@ public static class Tests
         Check(!finned.Plane, "plane: a finned rocket that flies level without jets stays a rocket", null);
         Check(!after(cockpitRocket, fly(cockpitRocket, 400, 350), 120) && after(cockpitRocket, fly(cockpitRocket, 400, 20), 6),
               "plane: a cockpit on a rocket is a plane only after level flight", null);
+        Func<PlaneInput, bool, bool, bool, PlaneInput> with = (i, thrust, jetThrust, inAir) => { i.thrust = thrust; i.jetThrust = jetThrust; i.inAir = inAir; return i; };
+        Action<PlaneWatch, PlaneInput, double> run2 = (w, i, time) => { for (double t = 0; t < time; t += 0.1) w.Update(i, 0.1); };
+        PlaneInput turn = fly(cockpitRocket, 900, 200);   // a gravity turn, well below 30 degrees
+        PlaneWatch shuttle = new PlaneWatch();
+        run2(shuttle, cockpitRocket, 1); run2(shuttle, with(fly(cockpitRocket, 100, 95), true, false, true), 20);
+        run2(shuttle, with(turn, true, false, true), 120);
+        bool launching = !shuttle.Plane;
+        run2(shuttle, with(turn, false, false, true), 3); run2(shuttle, with(turn, true, false, true), 30);
+        Check(launching && !shuttle.Plane, "plane: a gravity turn under thrust is still a launch, also after a short staging gap", null);
+        run2(shuttle, with(fly(cockpitRocket, 2200, 0), true, false, false), 60);
+        bool space = !shuttle.Plane;
+        run2(shuttle, with(fly(cockpitRocket, 2000, -80), false, false, true), 6);
+        Check(space && shuttle.Plane, "plane: a shuttle marked as Plane is one on the way back from space", null);
+        PlaneWatch aborted = new PlaneWatch();
+        run2(aborted, cockpitRocket, 1); run2(aborted, with(turn, true, false, true), 20); run2(aborted, with(turn, false, false, true), 6);
+        PlaneWatch vtol = new PlaneWatch();
+        run2(vtol, marked, 1); run2(vtol, with(fly(marked, 5, 5), true, true, true), 5);
+        bool rising = !vtol.Plane;
+        run2(vtol, with(fly(marked, 120, 5), true, true, true), 6);
+        Check(aborted.Plane && rising && vtol.Plane, "plane: engines off or a running jet end a vertical launch", null);
         Check(!PlaneWatch.RunwayTakeoff(5, 0) && !PlaneWatch.RunwayTakeoff(50, 50) && PlaneWatch.RunwayTakeoff(80, 8), "plane: RunwayTakeoff", null);
 
         // phases of a plane

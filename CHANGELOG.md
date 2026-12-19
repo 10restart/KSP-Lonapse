@@ -6,7 +6,7 @@ Flying a spaceplane no longer scares your crew for no reason.
 
 ### New
 
-- **Planes.** Lonapse now treats a vessel as a plane when its type is set to Plane, just like it does with stations. Ships and probes with wings and jets are recognised by themselves. A vessel that launches straight up still counts as a rocket until it flies level.
+- **Planes.** Lonapse now treats a vessel as a plane when its type is set to Plane, just like it does with stations. Ships and probes with wings and jets are recognised by themselves. A vessel that launches straight up still counts as a rocket during the whole launch, so a shuttle marked as Plane only becomes one on the way back.
 
 ### Changed
 

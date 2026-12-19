@@ -161,7 +161,7 @@ namespace Lonapse
         private double evaPropFrac = 1.0, evaEcFrac = 1.0, crewDist = double.PositiveInfinity;
         private double ecFrac = 1.0, ecMax;
         private bool hasSolar, hasShield, chuteStowed, chuteOpen;
-        private bool hasWings, hasJets;
+        private bool hasWings, hasJets, hasThrust, hasJetThrust;
         private readonly PlaneWatch planeWatch = new PlaneWatch();
 
         // rover roughness and air time, reset with the vessel
@@ -196,7 +196,7 @@ namespace Lonapse
             hasRestUp = false;
             stillTime = 0f;
             evaModule = null;
-            hasWings = false; hasJets = false;
+            hasWings = false; hasJets = false; hasThrust = false; hasJetThrust = false;
             planeWatch.Reset();
         }
 
@@ -346,6 +346,8 @@ namespace Lonapse
                 i.mayBePlane = v.vesselType == VesselType.Ship || v.vesselType == VesselType.Probe;
                 i.wings = hasWings;
                 i.jets = hasJets;
+                i.thrust = hasThrust;
+                i.jetThrust = hasJetThrust;
                 i.onGround = FlightPhaseClassifier.OnGround((PhaseSituation)s.situation);
                 i.inAir = s.atmDepth > 0 && s.alt < s.atmDepth;
                 i.noseUp = nose != null && Vector3.Dot(nose.up, (Vector3)v.upAxis) > 0.7f;
@@ -554,7 +556,7 @@ namespace Lonapse
         {
             bool found = false;
             engineOut = false;
-            bool wings = false, jets = false;
+            bool wings = false, jets = false, thrust = false, jetThrust = false;
             float now = Time.unscaledTime;
             flameoutDrop.Clear();
             foreach (ModuleEngines k in flameoutSince.Keys) flameoutDrop.Add(k);
@@ -576,7 +578,9 @@ namespace Lonapse
                     for (int m = 0; m < p.Modules.Count; m++)
                     {
                         ModuleEngines e = p.Modules[m] as ModuleEngines;
-                        if (e != null && BreathesAir(e)) jets = true;
+                        bool jet = e != null && BreathesAir(e);
+                        if (jet) jets = true;
+                        if (e != null && e.finalThrust > 0f) { thrust = true; if (jet) jetThrust = true; }
                         if (e != null && e.flameout && HasPropellantLeft(p, e))
                         {
                             float since;
@@ -599,6 +603,8 @@ namespace Lonapse
             catch (Exception ex) { Log.Exception("FlightSampler.engines", ex); return false; }
             hasWings = wings;
             hasJets = jets;
+            hasThrust = thrust;
+            hasJetThrust = jetThrust;
             // engines that are no longer in flameout (relit, staged away): a new flameout counts again
             for (int i = 0; i < flameoutDrop.Count; i++) flameoutSince.Remove(flameoutDrop[i]);
             return found;

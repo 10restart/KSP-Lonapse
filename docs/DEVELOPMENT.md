@@ -416,8 +416,8 @@ When you set a vessel's type to Plane, Lonapse treats it as a plane. The stock c
 Ship or Probe also counts as a plane when it has wings and jets and lies on the ground, takes off along the ground, or
 flies level for 10 s. Rovers, landers, stations and the other types never do.
 
-A vessel that goes straight up counts as a rocket until it flies level in the air for 5 s, also when its type is Plane.
-So a rocket with a cockpit on top launches like any other rocket, and a shuttle is a plane on the way back.
+A vessel that goes straight up counts as a rocket, also when its type is Plane. That ends when it flies level in the air
+for 5 s with the engines off, with a jet running, or after it has been in space. So a rocket with a cockpit on top launches like any other rocket, and a shuttle is a plane on the way back.
 
 - Stress works differently, see "How stress works".
 - In the air the phase is `cruise` instead of ascent or descent, except for a fast climb to orbit, a real entry and the

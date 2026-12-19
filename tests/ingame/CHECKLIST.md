@@ -219,7 +219,8 @@ Turn on the debug overlay and watch `mode:`, the phase and the stress parts.
 - Fly level at 250 m/s near the ground, then fast at 18 to 20 km. The phase is `cruise` and the crew settles down. Roll a few times. Then overheat, tumble or dive at the ground and confirm the crew does get scared.
 - Let a jet and a RAPIER run out of air with fuel left. Nobody reports a lost engine.
 - Land, take off again without recovering, and confirm the launch cap is back.
-- Launch a rocket with a Mk1 cockpit on top. The overlay says `normal` on the pad and in the climb, and the usual launch lines play.
+- Launch a rocket with a Mk1 cockpit on top. The overlay says `normal` on the pad and through the whole gravity turn, and the usual launch lines play.
+- Launch a shuttle with its type on Plane. It says `normal` until the engines stop or it reaches space, and `plane` on the glide back. Take off vertically with a jet VTOL and confirm it says `plane` soon after it flies level.
 - Launch a rocket without wings, also on Retooled. The liftoff exchange plays and the launch cap is on until 10 km.
 - Come back from orbit with a spaceplane. The phase goes reentry, cruise, descent, landed.
 
