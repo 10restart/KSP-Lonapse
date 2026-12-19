@@ -435,6 +435,7 @@ namespace Lonapse
             nums["tag_" + sit] = 1;
             nums["splashed"] = v.situation == Vessel.Situations.SPLASHED ? 1 : 0;
             nums["wreck"] = InWreck(v) ? 1 : 0;
+            nums["home_tower"] = field == null || field.Home ? 1 : 0;
             nums["eva_thrusting"] = 0;
             nums["eva_grounded"] = 0;
             if (v.isEVA && v.rootPart != null)

@@ -427,6 +427,40 @@ public static class Tests
 
         LaunchTests();
 
+        // two airfields, 28 km apart
+        f = new RadioFlight(1000, true); takeoff(f); f.Leg(30, 20, 5000).Leg(60, 0, 15500);
+        f.i.field = 1; f.i.towerDist = 12500; f.Leg(20, 0, 9000); bool next = f.radio.Zone && f.Said == "tower_airborne tower_transfer";
+        f.Leg(40, -8, 3000).Leg(20, -8, 1500);
+        Check(next && f.Said.StartsWith("tower_airborne tower_transfer tower_approach", StringComparison.Ordinal), "airfields: from one radius into the next, then an approach there", f.Said);
+        f = new RadioFlight(3000, false); f.i.height = 1500; f.i.gear = GearState.Up; f.Leg(60, 0, 15000); f.i.field = 1; f.i.towerDist = 24000; f.Leg(10, 0, 24500);
+        Check(f.Said == "tower_handoff" && !f.radio.Zone, "airfields: the next one is too far, Mission Control takes over", f.Said);
+
+        var ksc = new AirField { Id = "ksc", Home = true, Lat = -0.05, Lon = -74.7 }; var isle = new AirField { Id = "Island_Airfield", Name = "Island", Spanish = "Isla", Lat = -1.5, Lon = -71.9 };
+        var af = new List<AirField>(); const double R = 600000;
+        bool put = AirFields.Add(af, ksc, R) && AirFields.Add(af, isle, R) && !AirFields.Add(af, new AirField { Id = "kk:pad", Lat = -0.1, Lon = -74.6 }, R) && !AirFields.Add(af, new AirField { Id = "kk:none" }, R);
+        Check(put && af.Count == 2, "airfields: one per place, and none without a place", af.Count.ToString());
+        Check(AirFields.Pick(af, -1.4, -72, 500, false, R, ksc) == isle && AirFields.Pick(af, -1.4, -72, 8000, false, R, ksc) == ksc && AirFields.Pick(af, -1.4, -72, 5000, false, R, isle) == isle
+              && AirFields.Pick(af, -0.78, -73.28, 500, false, R, ksc) == ksc && AirFields.Pick(af, -0.78, -73.28, 500, false, R, isle) == isle && AirFields.Pick(new List<AirField>(), 0, 0, 0, true, R, null) == null,
+              "airfields: the closest one, small ones only low down, and no flicker halfway", null);
+        string shorts = string.Join("|", new[] { AirFields.ShortName("Black Krags Airfield"), AirFields.ShortName("Kojave_Sands Runway 09/27"), AirFields.ShortName("Round Range (KK)"), AirFields.ShortName("Runway"), AirFields.ShortName("The very long name of a base") ?? "none" });
+        Check(shorts == "Black Krags|Kojave Sands|Round Range|Runway|none", "airfields: short names for the radio", shorts);
+        Check(AirFields.HasRunway("Desert_Airfield") && !AirFields.HasRunway("Desert_Launch_Site") && !AirFields.HasRunway("Woomerang_Launch_Site"), "airfields: a launch pad has no tower", null);
+        var firstCall = SubtitleSlots.WithTowerName(new List<PhraseEntry> { new PhraseEntry { English = "Copy.", Spanish = "Recibido." }, new PhraseEntry { English = "Tower, {v}. Tower?", Spanish = "Torre, {v}. ¿Torre?" }, new PhraseEntry { English = "This is Tower.", Spanish = "Aquí Torre." } }, "Island", "Isla");
+        Check(firstCall[0].English == "Copy." && firstCall[1].English == "Island Tower, {v}. Tower?" && firstCall[1].RuntimeSpanish == "Torre Isla, {v}. ¿Torre?" && firstCall[2].English == "This is Tower.", "airfields: the first call has the name", firstCall[1].RuntimeSpanish);
+        var lineErrors = new List<string>(); string nameless = "";
+        DialogueTable planeLines = DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"), "planes.tsv", lineErrors);
+        PhraseTable planeTable = PhraseTable.Parse(planeLines.SceneRows(), lineErrors);
+        foreach (PhraseScene sc in planeTable.ScenesFor("tower_transfer", null, null))
+        {
+            bool any = false; foreach (PhraseEntry l in sc.Lines) any |= AirFields.NamesTower(l.English, l.SpanishRtVersion(0) ?? l.Spanish);
+            if (!any) nameless += sc.Id + " ";
+        }
+        int away = 0, transfers = planeTable.ScenesFor("tower_transfer", null, null).Count;
+        foreach (DialogueLine dl in planeLines.Lines)
+            foreach (var alt in dl.Alternatives)
+                if (dl.Event != null && (dl.Event.StartsWith("tower_", StringComparison.Ordinal) || dl.Event == "control_handoff") && System.Text.RegularExpressions.Regex.IsMatch(alt.English, @"\b(home|center|space center)\b")) away++;
+        Check(lineErrors.Count == 0 && nameless == "" && transfers == 8 && away == 10, "airfields: every handoff names the next tower", transfers + " " + away + " " + nameless + string.Join("; ", lineErrors.ToArray()));
+
         string named = PlaneRadio.ForTower("Control, emergency. This is Control. Control to {vessel}. Control is still here.", false) + "/" + PlaneRadio.ForTower("Aquí Control. Control a {vessel}. Gracias, Control.", true);
         Check(named == "Tower, emergency. This is Tower. Tower to {vessel}. Tower is still here./Aquí Torre. Torre a {vessel}. Gracias, Torre.", "plane radio: a crash line calls the tower by its name", named);
         named = PlaneRadio.ForTower("Controls are fine. Attitude control. All of Mission Control.", false);

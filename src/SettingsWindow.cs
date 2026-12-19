@@ -318,7 +318,7 @@ namespace Lonapse
             "chute_semi", "chute_drogue", "chute_full", "blackout_enter", "launch_pad", "liftoff", "orbit_reached", "fuel_low",
             "reentry_heat", "welcome_home",
             "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
-            "control_handoff", "tower_checkin", "tower_departure",
+            "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
             "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
             "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
@@ -607,7 +607,7 @@ namespace Lonapse
             Header("Radio");
             s.throttleCallouts = Toggle(s.throttleCallouts, "Throttle callouts");
             s.planChatter = Toggle(s.planChatter, "Maneuver node talk");
-            s.towerRadio = Toggle(s.towerRadio, "Space center tower talks to planes");
+            s.towerRadio = Toggle(s.towerRadio, "Airfield towers talk to planes");
             s.takeoffCalls = Toggle(s.takeoffCalls, "Crew calls the takeoff (V1, rotate) and the launch (checklist, Mach 1, max Q)");
             s.lightDelay = Toggle(s.lightDelay, "Light delay");
             if (s.lightDelay)

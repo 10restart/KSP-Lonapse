@@ -86,7 +86,7 @@ namespace Lonapse
             "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home",
             // planes: the tower at the space center, and Mission Control everywhere else
             "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
-            "control_handoff", "tower_checkin", "tower_departure",
+            "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
             "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
             "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",

@@ -278,6 +278,10 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Touch the runway and climb away at once, and once more after rolling for 5 s. Both give touch and go lines, no go-around.
 - Land on the runway, stop and wait 20 s. The tower clears the plane again, once. Also try it with an EVA in between, and parked next to the runway, where nothing is said.
 - Come back from far. About 3 minutes before the space center Mission Control hands over, then the same pilot calls the tower. They never overlap.
+- KSP.log lists the airfields with a tower at the start of a flight with a plane. Check that the island is there, with and without Making History.
+- Fly low from the runway to the island airfield and land. The tower hands you to Island Tower, which has the approach and the landing. Stop, wait 20 s and take off again. Then fly back, the space center takes over.
+- Fly over the island at 8 km. Nothing is said about it.
+- The same with a Kerbal Konstructs base with a runway: open, closed, and one with an odd name.
 - Stay in the climb for a minute. The tower and the crew take turns, about every 20 s. With one kerbal only the tower talks.
 - Fly toward the runway from 8 km. "Runway in sight" comes once, and nobody says they see the ground.
 - Take off with two crew, twice with the same craft. Checklist, speed, V1, rotate, positive climb. The second time V1 and rotate fit the craft better. The caller is not the pilot.

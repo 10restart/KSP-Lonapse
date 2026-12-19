@@ -184,7 +184,7 @@ NUMBER_SLOTS = ["alt_km", "climb_ms", "pe_km", "ap_km", "speed", "fuel", "day", 
                 "at_home", "flight_no", "missions", "stars", "visits", "landings", "in_warp", "node_h", "soi_h",
                 "sci_left", "sci_first", "con_sci", "con_rep", "sunrises", "eva_mins", "ship_m", "jet", "on_eva", "pair_m",
                 "link", "apart", "a_eva", "b_eva", "has_solar", "has_rcs", "has_legs", "is_tourist",
-                "temp_c", "press_kpa", "grav_g", "sci_flight", "exp_runs", "exp_count", "data_sent", "resource_pct", "splashed", "wreck", "eva_thrusting", "eva_grounded", "sci_new", "sci_sit"]
+                "temp_c", "press_kpa", "grav_g", "sci_flight", "exp_runs", "exp_count", "data_sent", "resource_pct", "splashed", "wreck", "home_tower", "eva_thrusting", "eva_grounded", "sci_new", "sci_sit"]
 NAME_SLOTS = ["here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "resource", "home"]
 RUNTIME_PERSONS = ["other", "self", "kerbal"]
 # On every flight, also without the runtime voice (Slots.Flight)
@@ -250,7 +250,7 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home",
           # planes: the tower at the space center, and Mission Control everywhere else
           "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
-          "control_handoff", "tower_checkin", "tower_departure",
+          "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
           "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
           "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
           "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
@@ -268,7 +268,7 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           "probe_crew"]
 # Newer events: allowed, but not yet held to MIN_PER_EVENT. A shortfall is a warning.
 NEW_EVENTS = ["crash", "after_wreck", "after_split", "after_loss", "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
-              "control_handoff", "tower_checkin", "tower_departure",
+              "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
               "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
               "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
           "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",

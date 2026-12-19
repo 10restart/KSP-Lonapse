@@ -174,7 +174,7 @@ namespace Lonapse
             // recorded clips cannot change a word
             if (RuntimeOn && !sc.IsIntercom && RuntimeDelivery.TowerSpeaks(sc.Event) && !PlaneRadio.NamesItself(sc.Event))
                 return lines.ConvertAll(SubtitleSlots.ForTower);
-            return lines;
+            return RuntimeOn && AirFields.SaysName(sc.Event) ? NameTheTower(sc.Event, lines) : lines;
         }
 
         private System.Collections.Generic.List<PhraseEntry> FilledLines(PhraseScene sc,
@@ -1228,6 +1228,7 @@ namespace Lonapse
                     // No runtime pitch drop under stress, the panic delivery sounds like the calm one.
                     // One controller, like a real CAPCOM. The livelier sound is in the clips.
                     float pitch = WarpPitch;   // time warp: everybody sounds sped up
+                    if (u.tower && talkField != null) pitch *= talkField.Pitch;
                     float vol = DcMath.McVolume;
                     RadioProfile p = Profile;
                     c.SetBand(p.HighPassHz, p.LowPassHz);

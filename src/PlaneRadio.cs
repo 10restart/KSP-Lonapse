@@ -5,18 +5,19 @@ using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Handoff, Inbound, Approach, InSight, Final, GoAround, TouchAndGo, Landed, Ready }
+    public enum PlaneCall { None, Takeoff, Handoff, Inbound, Transfer, Approach, InSight, Final, GoAround, TouchAndGo, Landed, Ready }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
     {
         public bool plane, onGround;
-        public bool runway;         // stands on a runway of the space center
+        public bool runway;         // stands on the runway of that airfield
         public bool ready;          // physics runs, inside an atmosphere
         public GearState gear;
         public double height;       // wheels above the ground
         public double vs, speed;
-        public double towerDist;    // along the ground to the space center, infinity when there is none here
+        public double towerDist;    // along the ground to the airfield with a tower, infinity when there is none here
+        public int field;           // which airfield that is, the distance jumps when it changes
     }
 
     /// <summary>
@@ -59,6 +60,7 @@ namespace Lonapse
         private bool landedOnce;
         private double edge = ZoneOut;     // the way out of the radius, further for a plane that called from far
         private double inboundFor;
+        private int field;
         private double standFor, groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
 
         public void Reset()
@@ -84,10 +86,20 @@ namespace Lonapse
                 // loaded in flight: no takeoff to talk about
                 if (!i.onGround) { tookOff = true; airTime = 30; }
             }
+            bool moved = !first && i.field != field;
+            field = i.field;
             sinceCall += dt;
             wait -= dt;
             double away = double.IsInfinity(i.towerDist) ? i.towerDist : Math.Sqrt(i.towerDist * i.towerDist + i.height * i.height);
             bool wasInside = Zone;
+            if (moved)
+            {
+                // another airfield is closer now: nothing measured or said for the old one counts
+                lastDist = double.PositiveInfinity;
+                closing = inboundFor = approachFor = 0;
+                edge = ZoneOut;
+                if (!i.onGround) approached = final = low = sighted = false;
+            }
             double lead = Math.Max(InboundMin, Math.Min(InboundMax, i.speed * InboundLead));
             // flying back: the first call comes minutes before the runway. Right after a handoff it would only be confusing
             bool returning = !Zone && !i.onGround && tookOff && away < lead && closing > 0.5 * i.speed && sinceCall > 40;
@@ -140,6 +152,9 @@ namespace Lonapse
                 tookOff = true;
                 return Call(PlaneCall.Handoff);
             }
+
+            // straight from one radius into the next
+            if (moved && Zone && wasInside && tookOff) return Call(PlaneCall.Transfer);
 
             // loaded inside the radius is not an arrival
             if (Zone && !wasInside && !first && tookOff) return Call(PlaneCall.Inbound);
@@ -217,6 +232,7 @@ namespace Lonapse
                 case PlaneCall.Takeoff: return tower ? "tower_airborne" : "plane_takeoff";
                 case PlaneCall.Handoff: return "tower_handoff";
                 case PlaneCall.Inbound: return "control_handoff";
+                case PlaneCall.Transfer: return "tower_transfer";
                 case PlaneCall.Approach: return tower ? "tower_approach" : "plane_approach";
                 case PlaneCall.InSight: return tower ? "tower_runway" : null;
                 case PlaneCall.Final: return tower ? "tower_final" : null;

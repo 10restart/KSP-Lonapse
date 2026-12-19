@@ -739,6 +739,22 @@ namespace Lonapse
             return sp > 0 ? t.Substring(0, sp) : t;
         }
 
+        /// <summary>The scene with the name of the airfield in its first call to the tower ("Island Tower").</summary>
+        public static List<PhraseEntry> WithTowerName(List<PhraseEntry> lines, string english, string spanish)
+        {
+            var r = new List<PhraseEntry>(lines);
+            for (int i = 0; i < r.Count; i++)
+            {
+                PhraseEntry e = r[i];
+                if (e == null) continue;
+                string es = e.RuntimeSpanish ?? e.SpanishRtVersion(0) ?? e.Spanish;
+                if (!AirFields.NamesTower(e.English, es)) continue;
+                r[i] = CopyWithEnglish(e, AirFields.NameEnglish(e.English, english), AirFields.NameSpanish(es, spanish));
+                break;
+            }
+            return r;
+        }
+
         /// <summary>The line for the tower in place of Mission Control, the same entry when it names nobody.</summary>
         public static PhraseEntry ForTower(PhraseEntry e)
         {

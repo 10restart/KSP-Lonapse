@@ -12,6 +12,7 @@ namespace Lonapse
         readonly HashSet<string> aftermathCrew = new HashSet<string>();   // everyone of this flight, in any piece
         uint aftermathCraft;   // the craft that broke, every piece of it has the same number
         bool splitTurn;
+        AirField wreckField;
         bool towerWreck;        // the tower had the air at the crash and stays with the crew
         float towerAt = -100f;  // when the tower last had the air of a flying plane
 
@@ -46,7 +47,7 @@ namespace Lonapse
         bool TowerStays(Vessel v)
         {
             if (!AftermathOn) towerWreck = false;
-            return towerWreck && TowerWithin(v, PlaneRadio.ZoneOut);
+            return towerWreck && host.settings.towerRadio && DistanceTo(wreckField, v) < PlaneRadio.ZoneOut;
         }
 
         /// <summary>Something bad happened a short while ago: no normal chatter, jokes or reports.</summary>
@@ -79,6 +80,7 @@ namespace Lonapse
             if (!AftermathOn || aftermath.Kind != kind) aftermathSaid.Clear();
             aftermath.Start(kind, clock, seconds, kind == AftermathKind.Wreck ? U(4f, 6f) : U(7f, 10f));
             // the plane can lose its wings, and with them the tower, a moment before this
+            if (!towerWreck) wreckField = talkField;
             towerWreck |= kind != AftermathKind.Probe && (RuntimeDelivery.TowerOnAir || clock - towerAt < 10f);
             aftermathCrew.Clear();
             if (host.events != null) host.events.crewLoss.CopyKnown(aftermathCrew);

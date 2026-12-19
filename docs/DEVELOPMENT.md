@@ -490,6 +490,12 @@ On the way in it goes the other way around: `control_handoff`, then `tower_check
 A plane that flies toward the space center calls earlier: about 3 minutes out, so 25 to 50 km depending on its speed. If it turns
 away for 4 km, the tower lets go again.
 
+[AirFieldFinder.cs](../src/AirFieldFinder.cs) lists the airfields of the home world: the space center, KSP's launch sites with an airfield
+and the open Kerbal Konstructs sites of the category Runway, read through reflection. [AirFields.cs](../src/AirFields.cs) picks the
+closest one for a plane. A small field only counts below about 5 km, so a cruising plane is left alone, and another one has to be 3 km
+closer before it takes over. Two radii that touch give a `tower_transfer`. All towers share one voice, with a small step in pitch.
+Other planets have no towers. Tested with Kerbal Konstructs' source only, not with the mod in the game.
+
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
 - A touch and go is a touch followed by a climb, or a takeoff after a landing without a stop in between.

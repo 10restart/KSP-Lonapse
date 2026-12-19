@@ -1,4 +1,4 @@
-// The radio of a plane: the tower inside its radius around the space center, Mission Control everywhere else, never both. PlaneRadio decides when, the
+// The radio of a plane: the tower of an airfield inside its radius, Mission Control everywhere else, never both. PlaneRadio decides when, the
 // events tower_* and plane_* in Phrases/Crew/planes.tsv hold the lines. In a tower_* line the speaker mission_control
 // is the tower: its own voice, its own radio sound and no quindar tones.
 using System;
@@ -18,6 +18,7 @@ namespace Lonapse
         string planeEvent;
         float planeEventAt;
         bool handingOver;   // the tower keeps the air until the pilot has called Mission Control
+        bool transferring;  // the first tower keeps the air until the pilot has called the next one
         bool comingIn;      // Mission Control keeps the air until the pilot has called the tower
 
         static bool IsCheckin(string ev) { return ev == Checkin || ev == TowerCheckin; }
@@ -35,23 +36,54 @@ namespace Lonapse
             return true;
         }
 
-        /// <summary>Meters along the ground to the space center, infinity on another body. Planet packs move the space
-        /// center, KSP knows where it is.</summary>
-        static double TowerDistance(Vessel v)
+        readonly AirFieldFinder airfields = new AirFieldFinder();
+        AirField field;        // the airfield the plane deals with now
+        AirField talkField;    // the one whose tower is on the air, behind field until the pilot has called the new one
+                               // kept on a vessel switch: a crash can do that before the wreck is noticed
+        float fieldAt = -100f;
+
+        /// <summary>Twice a second, the list is short but every one takes some trigonometry.</summary>
+        void PickField(Vessel v, double height, bool onGround)
+        {
+            if (clock - fieldAt < 0.5f) return;
+            fieldAt = clock;
+            AirField was = field;
+            try
+            {
+                field = v.mainBody != null && ReferenceEquals(v.mainBody, FlightGlobals.GetHomeBody())
+                    ? AirFields.Pick(airfields.Fields(clock), v.latitude, v.longitude, height, onGround, v.mainBody.Radius, field) : null;
+            }
+            catch (Exception e) { field = null; Log.Debug("Airfields: " + e.Message); }
+            if (!ReferenceEquals(was, field)) rtNumbersAt = -100f;   // home_tower is one of those
+        }
+
+        /// <summary>Meters along the ground to an airfield, infinity on another body.</summary>
+        static double DistanceTo(AirField f, Vessel v)
         {
             try
             {
-                SpaceCenter sc = SpaceCenter.Instance;
-                if (v == null || sc == null || v.mainBody == null || !ReferenceEquals(v.mainBody, FlightGlobals.GetHomeBody())) return double.PositiveInfinity;
-                double d = PlaneRadio.GroundDistance(v.latitude, v.longitude, sc.Latitude, sc.Longitude, v.mainBody.Radius);
+                if (f == null || v == null || v.mainBody == null || !ReferenceEquals(v.mainBody, FlightGlobals.GetHomeBody())) return double.PositiveInfinity;
+                double d = PlaneRadio.GroundDistance(v.latitude, v.longitude, f.Lat, f.Lon, v.mainBody.Radius);
                 return double.IsNaN(d) ? double.PositiveInfinity : d;
             }
             catch (Exception) { return double.PositiveInfinity; }
         }
 
+        double TowerDistance(Vessel v) { return DistanceTo(field, v); }
+
+        /// <summary>The tower of the space center is just "Tower". Another one is called by its name, and between two
+        /// towers the space center needs a name too.</summary>
+        System.Collections.Generic.List<PhraseEntry> NameTheTower(string ev, System.Collections.Generic.List<PhraseEntry> lines)
+        {
+            AirField f = ev == "tower_handoff" ? talkField : field;
+            if (f == null) return lines;
+            if (f.Home) return ev == "tower_transfer" ? SubtitleSlots.WithTowerName(lines, "Space Center", "del Centro Espacial") : lines;
+            return f.Name == null ? lines : SubtitleSlots.WithTowerName(lines, f.Name, f.Spanish);
+        }
+
         bool TowerWithin(Vessel v, double range) { return host.settings.towerRadio && TowerDistance(v) < range; }
 
-        /// <summary>The exchange before a launch: the tower for a plane on the runway of the space center.</summary>
+        /// <summary>The exchange before a launch: the tower for a plane on the runway of an airfield.</summary>
         string PadEvent(Vessel v)
         {
             return host.sample.plane && OnTowerRunway(v) ? "tower_ready" : "launch_pad";
@@ -59,7 +91,12 @@ namespace Lonapse
 
         bool OnTowerRunway(Vessel v)
         {
-            try { return v.landedAt != null && v.landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0 && TowerWithin(v, PlaneRadio.FieldRange); }
+            try
+            {
+                // what KSP calls the ground of another airfield differs, there being close is enough
+                if (field != null && !field.Home) return TowerWithin(v, 3000);
+                return v.landedAt != null && v.landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0 && TowerWithin(v, PlaneRadio.FieldRange);
+            }
             catch (Exception) { return false; }
         }
 
@@ -87,7 +124,7 @@ namespace Lonapse
         {
             Vessel v = ActiveVessel;
             bool stays = TowerStays(v);
-            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = false; ResetTakeoff(); RuntimeDelivery.TowerOnAir = stays; }
+            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = transferring = false; field = null; fieldAt = -100f; ResetTakeoff(); RuntimeDelivery.TowerOnAir = stays; }
             FlightSample s = host.sample;
             if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
             {
@@ -99,25 +136,34 @@ namespace Lonapse
             {
                 plane = s.plane, ready = w.ready && w.inAir, onGround = w.onGround, gear = w.gear, height = w.height, vs = w.vs, speed = w.speed,
             };
-            if (s.plane) i.towerDist = TowerDistance(v);
+            if (s.plane)
+            {
+                PickField(v, w.height, w.onGround);
+                i.towerDist = TowerDistance(v);
+                i.field = field == null ? -1 : field.Id.GetHashCode();
+            }
             i.runway = s.plane && w.onGround && w.speed < PlaneRadio.StandSpeed && OnTowerRunway(v);
             PlaneCall call = planeRadio.Update(i, Time.deltaTime);
             if (call == PlaneCall.Handoff && host.settings.towerRadio) handingOver = true;
             else if (call != PlaneCall.None || planeRadio.Zone || !host.settings.towerRadio || !s.plane) handingOver = false;   // another call goes to who has the air by then
             if (call == PlaneCall.Inbound && host.settings.towerRadio) comingIn = true;
             else if (call != PlaneCall.None || !planeRadio.Zone || !host.settings.towerRadio || !s.plane || w.onGround) comingIn = false;
+            if (call == PlaneCall.Transfer && host.settings.towerRadio) transferring = true;
+            else if (call != PlaneCall.None || !planeRadio.Zone || !host.settings.towerRadio || !s.plane || w.onGround) transferring = false;
             // turned back before the call
             if (planeEvent == Checkin && planeRadio.Zone) planeEvent = null;
-            if ((planeEvent == TowerCheckin || planeEvent == "control_handoff") && !comingIn) planeEvent = null;
+            if ((planeEvent == TowerCheckin || planeEvent == "control_handoff" || planeEvent == "tower_transfer") && !comingIn && !transferring) planeEvent = null;
             bool tower = host.settings.towerRadio && ((planeRadio.Zone && !comingIn) || handingOver);
             if (tower) towerAt = clock;
+            if (stays) talkField = wreckField;
+            else if (tower && !handingOver && !transferring) talkField = field;
             tower |= stays;
             if (tower != RuntimeDelivery.TowerOnAir)
             {
                 RuntimeDelivery.TowerOnAir = tower;
                 Log.Info("Plane radio: " + (tower ? "inside the radius of the tower" : "Mission Control has the air"));
             }
-            if ((call == PlaneCall.Handoff || call == PlaneCall.Inbound) && !host.settings.towerRadio) call = PlaneCall.None;
+            if ((call == PlaneCall.Handoff || call == PlaneCall.Inbound || call == PlaneCall.Transfer) && !host.settings.towerRadio) call = PlaneCall.None;
             if (call == PlaneCall.Ready && InWreck(v)) call = PlaneCall.None;
             if (call == PlaneCall.Landed) landedPlane = v.id;
             else if (call == PlaneCall.Ready) landedPlane = Guid.Empty;
@@ -128,7 +174,7 @@ namespace Lonapse
                 planeEvent = PlaneRadio.Event(call, tower);
                 planeEventAt = clock;
                 if (planeEvent != null) Log.Info("Plane radio: " + planeEvent + " at " + i.height.ToString("0") + " m, tower "
-                                                 + (double.IsInfinity(i.towerDist) ? "none" : (i.towerDist / 1000).ToString("0.0") + " km"));
+                                                 + (double.IsInfinity(i.towerDist) ? "none" : (i.towerDist / 1000).ToString("0.0") + " km, " + (field == null ? "no airfield" : field.Id)));
             }
             if (s.plane) TakeoffTick(v, w, hold);
             if (planeEvent == null) return;
@@ -139,16 +185,16 @@ namespace Lonapse
             {
                 Log.Info("Plane radio: " + planeEvent + " dropped, " + (down ? "already on the ground" : "no free radio"));
                 // without the goodbye the pilot still makes the first call on the other side
-                planeEvent = w.onGround ? null : planeEvent == "tower_handoff" ? Checkin : planeEvent == "control_handoff" ? TowerCheckin : null;
+                planeEvent = w.onGround ? null : planeEvent == "tower_handoff" ? Checkin : planeEvent == "control_handoff" || planeEvent == "tower_transfer" ? TowerCheckin : null;
                 planeEventAt = clock;
-                if (planeEvent == null) handingOver = comingIn = false;
+                if (planeEvent == null) handingOver = comingIn = transferring = false;
                 return;
             }
             holdoff = Math.Max(holdoff, 0.5f);   // no new chatter before the call
             if (hold || !LaunchAirFree || (IsLandedEvent(planeEvent) && !w.onGround)) return;
             string ev = planeEvent;
             planeEvent = null;
-            if (ev == "tower_handoff" || ev == "control_handoff")
+            if (ev == "tower_handoff" || ev == "control_handoff" || ev == "tower_transfer")
             {
                 PlayLaunchScene(ev, 0f);
                 planeEvent = ev == "tower_handoff" ? Checkin : TowerCheckin;
@@ -163,7 +209,8 @@ namespace Lonapse
                 return;
             }
             // the same pilot switches the frequency, calls the other side and says where the plane is
-            handingOver = comingIn = false;
+            handingOver = comingIn = transferring = false;
+            if (ev == TowerCheckin) talkField = field;
             RuntimeDelivery.TowerOnAir = ev == TowerCheckin;
             Log.Info("Plane radio: " + (RuntimeDelivery.TowerOnAir ? "the tower" : "Mission Control") + " has the air");
             PlayLaunchScene(ev, U(1.2f, 2f), lastCrewVoice != null && host.roster.voices.Contains(lastCrewVoice) ? lastCrewVoice : null);
