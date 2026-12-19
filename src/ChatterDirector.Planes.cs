@@ -10,9 +10,11 @@ namespace Lonapse
     {
         const float PlaneCallMaxWait = 8f;   // s a call waits for a free radio, later it no longer fits the flight
         const float CheckinMaxWait = 30f;    // the check-in says the altitude of that moment, so it may come later
+        const float ClearanceMaxWait = 30f;      // the plane stands still, so the clearance can wait
         const string Checkin = "plane_checkin";
         readonly PlaneRadio planeRadio = new PlaneRadio();
         Vessel planeVessel;
+        Guid landedPlane;   // landed and not cleared again yet, kept while the player is on EVA
         string planeEvent;
         float planeEventAt;
         bool handingOver;   // the tower keeps the air until the pilot has called Mission Control
@@ -49,10 +51,13 @@ namespace Lonapse
         /// <summary>The exchange before a launch: the tower for a plane on the runway of the space center.</summary>
         string PadEvent(Vessel v)
         {
-            bool runway = false;
-            try { runway = v.landedAt != null && v.landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0; }
-            catch (Exception) { }
-            return host.sample.plane && runway && TowerWithin(v, PlaneRadio.FieldRange) ? "tower_ready" : "launch_pad";
+            return host.sample.plane && OnTowerRunway(v) ? "tower_ready" : "launch_pad";
+        }
+
+        bool OnTowerRunway(Vessel v)
+        {
+            try { return v.landedAt != null && v.landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0 && TowerWithin(v, PlaneRadio.FieldRange); }
+            catch (Exception) { return false; }
         }
 
         /// <summary>KSP reports a landing at the first touch, and a plane can bounce. PlaneRadio calls its landing once it
@@ -68,7 +73,7 @@ namespace Lonapse
         void PlaneTick(float dt, bool hold)
         {
             Vessel v = ActiveVessel;
-            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); planeEvent = null; handingOver = false; RuntimeDelivery.TowerOnAir = false; }
+            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = false; RuntimeDelivery.TowerOnAir = false; }
             FlightSample s = host.sample;
             if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
             {
@@ -81,6 +86,7 @@ namespace Lonapse
                 plane = s.plane, ready = w.ready && w.inAir, onGround = w.onGround, gear = w.gear, height = w.height, vs = w.vs, speed = w.speed,
             };
             if (s.plane) i.towerDist = TowerDistance(v);
+            i.runway = s.plane && w.onGround && w.speed < PlaneRadio.StandSpeed && OnTowerRunway(v);
             PlaneCall call = planeRadio.Update(i, Time.deltaTime);
             if (call == PlaneCall.Handoff && host.settings.towerRadio) handingOver = true;
             else if (call != PlaneCall.None || planeRadio.Zone || !host.settings.towerRadio || !s.plane) handingOver = false;   // another call goes to who has the air by then
@@ -92,6 +98,8 @@ namespace Lonapse
                 Log.Info("Plane radio: " + (tower ? "inside the radius of the tower" : "Mission Control has the air"));
             }
             if (call == PlaneCall.Handoff && !host.settings.towerRadio) call = PlaneCall.None;
+            if (call == PlaneCall.Landed) landedPlane = v.id;
+            else if (call == PlaneCall.Ready) landedPlane = Guid.Empty;
             if (call == PlaneCall.Landed && v.situation == Vessel.Situations.SPLASHED) call = PlaneCall.None;   // has its own exchange
             if (planeRadio.Settling) holdoff = Math.Max(holdoff, 0.5f);   // no talk about standing on the ground during a bounce
             if (call != PlaneCall.None)
@@ -102,8 +110,10 @@ namespace Lonapse
                                                  + (double.IsInfinity(i.towerDist) ? "none" : (i.towerDist / 1000).ToString("0.0") + " km"));
             }
             if (planeEvent == null) return;
-            bool down = w.onGround && !IsLandedEvent(planeEvent);
-            if (down || clock - planeEventAt > (planeEvent == Checkin ? CheckinMaxWait : PlaneCallMaxWait))
+            bool ready = planeEvent == "tower_ready";
+            if (ready && (!w.onGround || w.speed > 5)) { planeEvent = null; return; }   // already on its way
+            bool down = w.onGround && !ready && !IsLandedEvent(planeEvent);
+            if (down || clock - planeEventAt > (planeEvent == Checkin ? CheckinMaxWait : ready ? ClearanceMaxWait : PlaneCallMaxWait))
             {
                 Log.Info("Plane radio: " + planeEvent + " dropped, " + (down ? "already on the ground" : "no free radio"));
                 // without a goodbye to the tower the pilot still calls Mission Control

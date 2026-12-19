@@ -469,6 +469,9 @@ pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
+- A touch and go is a touch followed by a climb, or a takeoff after a landing without a stop in between.
+- After a landing the tower clears the plane again once it stood still on the runway for 20 s, once per landing. This also works
+  after an EVA. A quickload forgets it.
 - The landing is called when the wheels stayed down for 3 s without a break. Every bounce starts that again, and new chatter
   waits for it. KSP's own touchdown comes at the first touch, so planes do not use it for the radio.
 - A call waits up to 8 s for a free radio and is dropped after that.

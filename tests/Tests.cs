@@ -308,6 +308,22 @@ public static class Tests
         Check(quiet && f.Said == "plane_landed" && !f.radio.Settling, "plane radio: a bouncing landing is called once, when the wheels stay down", f.Said);
         f.i.onGround = false; f.Leg(1.5, 1, None); f.i.onGround = true; f.Leg(10, 0, None);
         Check(f.Said == "plane_landed", "plane radio: a late hop is not another landing", f.Said);
+        // touch and go: a short touch, and a longer roll without a stop
+        f = new RadioFlight(1000, true); takeoff(f); f.Leg(20, 15, 2000).Leg(60, 0, 4000).Leg(49, -6, 1500);
+        f.i.onGround = true; f.i.height = 0; f.Leg(1.5, 0, 1400); f.i.onGround = false; f.Leg(10, 8, 2000);
+        Check(f.Said == "tower_airborne tower_approach tower_final tower_touch_go", "plane radio: a short touch and go is no go-around", f.Said);
+        f.said.Clear(); f.Leg(60, 0, 4000).Leg(12, -6, 1500); f.i.onGround = true; f.i.height = 0; f.Leg(8, 0, 1400); f.i.onGround = false; f.Leg(10, 8, 2000);
+        Check(f.Said.EndsWith("tower_landed tower_touch_go", StringComparison.Ordinal), "plane radio: a long roll and off again is a touch and go", f.Said);
+
+        // a full stop on the runway: one more clearance, then a normal takeoff
+        f = new RadioFlight(1000, false); f.i.height = 20; f.Leg(5, -1, 1000); f.i.onGround = true; f.i.height = 0; f.i.runway = true; f.Leg(30, 0, 1000);
+        bool rollOn = f.Said == "tower_landed"; f.i.speed = 0; f.Leg(18, 0, 1000); rollOn &= f.Said == "tower_landed"; f.Leg(60, 0, 1000);
+        Check(rollOn && f.Said == "tower_landed tower_ready", "plane radio: one new clearance after standing still for a while", f.Said);
+        f.i.speed = 100; f.i.onGround = false; f.Leg(10, 8, 2000);
+        Check(f.Said == "tower_landed tower_ready tower_airborne", "plane radio: after a stop it is a normal takeoff", f.Said);
+        f = new RadioFlight(1000, true); f.i.speed = 0; f.i.runway = true; f.Leg(60, 0, 1000); bool fresh = f.Said == ""; f.i.runway = false; f.radio.LandedBefore(); f.Leg(60, 0, 1000);
+        bool parked = f.Said == ""; f.i.runway = true; f.Leg(1, 0, 1000);
+        Check(fresh && parked && f.Said == "tower_ready", "plane radio: no second clearance before a flight or off the runway", f.Said);
         f = new RadioFlight(1000, true); f.i.plane = false; takeoff(f); f.Leg(60, 100, 5000);
         Check(f.Said == "", "plane radio: a rocket never calls the tower", f.Said);
         Check(Math.Abs(PlaneRadio.GroundDistance(0, -74.5, 0, -73.5, 600000) - 10472) < 1 && PlaneRadio.GroundDistance(10, 179.9, 10, -179.9, 600000) < 2100,
@@ -339,8 +355,8 @@ public static class Tests
             int n; lines[ev].TryGetValue(key, out n); lines[ev][key] = n + 1;
         }
         string thin = "";
-        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_landed",
-                                      "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_landed", "cruise_radio", "cruise_intercom" })
+        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+                                      "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed", "cruise_radio", "cruise_intercom" })
         {
             var scenes = new Dictionary<string, int>();
             if (lines.ContainsKey(ev))

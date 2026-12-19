@@ -1,15 +1,17 @@
-// When a plane calls on the radio: takeoff, approach, final, go-around, landing. Pure C#, no Unity or KSP, so the offline tests
+// When a plane calls on the radio: takeoff, approach, final, go-around, touch and go, landing,
+// and once more when it is ready for the next flight. Pure C#, no Unity or KSP, so the offline tests
 // can fly it. ChatterDirector.Planes picks the lines. The limits are reasoned starting values, not tuned in the game.
 using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround, Landed }
+    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround, TouchAndGo, Landed, Ready }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
     {
         public bool plane, onGround;
+        public bool runway;         // stands on a runway of the space center
         public bool ready;          // physics runs, inside an atmosphere
         public GearState gear;
         public double height;       // wheels above the ground
@@ -29,19 +31,28 @@ namespace Lonapse
         public const double FieldRange = 6000;     // the final call
         public const double StopTime = 3;          // s on the ground without a break that end a flight, shorter is a bounce
 
+        public const double ReadyTime = 20;        // s standing still on the runway after a landing before the next clearance
+        public const double StandSpeed = 1;        // m/s, slower is standing still
+
         /// <summary>Inside the radius of the tower. There only the tower talks, outside only Mission Control.</summary>
         public bool Zone { get; private set; }
 
         /// <summary>The wheels touched, but it can still be a bounce.</summary>
         public bool Settling { get { return tookOff && groundFor > 0; } }
 
+        /// <summary>This plane has landed before and may get another clearance. For a vessel the player comes back to.</summary>
+        public void LandedBefore() { landedOnce = true; }
+
         private bool known, tookOff, approached, final, low;
-        private double groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
+        private bool touched;       // the wheels touched, and the plane has not climbed away or settled since
+        private bool rolling;       // landed and not stopped yet, a takeoff now is a touch and go
+        private bool landedOnce;
+        private double standFor, groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
 
         public void Reset()
         {
-            Zone = known = tookOff = approached = final = low = false;
-            groundFor = airTime = sinceCall = approachFor = climbFor = wait = closing = 0;
+            Zone = known = tookOff = approached = final = low = touched = rolling = landedOnce = false;
+            standFor = groundFor = airTime = sinceCall = approachFor = climbFor = wait = closing = 0;
             lowest = lastDist = double.PositiveInfinity;
         }
 
@@ -66,13 +77,26 @@ namespace Lonapse
             {
                 groundFor += dt;
                 approachFor = climbFor = 0;
+                standFor = i.speed < StandSpeed ? standFor + dt : 0;
+                if (tookOff) touched = true;
                 if (groundFor < StopTime) return PlaneCall.None;
                 bool landed = tookOff;
-                tookOff = approached = final = low = false;
+                tookOff = approached = final = low = touched = false;
                 airTime = wait = 0;
-                return landed ? Call(PlaneCall.Landed) : PlaneCall.None;
+                if (landed)
+                {
+                    rolling = landedOnce = true;
+                    return Call(PlaneCall.Landed);
+                }
+                if (standFor > 0) rolling = false;
+                if (landedOnce && i.runway && standFor >= ReadyTime)
+                {
+                    landedOnce = false;
+                    return Call(PlaneCall.Ready);
+                }
+                return PlaneCall.None;
             }
-            groundFor = 0;
+            groundFor = standFor = 0;
             airTime += dt;
 
             if (!double.IsInfinity(i.towerDist) && !double.IsInfinity(lastDist))
@@ -81,16 +105,31 @@ namespace Lonapse
             lastDist = i.towerDist;
             if (wasInside && !Zone)
             {
-                approached = final = low = false;
+                approached = final = low = touched = rolling = false;
                 tookOff = true;
                 return Call(PlaneCall.Handoff);
             }
 
             if (!tookOff)
             {
-                if (airTime > 30) tookOff = true;   // a hop along the ground
-                else if (airTime >= 4 && i.height > 25 && i.vs > 0) { tookOff = true; return Call(PlaneCall.Takeoff); }
+                if (airTime > 30) { tookOff = true; rolling = false; }   // a hop along the ground
+                else if (airTime >= 4 && i.height > 25 && i.vs > 0)
+                {
+                    bool again = rolling;
+                    tookOff = true;
+                    rolling = false;
+                    return Call(again ? PlaneCall.TouchAndGo : PlaneCall.Takeoff);
+                }
                 return PlaneCall.None;
+            }
+
+            climbFor = i.vs > 3 ? climbFor + dt : 0;
+            if (touched && climbFor >= 2.5 && i.height > 25)
+            {
+                touched = approached = final = low = false;
+                approachFor = 0;
+                wait = 25;
+                return Call(PlaneCall.TouchAndGo);
             }
 
             if (!approached)
@@ -111,7 +150,6 @@ namespace Lonapse
 
             lowest = Math.Min(lowest, i.height);
             if (i.height < 100 && i.gear != GearState.Up) low = true;
-            climbFor = i.vs > 3 ? climbFor + dt : 0;
             if (climbFor >= 2.5 && i.height > lowest + (low ? 25 : 300))
             {
                 // high up the plane just flew on, that needs no call
@@ -141,6 +179,8 @@ namespace Lonapse
                 case PlaneCall.Approach: return tower ? "tower_approach" : "plane_approach";
                 case PlaneCall.Final: return tower ? "tower_final" : null;
                 case PlaneCall.GoAround: return tower ? "tower_go_around" : "plane_go_around";
+                case PlaneCall.TouchAndGo: return tower ? "tower_touch_go" : "plane_touch_go";
+                case PlaneCall.Ready: return tower ? "tower_ready" : null;
                 case PlaneCall.Landed: return tower ? "tower_landed" : "plane_landed";
                 default: return null;
             }
