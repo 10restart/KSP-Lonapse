@@ -481,6 +481,8 @@ Mission Control and its reports stop. Leaving the radius plays `tower_handoff`, 
 pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps the air until that call. Outside it is all Mission Control with
 `plane_*`. `towerRadio` off gives everything to Mission Control.
 On the way in it goes the other way around: `control_handoff`, then `tower_checkin`, and Mission Control keeps the air until that.
+A plane that flies toward the space center calls earlier: about 3 minutes out, so 25 to 50 km depending on its speed. If it turns
+away for 4 km, the tower lets go again.
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
@@ -494,6 +496,19 @@ On the way in it goes the other way around: `control_handoff`, then `tower_check
 - A call waits up to 8 s for a free radio and is dropped after that.
 - The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
   tones. It needs one more Piper process.
+
+### Critical phases
+
+`CriticalNow` in [ChatterDirector.Rocket.cs](../src/ChatterDirector.Rocket.cs) is true for the takeoff roll and the first 12 s in the
+air, a landing below 600 m with the wheels down, the roll after it, the first seconds of a launch and the last 15 s before a rocket
+touches down. There is no small talk and there are no reports then. A chat that runs into it stops after its line. Radio calls,
+callouts and warnings go on.
+
+### The crew during a launch
+
+[LaunchCalls.cs](../src/LaunchCalls.cs) decides the calls of a rocket from the pad: clear of the tower, Mach 1, past max Q and out of
+the atmosphere. Before that comes the pad exchange, then `rocket_ready` with two kerbals, then `rocket_poll`. A countdown pauses it, and
+a liftoff ends it. `takeoffCalls` off turns all of it off.
 
 ### The crew during a takeoff
 

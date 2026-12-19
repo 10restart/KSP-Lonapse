@@ -649,3 +649,218 @@ lx_tense_25_1	lx_tense_25_1	lx_tense_25	1	kerbal_a	flight.chatter	radio				0	¡T
 lx_tense_25_1__v02	lx_tense_25_1	lx_tense_25	1	kerbal_a	flight.chatter	radio				0	¡Aquí nadie se fía del cohete!	Nobody in here trusts the rocket!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_25_2	lx_tense_25_2	lx_tense_25	2	mission_control	flight.chatter	radio				0	No se rompe. Mantened la calma.	It's not breaking. Stay calm.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_25_2__v02	lx_tense_25_2	lx_tense_25	2	mission_control	flight.chatter	radio				0	Confiad en el cohete. Está bien construido.	Trust the rocket. It's well built.	tense	chatter	m	launch	any	any	any	any	any						
+																											
+# rocket_ready intercom																											
+lr_ready_ic_01_1	lr_ready_ic_01_1	lr_ready_ic_01	1	kerbal_a	flight.rocket_ready	intercom				0	Lista de lanzamiento. ¿Motores?	Launch checklist. Engines?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_01_2	lr_ready_ic_01_2	lr_ready_ic_01	2	kerbal_b	flight.rocket_ready	intercom				0	Listos.	Ready.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_01_3	lr_ready_ic_01_3	lr_ready_ic_01	3	kerbal_a	flight.rocket_ready	intercom				0	¿Combustible?	Fuel?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_01_4	lr_ready_ic_01_4	lr_ready_ic_01	4	kerbal_b	flight.rocket_ready	intercom				0	Cargado.	Loaded.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_01_5	lr_ready_ic_01_5	lr_ready_ic_01	5	kerbal_a	flight.rocket_ready	intercom				0	Lista cerrada.	Checklist complete.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_02_1	lr_ready_ic_02_1	lr_ready_ic_02	1	kerbal_a	flight.rocket_ready	intercom				0	Empezamos la lista. ¿Cinturones?	Starting the checklist. Harnesses?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_02_2	lr_ready_ic_02_2	lr_ready_ic_02	2	kerbal_b	flight.rocket_ready	intercom				0	Puestos y apretados.	On and tight.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_02_3	lr_ready_ic_02_3	lr_ready_ic_02	3	kerbal_a	flight.rocket_ready	intercom				0	¿Escotilla?	Hatch?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_02_4	lr_ready_ic_02_4	lr_ready_ic_02	4	kerbal_b	flight.rocket_ready	intercom				0	Cerrada y sellada.	Closed and sealed.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_1	lr_ready_ic_03_1	lr_ready_ic_03	1	kerbal_b	flight.rocket_ready	intercom				0	Lista de lanzamiento, cuando quieras.	Launch checklist, whenever you like.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_2	lr_ready_ic_03_2	lr_ready_ic_03	2	kerbal_a	flight.rocket_ready	intercom				0	Adelante. Lee tú.	Go ahead. You read.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_3	lr_ready_ic_03_3	lr_ready_ic_03	3	kerbal_b	flight.rocket_ready	intercom				0	¿Guiado?	Guidance?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_4	lr_ready_ic_03_4	lr_ready_ic_03	4	kerbal_a	flight.rocket_ready	intercom				0	Alineado.	Aligned.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_5	lr_ready_ic_03_5	lr_ready_ic_03	5	kerbal_b	flight.rocket_ready	intercom				0	¿Radio?	Radio?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_03_6	lr_ready_ic_03_6	lr_ready_ic_03	6	kerbal_a	flight.rocket_ready	intercom				0	Funciona.	Working.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_04_1	lr_ready_ic_04_1	lr_ready_ic_04	1	kerbal_a	flight.rocket_ready	intercom				0	¿Presión en la cabina?	Cabin pressure?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_04_2	lr_ready_ic_04_2	lr_ready_ic_04	2	kerbal_b	flight.rocket_ready	intercom				0	Estable.	Stable.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_04_3	lr_ready_ic_04_3	lr_ready_ic_04	3	kerbal_a	flight.rocket_ready	intercom				0	¿Electricidad?	Power?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_04_4	lr_ready_ic_04_4	lr_ready_ic_04	4	kerbal_b	flight.rocket_ready	intercom				0	Todo en verde.	All green.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_05_1	lr_ready_ic_05_1	lr_ready_ic_05	1	kerbal_b	flight.rocket_ready	intercom				0	¿Visera?	Visor?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_05_2	lr_ready_ic_05_2	lr_ready_ic_05	2	kerbal_a	flight.rocket_ready	intercom				0	Bajada.	Down.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_05_3	lr_ready_ic_05_3	lr_ready_ic_05	3	kerbal_b	flight.rocket_ready	intercom				0	¿Guantes?	Gloves?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_05_4	lr_ready_ic_05_4	lr_ready_ic_05	4	kerbal_a	flight.rocket_ready	intercom				0	Puestos.	On.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_05_5	lr_ready_ic_05_5	lr_ready_ic_05	5	kerbal_b	flight.rocket_ready	intercom				0	Entonces ya está.	Then that's everything.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_06_1	lr_ready_ic_06_1	lr_ready_ic_06	1	kerbal_a	flight.rocket_ready	intercom				0	Yo llevo los mandos. Tú me cantas la subida.	I have the controls. You call out the climb.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_06_2	lr_ready_ic_06_2	lr_ready_ic_06	2	kerbal_b	flight.rocket_ready	intercom				0	Entendido. Velocidad y presión.	Understood. Speed and pressure.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_07_1	lr_ready_ic_07_1	lr_ready_ic_07	1	kerbal_a	flight.rocket_ready	intercom				0	Si algo falla, abortamos sin discutir.	If anything fails, we abort. No arguing.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_07_2	lr_ready_ic_07_2	lr_ready_ic_07	2	kerbal_b	flight.rocket_ready	intercom				0	De acuerdo. Sin discutir.	Agreed. No arguing.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_08_1	lr_ready_ic_08_1	lr_ready_ic_08	1	kerbal_b	flight.rocket_ready	intercom				0	¿Control de empuje?	Throttle?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_08_2	lr_ready_ic_08_2	lr_ready_ic_08	2	kerbal_a	flight.rocket_ready	intercom				0	Responde bien.	Responding well.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_08_3	lr_ready_ic_08_3	lr_ready_ic_08	3	kerbal_b	flight.rocket_ready	intercom				0	¿Control de actitud?	Attitude control?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_08_4	lr_ready_ic_08_4	lr_ready_ic_08	4	kerbal_a	flight.rocket_ready	intercom				0	Comprobado.	Checked.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_09_1	lr_ready_ic_09_1	lr_ready_ic_09	1	kerbal_a	flight.rocket_ready	intercom				0	Repaso de etapas. ¿El orden es correcto?	Staging check. Is the order right?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_09_2	lr_ready_ic_09_2	lr_ready_ic_09	2	kerbal_b	flight.rocket_ready	intercom				0	Lo he mirado dos veces.	I looked at it twice.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_09_3	lr_ready_ic_09_3	lr_ready_ic_09	3	kerbal_a	flight.rocket_ready	intercom				0	Míralo otra vez.	Look again.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_09_4	lr_ready_ic_09_4	lr_ready_ic_09	4	kerbal_b	flight.rocket_ready	intercom				0	Correcto.	It's right.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_10_1	lr_ready_ic_10_1	lr_ready_ic_10	1	kerbal_a	flight.rocket_ready	intercom				0	¿Oxígeno?	Oxygen?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_10_2	lr_ready_ic_10_2	lr_ready_ic_10	2	kerbal_b	flight.rocket_ready	intercom				0	Circulando.	Flowing.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_10_3	lr_ready_ic_10_3	lr_ready_ic_10	3	kerbal_a	flight.rocket_ready	intercom				0	¿Comunicaciones?	Comms?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_10_4	lr_ready_ic_10_4	lr_ready_ic_10	4	kerbal_b	flight.rocket_ready	intercom				0	Claras.	Clear.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_10_5	lr_ready_ic_10_5	lr_ready_ic_10	5	kerbal_a	flight.rocket_ready	intercom				0	Lista completa.	Checklist complete.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_11_1	lr_ready_ic_11_1	lr_ready_ic_11	1	kerbal_b	flight.rocket_ready	intercom				0	Instrumentos uno a uno. ¿Altímetro?	Instruments, one by one. Altimeter?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_11_2	lr_ready_ic_11_2	lr_ready_ic_11	2	kerbal_a	flight.rocket_ready	intercom				0	A cero.	At zero.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_11_3	lr_ready_ic_11_3	lr_ready_ic_11	3	kerbal_b	flight.rocket_ready	intercom				0	¿Horizonte?	Horizon?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_11_4	lr_ready_ic_11_4	lr_ready_ic_11	4	kerbal_a	flight.rocket_ready	intercom				0	Vertical.	Vertical.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_11_5	lr_ready_ic_11_5	lr_ready_ic_11	5	kerbal_b	flight.rocket_ready	intercom				0	Perfecto.	Perfect.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_12_1	lr_ready_ic_12_1	lr_ready_ic_12	1	kerbal_a	flight.rocket_ready	intercom				0	¿Algo suelto en la cabina?	Anything loose in the cabin?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_12_2	lr_ready_ic_12_2	lr_ready_ic_12	2	kerbal_b	flight.rocket_ready	intercom				0	Nada. Lo he recogido todo.	Nothing. I stowed it all.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_12_3	lr_ready_ic_12_3	lr_ready_ic_12	3	kerbal_a	flight.rocket_ready	intercom				0	Cabina lista.	Cabin ready.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_13_1	lr_ready_ic_13_1	lr_ready_ic_13	1	kerbal_b	flight.rocket_ready	intercom				0	Última lista antes de subir. ¿Válvulas?	Last checklist before we go up. Valves?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_13_2	lr_ready_ic_13_2	lr_ready_ic_13	2	kerbal_a	flight.rocket_ready	intercom				0	Abiertas.	Open.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_13_3	lr_ready_ic_13_3	lr_ready_ic_13	3	kerbal_b	flight.rocket_ready	intercom				0	¿Luces de aviso?	Warning lights?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_13_4	lr_ready_ic_13_4	lr_ready_ic_13	4	kerbal_a	flight.rocket_ready	intercom				0	Todas apagadas.	All out.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_14_1	lr_ready_ic_14_1	lr_ready_ic_14	1	kerbal_a	flight.rocket_ready	intercom				0	¿Vemos algo raro en los indicadores?	Anything odd on the gauges?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_14_2	lr_ready_ic_14_2	lr_ready_ic_14	2	kerbal_b	flight.rocket_ready	intercom				0	No. Todos en su sitio.	No. They all look right.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_14_3	lr_ready_ic_14_3	lr_ready_ic_14	3	kerbal_a	flight.rocket_ready	intercom				0	Entonces estamos listos.	Then we're ready.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_15_1	lr_ready_ic_15_1	lr_ready_ic_15	1	kerbal_b	flight.rocket_ready	intercom				0	¿Ordenador de a bordo?	Flight computer?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_15_2	lr_ready_ic_15_2	lr_ready_ic_15	2	kerbal_a	flight.rocket_ready	intercom				0	En marcha.	Running.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_15_3	lr_ready_ic_15_3	lr_ready_ic_15	3	kerbal_b	flight.rocket_ready	intercom				0	¿Trayectoria cargada?	Trajectory loaded?	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_15_4	lr_ready_ic_15_4	lr_ready_ic_15	4	kerbal_a	flight.rocket_ready	intercom				0	Cargada y revisada.	Loaded and checked.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_16_1	lr_ready_ic_16_1	lr_ready_ic_16	1	kerbal_a	flight.rocket_ready	intercom				0	Manos lejos del botón de aborto.	Hands clear of the abort button.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_16_2	lr_ready_ic_16_2	lr_ready_ic_16	2	kerbal_b	flight.rocket_ready	intercom				0	Lejos.	Clear.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_16_3	lr_ready_ic_16_3	lr_ready_ic_16	3	kerbal_a	flight.rocket_ready	intercom				0	Asientos bloqueados.	Seats locked.	calm	chatter	both	any	any	any	any	any	any						
+lr_ready_ic_16_4	lr_ready_ic_16_4	lr_ready_ic_16	4	kerbal_b	flight.rocket_ready	intercom				0	Bloqueados. Listos.	Locked. Ready.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# rocket_poll radio																											
+lr_poll_01_1	lr_poll_01_1	lr_poll_01	1	mission_control	flight.rocket_poll	radio				0	{vessel}, ronda final. ¿Motores?	{vessel}, final poll. Engines?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_01_2	lr_poll_01_2	lr_poll_01	2	kerbal_a	flight.rocket_poll	radio				0	Listos.	Go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_01_3	lr_poll_01_3	lr_poll_01	3	mission_control	flight.rocket_poll	radio				0	¿Guiado?	Guidance?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_01_4	lr_poll_01_4	lr_poll_01	4	kerbal_a	flight.rocket_poll	radio				0	Listo.	Go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_01_5	lr_poll_01_5	lr_poll_01	5	mission_control	flight.rocket_poll	radio				0	Autorización para el lanzamiento.	You are go for launch.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_02_1	lr_poll_02_1	lr_poll_02	1	mission_control	flight.rocket_poll	radio				0	Ronda de confirmación. ¿Combustible?	Go or no go. Fuel?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_02_2	lr_poll_02_2	lr_poll_02	2	kerbal_a	flight.rocket_poll	radio				0	Adelante.	Go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_02_3	lr_poll_02_3	lr_poll_02	3	mission_control	flight.rocket_poll	radio				0	¿Cabina?	Cabin?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_02_4	lr_poll_02_4	lr_poll_02	4	kerbal_a	flight.rocket_poll	radio				0	Adelante.	Go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_02_5	lr_poll_02_5	lr_poll_02	5	mission_control	flight.rocket_poll	radio				0	Todo listo. Despega cuando quieras.	All stations go. Launch when ready.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_03_1	lr_poll_03_1	lr_poll_03	1	kerbal_a	flight.rocket_poll	radio				0	Control, lista de lanzamiento completa.	Control, launch checklist complete.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_03_2	lr_poll_03_2	lr_poll_03	2	mission_control	flight.rocket_poll	radio				0	Recibido. Aquí también está todo en verde.	Copy. All green here too.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_03_3	lr_poll_03_3	lr_poll_03	3	kerbal_a	flight.rocket_poll	radio				0	Esperando autorización.	Standing by for clearance.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_03_4	lr_poll_03_4	lr_poll_03	4	mission_control	flight.rocket_poll	radio				0	Autorización concedida.	Clearance granted.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_04_1	lr_poll_04_1	lr_poll_04	1	mission_control	flight.rocket_poll	radio				0	Control de vuelo a {vessel}. ¿Vamos o no vamos?	Flight to {vessel}. Go or no go?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_04_2	lr_poll_04_2	lr_poll_04	2	kerbal_a	flight.rocket_poll	radio				0	Vamos.	Go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_04_3	lr_poll_04_3	lr_poll_04	3	mission_control	flight.rocket_poll	radio				0	Entonces vamos. Buen viaje.	Then we are go. Have a good flight.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_05_1	lr_poll_05_1	lr_poll_05	1	mission_control	flight.rocket_poll	radio				0	Última comprobación. ¿Electricidad?	Last check. Power?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_05_2	lr_poll_05_2	lr_poll_05	2	kerbal_a	flight.rocket_poll	radio				0	Interna y estable.	Internal and stable.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_05_3	lr_poll_05_3	lr_poll_05	3	mission_control	flight.rocket_poll	radio				0	¿Comunicaciones?	Comms?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_05_4	lr_poll_05_4	lr_poll_05	4	kerbal_a	flight.rocket_poll	radio				0	Te recibo perfectamente.	Reading you perfectly.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_05_5	lr_poll_05_5	lr_poll_05	5	mission_control	flight.rocket_poll	radio				0	Autorización para despegar.	You are cleared for launch.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_06_1	lr_poll_06_1	lr_poll_06	1	kerbal_a	flight.rocket_poll	radio				0	Control, instrumentos comprobados. Solicito autorización.	Control, instruments checked. Requesting clearance.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_06_2	lr_poll_06_2	lr_poll_06	2	mission_control	flight.rocket_poll	radio				0	Meteorología dice que sí. Seguridad dice que sí.	Weather is go. Range is go.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_06_3	lr_poll_06_3	lr_poll_06	3	kerbal_a	flight.rocket_poll	radio				0	{vessel} también dice que sí.	{vessel} is go too.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_07_1	lr_poll_07_1	lr_poll_07	1	mission_control	flight.rocket_poll	radio				0	¿Presión en los tanques?	Tank pressure?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_07_2	lr_poll_07_2	lr_poll_07	2	kerbal_a	flight.rocket_poll	radio				0	Normal.	Nominal.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_07_3	lr_poll_07_3	lr_poll_07	3	mission_control	flight.rocket_poll	radio				0	¿Sistema de aborto?	Abort system?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_07_4	lr_poll_07_4	lr_poll_07	4	kerbal_a	flight.rocket_poll	radio				0	Armado.	Armed.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_07_5	lr_poll_07_5	lr_poll_07	5	mission_control	flight.rocket_poll	radio				0	Lanzamiento autorizado.	Go for launch.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_08_1	lr_poll_08_1	lr_poll_08	1	mission_control	flight.rocket_poll	radio				0	Todas las consolas han confirmado. Solo faltas tú.	Every console has confirmed. Only you are left.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_08_2	lr_poll_08_2	lr_poll_08	2	kerbal_a	flight.rocket_poll	radio				0	{vessel}, adelante.	{vessel} is go.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_08_3	lr_poll_08_3	lr_poll_08	3	mission_control	flight.rocket_poll	radio				0	Adelante entonces. La plataforma es tuya.	Go then. The pad is yours.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_09_1	lr_poll_09_1	lr_poll_09	1	mission_control	flight.rocket_poll	radio				0	Seguridad confirma la zona despejada.	Range safety confirms the area is clear.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_09_2	lr_poll_09_2	lr_poll_09	2	kerbal_a	flight.rocket_poll	radio				0	Recibido. Cabina lista.	Copy. Cabin ready.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_09_3	lr_poll_09_3	lr_poll_09	3	mission_control	flight.rocket_poll	radio				0	Autorización para el lanzamiento. Con calma.	Go for launch. Nice and calm.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_10_1	lr_poll_10_1	lr_poll_10	1	kerbal_a	flight.rocket_poll	radio				0	Control, aquí {vessel}. Todo comprobado a bordo.	Control, this is {vessel}. All checks done on board.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_10_2	lr_poll_10_2	lr_poll_10	2	mission_control	flight.rocket_poll	radio				0	Nuestra lista dice lo mismo. Autorización dada.	Our list says the same. You are go.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_11_1	lr_poll_11_1	lr_poll_11	1	mission_control	flight.rocket_poll	radio				0	¿Alguna luz roja a bordo?	Any red lights on board?	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_11_2	lr_poll_11_2	lr_poll_11	2	kerbal_a	flight.rocket_poll	radio				0	Ninguna.	None.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_11_3	lr_poll_11_3	lr_poll_11	3	mission_control	flight.rocket_poll	radio				0	Aquí tampoco. Lanzamiento autorizado.	None here either. Go for launch.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_12_1	lr_poll_12_1	lr_poll_12	1	mission_control	flight.rocket_poll	radio				0	Trayectoria confirmada. Telemetría confirmada.	Trajectory confirmed. Telemetry confirmed.	calm	chatter	m	any	any	any	any	any	any						
+lr_poll_12_2	lr_poll_12_2	lr_poll_12	2	kerbal_a	flight.rocket_poll	radio				0	Mandos confirmados.	Controls confirmed.	calm	chatter	both	any	any	any	any	any	any						
+lr_poll_12_3	lr_poll_12_3	lr_poll_12	3	mission_control	flight.rocket_poll	radio				0	Cuando quieras, {vessel}.	Whenever you're ready, {vessel}.	calm	chatter	m	any	any	any	any	any	any						
+																											
+# rocket_clear intercom																											
+lr_clear_ic_01_1	lr_clear_ic_01_1	lr_clear_ic_01	1	kerbal_b	flight.rocket_clear	intercom				0	Torre superada.	Tower cleared.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_01_2	lr_clear_ic_01_2	lr_clear_ic_01	2	kerbal_a	flight.rocket_clear	intercom				0	Recibido.	Copy.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_02_1	lr_clear_ic_02_1	lr_clear_ic_02	1	kerbal_b	flight.rocket_clear	intercom				0	Plataforma atrás. Subiendo.	Pad behind us. Climbing.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_03_1	lr_clear_ic_03_1	lr_clear_ic_03	1	kerbal_b	flight.rocket_clear	intercom				0	Lejos de la torre. Buen empuje.	Clear of the tower. Good thrust.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_03_2	lr_clear_ic_03_2	lr_clear_ic_03	2	kerbal_a	flight.rocket_clear	intercom				0	La tengo.	I have it.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_04_1	lr_clear_ic_04_1	lr_clear_ic_04	1	kerbal_b	flight.rocket_clear	intercom				0	Hemos dejado la plataforma.	We're clear of the pad.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_04_2	lr_clear_ic_04_2	lr_clear_ic_04	2	kerbal_a	flight.rocket_clear	intercom				0	Mandos firmes.	Controls are steady.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_05_1	lr_clear_ic_05_1	lr_clear_ic_05	1	kerbal_b	flight.rocket_clear	intercom				0	Torre libre. Vertical.	Clear of the tower. Straight up.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_06_1	lr_clear_ic_06_1	lr_clear_ic_06	1	kerbal_b	flight.rocket_clear	intercom				0	Subida positiva.	Positive climb.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_06_2	lr_clear_ic_06_2	lr_clear_ic_06	2	kerbal_a	flight.rocket_clear	intercom				0	Confirmado.	Confirmed.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_07_1	lr_clear_ic_07_1	lr_clear_ic_07	1	kerbal_b	flight.rocket_clear	intercom				0	Ya no tocamos nada. Subimos.	Nothing holding us now. Going up.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_07_2	lr_clear_ic_07_2	lr_clear_ic_07	2	kerbal_a	flight.rocket_clear	intercom				0	Mira la velocidad.	Watch the speed.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_ic_08_1	lr_clear_ic_08_1	lr_clear_ic_08	1	kerbal_b	flight.rocket_clear	intercom				0	Motores estables. Torre superada.	Engines stable. Tower cleared.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# rocket_clear radio																											
+lr_clear_01_1	lr_clear_01_1	lr_clear_01	1	mission_control	flight.rocket_clear	radio				0	Torre superada, {vessel}.	Tower cleared, {vessel}.	calm	chatter	m	any	any	any	any	any	any						
+lr_clear_01_2	lr_clear_01_2	lr_clear_01	2	kerbal_a	flight.rocket_clear	radio				0	Recibido. Subiendo.	Copy. Climbing.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_02_1	lr_clear_02_1	lr_clear_02	1	kerbal_a	flight.rocket_clear	radio				0	Torre superada, Control.	Tower cleared, Control.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_02_2	lr_clear_02_2	lr_clear_02	2	mission_control	flight.rocket_clear	radio				0	Lo vemos. Buen comienzo.	We see it. Good start.	calm	chatter	m	any	any	any	any	any	any						
+lr_clear_03_1	lr_clear_03_1	lr_clear_03	1	mission_control	flight.rocket_clear	radio				0	Plataforma libre. Sigue así.	Clear of the pad. Keep it coming.	calm	chatter	m	any	any	any	any	any	any						
+lr_clear_03_2	lr_clear_03_2	lr_clear_03	2	kerbal_a	flight.rocket_clear	radio				0	Mandos firmes.	Controls are steady.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_04_1	lr_clear_04_1	lr_clear_04	1	kerbal_a	flight.rocket_clear	radio				0	Fuera de la plataforma. Todo responde.	Clear of the pad. Controls respond.	calm	chatter	both	any	any	any	any	any	any						
+lr_clear_04_2	lr_clear_04_2	lr_clear_04	2	mission_control	flight.rocket_clear	radio				0	Recibido, {vessel}.	Copy, {vessel}.	calm	chatter	m	any	any	any	any	any	any						
+																											
+# rocket_mach intercom																											
+lr_mach_ic_01_1	lr_mach_ic_01_1	lr_mach_ic_01	1	kerbal_b	flight.rocket_mach	intercom				0	Mach uno.	Mach one.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_01_2	lr_mach_ic_01_2	lr_mach_ic_01	2	kerbal_a	flight.rocket_mach	intercom				0	Recibido. Mach uno.	Copy. Mach one.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_02_1	lr_mach_ic_02_1	lr_mach_ic_02	1	kerbal_b	flight.rocket_mach	intercom				0	Supersónico.	Supersonic.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_02_2	lr_mach_ic_02_2	lr_mach_ic_02	2	kerbal_a	flight.rocket_mach	intercom				0	Se nota.	I can feel it.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_03_1	lr_mach_ic_03_1	lr_mach_ic_03	1	kerbal_b	flight.rocket_mach	intercom				0	Pasamos la velocidad del sonido.	Passing the speed of sound.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_04_1	lr_mach_ic_04_1	lr_mach_ic_04	1	kerbal_b	flight.rocket_mach	intercom				0	Mach uno. Indicadores normales.	Mach one. Gauges normal.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_05_1	lr_mach_ic_05_1	lr_mach_ic_05	1	kerbal_b	flight.rocket_mach	intercom				0	Más rápido que el sonido.	Faster than sound now.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_05_2	lr_mach_ic_05_2	lr_mach_ic_05	2	kerbal_a	flight.rocket_mach	intercom				0	Sigue cantando.	Keep calling it.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_06_1	lr_mach_ic_06_1	lr_mach_ic_06	1	kerbal_b	flight.rocket_mach	intercom				0	Mach uno superado.	Through Mach one.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_06_2	lr_mach_ic_06_2	lr_mach_ic_06	2	kerbal_a	flight.rocket_mach	intercom				0	Entendido. Vibra un poco.	Understood. A bit of shaking.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_07_1	lr_mach_ic_07_1	lr_mach_ic_07	1	kerbal_b	flight.rocket_mach	intercom				0	Barrera del sonido atrás.	Sound barrier behind us.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_08_1	lr_mach_ic_08_1	lr_mach_ic_08	1	kerbal_b	flight.rocket_mach	intercom				0	Transición a supersónico.	Going supersonic.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_ic_08_2	lr_mach_ic_08_2	lr_mach_ic_08	2	kerbal_a	flight.rocket_mach	intercom				0	Mandos suaves.	Easy on the controls.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# rocket_mach radio																											
+lr_mach_01_1	lr_mach_01_1	lr_mach_01	1	mission_control	flight.rocket_mach	radio				0	{vessel}, pasas Mach uno.	{vessel}, you're passing Mach one.	calm	chatter	m	any	any	any	any	any	any						
+lr_mach_01_2	lr_mach_01_2	lr_mach_01	2	kerbal_a	flight.rocket_mach	radio				0	Confirmado. Supersónico.	Confirmed. Supersonic.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_02_1	lr_mach_02_1	lr_mach_02	1	kerbal_a	flight.rocket_mach	radio				0	Control, Mach uno.	Control, Mach one.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_02_2	lr_mach_02_2	lr_mach_02	2	mission_control	flight.rocket_mach	radio				0	Recibido. Los datos son buenos.	Copy. The data looks good.	calm	chatter	m	any	any	any	any	any	any						
+lr_mach_03_1	lr_mach_03_1	lr_mach_03	1	mission_control	flight.rocket_mach	radio				0	Supersónico, {vessel}.	Supersonic, {vessel}.	calm	chatter	m	any	any	any	any	any	any						
+lr_mach_03_2	lr_mach_03_2	lr_mach_03	2	kerbal_a	flight.rocket_mach	radio				0	Un poco de vibración. Nada más.	Some shaking. Nothing more.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_04_1	lr_mach_04_1	lr_mach_04	1	kerbal_a	flight.rocket_mach	radio				0	Más rápido que el sonido, Control.	Faster than sound, Control.	calm	chatter	both	any	any	any	any	any	any						
+lr_mach_04_2	lr_mach_04_2	lr_mach_04	2	mission_control	flight.rocket_mach	radio				0	Entonces hablaremos deprisa.	Then we'll talk quickly.	calm	chatter	m	any	any	any	any	any	any						
+																											
+# rocket_maxq intercom																											
+lr_maxq_ic_01_1	lr_maxq_ic_01_1	lr_maxq_ic_01	1	kerbal_b	flight.rocket_maxq	intercom				0	Max Q superado.	Past max Q.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_01_2	lr_maxq_ic_01_2	lr_maxq_ic_01	2	kerbal_a	flight.rocket_maxq	intercom				0	Bien. Lo peor ya pasó.	Good. The worst is behind us.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_02_1	lr_maxq_ic_02_1	lr_maxq_ic_02	1	kerbal_b	flight.rocket_maxq	intercom				0	La presión empieza a bajar.	Pressure is dropping now.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_02_2	lr_maxq_ic_02_2	lr_maxq_ic_02	2	kerbal_a	flight.rocket_maxq	intercom				0	Recibido.	Copy.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_03_1	lr_maxq_ic_03_1	lr_maxq_ic_03	1	kerbal_b	flight.rocket_maxq	intercom				0	Presión máxima atrás.	Maximum pressure behind us.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_04_1	lr_maxq_ic_04_1	lr_maxq_ic_04	1	kerbal_b	flight.rocket_maxq	intercom				0	Max Q pasado. La nave aguanta.	Through max Q. She's holding.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_04_2	lr_maxq_ic_04_2	lr_maxq_ic_04	2	kerbal_a	flight.rocket_maxq	intercom				0	Buena nave.	Good ship.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_05_1	lr_maxq_ic_05_1	lr_maxq_ic_05	1	kerbal_b	flight.rocket_maxq	intercom				0	El aire ya aprieta menos.	The air is letting go of us.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_05_2	lr_maxq_ic_05_2	lr_maxq_ic_05	2	kerbal_a	flight.rocket_maxq	intercom				0	Se nota en los mandos.	I can feel it in the controls.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_06_1	lr_maxq_ic_06_1	lr_maxq_ic_06	1	kerbal_b	flight.rocket_maxq	intercom				0	Pasamos la presión máxima. Estructura bien.	Passing maximum pressure. Structure is fine.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_07_1	lr_maxq_ic_07_1	lr_maxq_ic_07	1	kerbal_b	flight.rocket_maxq	intercom				0	Max Q, hecho.	Max Q, done.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_07_2	lr_maxq_ic_07_2	lr_maxq_ic_07	2	kerbal_a	flight.rocket_maxq	intercom				0	Siguiente punto de la lista.	Next item on the list.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_08_1	lr_maxq_ic_08_1	lr_maxq_ic_08	1	kerbal_b	flight.rocket_maxq	intercom				0	Carga aerodinámica en descenso.	Aerodynamic load going down.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_ic_08_2	lr_maxq_ic_08_2	lr_maxq_ic_08	2	kerbal_a	flight.rocket_maxq	intercom				0	Entendido.	Understood.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# rocket_maxq radio																											
+lr_maxq_01_1	lr_maxq_01_1	lr_maxq_01	1	mission_control	flight.rocket_maxq	radio				0	{vessel}, has pasado Max Q.	{vessel}, you're through max Q.	calm	chatter	m	any	any	any	any	any	any						
+lr_maxq_01_2	lr_maxq_01_2	lr_maxq_01	2	kerbal_a	flight.rocket_maxq	radio				0	Recibido. Ya vibra menos.	Copy. Less shaking already.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_02_1	lr_maxq_02_1	lr_maxq_02	1	kerbal_a	flight.rocket_maxq	radio				0	Control, Max Q superado.	Control, past max Q.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_02_2	lr_maxq_02_2	lr_maxq_02	2	mission_control	flight.rocket_maxq	radio				0	Confirmado. La estructura está bien.	Confirmed. The structure looks fine.	calm	chatter	m	any	any	any	any	any	any						
+lr_maxq_03_1	lr_maxq_03_1	lr_maxq_03	1	mission_control	flight.rocket_maxq	radio				0	Presión dinámica bajando. Buen vuelo.	Dynamic pressure is dropping. Good flight.	calm	chatter	m	any	any	any	any	any	any						
+lr_maxq_03_2	lr_maxq_03_2	lr_maxq_03	2	kerbal_a	flight.rocket_maxq	radio				0	Recibido, Control.	Copy, Control.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_04_1	lr_maxq_04_1	lr_maxq_04	1	kerbal_a	flight.rocket_maxq	radio				0	La presión máxima queda atrás.	Maximum pressure is behind me.	calm	chatter	both	any	any	any	any	any	any						
+lr_maxq_04_2	lr_maxq_04_2	lr_maxq_04	2	mission_control	flight.rocket_maxq	radio				0	Lo vemos. Sigue subiendo.	We see it. Keep climbing.	calm	chatter	m	any	any	any	any	any	any						
+																											
+# rocket_space intercom																											
+lr_space_ic_01_1	lr_space_ic_01_1	lr_space_ic_01	1	kerbal_b	flight.rocket_space	intercom				0	Fuera de la atmósfera.	Out of the atmosphere.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_01_2	lr_space_ic_01_2	lr_space_ic_01	2	kerbal_a	flight.rocket_space	intercom				0	Confirmado. Sin aire.	Confirmed. No more air.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_02_1	lr_space_ic_02_1	lr_space_ic_02	1	kerbal_b	flight.rocket_space	intercom				0	Estamos en el espacio.	We're in space.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_02_2	lr_space_ic_02_2	lr_space_ic_02	2	kerbal_a	flight.rocket_space	intercom				0	Ahora despacio y con cabeza.	Now slowly, and think first.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_03_1	lr_space_ic_03_1	lr_space_ic_03	1	kerbal_b	flight.rocket_space	intercom				0	Altitud de espacio. El cielo está negro.	Space altitude. The sky is black.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_03_2	lr_space_ic_03_2	lr_space_ic_03	2	kerbal_a	flight.rocket_space	intercom				0	Mira qué vista.	Look at that view.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_04_1	lr_space_ic_04_1	lr_space_ic_04	1	kerbal_b	flight.rocket_space	intercom				0	Último aire atrás.	The last of the air is behind us.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_05_1	lr_space_ic_05_1	lr_space_ic_05	1	kerbal_b	flight.rocket_space	intercom				0	Cruzamos la línea. Espacio.	Crossing the line. Space.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_05_2	lr_space_ic_05_2	lr_space_ic_05	2	kerbal_a	flight.rocket_space	intercom				0	Anota la hora.	Write down the time.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_06_1	lr_space_ic_06_1	lr_space_ic_06	1	kerbal_b	flight.rocket_space	intercom				0	Ya no hay resistencia del aire.	No more drag.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_06_2	lr_space_ic_06_2	lr_space_ic_06	2	kerbal_a	flight.rocket_space	intercom				0	Bien. Preparando la órbita.	Good. Getting ready for orbit.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_07_1	lr_space_ic_07_1	lr_space_ic_07	1	kerbal_b	flight.rocket_space	intercom				0	Atmósfera superada.	Clear of the atmosphere.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_07_2	lr_space_ic_07_2	lr_space_ic_07	2	kerbal_a	flight.rocket_space	intercom				0	Lista de ascenso cerrada.	Ascent checklist complete.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_08_1	lr_space_ic_08_1	lr_space_ic_08	1	kerbal_b	flight.rocket_space	intercom				0	Presión exterior, cero.	Outside pressure, zero.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_ic_08_2	lr_space_ic_08_2	lr_space_ic_08	2	kerbal_a	flight.rocket_space	intercom				0	Que siga fuera.	Let's keep it outside.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# rocket_space radio																											
+lr_space_01_1	lr_space_01_1	lr_space_01	1	mission_control	flight.rocket_space	radio				0	{vessel}, estás en el espacio.	{vessel}, you're in space.	calm	chatter	m	any	any	any	any	any	any						
+lr_space_01_2	lr_space_01_2	lr_space_01	2	kerbal_a	flight.rocket_space	radio				0	Recibido. Se ve muy bien.	Copy. It looks beautiful.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_02_1	lr_space_02_1	lr_space_02	1	kerbal_a	flight.rocket_space	radio				0	Control, fuera de la atmósfera.	Control, clear of the atmosphere.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_02_2	lr_space_02_2	lr_space_02	2	mission_control	flight.rocket_space	radio				0	Confirmado. Buen ascenso.	Confirmed. Good ascent.	calm	chatter	m	any	any	any	any	any	any						
+lr_space_03_1	lr_space_03_1	lr_space_03	1	mission_control	flight.rocket_space	radio				0	Has salido de la atmósfera, {vessel}.	You've left the atmosphere, {vessel}.	calm	chatter	m	any	any	any	any	any	any						
+lr_space_03_2	lr_space_03_2	lr_space_03	2	kerbal_a	flight.rocket_space	radio				0	El cielo ya es negro.	The sky is black now.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_04_1	lr_space_04_1	lr_space_04	1	kerbal_a	flight.rocket_space	radio				0	Ya no hay aire, Control.	No more air, Control.	calm	chatter	both	any	any	any	any	any	any						
+lr_space_04_2	lr_space_04_2	lr_space_04	2	mission_control	flight.rocket_space	radio				0	Entonces cierra bien la ventana.	Then keep that window shut.	calm	chatter	m	any	any	any	any	any	any						

@@ -306,6 +306,9 @@ Flight actions:
   plane with the tower of the space center. The speaker `mission_control` is the tower in these rows.
 - `flight.control_handoff` is Mission Control sending a plane to the tower, `tower_checkin` the first call to the tower after it.
   `tower_departure` plays in the climb and `tower_runway` when the plane flies toward the runway.
+- `flight.rocket_ready` is the launch checklist of two kerbals on the `intercom`, `rocket_poll` the go or no go round on the `radio`.
+  `rocket_clear`, `rocket_mach`, `rocket_maxq` and `rocket_space` are the calls on the way up, on the `intercom` with two kerbals
+  and on the `radio` with one.
 - `flight.crew_ready`, `crew_speed`, `crew_v1`, `crew_rotate`, `crew_climb_out` and `crew_plane` are on the `intercom` and need two
   kerbals. `kerbal_a` flies the plane, `kerbal_b` reads the instruments. The speed calls use the first line of a scene only.
 - `flight.plane_checkin` is the first call to Mission Control after the tower handed the plane over.

@@ -25,7 +25,9 @@ namespace Lonapse
     /// </summary>
     public sealed class PlaneRadio
     {
-        public const double TowerRange = 11000;    // the tower answers an approach, well after the check-in at the edge of its radius
+        public const double TowerRange = 11000;    // the tower answers an approach from here, a fast plane earlier
+        public const double TowerRangeMax = 18000, ApproachLead = 75;          // s of flight to the space center
+        public const double InboundMin = 25000, InboundMax = 50000, InboundLead = 180;   // the same for the first call on the way back
         public const double ZoneIn = 16000;        // the radius of the tower, measured through the air
         public const double ZoneOut = 18000;       // a bit wider on the way out, so the edge does not flicker
         public const double FieldRange = 6000;     // the final call
@@ -44,6 +46,9 @@ namespace Lonapse
         /// <summary>This plane has landed before and may get another clearance. For a vessel the player comes back to.</summary>
         public void LandedBefore() { landedOnce = true; }
 
+        /// <summary>The crew has its hands full: leaving the ground, the last part of a landing and the roll after it.</summary>
+        public bool Critical { get; private set; }
+
         /// <summary>On an approach, until the landing or a go-around.</summary>
         public bool Approaching { get { return approached; } }
 
@@ -52,10 +57,15 @@ namespace Lonapse
         private bool touched;       // the wheels touched, and the plane has not climbed away or settled since
         private bool rolling;       // landed and not stopped yet, a takeoff now is a touch and go
         private bool landedOnce;
+        private double edge = ZoneOut;     // the way out of the radius, further for a plane that called from far
+        private double inboundFor;
         private double standFor, groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
 
         public void Reset()
         {
+            Critical = false;
+            edge = ZoneOut;
+            inboundFor = 0;
             Zone = known = tookOff = approached = final = low = touched = rolling = landedOnce = false;
             standFor = groundFor = airTime = sinceCall = approachFor = climbFor = wait = closing = 0;
             lowest = lastDist = double.PositiveInfinity;
@@ -78,7 +88,22 @@ namespace Lonapse
             wait -= dt;
             double away = double.IsInfinity(i.towerDist) ? i.towerDist : Math.Sqrt(i.towerDist * i.towerDist + i.height * i.height);
             bool wasInside = Zone;
-            Zone = away < (Zone ? ZoneOut : ZoneIn);
+            double lead = Math.Max(InboundMin, Math.Min(InboundMax, i.speed * InboundLead));
+            // flying back: the first call comes minutes before the runway. Right after a handoff it would only be confusing
+            bool returning = !Zone && !i.onGround && tookOff && away < lead && closing > 0.5 * i.speed && sinceCall > 40;
+            inboundFor = returning ? inboundFor + dt : 0;
+            if (Zone)
+            {
+                edge = Math.Max(ZoneOut, Math.Min(edge, away + 4000));
+                Zone = away < edge;
+            }
+            else if (away < ZoneIn || inboundFor >= 3)
+            {
+                Zone = true;
+                edge = Math.Max(ZoneOut, away + 4000);
+            }
+            Critical = i.onGround ? tookOff || (rolling && i.speed > 15)
+                : airTime < 12 || (approached && i.height < 300) || (i.gear == GearState.Down && i.height < 600 && (approached || i.vs < -1));
             if (i.onGround)
             {
                 groundFor += dt;
@@ -143,8 +168,8 @@ namespace Lonapse
 
             if (!approached)
             {
-                bool inbound = i.towerDist < TowerRange && i.towerDist > 2500 && closing > 0.5 * i.speed && i.speed < 350
-                               && i.vs < -1 && i.height < 3000;
+                bool inbound = i.towerDist < Math.Max(TowerRange, Math.Min(TowerRangeMax, i.speed * ApproachLead)) && i.towerDist > 2500 && closing > 0.5 * i.speed && i.speed < 350
+                               && i.vs < -1 && i.height < 5000;
                 bool landing = i.gear == GearState.Down && i.vs < -1 && i.height < 600;
                 bool fixedGear = i.gear == GearState.None && i.vs < -1.5 && i.height < 200;
                 approachFor = inbound || landing || fixedGear ? approachFor + dt : 0;

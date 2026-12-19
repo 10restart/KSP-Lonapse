@@ -388,6 +388,7 @@ namespace Lonapse
                 }
             if (!host.settings.runtimeReports || RuntimeDelivery.TowerOnAir || AftermathOn) return;   // the tower gives no reports
             RuntimeLandCheck();
+            if (CriticalNow) return;
             SunriseTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps
             if (nextReport < 0f) nextReport = clock + U(ReportFirstMin, ReportFirstMax);
@@ -1396,7 +1397,7 @@ namespace Lonapse
                     clips[idx] = r.clip;
                     if (--left > 0) return;
                     runtimeChatPending = false;
-                    bool ok = !failed && CanChat(a) && CanChat(b) && !Somber
+                    bool ok = !failed && CanChat(a) && CanChat(b) && !Somber && !CriticalNow
                               && (radio ? host.settings.radioEnabled && !radioSilent : host.settings.intercomEnabled);
                     if (ok)
                     {

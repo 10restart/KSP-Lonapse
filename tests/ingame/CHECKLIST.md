@@ -257,6 +257,14 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - After a crash, switch to another ship. It has its normal chatter.
 - Revert after a crash. The next flight starts with normal chatter.
 
+## Rocket launch
+
+- Load a rocket with two crew and wait on the pad. Pad exchange, checklist between the two, then the go or no go round. With one kerbal there is no checklist between two.
+- Launch in the middle of the checklist. The line ends and the rest is gone. The same with the countdown.
+- Fly to space. Clear of the tower, Mach 1, past max Q and space are called once each, close to the right moment.
+- Revert to the launch. The whole round starts again.
+- Land a plane and a rocket with two crew. No small talk in the last part, and the landing call comes about 3 s after the touchdown.
+
 ## Plane radio
 
 - Load a plane on the KSC runway and wait. The tower clears it. Take off and fly out. Mission Control says nothing until the tower hands over at about 18 km. Then the pilot calls Control first, with the right altitude and the right word for climbing, level or descending.
@@ -265,7 +273,7 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Touch the runway and bounce. No takeoff call, and one landing call about 3 s after the last bounce. Crash, and no call comes after it.
 - Touch the runway and climb away at once, and once more after rolling for 5 s. Both give touch and go lines, no go-around.
 - Land on the runway, stop and wait 20 s. The tower clears the plane again, once. Also try it with an EVA in between, and parked next to the runway, where nothing is said.
-- Come back into the radius at 16 km. Mission Control hands over, then the same pilot calls the tower. They never overlap.
+- Come back from far. About 3 minutes before the space center Mission Control hands over, then the same pilot calls the tower. They never overlap.
 - Stay in the climb for a minute. The tower and the crew take turns, about every 20 s. With one kerbal only the tower talks.
 - Fly toward the runway from 8 km. "Runway in sight" comes once, and nobody says they see the ground.
 - Take off with two crew, twice with the same craft. Checklist, speed, V1, rotate, positive climb. The second time V1 and rotate fit the craft better. The caller is not the pilot.

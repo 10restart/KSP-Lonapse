@@ -2362,6 +2362,7 @@ namespace Lonapse
             if (!modHold) RuntimeTick();
             PlaneTick(dt, modHold);
             AftermathTick(modHold);
+            CriticalTick();
             if (!modHold) LaunchTick(dt);
             ModTick();
             ProcessQueue();

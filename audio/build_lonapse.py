@@ -253,6 +253,7 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           "control_handoff", "tower_checkin", "tower_departure",
           "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
           "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
+          "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
           # game events
           "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost", "crash", "after_wreck", "after_split", "after_loss",
           # probe mode
@@ -270,6 +271,7 @@ NEW_EVENTS = ["crash", "after_wreck", "after_split", "after_loss", "tower_ready"
               "control_handoff", "tower_checkin", "tower_departure",
               "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
               "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
+          "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
               "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home", "vessel_lost", "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost",
               "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone",
               "probe_rover", "probe_data", "probe_blackout", "probe_crew", "probe_crash", "probe_wreck", "probe_goodbye"]

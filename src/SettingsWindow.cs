@@ -321,6 +321,7 @@ namespace Lonapse
             "control_handoff", "tower_checkin", "tower_departure",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
             "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
+            "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
             "crash", "after_wreck", "after_split", "after_loss",
@@ -607,7 +608,7 @@ namespace Lonapse
             s.throttleCallouts = Toggle(s.throttleCallouts, "Throttle callouts");
             s.planChatter = Toggle(s.planChatter, "Maneuver node talk");
             s.towerRadio = Toggle(s.towerRadio, "Space center tower talks to planes");
-            s.takeoffCalls = Toggle(s.takeoffCalls, "Crew calls the takeoff of a plane (V1, rotate)");
+            s.takeoffCalls = Toggle(s.takeoffCalls, "Crew calls the takeoff (V1, rotate) and the launch (checklist, Mach 1, max Q)");
             s.lightDelay = Toggle(s.lightDelay, "Light delay");
             if (s.lightDelay)
             {

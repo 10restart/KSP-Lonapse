@@ -52,6 +52,7 @@ namespace Lonapse
             if (liftoffDone) return;
             padDone = true;   // too late for the pad call
             padSaid.Add(v.id);
+            StopPadTalk();
             if (host.sample.plane) { liftoffDone = true; liftoffSaid.Add(v.id); return; }   // PlaneTick calls the takeoff
             liftoffAt = clock + U(LiftoffDelayMin, LiftoffDelayMax);
             Log.Info("Liftoff: exchange due in " + (liftoffAt - clock).ToString("0.0") + " s");
@@ -79,6 +80,7 @@ namespace Lonapse
             heatDone = false;
             padAt = clock + U(PadDelayMin, PadDelayMax);
             liftoffAt = orbitAt = fuelAt = -1f;
+            ResetRocket();
             heatTimer = heatQuiet = homeRest = 0f;
         }
 
@@ -109,6 +111,7 @@ namespace Lonapse
                 padSaid.Add(v.id);
                 PlayLaunchScene(PadEvent(v), U(0f, 0.4f));
                 if (host.sample.plane) ChecklistSoon();
+                else RocketChecklistSoon(v);
             }
 
             // after liftoff: once, when the radio is free, dropped after LiftoffMaxWait
@@ -119,6 +122,7 @@ namespace Lonapse
                 if (liftoffDone) liftoffSaid.Add(v.id);
             }
 
+            RocketTick(onPad, dt);
             OrbitTick(v, sit);
             FuelTick(v, onPad);
             HomeTick(v, sit, dt);
@@ -237,7 +241,7 @@ namespace Lonapse
 
         void PlayLaunchScene(string ev, float delay, KerbalVoice sp = null)
         {
-            PhraseScene sc = PickScene(ev, null, null);
+            PhraseScene sc = PickScene(ev, null, x => !x.IsIntercom);
             bool ok = EnqueueRadioScene(sc, sp, delay);
             Log.Info("Exchange " + ev + (ok ? ": " + sc.Id + " queued" : ": no fitting scene"));
         }

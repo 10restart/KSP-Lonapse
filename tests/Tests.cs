@@ -285,6 +285,46 @@ public static class Tests
         return string.Join(" ", said.ToArray());
     }
 
+    static string LaunchRun(LaunchCalls c, double accel, double top, out bool leaving)
+    {
+        const double dt = 0.02; var said = new List<string>(); leaving = false;
+        var i = new LaunchInput { onPad = true, height = 12, alt = 80, atmDepth = 70000 };
+        for (int n = 0; n < 50; n++) c.Update(i, dt);
+        bool pad = !c.Leaving; i.onPad = false;
+        for (double t = 0; t < 400; t += dt)
+        {
+            i.vs = i.alt < top ? i.vs + accel * dt : i.vs - 9.8 * dt;
+            i.height += i.vs * dt; i.alt += i.vs * dt;
+            double rho = i.alt < 70000 ? 1.2 * Math.Exp(-i.alt / 5600) : 0;
+            i.mach = i.alt < 70000 ? Math.Abs(i.vs) / 320 : 0; i.q = 0.5 * rho * i.vs * i.vs / 1000;
+            LaunchCall call = c.Update(i, dt);
+            if (t < 2 && t > 1) leaving = pad && c.Leaving;
+            if (call != LaunchCall.None) said.Add(call.ToString());
+        }
+        return string.Join(" ", said.ToArray());
+    }
+
+    static void LaunchTests()
+    {
+        bool leaving; string run = LaunchRun(new LaunchCalls(), 8, 1e9, out leaving);
+        Check(run == "Clear Mach MaxQ Space" && leaving, "launch calls: all four in order on the way up", run);
+        run = LaunchRun(new LaunchCalls(), 5, 1500, out leaving);
+        Check(run == "Clear", "launch calls: a hop that falls back says nothing more", run);
+        var c = new LaunchCalls(); bool quiet = true;
+        for (int n = 0; n < 3000; n++) quiet &= c.Update(new LaunchInput { height = 5000, alt = 5000 + n * 30, atmDepth = 70000, vs = 400, mach = 2, q = 20 }, 0.02) == LaunchCall.None;
+        Check(quiet && !c.Leaving, "launch calls: a rocket that did not start on the pad here is silent", null);
+
+        var errors = new List<string>(); string thin = "";
+        PhraseTable table = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/launch.tsv"), "launch.tsv", errors).SceneRows(), errors);
+        foreach (string need in new[] { "rocket_ready 16 0", "rocket_poll 0 12", "rocket_clear 8 4", "rocket_mach 8 4", "rocket_maxq 8 4", "rocket_space 8 4" })
+        {
+            string[] p = need.Split(' '); int cabin = 0, radio = 0;
+            foreach (PhraseScene sc in table.ScenesFor(p[0], null, null)) if (sc.IsIntercom) cabin++; else radio++;
+            if (cabin < int.Parse(p[1]) || radio < int.Parse(p[2])) thin += p[0] + " " + cabin + "/" + radio + " ";
+        }
+        Check(errors.Count == 0 && thin == "", "launch calls: lines for a crew and for one kerbal", thin + string.Join("; ", errors.ToArray()));
+    }
+
     static void TakeoffTests()
     {
         var t = new TakeoffCalls();
@@ -366,6 +406,27 @@ public static class Tests
         Check(edge && left && still && f.radio.Zone && f.Said == "tower_handoff control_handoff", "plane radio: one handoff each way at the edge of the radius, no flicker", f.Said);
         f = new RadioFlight(3000, false); f.i.height = 5000; f.i.gear = GearState.Up; f.Leg(60, 250, 3000);
         Check(!f.radio.Zone && f.Said == "tower_handoff", "plane radio: climbing out straight up leaves the radius too", f.Said);
+        // a fast plane calls minutes before the runway, and turning away again takes it out
+        f = new RadioFlight(60000, false); f.i.height = 3000; f.i.gear = GearState.Up; f.i.speed = 230; double called = 0, approachAt = 0;
+        for (int n = 0; n < 250 && f.i.towerDist > 5000; n++)
+        {
+            f.Leg(1, n < 180 ? 0 : -5, f.i.towerDist - 230);
+            if (called == 0 && f.said.Contains("control_handoff")) called = f.i.towerDist;
+            if (approachAt == 0 && f.said.Contains("tower_approach")) approachAt = f.i.towerDist;
+        }
+        Check(called > 38000 && called < 43000 && approachAt > 12000 && approachAt < 18500, "plane radio: the first call on the way back leaves minutes, then comes the approach", called + " " + approachAt + " " + f.Said);
+        f = new RadioFlight(45000, false); f.i.height = 3000; f.i.gear = GearState.Up; f.i.speed = 200; f.Leg(60, 0, 33000); bool came = f.radio.Zone; f.Leg(25, 0, 38000);
+        Check(came && !f.radio.Zone && f.Said == "control_handoff tower_handoff", "plane radio: turning away far out hands the plane back", f.Said);
+
+        // critical: the takeoff, the last part of a landing and the roll, not the climb, the cruise or a parked plane
+        f = new RadioFlight(1000, true); f.i.speed = 0; f.Leg(5, 0, 1000); bool critical = !f.radio.Critical; f.i.speed = 100; f.i.onGround = false; f.Leg(5, 8, 1500); critical &= f.radio.Critical;
+        f.i.gear = GearState.Up; f.Leg(60, 8, 5000); critical &= !f.radio.Critical; f.Leg(40, 8, 7000); critical &= !f.radio.Critical;
+        f.i.gear = GearState.Down; f.Leg(60, -10, 1500); critical &= f.radio.Critical; f.Leg(5, 0, 1200); critical &= f.radio.Critical;
+        f.i.onGround = true; f.i.height = 0; f.Leg(10, 0, 1000); critical &= f.radio.Critical; f.i.speed = 5; f.Leg(1, 0, 1000); critical &= !f.radio.Critical;
+        Check(critical, "plane radio: no small talk from short final until the plane has slowed down", f.Said + " " + f.i.height);
+
+        LaunchTests();
+
         RuntimeDelivery.TowerOnAir = true;
         bool one = RuntimeDelivery.KindFor("mc", "tense", "callout", "throttle_full") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "tower"
                    && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "mc";

@@ -74,7 +74,7 @@ namespace Lonapse
             towerTalkNext = rng.NextDouble() < 0.5;
         }
 
-        bool CrewScene(string ev)
+        bool CrewScene(string ev, bool forced = false)
         {
             KerbalVoice pilot, other;
             if (!CockpitMayTalk || !CockpitPair(out pilot, out other)) return false;
@@ -82,7 +82,7 @@ namespace Lonapse
             if (sc == null) return false;
             var lines = PlayLines(sc);
             // kerbal_a is the pilot in these scenes, also when the other one starts
-            bool ok = lines.Count > 0 && QueueChatTurns(pilot, other, lines, lines.Count, null, false);
+            bool ok = lines.Count > 0 && QueueChatTurns(pilot, other, lines, lines.Count, null, forced);
             Log.Info("Exchange " + ev + (ok ? ": " + sc.Id + " queued, " + pilot.displayName + " and " + other.displayName : ": not queued"));
             return ok;
         }
@@ -180,7 +180,7 @@ namespace Lonapse
         {
             if (w.onGround) { climbTalkAt = -1f; return; }
             if (AftermathOn) { climbTalkAt = -1f; return; }
-            if (clock < climbTalkAt || hold || planeEvent != null || planeRadio.Approaching || !TakeoffAirFree) return;
+            if (clock < climbTalkAt || hold || planeEvent != null || planeRadio.Approaching || CriticalNow || !TakeoffAirFree) return;
             if (host.stress.stress > Tu.intercomMaxStress) { climbTalkAt = clock + 10f; return; }
             bool tower = RuntimeDelivery.TowerOnAir && !handingOver;
             if (climbTalks >= ClimbTalks && !tower) { climbTalkAt = -1f; return; }   // the normal chatter goes on from here
