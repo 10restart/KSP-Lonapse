@@ -329,6 +329,7 @@ namespace Lonapse
             // probe events
             "probe_chat", "probe_sleepy",
             "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover", "probe_data", "probe_blackout",
+            "probe_crash", "probe_wreck", "probe_goodbye",
         };
         // "" (any), the science topics and home (soi_enter)
         private static readonly string[] TestTopics = PhraseTable.TopicCycle();

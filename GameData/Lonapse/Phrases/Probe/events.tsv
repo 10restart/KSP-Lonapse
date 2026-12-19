@@ -284,3 +284,187 @@ pe_blackout_mk2drone_01_1	pe_blackout_mk2drone_01_1	pe_blackout_mk2drone_01	1	pr
 pe_blackout_mpo_01_1	pe_blackout_mpo_01_1	pe_blackout_mpo_01	1	probe	flight.probe_blackout	radio				0		[beeps a long warning]	none	chatter	both	any	any	any	any	any	mpo	scared					
 pe_blackout_mtm_01_1	pe_blackout_mtm_01_1	pe_blackout_mtm_01	1	probe	flight.probe_blackout	radio				0		[beeps about the cargo]	none	chatter	both	any	any	any	any	any	mtm	scared					
 pe_blackout_qbe_01_1	pe_blackout_qbe_01_1	pe_blackout_qbe_01	1	probe	flight.probe_blackout	radio				0		[beeps very small beeps]	none	chatter	both	any	any	any	any	any	qbe	scared					
+																											
+# probe_crash																											
+pa_crash_01_1	pa_crash_01_1	pa_crash_01	1	mission_control	flight.probe_crash	radio			landed other	0	¡Sonda! Eso ha sido un golpe. ¿Me recibes?	Probe! That was a hit. Do you read me?	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_01_2	pa_crash_01_2	pa_crash_01	2	probe	flight.probe_crash	radio			landed other	0		[beeps weakly]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_01_3	pa_crash_01_3	pa_crash_01	3	mission_control	flight.probe_crash	radio			landed other	0	Está viva. Bueno, encendida.	It's alive. Well, switched on.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_02_1	pa_crash_02_1	pa_crash_02	1	probe	flight.probe_crash	radio			landed other	0		[beeps in pain]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_02_2	pa_crash_02_2	pa_crash_02	2	mission_control	flight.probe_crash	radio			landed other	0	Te oímos, sonda. No te muevas.	We hear you, probe. Don't move.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_03_1	pa_crash_03_1	pa_crash_03	1	mission_control	flight.probe_crash	radio			landed other	0	Los datos dicen que has chocado.	The data says you crashed.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_03_2	pa_crash_03_2	pa_crash_03	2	probe	flight.probe_crash	radio			landed other	0		[beeps indignantly]	tense	chatter	both	any	any	any	any	any	any	offended					
+pa_crash_03_3	pa_crash_03_3	pa_crash_03	3	mission_control	flight.probe_crash	radio			landed other	0	Vale. Los datos dicen que el suelo chocó contigo.	Fine. The data says the ground crashed into you.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_04_1	pa_crash_04_1	pa_crash_04	1	mission_control	flight.probe_crash	radio			landed other	0	¿Sonda? Dame un pitido. Solo uno.	Probe? Give me a beep. Just one.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_04_2	pa_crash_04_2	pa_crash_04	2	probe	flight.probe_crash	radio			landed other	0		[beeps very faintly]	tense	chatter	both	any	any	any	any	any	any	sleepy					
+pa_crash_04_3	pa_crash_04_3	pa_crash_04	3	mission_control	flight.probe_crash	radio			landed other	0	Ese me vale.	That one will do.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_05_1	pa_crash_05_1	pa_crash_05	1	probe	flight.probe_crash	radio			flight	0		[beeps in alarm]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_05_2	pa_crash_05_2	pa_crash_05	2	mission_control	flight.probe_crash	radio			flight	0	Te estás rompiendo. Aguanta lo que puedas.	You're breaking up. Hang on as long as you can.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_06_1	pa_crash_06_1	pa_crash_06	1	mission_control	flight.probe_crash	radio			flight	0	¡Sonda, se te caen las piezas!	Probe, you're dropping parts!	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_06_2	pa_crash_06_2	pa_crash_06	2	probe	flight.probe_crash	radio			flight	0		[beeps very nervously]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_06_3	pa_crash_06_3	pa_crash_06	3	mission_control	flight.probe_crash	radio			flight	0	Lo sé. Mantén la antena arriba.	I know. Keep your antenna up.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_07_1	pa_crash_07_1	pa_crash_07	1	mission_control	flight.probe_crash	radio			suborbital orbit escape	0	Sonda, hay trozos a tu alrededor. ¿Son tuyos?	Probe, there are pieces around you. Are they yours?	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_07_2	pa_crash_07_2	pa_crash_07	2	probe	flight.probe_crash	radio			suborbital orbit escape	0		[beeps very quietly]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_07_3	pa_crash_07_3	pa_crash_07	3	mission_control	flight.probe_crash	radio			suborbital orbit escape	0	Lo siento, pequeña.	I'm sorry, little one.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_08_1	pa_crash_08_1	pa_crash_08	1	probe	flight.probe_crash	radio			suborbital orbit escape	0		[beeps in alarm]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_08_2	pa_crash_08_2	pa_crash_08	2	mission_control	flight.probe_crash	radio			suborbital orbit escape	0	Media sonda ha desaparecido de mi pantalla.	Half the probe is gone from my screen.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_08_3	pa_crash_08_3	pa_crash_08	3	probe	flight.probe_crash	radio			suborbital orbit escape	0		[beeps a question]	tense	chatter	both	any	any	any	any	any	any	curious					
+pa_crash_08_4	pa_crash_08_4	pa_crash_08	4	mission_control	flight.probe_crash	radio			suborbital orbit escape	0	La otra mitad eres tú.	The other half is you.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_09_1	pa_crash_09_1	pa_crash_09	1	mission_control	flight.probe_crash	radio				0	¡Sonda! ¿Qué ha quedado de ti?	Probe! What's left of you?	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_09_2	pa_crash_09_2	pa_crash_09	2	probe	flight.probe_crash	radio				0		[beeps uncertainly]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_09_3	pa_crash_09_3	pa_crash_09	3	mission_control	flight.probe_crash	radio				0	Con eso trabajamos.	We'll work with that.	tense	chatter	m	any	any	any	any	any	any						
+pa_crash_10_1	pa_crash_10_1	pa_crash_10	1	probe	flight.probe_crash	radio				0		[beeps for help]	tense	chatter	both	any	any	any	any	any	any	scared					
+pa_crash_10_2	pa_crash_10_2	pa_crash_10	2	mission_control	flight.probe_crash	radio				0	Te oigo. Estoy aquí contigo.	I hear you. I'm right here with you.	tense	chatter	m	any	any	any	any	any	any						
+																											
+# probe_wreck																											
+pa_wreck_01_1	pa_wreck_01_1	pa_wreck_01	1	mission_control	flight.probe_wreck	radio				0	Prueba la antena, sonda.	Test your antenna, probe.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_01_2	pa_wreck_01_2	pa_wreck_01	2	probe	flight.probe_wreck	radio				0		[beeps twice]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_01_3	pa_wreck_01_3	pa_wreck_01	3	mission_control	flight.probe_wreck	radio				0	Te oigo. Un poco torcida, pero te oigo.	I hear you. A little bent, but I hear you.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_02_1	pa_wreck_02_1	pa_wreck_02	1	mission_control	flight.probe_wreck	radio				0	¿Cómo va la batería?	How's the battery?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_02_2	pa_wreck_02_2	pa_wreck_02	2	probe	flight.probe_wreck	radio				0		[beeps tiredly]	calm	chatter	both	any	any	any	any	any	any	sleepy					
+pa_wreck_02_3	pa_wreck_02_3	pa_wreck_02	3	mission_control	flight.probe_wreck	radio				0	Entonces hablemos poco.	Then let's keep it short.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_03_1	pa_wreck_03_1	pa_wreck_03	1	mission_control	flight.probe_wreck	radio				0	Vamos a contar piezas. ¿Ordenador?	Let's count parts. Computer?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_03_2	pa_wreck_03_2	pa_wreck_03	2	probe	flight.probe_wreck	radio				0		[beeps once]	calm	chatter	both	any	any	any	any	any	any	happy					
+pa_wreck_03_3	pa_wreck_03_3	pa_wreck_03	3	mission_control	flight.probe_wreck	radio				0	¿Todo lo demás?	Anything else?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_03_4	pa_wreck_03_4	pa_wreck_03	4	probe	flight.probe_wreck	radio				0		[beeps after a pause]	calm	chatter	both	any	any	any	any	any	any	bored					
+pa_wreck_04_1	pa_wreck_04_1	pa_wreck_04	1	mission_control	flight.probe_wreck	radio				0	¿Te queda algún panel solar?	Do you have any solar panels left?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_04_2	pa_wreck_04_2	pa_wreck_04	2	probe	flight.probe_wreck	radio				0		[beeps uncertainly]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_04_3	pa_wreck_04_3	pa_wreck_04	3	mission_control	flight.probe_wreck	radio				0	Gíralos al sol si puedes.	Turn them to the sun if you can.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_05_1	pa_wreck_05_1	pa_wreck_05	1	probe	flight.probe_wreck	radio				0		[beeps quietly]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_05_2	pa_wreck_05_2	pa_wreck_05	2	mission_control	flight.probe_wreck	radio				0	No ha sido culpa tuya. Yo firmé el plan.	It wasn't your fault. I signed the plan.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_06_1	pa_wreck_06_1	pa_wreck_06	1	mission_control	flight.probe_wreck	radio				0	Los ingenieros preguntan si te duele.	The engineers are asking if it hurts.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_06_2	pa_wreck_06_2	pa_wreck_06	2	probe	flight.probe_wreck	radio				0		[beeps indignantly]	calm	chatter	both	any	any	any	any	any	any	offended					
+pa_wreck_06_3	pa_wreck_06_3	pa_wreck_06	3	mission_control	flight.probe_wreck	radio				0	Les diré que sí.	I'll tell them yes.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_07_1	pa_wreck_07_1	pa_wreck_07	1	probe	flight.probe_wreck	radio				0		[beeps a question]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_07_2	pa_wreck_07_2	pa_wreck_07	2	mission_control	flight.probe_wreck	radio				0	No, sonda. Las piezas no vuelven a crecer.	No, probe. Parts don't grow back.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_08_1	pa_wreck_08_1	pa_wreck_08	1	mission_control	flight.probe_wreck	radio				0	¿Funciona algún instrumento?	Do any instruments work?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_08_2	pa_wreck_08_2	pa_wreck_08	2	probe	flight.probe_wreck	radio				0		[beeps proudly]	calm	chatter	both	any	any	any	any	any	any	proud					
+pa_wreck_08_3	pa_wreck_08_3	pa_wreck_08	3	mission_control	flight.probe_wreck	radio				0	Esa es mi sonda.	That's my probe.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_09_1	pa_wreck_09_1	pa_wreck_09	1	mission_control	flight.probe_wreck	radio				0	Alguien aquí abajo ha empezado a llorar.	Somebody down here started crying.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_09_2	pa_wreck_09_2	pa_wreck_09	2	probe	flight.probe_wreck	radio				0		[beeps reassuringly]	calm	chatter	both	any	any	any	any	any	any	happy					
+pa_wreck_09_3	pa_wreck_09_3	pa_wreck_09	3	mission_control	flight.probe_wreck	radio				0	Gracias. Se lo paso.	Thanks. I'll pass that on.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_10_1	pa_wreck_10_1	pa_wreck_10	1	probe	flight.probe_wreck	radio				0		[beeps very slowly]	calm	chatter	both	any	any	any	any	any	any	sleepy					
+pa_wreck_10_2	pa_wreck_10_2	pa_wreck_10	2	mission_control	flight.probe_wreck	radio				0	Tómate tu tiempo. No me voy.	Take your time. I'm not leaving.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_11_1	pa_wreck_11_1	pa_wreck_11	1	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	¿Estás boca arriba?	Are you right side up?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_11_2	pa_wreck_11_2	pa_wreck_11	2	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps after a pause]	calm	chatter	both	any	any	any	any	any	any	bored					
+pa_wreck_11_3	pa_wreck_11_3	pa_wreck_11	3	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Entendido. Boca abajo.	Understood. Upside down.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_12_1	pa_wreck_12_1	pa_wreck_12	1	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps very slowly]	calm	chatter	both	any	any	any	any	any	any	offended					
+pa_wreck_12_2	pa_wreck_12_2	pa_wreck_12	2	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Sé que estás de lado. Mira qué vista.	I know you're on your side. Enjoy the view.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_13_1	pa_wreck_13_1	pa_wreck_13	1	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Hay piezas tuyas por todo el suelo.	There are parts of you all over the ground.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_13_2	pa_wreck_13_2	pa_wreck_13	2	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps worriedly]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_13_3	pa_wreck_13_3	pa_wreck_13	3	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	No las cuentes. Es mejor así.	Don't count them. It's better that way.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_14_1	pa_wreck_14_1	pa_wreck_14	1	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	¿Puedes moverte un poco?	Can you move a little?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_14_2	pa_wreck_14_2	pa_wreck_14	2	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps with effort]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_14_3	pa_wreck_14_3	pa_wreck_14	3	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Vale, vale. Déjalo.	Okay, okay. Leave it.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_15_1	pa_wreck_15_1	pa_wreck_15	1	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps curiously]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_15_2	pa_wreck_15_2	pa_wreck_15	2	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Ese agujero lo has hecho tú.	You made that hole.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_15_3	pa_wreck_15_3	pa_wreck_15	3	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps proudly]	calm	chatter	both	any	any	any	any	any	any	proud					
+pa_wreck_15_4	pa_wreck_15_4	pa_wreck_15	4	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	No era un cumplido.	That wasn't a compliment.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_16_1	pa_wreck_16_1	pa_wreck_16	1	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	Los de geología quieren saber qué has golpeado.	The geologists want to know what you hit.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_16_2	pa_wreck_16_2	pa_wreck_16	2	probe	flight.probe_wreck	radio			landed other splashed=0	0		[beeps flatly]	calm	chatter	both	any	any	any	any	any	any	offended					
+pa_wreck_16_3	pa_wreck_16_3	pa_wreck_16	3	mission_control	flight.probe_wreck	radio			landed other splashed=0	0	El suelo. Gracias. Lo anoto.	The ground. Thanks. I'll note that.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_17_1	pa_wreck_17_1	pa_wreck_17	1	mission_control	flight.probe_wreck	radio			landed splashed=1	0	Sonda, ¿estás flotando?	Probe, are you floating?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_17_2	pa_wreck_17_2	pa_wreck_17	2	probe	flight.probe_wreck	radio			landed splashed=1	0		[beeps with bubbles]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_17_3	pa_wreck_17_3	pa_wreck_17	3	mission_control	flight.probe_wreck	radio			landed splashed=1	0	Eso no suena bien.	That doesn't sound good.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_18_1	pa_wreck_18_1	pa_wreck_18	1	probe	flight.probe_wreck	radio			landed splashed=1	0		[beeps in panic]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_18_2	pa_wreck_18_2	pa_wreck_18	2	mission_control	flight.probe_wreck	radio			landed splashed=1	0	Sí, es agua. Intenta no beberla.	Yes, that's water. Try not to drink it.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_19_1	pa_wreck_19_1	pa_wreck_19	1	mission_control	flight.probe_wreck	radio			landed splashed=1	0	No te diseñaron como barco.	You weren't designed as a boat.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_19_2	pa_wreck_19_2	pa_wreck_19	2	probe	flight.probe_wreck	radio			landed splashed=1	0		[beeps wetly]	calm	chatter	both	any	any	any	any	any	any	offended					
+pa_wreck_19_3	pa_wreck_19_3	pa_wreck_19	3	mission_control	flight.probe_wreck	radio			landed splashed=1	0	Lo estás haciendo muy bien.	You're doing very well.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_20_1	pa_wreck_20_1	pa_wreck_20	1	mission_control	flight.probe_wreck	radio			flight	0	¿Tienes paracaídas, sonda?	Do you have a parachute, probe?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_20_2	pa_wreck_20_2	pa_wreck_20	2	probe	flight.probe_wreck	radio			flight	0		[beeps nervously]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_20_3	pa_wreck_20_3	pa_wreck_20	3	mission_control	flight.probe_wreck	radio			flight	0	Este sería un buen momento.	Now would be a good time.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_21_1	pa_wreck_21_1	pa_wreck_21	1	probe	flight.probe_wreck	radio			flight	0		[beeps very fast]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_21_2	pa_wreck_21_2	pa_wreck_21	2	mission_control	flight.probe_wreck	radio			flight	0	Sí, te estás cayendo. Ya lo veo.	Yes, you're falling. I can see that.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_22_1	pa_wreck_22_1	pa_wreck_22	1	mission_control	flight.probe_wreck	radio			flight	0	Apunta a algo blando.	Aim for something soft.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_22_2	pa_wreck_22_2	pa_wreck_22	2	probe	flight.probe_wreck	radio			flight	0		[beeps doubtfully]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_22_3	pa_wreck_22_3	pa_wreck_22	3	mission_control	flight.probe_wreck	radio			flight	0	O a algo plano. Me conformo.	Or something flat. I'll take it.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_23_1	pa_wreck_23_1	pa_wreck_23	1	mission_control	flight.probe_wreck	radio			flight	0	Guarda los datos ahora, por si acaso.	Save your data now, just in case.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_23_2	pa_wreck_23_2	pa_wreck_23	2	probe	flight.probe_wreck	radio			flight	0		[beeps worriedly]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_23_3	pa_wreck_23_3	pa_wreck_23	3	mission_control	flight.probe_wreck	radio			flight	0	Solo por si acaso.	Just in case, that's all.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_24_1	pa_wreck_24_1	pa_wreck_24	1	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps dizzily]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_24_2	pa_wreck_24_2	pa_wreck_24	2	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Estás girando. Intenta frenarlo.	You're spinning. Try to stop it.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_25_1	pa_wreck_25_1	pa_wreck_25	1	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Eso que se aleja era tu motor.	That thing drifting away was your engine.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_25_2	pa_wreck_25_2	pa_wreck_25	2	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps goodbye]	calm	chatter	both	any	any	any	any	any	any	curious					
+pa_wreck_25_3	pa_wreck_25_3	pa_wreck_25	3	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Qué educada.	So polite.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_26_1	pa_wreck_26_1	pa_wreck_26	1	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	¿Tienes frío, sonda?	Are you cold, probe?	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_26_2	pa_wreck_26_2	pa_wreck_26	2	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps with shivers]	calm	chatter	both	any	any	any	any	any	any	scared					
+pa_wreck_26_3	pa_wreck_26_3	pa_wreck_26	3	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Te dejo el calentador encendido.	I'll leave your heater on.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_27_1	pa_wreck_27_1	pa_wreck_27	1	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps sadly]	calm	chatter	both	any	any	any	any	any	any	bored					
+pa_wreck_27_2	pa_wreck_27_2	pa_wreck_27	2	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	No estás sola ahí fuera. Te escucho.	You're not alone out there. I'm listening.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_28_1	pa_wreck_28_1	pa_wreck_28	1	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Ahora pesas mucho menos.	You're a lot lighter now.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_28_2	pa_wreck_28_2	pa_wreck_28	2	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps indignantly]	calm	chatter	both	any	any	any	any	any	any	offended					
+pa_wreck_28_3	pa_wreck_28_3	pa_wreck_28	3	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Intentaba animarte.	I was trying to cheer you up.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_29_1	pa_wreck_29_1	pa_wreck_29	1	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Seguimos tu órbita. Con trozos y todo.	We're tracking your orbit. Pieces and all.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_29_2	pa_wreck_29_2	pa_wreck_29	2	probe	flight.probe_wreck	radio			suborbital orbit escape	0		[beeps hopefully]	calm	chatter	both	any	any	any	any	any	any	happy					
+pa_wreck_29_3	pa_wreck_29_3	pa_wreck_29	3	mission_control	flight.probe_wreck	radio			suborbital orbit escape	0	Sí, todavía cuentas como sonda.	Yes, you still count as a probe.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_30_1	pa_wreck_30_1	pa_wreck_30	1	mission_control	flight.probe_wreck	radio				0	Sonda, si me oyes, descansa.	Probe, if you can hear me, rest.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_31_1	pa_wreck_31_1	pa_wreck_31	1	mission_control	flight.probe_wreck	radio				0	No contesta. Puede que solo esté durmiendo.	No answer. Maybe it's only sleeping.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_32_1	pa_wreck_32_1	pa_wreck_32	1	mission_control	flight.probe_wreck	radio				0	Dejo el canal abierto por si despierta.	I'll keep the channel open in case it wakes up.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_33_1	pa_wreck_33_1	pa_wreck_33	1	mission_control	flight.probe_wreck	radio				0	Vamos, sonda. Un pitido pequeño. El que sea.	Come on, probe. One small beep. Any beep.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_34_1	pa_wreck_34_1	pa_wreck_34	1	mission_control	flight.probe_wreck	radio				0	Que nadie apague su pantalla todavía.	Nobody turn off that screen yet.	calm	chatter	m	any	any	any	any	any	any						
+pa_wreck_generic_01_1	pa_wreck_generic_01_1	pa_wreck_generic_01	1	mission_control	flight.probe_wreck	radio				0	Seguimos sin saber qué modelo eres. Y ahora menos.	We still don't know what model you are. Even less now.	calm	chatter	m	any	any	any	any	any	generic						
+pa_wreck_generic_01_2	pa_wreck_generic_01_2	pa_wreck_generic_01	2	probe	flight.probe_wreck	radio				0		[beeps uncertainly]	calm	chatter	both	any	any	any	any	any	generic	curious					
+pa_wreck_generic_01_3	pa_wreck_generic_01_3	pa_wreck_generic_01	3	mission_control	flight.probe_wreck	radio				0	Buscaré piezas que encajen.	I'll look for parts that fit.	calm	chatter	m	any	any	any	any	any	generic						
+pa_wreck_generic_02_1	pa_wreck_generic_02_1	pa_wreck_generic_02	1	probe	flight.probe_wreck	radio				0		[beeps softly]	calm	chatter	both	any	any	any	any	any	generic	scared					
+pa_wreck_generic_02_2	pa_wreck_generic_02_2	pa_wreck_generic_02	2	mission_control	flight.probe_wreck	radio				0	Modelo desconocido, estado conocido. Mal.	Unknown model, known condition. Bad.	calm	chatter	m	any	any	any	any	any	generic						
+pa_wreck_hecs_01_1	pa_wreck_hecs_01_1	pa_wreck_hecs_01	1	probe	flight.probe_wreck	radio				0		[beeps in panic]	calm	chatter	both	any	any	any	any	any	hecs	scared					
+pa_wreck_hecs_01_2	pa_wreck_hecs_01_2	pa_wreck_hecs_01	2	mission_control	flight.probe_wreck	radio				0	HECS, para. Tus cálculos estaban bien.	HECS, stop. Your numbers were right.	calm	chatter	m	any	any	any	any	any	hecs						
+pa_wreck_hecs_02_1	pa_wreck_hecs_02_1	pa_wreck_hecs_02	1	mission_control	flight.probe_wreck	radio				0	HECS, deja de comprobar los daños una y otra vez.	HECS, stop checking the damage again and again.	calm	chatter	m	any	any	any	any	any	hecs						
+pa_wreck_hecs_02_2	pa_wreck_hecs_02_2	pa_wreck_hecs_02	2	probe	flight.probe_wreck	radio				0		[beeps very nervously]	calm	chatter	both	any	any	any	any	any	hecs	scared					
+pa_wreck_hecs_02_3	pa_wreck_hecs_02_3	pa_wreck_hecs_02	3	mission_control	flight.probe_wreck	radio				0	Sí, siguen ahí.	Yes, it's still there.	calm	chatter	m	any	any	any	any	any	hecs						
+pa_wreck_mk2drone_01_1	pa_wreck_mk2drone_01_1	pa_wreck_mk2drone_01	1	mission_control	flight.probe_wreck	radio				0	Dron, pareces muy tranquilo con esto.	Drone, you seem very calm about this.	calm	chatter	m	any	any	any	any	any	mk2drone						
+pa_wreck_mk2drone_01_2	pa_wreck_mk2drone_01_2	pa_wreck_mk2drone_01	2	probe	flight.probe_wreck	radio				0		[beeps flatly]	calm	chatter	both	any	any	any	any	any	mk2drone	bored					
+pa_wreck_mk2drone_01_3	pa_wreck_mk2drone_01_3	pa_wreck_mk2drone_01	3	mission_control	flight.probe_wreck	radio				0	Eso me preocupa más que los daños.	That worries me more than the damage.	calm	chatter	m	any	any	any	any	any	mk2drone						
+pa_wreck_mk2drone_02_1	pa_wreck_mk2drone_02_1	pa_wreck_mk2drone_02	1	probe	flight.probe_wreck	radio				0		[beeps coldly]	calm	chatter	both	any	any	any	any	any	mk2drone	bored					
+pa_wreck_mk2drone_02_2	pa_wreck_mk2drone_02_2	pa_wreck_mk2drone_02	2	mission_control	flight.probe_wreck	radio				0	No, dron. No vas a vengarte del suelo.	No, drone. You're not taking revenge on anyone.	calm	chatter	m	any	any	any	any	any	mk2drone						
+pa_wreck_mpo_01_1	pa_wreck_mpo_01_1	pa_wreck_mpo_01	1	mission_control	flight.probe_wreck	radio				0	MPO, ¿puedes observar tus propios daños?	MPO, can you observe your own damage?	calm	chatter	m	any	any	any	any	any	mpo						
+pa_wreck_mpo_01_2	pa_wreck_mpo_01_2	pa_wreck_mpo_01	2	probe	flight.probe_wreck	radio				0		[beeps precisely]	calm	chatter	both	any	any	any	any	any	mpo	proud					
+pa_wreck_mpo_01_3	pa_wreck_mpo_01_3	pa_wreck_mpo_01	3	mission_control	flight.probe_wreck	radio				0	Un informe excelente. Muy triste.	An excellent report. Very sad.	calm	chatter	m	any	any	any	any	any	mpo						
+pa_wreck_mpo_02_1	pa_wreck_mpo_02_1	pa_wreck_mpo_02	1	probe	flight.probe_wreck	radio				0		[beeps faintly]	calm	chatter	both	any	any	any	any	any	mpo	scared					
+pa_wreck_mpo_02_2	pa_wreck_mpo_02_2	pa_wreck_mpo_02	2	mission_control	flight.probe_wreck	radio				0	Tranquila, MPO. Los datos de Moho están a salvo.	Easy, MPO. The Moho data is safe.	calm	chatter	m	any	any	any	any	any	mpo						
+pa_wreck_mtm_01_1	pa_wreck_mtm_01_1	pa_wreck_mtm_01	1	mission_control	flight.probe_wreck	radio				0	MTM, ¿y la carga?	MTM, what about the cargo?	calm	chatter	m	any	any	any	any	any	mtm						
+pa_wreck_mtm_01_2	pa_wreck_mtm_01_2	pa_wreck_mtm_01	2	probe	flight.probe_wreck	radio				0		[beeps guiltily]	calm	chatter	both	any	any	any	any	any	mtm	scared					
+pa_wreck_mtm_01_3	pa_wreck_mtm_01_3	pa_wreck_mtm_01	3	mission_control	flight.probe_wreck	radio				0	Olvida la carga. ¿Cómo estás tú?	Forget the cargo. How are you?	calm	chatter	m	any	any	any	any	any	mtm						
+pa_wreck_mtm_02_1	pa_wreck_mtm_02_1	pa_wreck_mtm_02	1	probe	flight.probe_wreck	radio				0		[beeps tiredly]	calm	chatter	both	any	any	any	any	any	mtm	bored					
+pa_wreck_mtm_02_2	pa_wreck_mtm_02_2	pa_wreck_mtm_02	2	mission_control	flight.probe_wreck	radio				0	Has trabajado bastante, MTM. Descansa.	You've worked enough, MTM. Rest.	calm	chatter	m	any	any	any	any	any	mtm						
+pa_wreck_okto_01_1	pa_wreck_okto_01_1	pa_wreck_okto_01	1	probe	flight.probe_wreck	radio				0		[beeps a calculation]	calm	chatter	both	any	any	any	any	any	okto	proud					
+pa_wreck_okto_01_2	pa_wreck_okto_01_2	pa_wreck_okto_01	2	mission_control	flight.probe_wreck	radio				0	¿Esa es la probabilidad de arreglarte?	Is that the chance of fixing you?	calm	chatter	m	any	any	any	any	any	okto						
+pa_wreck_okto_01_3	pa_wreck_okto_01_3	pa_wreck_okto_01	3	probe	flight.probe_wreck	radio				0		[beeps a correction]	calm	chatter	both	any	any	any	any	any	okto	bored					
+pa_wreck_okto_01_4	pa_wreck_okto_01_4	pa_wreck_okto_01	4	mission_control	flight.probe_wreck	radio				0	Ah. Todavía más baja.	Ah. Even lower.	calm	chatter	m	any	any	any	any	any	okto						
+pa_wreck_okto_02_1	pa_wreck_okto_02_1	pa_wreck_okto_02	1	mission_control	flight.probe_wreck	radio				0	Okto, no hace falta calcular la causa ahora.	Okto, there's no need to work out the cause now.	calm	chatter	m	any	any	any	any	any	okto						
+pa_wreck_okto_02_2	pa_wreck_okto_02_2	pa_wreck_okto_02	2	probe	flight.probe_wreck	radio				0		[beeps stubbornly]	calm	chatter	both	any	any	any	any	any	okto	offended					
+pa_wreck_okto_02_3	pa_wreck_okto_02_3	pa_wreck_okto_02	3	mission_control	flight.probe_wreck	radio				0	Vale. Pero despacio.	Fine. But slowly.	calm	chatter	m	any	any	any	any	any	okto						
+pa_wreck_qbe_01_1	pa_wreck_qbe_01_1	pa_wreck_qbe_01	1	mission_control	flight.probe_wreck	radio				0	QBE, pequeño cubo, ¿sigues siendo un cubo?	QBE, little cube, are you still a cube?	calm	chatter	m	any	any	any	any	any	qbe						
+pa_wreck_qbe_01_2	pa_wreck_qbe_01_2	pa_wreck_qbe_01	2	probe	flight.probe_wreck	radio				0		[beeps doubtfully]	calm	chatter	both	any	any	any	any	any	qbe	curious					
+pa_wreck_qbe_01_3	pa_wreck_qbe_01_3	pa_wreck_qbe_01	3	mission_control	flight.probe_wreck	radio				0	Más o menos. Me vale.	More or less. Good enough.	calm	chatter	m	any	any	any	any	any	qbe						
+pa_wreck_qbe_02_1	pa_wreck_qbe_02_1	pa_wreck_qbe_02	1	probe	flight.probe_wreck	radio				0		[beeps very quietly]	calm	chatter	both	any	any	any	any	any	qbe	sleepy					
+pa_wreck_qbe_02_2	pa_wreck_qbe_02_2	pa_wreck_qbe_02	2	mission_control	flight.probe_wreck	radio				0	Eres muy pequeño para un golpe tan grande.	You're very small for such a big mess.	calm	chatter	m	any	any	any	any	any	qbe						
+pa_wreck_rovemate_01_1	pa_wreck_rovemate_01_1	pa_wreck_rovemate_01	1	mission_control	flight.probe_wreck	radio				0	Rovemate, quieto. Quieto. Buena sonda.	Rovemate, stay. Stay. Good probe.	calm	chatter	m	any	any	any	any	any	rovemate						
+pa_wreck_rovemate_01_2	pa_wreck_rovemate_01_2	pa_wreck_rovemate_01	2	probe	flight.probe_wreck	radio				0		[beeps with whimpers]	calm	chatter	both	any	any	any	any	any	rovemate	scared					
+pa_wreck_rovemate_01_3	pa_wreck_rovemate_01_3	pa_wreck_rovemate_01	3	mission_control	flight.probe_wreck	radio				0	Lo sé. Lo sé.	I know. I know.	calm	chatter	m	any	any	any	any	any	rovemate						
+pa_wreck_rovemate_02_1	pa_wreck_rovemate_02_1	pa_wreck_rovemate_02	1	probe	flight.probe_wreck	radio				0		[beeps sadly]	calm	chatter	both	any	any	any	any	any	rovemate	scared					
+pa_wreck_rovemate_02_2	pa_wreck_rovemate_02_2	pa_wreck_rovemate_02	2	mission_control	flight.probe_wreck	radio				0	Te guardo una galleta para cuando vuelvas.	I'm saving you a cookie for when you get back.	calm	chatter	m	any	any	any	any	any	rovemate						
+pa_wreck_snob_01_1	pa_wreck_snob_01_1	pa_wreck_snob_01	1	probe	flight.probe_wreck	radio				0		[beeps with outrage]	calm	chatter	both	any	any	any	any	any	snob	offended					
+pa_wreck_snob_01_2	pa_wreck_snob_01_2	pa_wreck_snob_01	2	mission_control	flight.probe_wreck	radio				0	Mis disculpas, excelencia. El servicio ha fallado.	My apologies, your excellency. The service was poor.	calm	chatter	m	any	any	any	any	any	snob						
+pa_wreck_snob_02_1	pa_wreck_snob_02_1	pa_wreck_snob_02	1	mission_control	flight.probe_wreck	radio				0	Excelencia, hay un poco de desorden.	Your excellency, there's a bit of a mess.	calm	chatter	m	any	any	any	any	any	snob						
+pa_wreck_snob_02_2	pa_wreck_snob_02_2	pa_wreck_snob_02	2	probe	flight.probe_wreck	radio				0		[beeps disdainfully]	calm	chatter	both	any	any	any	any	any	snob	bored					
+pa_wreck_snob_02_3	pa_wreck_snob_02_3	pa_wreck_snob_02	3	mission_control	flight.probe_wreck	radio				0	Mandaré a alguien a limpiar.	I'll send somebody to clean up.	calm	chatter	m	any	any	any	any	any	snob						
+pa_wreck_stayputnik_01_1	pa_wreck_stayputnik_01_1	pa_wreck_stayputnik_01	1	mission_control	flight.probe_wreck	radio				0	Stayputnik, has sobrevivido a cosas peores.	Stayputnik, you've survived worse.	calm	chatter	m	any	any	any	any	any	stayputnik						
+pa_wreck_stayputnik_01_2	pa_wreck_stayputnik_01_2	pa_wreck_stayputnik_01	2	probe	flight.probe_wreck	radio				0		[beeps proudly]	calm	chatter	both	any	any	any	any	any	stayputnik	proud					
+pa_wreck_stayputnik_01_3	pa_wreck_stayputnik_01_3	pa_wreck_stayputnik_01	3	mission_control	flight.probe_wreck	radio				0	¿No? Vaya.	No? Oh dear.	calm	chatter	m	any	any	any	any	any	stayputnik						
+pa_wreck_stayputnik_02_1	pa_wreck_stayputnik_02_1	pa_wreck_stayputnik_02	1	probe	flight.probe_wreck	radio				0		[beeps very loudly]	calm	chatter	both	any	any	any	any	any	stayputnik	happy					
+pa_wreck_stayputnik_02_2	pa_wreck_stayputnik_02_2	pa_wreck_stayputnik_02	2	mission_control	flight.probe_wreck	radio				0	Sigue gritando. Es buena señal.	Still shouting. That's a good sign.	calm	chatter	m	any	any	any	any	any	stayputnik						
+																											
+# probe_goodbye																											
+pa_goodbye_01_1	pa_goodbye_01_1	pa_goodbye_01	1	mission_control	flight.probe_goodbye	radio				0	Gracias por todo, pequeña.	Thanks for everything, little one.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_02_1	pa_goodbye_02_1	pa_goodbye_02	1	mission_control	flight.probe_goodbye	radio				0	Dejad su luz encendida en el panel. Solo esta noche.	Leave its light on the panel. Just for tonight.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_03_1	pa_goodbye_03_1	pa_goodbye_03	1	mission_control	flight.probe_goodbye	radio				0	Era una buena sonda. Nunca se quejó. Bueno, casi nunca.	It was a good probe. Never complained. Well, almost never.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_04_1	pa_goodbye_04_1	pa_goodbye_04	1	mission_control	flight.probe_goodbye	radio				0	Todavía espero oír un pitido.	I'm still waiting for a beep.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_05_1	pa_goodbye_05_1	pa_goodbye_05	1	mission_control	flight.probe_goodbye	radio				0	Guardad su última grabación. Que nadie la borre.	Save its last recording. Nobody deletes that one.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_06_1	pa_goodbye_06_1	pa_goodbye_06	1	mission_control	flight.probe_goodbye	radio				0	Voló más lejos que cualquiera de esta sala.	It flew further than anyone in this room.	calm	chatter	m	any	any	any	any	any	any						
+pa_goodbye_07_1	pa_goodbye_07_1	pa_goodbye_07	1	mission_control	flight.probe_goodbye	radio				0	Sus datos llegaron a casa. Eso no se pierde.	Its data made it home. That can't be lost.	calm	chatter	m	any	any	any	any	data	any						
+pa_goodbye_08_1	pa_goodbye_08_1	pa_goodbye_08	1	mission_control	flight.probe_goodbye	radio				0	Nos mandó ciencia hasta el final.	It did its science and sent it home.	calm	chatter	m	any	any	any	any	data	any						
+pa_goodbye_09_1	pa_goodbye_09_1	pa_goodbye_09	1	mission_control	flight.probe_goodbye	radio				0	Cada número que envió está guardado. Buen trabajo.	Every number it sent is safe. Good work.	calm	chatter	m	any	any	any	any	data	any						
+pa_goodbye_10_1	pa_goodbye_10_1	pa_goodbye_10	1	mission_control	flight.probe_goodbye	radio				0	Tan lejos de casa. Al menos llegó hasta allí.	So far from home. At least it made it that far.	calm	chatter	m	any	any	any	any	away	any						
+pa_goodbye_11_1	pa_goodbye_11_1	pa_goodbye_11	1	mission_control	flight.probe_goodbye	radio				0	Ahora forma parte de ese sitio.	It's part of that place now.	calm	chatter	m	any	any	any	any	away	any						
+pa_goodbye_12_1	pa_goodbye_12_1	pa_goodbye_12	1	mission_control	flight.probe_goodbye	radio				0	Algún día iremos a buscarla.	Some day we'll go and find it.	calm	chatter	m	any	any	any	any	away	any						

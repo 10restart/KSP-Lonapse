@@ -222,6 +222,7 @@ TOPICS_BY_EVENT = {
     "staging": ["any", "separation", "ignition"],
     "probe_milestone": ["any", "day1", "day10", "day100", "day365", "orbit", "landing"],
     "probe_rover": ["any", "fast", "air", "tilt", "idle"],
+    "probe_goodbye": ["any", "data", "away"],
     # probe_crew staging: a tourist calls the stage, the probe reacts. Same as PhraseTable.ProbeCrewTopics in C#.
     "probe_crew": ["any", "staging"],
     # Scenes about solar panels only play on a ship that has one. Chatter also has prechute (a chute still
@@ -260,6 +261,8 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover", "probe_data",
           # probe mode: the probe beeps to itself in a reentry blackout
           "probe_blackout",
+          # probe mode: after a crash
+          "probe_crash", "probe_wreck", "probe_goodbye",
           # Probe and crew on one vessel, in the cabin
           "probe_crew"]
 # Newer events: allowed, but not yet held to MIN_PER_EVENT. A shortfall is a warning.
@@ -269,14 +272,14 @@ NEW_EVENTS = ["crash", "after_wreck", "after_split", "after_loss", "tower_ready"
               "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
               "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home", "vessel_lost", "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost",
               "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone",
-              "probe_rover", "probe_data", "probe_blackout", "probe_crew"]
+              "probe_rover", "probe_data", "probe_blackout", "probe_crew", "probe_crash", "probe_wreck", "probe_goodbye"]
 # Optional events: no minimum at all, not even a warning.
 OPTIONAL_EVENTS = []
 # Same as PhraseTable.ProbeEvents and PhraseTable.ProbeVariantEvents in C#. Probe events only play in probe
 # mode and have no crew rows. The variant events are existing events whose probe scenes carry a core or a probe-mode
 # role (is_probe_scene).
 PROBE_EVENTS = ["probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone",
-                "probe_rover", "probe_data", "probe_blackout"]
+                "probe_rover", "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_goodbye"]
 # A crewed vessel with a probe core. Probe and crew rows, no mc rows, never in a serious phase. Same as
 # PhraseTable.ProbeCrewEvent in C#.
 PROBE_CREW_EVENT = "probe_crew"

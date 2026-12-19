@@ -5,11 +5,13 @@ using System;
 
 namespace Lonapse
 {
-    public enum AftermathKind { None, Wreck, Loss }
+    public enum AftermathKind { None, Probe, Wreck, Loss }
 
     public sealed class Aftermath
     {
         public const int WreckParts = 4;          // fewer is a damaged craft, part_lost has lines for that
+        public const int ProbeWreckParts = 3;     // a probe has fewer parts to lose
+        public const double ProbeTime = 120;      // and less to say
         public const double WreckTime = 240, FlyingWreckTime = 75;
 
         public AftermathKind Kind { get; private set; }
@@ -20,9 +22,9 @@ namespace Lonapse
         public bool Due(double now) { return Active(now) && now >= next; }
 
         /// <summary>The lost parts make it a wreck: many of them in a crash, or at least half of the craft in the air.</summary>
-        public static bool IsWreck(int lost, int left, bool down)
+        public static bool IsWreck(int lost, int left, bool down, bool probe = false)
         {
-            return lost >= WreckParts && (down || lost >= left);
+            return lost >= (probe ? ProbeWreckParts : WreckParts) && (down || lost >= left);
         }
 
         /// <summary>A dead kerbal outweighs the wreck, and a wreck never ends the mourning.</summary>

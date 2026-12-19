@@ -416,6 +416,33 @@ public static class Tests
         Check(exchanges.Count >= 250, "aftermath: at least 250 different exchanges", exchanges.Count.ToString());
         Check(wrongPlace == "", "aftermath: enough lines on the pad, in the air and in space, and no ground lines up there", wrongPlace);
 
+        // a probe: every place and every core has lines, a sleeping probe gets lines without an answer
+        var probeErrors = new List<string>(); string probeThin = ""; int noAnswer = 0;
+        PhraseTable probeTable = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Probe/events.tsv"), "events.tsv", probeErrors).SceneRows(), probeErrors);
+        var probeWhen = new Dictionary<string, string>(); var probeText = new Dictionary<string, string>();
+        foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Probe/events.tsv"))
+        {
+            string[] c = row.Split('\t');
+            if (!c[0].StartsWith("pa_", StringComparison.Ordinal)) continue;
+            string t; probeText.TryGetValue(c[2], out t); probeText[c[2]] = t + " " + c[12]; probeWhen[c[2]] = c[9];
+        }
+        foreach (string t in RuntimeLines.Situations)
+        {
+            Predicate<PhraseScene> here = x => probeWhen[x.Id].Length == 0 || Array.IndexOf(probeWhen[x.Id].Split(' '), t) >= 0;
+            foreach (string core in ProbeCores.Keys)
+            {
+                var talk = probeTable.ProbeScenesFor("probe_wreck", core, "any", false, x => here(x) && ProbeRules.ShapeOf(x).probe > 0);
+                if (talk.Count < 14 || probeTable.ProbeScenesFor("probe_crash", core, "any", false, here).Count < 4
+                    || probeTable.ProbeScenesFor("probe_wreck", core, "any", true, here).Count < 2) probeThin += core + " " + t + " ";
+                if (t == "orbit") foreach (PhraseScene x in talk)
+                    if (System.Text.RegularExpressions.Regex.IsMatch(probeText[x.Id], "crashed|ground|floating|water|parachute")) probeThin += x.Id + " ";
+            }
+        }
+        foreach (PhraseScene x in probeTable.Scenes) if (x.Event == "probe_wreck" && ProbeRules.ShapeOf(x).probe == 0) noAnswer++;
+        foreach (string topic in PhraseTable.GoodbyeTopics)
+            if (probeTable.ProbeScenesFor("probe_goodbye", "hecs", "any", false, x => x.Topic == topic && x.Lines.Count == 1 && x.McLines == 1).Count < 3) probeThin += "goodbye " + topic + " ";
+        Check(probeErrors.Count == 0 && probeThin == "" && noAnswer >= 5, "aftermath: a broken probe has lines for every place and core, asleep or awake", probeThin + string.Join("; ", probeErrors.ToArray()));
+
         // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
         var lines = new Dictionary<string, Dictionary<string, int>>();   // event, scene and seq, wordings
         foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"))
@@ -5526,6 +5553,9 @@ public static class Tests
             Check(am.Kind == AftermathKind.Wreck && am.Active(474) && !am.Active(476), "aftermath: a later wreck starts again", null);
             am = new Aftermath(); am.Start(AftermathKind.Loss, 0, 0, 8);
             Check(!am.Active(0), "aftermath: a mourning time of 0 switches it off", null);
+            Check(Aftermath.IsWreck(3, 20, true, true) && !Aftermath.IsWreck(2, 1, true, true) && !Aftermath.IsWreck(3, 9, false, true), "aftermath: a probe is a wreck from 3 lost parts", null);
+            am = new Aftermath(); am.Start(AftermathKind.Wreck, 0, 240, 8); am.Start(AftermathKind.Probe, 1, 120, 8);
+            Check(am.Kind == AftermathKind.Wreck, "aftermath: a probe never replaces the wreck of a crew", null);
 
             // part loss
             PartLossWatcher pl = new PartLossWatcher();

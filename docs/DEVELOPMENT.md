@@ -467,7 +467,9 @@ does not delete them.
 - A dead kerbal plays `crew_lost`, then `after_loss` for `somberTime`. This outweighs the wreck.
 - It works the same for rockets and planes. The `when` column picks lines for the ground and the pad, the air or space.
 - No scene plays twice in one aftermath. Reports, power and signal calls, tower calls and the welcome home wait or are left out.
-- Action groups and staging still get their lines, the player asked for those. Probes have their own lines and no aftermath.
+- Action groups and staging still get their lines, the player asked for those. 
+- A probe is a wreck from 3 lost parts. It plays `probe_crash`, then `probe_wreck` for 2 minutes, or 75 s in the air or in space.
+  It needs the link. A probe that is gone gets `vessel_lost`, and 6 times out of 10 a `probe_goodbye`.
 
 ## Plane radio
 

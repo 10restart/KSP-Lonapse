@@ -251,6 +251,8 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Crash so that two kerbals end up in different pieces. They call each other.
 - Crash so that one of two kerbals dies. The loss comes before the wreck, and the lines stay about the loss.
 - Blow up a rocket on the pad, in the climb and in orbit, with a cabin that survives. Only the first gets lines about the ground.
+- Crash a probe so that its core survives, with and without a working antenna. With one, Mission Control checks on it for 2 minutes. Without one it stays quiet.
+- Destroy a probe. Mission Control calls it lost, and often adds a goodbye.
 - Lose a single part, and drop a stage. The normal lines go on.
 - After a crash, switch to another ship. It has its normal chatter.
 - Revert after a crash. The next flight starts with normal chatter.

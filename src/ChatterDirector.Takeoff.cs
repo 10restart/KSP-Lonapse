@@ -19,7 +19,7 @@ namespace Lonapse
         readonly Dictionary<TakeoffCall, ReadyCall> readyCalls = new Dictionary<TakeoffCall, ReadyCall>();
         /// <summary>Rotation speed per craft name, until KSP closes. A revert to the launch keeps it.</summary>
         static readonly Dictionary<string, double> rotateSpeeds = new Dictionary<string, double>();
-        KerbalVoice takeoffPilot, takeoffCaller;
+        KerbalVoice takeoffCaller;
         TakeoffCall waitingCall;
         float waitingCallAt, checklistAt = -1f, climbTalkAt = -1f;
         int climbTalks;
@@ -60,7 +60,7 @@ namespace Lonapse
                 r.clip = null;
             }
             readyCalls.Clear();
-            takeoffPilot = takeoffCaller = null;
+            takeoffCaller = null;
         }
 
         /// <summary>The plane was cleared for takeoff: the crew goes through its checklist.</summary>
@@ -90,7 +90,8 @@ namespace Lonapse
         void PrepareCalls()
         {
             DropReadyCalls();
-            if (!CockpitMayTalk || !host.settings.takeoffCalls || !CockpitPair(out takeoffPilot, out takeoffCaller)) return;
+            KerbalVoice pilot;
+            if (!CockpitMayTalk || !host.settings.takeoffCalls || !CockpitPair(out pilot, out takeoffCaller)) return;
             foreach (TakeoffCall c in new[] { TakeoffCall.V1, TakeoffCall.Rotate, TakeoffCall.Speed, TakeoffCall.Climb })
             {
                 var lines = PlayLinesOf(PickScene(TakeoffCalls.Event(c), null, x => x.IsIntercom));

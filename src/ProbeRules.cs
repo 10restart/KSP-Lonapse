@@ -116,7 +116,7 @@ namespace Lonapse
                 case EventWatchers.PowerLow: return "sleepy";
                 case EventWatchers.PowerOk: return HappyMood;
                 case EventWatchers.SoiEnter: return "curious";
-                case EventWatchers.PartLost: return ScaredMood;
+                case EventWatchers.PartLost: case EventWatchers.ProbeCrash: return ScaredMood;
                 case EventWatchers.SignalBack: return HappyMood;
                 // Flight events
                 case Touchdown: return HappyMood;

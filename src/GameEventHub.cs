@@ -127,12 +127,12 @@ namespace Lonapse
                     Log.Info("Event part_lost: " + partLoss.lastCount + " parts");
                     // pieces that break off are vessels of their own, so what is left can be small
                     bool down = v != null && (v.LandedOrSplashed || v.radarAltitude < 30);
-                    bool wreck = v != null && !v.isEVA && Aftermath.IsWreck(partLoss.lastCount, v.parts.Count, down);
+                    bool wreck = v != null && !v.isEVA && Aftermath.IsWreck(partLoss.lastCount, v.parts.Count, down, host.probeMode);
                     bool after = host.director != null && host.director.AftermathOn;
-                    if (cfg.eventPartLoss && wreck && !after && !host.probeMode)
+                    if (cfg.eventPartLoss && wreck && !after && host.director != null)
                     {
                         host.director.StartWreck(down);
-                        r.ev = EventWatchers.Crash;
+                        r.ev = host.probeMode ? EventWatchers.ProbeCrash : EventWatchers.Crash;
                     }
                     if (cfg.eventPartLoss && !after) Send(r);
                 }

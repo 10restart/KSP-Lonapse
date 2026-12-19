@@ -937,7 +937,7 @@ namespace Lonapse
                     gateOpen = false;
                     gateReason = RDestroyed;
                     HardSilence(RDestroyed);
-                    if (crashed && director != null) director.OnVesselLost();
+                    if (crashed && director != null) director.OnVesselLost(v.mainBody != null && !ReferenceEquals(v.mainBody, FlightGlobals.GetHomeBody()));
                 }
             }
             catch (Exception e) { Log.Exception("OnVesselWillDestroy", e); }

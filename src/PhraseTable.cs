@@ -99,6 +99,8 @@ namespace Lonapse
             "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover", "probe_data",
             // probe mode: the probe beeps to itself in a reentry blackout, nothing gets through the plasma
             "probe_blackout",
+            // probe mode: after a crash, and a few words more when the probe is gone
+            "probe_crash", "probe_wreck", "probe_goodbye",
             // The probe and the crew on one vessel talk in the cabin
             ProbeCrewEvent };
         /// <summary>
@@ -110,7 +112,7 @@ namespace Lonapse
         // Events that only play in probe mode. Same as PROBE_EVENTS in audio/build_lonapse.py.
         public static readonly string[] ProbeEvents = {
             "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover",
-            "probe_data", "probe_blackout" };
+            "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_goodbye" };
         // Existing events that also have probe scenes (marked by a core or a probe-mode role).
         // Same as PROBE_VARIANT_EVENTS in audio/build_lonapse.py.
         public static readonly string[] ProbeVariantEvents = {
@@ -324,6 +326,8 @@ namespace Lonapse
         public static readonly string[] SoiTopics = { "any", "home" };
         // Probe staging (what the stage holds), milestones and rover moments
         public static readonly string[] StagingTopics = { "any", "separation", "ignition" };
+        // data: its science came in, away: it was not at the home world
+        public static readonly string[] GoodbyeTopics = { "any", "data", "away" };
         public static readonly string[] MilestoneTopics = { "any", "day1", "day10", "day100", "day365", "orbit", "landing" };
         public static readonly string[] RoverTopics = { "any", "fast", "air", "tilt", "idle" };
         // probe_crew topic staging: a tourist calls the stage, the probe reacts (only tourists aboard, at a staging)
@@ -403,6 +407,7 @@ namespace Lonapse
             if (ev == "staging") return StagingTopics;
             if (ev == "probe_milestone") return MilestoneTopics;
             if (ev == "probe_rover") return RoverTopics;
+            if (ev == "probe_goodbye") return GoodbyeTopics;
             if (ev == ProbeCrewEvent) return ProbeCrewTopics;
             if (ev == "chatter") return ChatterTopics;
             if (ev == "launch_pad" || ev == "liftoff") return LaunchTopics;

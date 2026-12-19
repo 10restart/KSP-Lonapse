@@ -440,7 +440,7 @@ namespace Lonapse
             if (holdoff > 0f) return;
             if (hailLeft > 0f) { hailLeft -= dt * RadioRate; return; }
             if (!AirFree || clock - lastRadioClock < AirRules.IntercomStartGap) { hailLeft = 1f; return; }
-            if (!ProbeRules.HailMayStart(CurrentPhase, ProbeLink, ProbeAsleep, host.stationMode) || Somber) { hailLeft = 5f; return; }
+            if (!ProbeRules.HailMayStart(CurrentPhase, ProbeLink, ProbeAsleep, host.stationMode) || Somber || AftermathOn) { hailLeft = 5f; return; }
             hailLeft = NextHailGap();
             StartProbeHail();
         }
@@ -511,6 +511,7 @@ namespace Lonapse
                 lastEventResult = ev + " played (probe mode, MC only)";
                 return EvGo.Played;
             }
+            if (AftermathOn && ev != EventWatchers.ProbeCrash && ev != EventWatchers.SignalBack) { why = "aftermath"; return EvGo.Drop; }
             bool soi = ev == EventWatchers.SoiEnter;
             bool upbeat = soi || ev == EventWatchers.Science || ev == ProbeRules.MilestoneEvent || ev == ProbeRules.RoverEvent;
             bool blackout = radioSilent || InBlackoutPhase;

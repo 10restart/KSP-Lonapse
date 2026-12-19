@@ -235,7 +235,7 @@ namespace Lonapse
             {
                 case EventWatchers.SoiEnter: return c.eventSoi;
                 case EventWatchers.Science: return c.eventScience;
-                case EventWatchers.PartLost: case EventWatchers.Crash: return c.eventPartLoss;
+                case EventWatchers.PartLost: case EventWatchers.Crash: case EventWatchers.ProbeCrash: return c.eventPartLoss;
                 case EventWatchers.PowerLow: case EventWatchers.PowerOk: return c.eventPower;
                 case EventWatchers.SignalLost: case EventWatchers.SignalBack: return c.eventSignal;
                 case EventWatchers.CrewLost: return c.eventCrewLoss;
@@ -375,9 +375,13 @@ namespace Lonapse
         // A crashed probe (vessel_lost, probe mode) gets the same call with its own lines, without the somber mood.
 
         /// <summary>From the addon: the active probe blew up (probe mode). Mission Control calls it lost once the hard
-        /// silence has run.</summary>
-        public void OnVesselLost()
+        /// silence has run. away: it was not at the home world.</summary>
+        public void OnVesselLost(bool away)
         {
+            goodbyeTopics.Clear();
+            goodbyeTopics.Add(PhraseTable.Any);
+            if (probeSentScience) goodbyeTopics.Add("data");
+            if (away) goodbyeTopics.Add("away");
             Log.Info("Event vessel_lost: the probe crashed");
             PlayEvent(EventWatchers.Make(EventWatchers.VesselLost, "tense", EventWatchers.Any, "", false,
                                          EventWatchers.VesselLostMaxAge, EventPriority.VesselLost));
@@ -439,6 +443,7 @@ namespace Lonapse
             finalEntry = e;
             finalEvent = ev;
             finalStep = FinalStep.Preparing;
+            goodbyeLeft = ev == EventWatchers.VesselLost && rng.NextDouble() < GoodbyeChance;
             finalRequested = RealNow;
             int generation = ++finalGeneration;
             PhraseClips.Render(e, false, clip => {
@@ -479,15 +484,46 @@ namespace Lonapse
             switch (finalStep)
             {
                 case FinalStep.Preparing:
-                    if (RealNow - finalRequested > 8f) EndFinalCall("speech timed out");
+                    if (RealNow - finalRequested <= 8f) break;
+                    if (inGoodbye) finalStep = FinalStep.Line;   // only the last words are missing, close the call normally
+                    else EndFinalCall("speech timed out");
                     break;
                 case FinalStep.QuindarIn: PlayFinalLine(); break;
                 case FinalStep.Line:
+                    if (goodbyeLeft && StartGoodbye()) break;
                     if (PlayFinalFx("beeps/quindar_out")) finalStep = FinalStep.QuindarOut;
                     else EndFinalCall("done");
                     break;
                 default: EndFinalCall("done"); break;
             }
+        }
+
+        private const double GoodbyeChance = 0.6;
+        private readonly List<string> goodbyeTopics = new List<string> { PhraseTable.Any };
+        private bool goodbyeLeft, inGoodbye;
+
+        /// <summary>A few words more for a lost probe, on the same call. False when there is no line.</summary>
+        private bool StartGoodbye()
+        {
+            goodbyeLeft = false;
+            PhraseScene sc = Mem.Take(PhraseClips.table.ProbeScenesFor("probe_goodbye", Core, CurrentPhase, false,
+                x => PhraseClips.Playable(x) && x.Lines.Count == 1 && x.McLines == 1 && goodbyeTopics.Contains(x.Topic)), rng, lastSceneId);
+            if (sc == null) return false;
+            PhraseEntry e = sc.Lines[0];
+            finalEntry = e;
+            finalStep = FinalStep.Preparing;
+            inGoodbye = true;
+            finalRequested = RealNow;
+            int generation = ++finalGeneration;
+            PhraseClips.Render(e, false, clip => {
+                if (generation != finalGeneration || finalStep != FinalStep.Preparing)
+                { if (clip != null) UnityEngine.Object.Destroy(clip); return; }
+                if (clip == null) { finalStep = FinalStep.Line; return; }
+                PhraseClips.SetRuntimeClip(e, clip);
+                PlayFinalLine();
+            });
+            Log.Info("Final call: goodbye " + sc.Id);
+            return true;
         }
 
         private bool PlayFinalFx(string folder)
@@ -532,6 +568,7 @@ namespace Lonapse
             if (finalStep == FinalStep.None) return;
             finalStep = FinalStep.None;
             finalGeneration++;
+            goodbyeLeft = inGoodbye = false;
             finalEntry = null;
             Log.Info("Final call (" + (finalEvent ?? EventWatchers.CrewLost) + ") " + why);
             finalEvent = null;
@@ -542,10 +579,11 @@ namespace Lonapse
         {
             finalStep = FinalStep.None;
             finalGeneration++;
+            goodbyeLeft = inGoodbye = false;
             finalEntry = null;
         }
 
-        private static bool Preempts(string ev) { return ev == EventWatchers.PartLost || ev == EventWatchers.Crash || ev == EventWatchers.CrewLost; }
+        private static bool Preempts(string ev) { return ev == EventWatchers.PartLost || ev == EventWatchers.Crash || ev == EventWatchers.ProbeCrash || ev == EventWatchers.CrewLost; }
 
         /// <summary>Wait or drop reasons first (cheap), then the scene choice and the queueing.</summary>
         private EvGo TryEvent(EventRequest r, out string why)

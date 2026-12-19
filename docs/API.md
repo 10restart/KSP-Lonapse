@@ -337,6 +337,10 @@ Game events:
 - `flight.crash` is the first call after a crash that wrecks the craft. It replaces `part_lost`.
 - `flight.after_wreck` and `after_loss` take the place of normal chatter for a while after a crash or a death. They can be on the
   `radio` or the `intercom`. `after_split` is for two kerbals in different pieces of the wreck, on the radio.
+- `flight.probe_crash` and `flight.probe_wreck` are the same for a probe. A `probe_wreck` scene without probe lines plays when
+  the probe has no power.
+- `flight.probe_goodbye` is one Mission Control line after the call that a probe is lost. Use `topic` `data` when its science came
+  in and `away` when it was not at the home world.
 - `flight.vessel_lost` is the Mission Control line when the active probe crashes in probe mode. It plays as a
   final call after the vessel is gone, so a scene must have one Mission Control line and no slots.
 

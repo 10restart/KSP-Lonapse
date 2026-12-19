@@ -43,7 +43,7 @@ namespace Lonapse
         public const string SoiEnter = "soi_enter", Science = "science", PartLost = "part_lost",
                             PowerLow = "power_low", PowerOk = "power_ok", SignalLost = "signal_lost",
                             SignalBack = "signal_back", CrewLost = "crew_lost", VesselLost = "vessel_lost",
-                            Crash = "crash";
+                            Crash = "crash", ProbeCrash = "probe_crash";
 
         // Max ages for the events without a tuning key. Crew loss uses eventMaxAge, SOI and science eventMaxAge capped below.
         public const float PartLostMaxAge = 8f;     // only a fresh explosion is worth a call

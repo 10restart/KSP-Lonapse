@@ -14,6 +14,7 @@ namespace Lonapse
         int probeContextGeneration;
         SciBatch pendingProbeScience;
         float pendingProbeScienceAt;
+        bool probeSentScience;   // science of this probe came in, for the goodbye
         readonly HashSet<string> receivedSubjects = new HashSet<string>();
         float receivedAt;
         readonly Dictionary<string, Dictionary<string, double>> probeMeasurements = new Dictionary<string, Dictionary<string, double>>();
@@ -106,7 +107,7 @@ namespace Lonapse
             string stressId = "probe_stress_" + stressCause;
             if (!RuntimeOn || probeContextPending || (stressTalk
                 ? !probeRepeat.Allowed(stressId, ProbeRules.StressEvent, stressCause, clock, Tu.causeRepeatGap, Tu.calmRepeatGap)
-                : !TopicReady(topic)) || Somber || !host.CanStartAudio
+                : !TopicReady(topic)) || Somber || AftermathOn || !host.CanStartAudio
                 || ProbeAsleep || (cabin ? !ProbeCrewPossible : !ProbeLink) || count > 0 || Holding || FlightPhase.IsSerious(CurrentPhase) && !SeriousPhaseTopic(topic, stressTalk)) return false;
             if (!cabin && !host.settings.radioEnabled) return false;
 
@@ -348,6 +349,7 @@ namespace Lonapse
             {
                 // Let receipt finish first; the follow-up contains the successful batch's experiment names.
                 foreach (string sent in batch.sent) receivedSubjects.Add(sent);
+                probeSentScience = true;
                 receivedAt = clock;
             }
             bool repeat = Known("science:" + subject);
@@ -377,6 +379,7 @@ namespace Lonapse
         {
             if (!host.probeMode || subject == null || !RuntimeOn || !host.settings.runtimeScience) return;
             receivedSubjects.Add(subject);
+            probeSentScience = true;
             receivedAt = clock;
         }
 

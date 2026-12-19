@@ -601,6 +601,7 @@ namespace Lonapse
             probeContextPending = false;
             pendingProbeScience = null;
             receivedSubjects.Clear();
+            probeSentScience = false;
             receivedPoints.Clear();
             probeMeasurements.Clear();
             cool.Clear();
@@ -1904,6 +1905,7 @@ namespace Lonapse
             // The probe beeps about its landing, Mission Control answers
             if (host.probeMode)
             {
+                if (AftermathOn) return;
                 // The first landing on a body this session is a milestone, otherwise the normal touchdown beeps
                 if (host.ProbeFirstLanding() && EnqueueProbeMilestone(ProbeMilestones.Landing, delay)) return;
                 EnqueueProbeReaction(splash ? ProbeRules.Splashdown : ProbeRules.Touchdown, delay, false);
