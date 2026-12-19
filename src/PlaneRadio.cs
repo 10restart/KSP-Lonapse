@@ -228,6 +228,22 @@ namespace Lonapse
             }
         }
 
+        private static readonly System.Text.RegularExpressions.Regex Address = new System.Text.RegularExpressions.Regex(
+            @"(?<!Mission )\bControl\b(?=\s*([,.!?]|$)| (to|here|is|can|a|aquí|sigue|también)\b)");
+
+        /// <summary>A line written for Mission Control, when the tower is on the air: the names in a call change with
+        /// it. "Control," becomes "Tower," or "Torre,". Other uses of the word stay.</summary>
+        public static string ForTower(string text, bool spanish)
+        {
+            return string.IsNullOrEmpty(text) ? text : Address.Replace(text, spanish ? "Torre" : "Tower");
+        }
+
+        /// <summary>The lines of a plane already name the right one, a handoff even names both.</summary>
+        public static bool NamesItself(string ev)
+        {
+            return ev != null && (ev.StartsWith("tower_", StringComparison.Ordinal) || ev.StartsWith("plane_", StringComparison.Ordinal) || ev == "control_handoff");
+        }
+
         /// <summary>Distance along the ground between two places, in meters. Angles in degrees.</summary>
         public static double GroundDistance(double lat1, double lon1, double lat2, double lon2, double radius)
         {

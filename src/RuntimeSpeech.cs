@@ -568,10 +568,10 @@ namespace Lonapse
         /// one voice on the air. Set by ChatterDirector.PlaneTick.</summary>
         public static bool TowerOnAir;
 
-        /// <summary>The tower speaks Mission Control's part of this event now. A loss stays with Mission Control.</summary>
+        /// <summary>The tower speaks Mission Control's part of this event now. A craft that is gone has no tower.</summary>
         public static bool TowerSpeaks(string ev)
         {
-            return IsTowerEvent(ev) || (TowerOnAir && ev != "crew_lost" && ev != "vessel_lost");
+            return IsTowerEvent(ev) || (TowerOnAir && ev != "vessel_lost");
         }
 
         public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }

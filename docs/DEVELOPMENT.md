@@ -468,6 +468,9 @@ does not delete them.
 - It works the same for rockets and planes. The `when` column picks lines for the ground and the pad, the air or space.
 - No scene plays twice in one aftermath. Reports, power and signal calls, tower calls and the welcome home wait or are left out.
 - Action groups and staging still get their lines, the player asked for those. 
+- After a wreck the exchanges start about 8 s apart, and after a dozen they are 45 s apart. A death starts at 11 s.
+- When the tower had the air at the crash it keeps it until the aftermath ends, also when the wreck no longer counts as a plane.
+  `PlaneRadio.ForTower` then changes "Control," to "Tower," in the lines, so they need no second version.
 - A probe is a wreck from 3 lost parts. It plays `probe_crash`, then `probe_wreck` for 2 minutes, or 75 s in the air or in space.
   It needs the link. A probe that is gone gets `vessel_lost`, and 6 times out of 10 a `probe_goodbye`.
 

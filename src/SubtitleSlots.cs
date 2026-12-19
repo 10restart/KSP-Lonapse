@@ -739,6 +739,15 @@ namespace Lonapse
             return sp > 0 ? t.Substring(0, sp) : t;
         }
 
+        /// <summary>The line for the tower in place of Mission Control, the same entry when it names nobody.</summary>
+        public static PhraseEntry ForTower(PhraseEntry e)
+        {
+            if (e == null) return null;
+            string es = e.RuntimeSpanish ?? e.SpanishRtVersion(0) ?? e.Spanish;
+            string en2 = PlaneRadio.ForTower(e.English, false), es2 = PlaneRadio.ForTower(es, true);
+            return en2 == e.English && es2 == es ? e : CopyWithEnglish(e, en2, es2);
+        }
+
         static PhraseEntry CopyWithEnglish(PhraseEntry e, string english, string runtimeSpanish)
         {
             return new PhraseEntry

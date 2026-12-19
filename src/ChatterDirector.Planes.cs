@@ -70,17 +70,28 @@ namespace Lonapse
             get { FlightSample s = host.sample; return host.warnings != null && s.valid && s.plane && s.atmDensity > 0; }
         }
 
+        /// <summary>A plane with a crew that stands still on the ground.</summary>
+        bool PlaneParked
+        {
+            get
+            {
+                FlightSample s = host.sample;
+                return s.valid && s.plane && s.landed && s.srfSpeed < PlaneRadio.StandSpeed && !s.eva && !host.probeMode && !host.stationMode;
+            }
+        }
+
         static bool IsLandedEvent(string ev) { return ev == "tower_landed" || ev == "plane_landed"; }
 
         /// <summary>Every frame. hold: something else has the air, the call waits.</summary>
         void PlaneTick(float dt, bool hold)
         {
             Vessel v = ActiveVessel;
-            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = false; ResetTakeoff(); RuntimeDelivery.TowerOnAir = false; }
+            bool stays = TowerStays(v);
+            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = false; ResetTakeoff(); RuntimeDelivery.TowerOnAir = stays; }
             FlightSample s = host.sample;
             if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
             {
-                if (v == null || s.eva || host.probeMode) RuntimeDelivery.TowerOnAir = false;
+                if (v == null || s.eva || host.probeMode) RuntimeDelivery.TowerOnAir = stays;
                 return;
             }
             WarningInput w = host.warnings.input;
@@ -99,6 +110,8 @@ namespace Lonapse
             if (planeEvent == Checkin && planeRadio.Zone) planeEvent = null;
             if ((planeEvent == TowerCheckin || planeEvent == "control_handoff") && !comingIn) planeEvent = null;
             bool tower = host.settings.towerRadio && ((planeRadio.Zone && !comingIn) || handingOver);
+            if (tower) towerAt = clock;
+            tower |= stays;
             if (tower != RuntimeDelivery.TowerOnAir)
             {
                 RuntimeDelivery.TowerOnAir = tower;

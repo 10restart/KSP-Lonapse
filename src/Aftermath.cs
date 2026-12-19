@@ -37,11 +37,12 @@ namespace Lonapse
             Kind = kind;
         }
 
-        /// <summary>An exchange was queued. roll 0..1. Close together at first, further apart later.</summary>
+        /// <summary>An exchange was queued. roll 0..1. After a wreck they come one after the other at first and get rare
+        /// later. A death starts slower. The gap counts from the start of the exchange.</summary>
         public void Spoke(double now, double roll)
         {
             Said++;
-            double gap = Said < 4 ? 11 : Said < 8 ? 18 : 28;
+            double gap = Said < 5 ? (Kind == AftermathKind.Loss ? 11 : 7.5) : Said < 9 ? 14 : Said < 13 ? 26 : 45;
             next = now + gap * (0.8 + 0.5 * roll);
         }
 

@@ -170,6 +170,16 @@ namespace Lonapse
         private System.Collections.Generic.List<PhraseEntry> PlayLines(PhraseScene sc,
             Func<int, System.Collections.Generic.IDictionary<string, string>> perLine)
         {
+            var lines = FilledLines(sc, perLine);
+            // recorded clips cannot change a word
+            if (RuntimeOn && !sc.IsIntercom && RuntimeDelivery.TowerSpeaks(sc.Event) && !PlaneRadio.NamesItself(sc.Event))
+                return lines.ConvertAll(SubtitleSlots.ForTower);
+            return lines;
+        }
+
+        private System.Collections.Generic.List<PhraseEntry> FilledLines(PhraseScene sc,
+            Func<int, System.Collections.Generic.IDictionary<string, string>> perLine)
+        {
             var lines = PlayLinesRaw(sc);
             bool any = false;
             for (int i = 0; i < lines.Count && !any; i++) any = lines[i] != null && (lines[i].Dialogue != null || SubtitleSlots.NeedsFill(lines[i].English));
@@ -2332,6 +2342,7 @@ namespace Lonapse
                          * (host.evaMode ? tu.evaRateFactor : 1f)
                          * (host.warpChatter ? DcMath.WarpFactor(host.warpRate, tu.warpRateGain, tu.warpRateMax) : 1f);
             currentInterval = DcMath.MeanInterval(s, tu.tQuiet, tu.tManic, rate);
+            if (PlaneParked) currentInterval = DcMath.ParkedInterval(currentInterval, s, tu.tManic, rate);
             if (host.probeMode) currentInterval *= tu.probeRateFactor; // fewer pet talk lines
 
             esc.Decay(dt, tu.panicEscTau);

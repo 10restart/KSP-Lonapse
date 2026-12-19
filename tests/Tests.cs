@@ -427,9 +427,18 @@ public static class Tests
 
         LaunchTests();
 
+        string named = PlaneRadio.ForTower("Control, emergency. This is Control. Control to {vessel}. Control is still here.", false) + "/" + PlaneRadio.ForTower("Aquí Control. Control a {vessel}. Gracias, Control.", true);
+        Check(named == "Tower, emergency. This is Tower. Tower to {vessel}. Tower is still here./Aquí Torre. Torre a {vessel}. Gracias, Torre.", "plane radio: a crash line calls the tower by its name", named);
+        named = PlaneRadio.ForTower("Controls are fine. Attitude control. All of Mission Control.", false);
+        Check(named == "Controls are fine. Attitude control. All of Mission Control.", "plane radio: other uses of the word control stay", named);
+        Check(PlaneRadio.NamesItself("control_handoff") && PlaneRadio.NamesItself("plane_checkin") && !PlaneRadio.NamesItself("crash") && !PlaneRadio.NamesItself("after_wreck"), "plane radio: a handoff keeps both names", null);
+        var plain = new PhraseEntry { ClipKey = "x", English = "Copy.", Spanish = "Recibido." };
+        var call = SubtitleSlots.ForTower(new PhraseEntry { ClipKey = "y", Event = "crash", Role = "cr", English = "Control, impact.", Spanish = "Control, impacto." });
+        Check(ReferenceEquals(SubtitleSlots.ForTower(plain), plain) && call.English == "Tower, impact." && call.RuntimeSpanish == "Torre, impacto." && call.Event == "crash", "plane radio: voice and subtitle both name the tower", call.English + " " + call.RuntimeSpanish);
+
         RuntimeDelivery.TowerOnAir = true;
         bool one = RuntimeDelivery.KindFor("mc", "tense", "callout", "throttle_full") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "tower"
-                   && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "mc";
+                   && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "warning", "vessel_lost") == "mc";
         RuntimeDelivery.TowerOnAir = false;
         Check(one && RuntimeDelivery.KindFor("mc", "calm", "chatter", "throttle_full") == "mc", "plane radio: one voice on the air inside the radius", null);
 
@@ -795,6 +804,10 @@ public static class Tests
         Near(DcMath.MeanInterval(0.5f, 110f, 1f, 1f), 10.5, 0.1, "T(0.5)");
         Near(DcMath.MeanInterval(0.75f, 110f, 1f, 1f), 3.2, 0.05, "T(0.75)");
         Near(DcMath.MeanInterval(1f, 110f, 1f, 1f), 1.0, 0.001, "T(1)");
+        Near(DcMath.ParkedInterval(60f, 0f, 1f, 1f), 30.0, 0.01, "parked plane: 30 s at a rate of 1");
+        Near(DcMath.ParkedInterval(30f, 0f, 1f, 2f), 15.0, 0.01, "parked plane: the radio amount still counts");
+        Near(DcMath.ParkedInterval(15f, 0f, 1f, 4f), 10.0, 0.01, "parked plane: not closer than 10 s");
+        Near(DcMath.ParkedInterval(5f, 0f, 1f, 4f), 5.0, 0.01, "parked plane: never longer than normal");
         Near(DcMath.MeanInterval(0f, 110f, 1f, 2f), 55.0, 0.01, "T(0) with rate x2");
         Near(DcMath.MeanInterval(2f, 110f, 1f, 1f), 1.0, 0.001, "T clamps stress above 1");
 
@@ -5607,9 +5620,12 @@ public static class Tests
             var am = new Aftermath();
             Check(!am.Active(0) && !am.Due(0), "aftermath: none at the start", null);
             am.Start(AftermathKind.Wreck, 100, 240, 8);
-            bool amOk = am.Active(100) && !am.Due(107) && am.Due(108); am.Spoke(108, 0); amOk &= !am.Due(116) && am.Due(117);
+            bool amOk = am.Active(100) && !am.Due(107) && am.Due(108); am.Spoke(108, 0); amOk &= !am.Due(113.9) && am.Due(114.1);
             for (int n = 0; n < 10; n++) am.Spoke(120, 1); amOk &= !am.Due(150) && am.Due(160);
             Check(amOk, "aftermath: the first lines are close together, later ones further apart", null);
+            var pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); int early = 0, late = 0;
+            for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5); if (t < 60) early++; else if (t >= 180) late++; }
+            Check(early >= 6 && late <= 2 && late >= 1, "aftermath: much talk in the first minute, little in the last", early + " and " + late);
             am.Start(AftermathKind.Loss, 170, 180, 8); am.Start(AftermathKind.Wreck, 175, 240, 8);
             Check(am.Kind == AftermathKind.Loss && am.Said == 0 && am.Active(349) && !am.Active(351), "aftermath: a death outweighs the wreck and ends on its own time", am.Kind.ToString());
             am.Start(AftermathKind.Wreck, 400, 75, 8);

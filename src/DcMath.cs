@@ -93,6 +93,15 @@ namespace Lonapse
             return (float)(Math.Exp(lq + (lm - lq) * s) / rateMultiplier);
         }
 
+        public const float ParkedQuiet = 30f, ParkedFloor = 10f;
+
+        /// <summary>The mean interval of a parked plane: 30 s when calm at a rate of 1, with nothing else going on there.
+        /// A high rate stops at 10 s. Never longer than the normal interval.</summary>
+        public static float ParkedInterval(float normal, float stress, float tManic, float rateMultiplier)
+        {
+            return Math.Min(normal, Math.Max(ParkedFloor, MeanInterval(stress, ParkedQuiet, tManic, rateMultiplier)));
+        }
+
         /// <summary>The point p (relative to the body center) is in the shadow of a body with radius r, with the sun in
         /// direction s (relative to the body center, any length): behind the body and inside its shadow cylinder.</summary>
         public static bool InShadow(double px, double py, double pz, double sx, double sy, double sz, double r)
