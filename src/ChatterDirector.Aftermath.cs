@@ -15,6 +15,33 @@ namespace Lonapse
         bool towerWreck;        // the tower had the air at the crash and stays with the crew
         float towerAt = -100f;  // when the tower last had the air of a flying plane
 
+        uint wreckCraft;        // a wreck on the ground, also long after the aftermath
+        readonly HashSet<string> wreckCrew = new HashSet<string>();
+
+        /// <summary>The vessel is (a piece of) a craft that crashed, or a kerbal who climbed out of it. Nobody
+        /// congratulates them on the landing. The rows with wreck=0 use it.</summary>
+        bool InWreck(Vessel v)
+        {
+            if (wreckCraft == 0 || v == null) return false;
+            try
+            {
+                if (!v.isEVA) return CraftOf(v) == wreckCraft;
+                foreach (ProtoCrewMember m in v.GetVesselCrew()) if (m != null && wreckCrew.Contains(m.name)) return true;
+            }
+            catch (Exception) { }
+            return false;
+        }
+
+        /// <summary>What is left of the craft flies again, so its next landing counts.</summary>
+        void ForgetWreck()
+        {
+            if (wreckCraft == 0) return;
+            Vessel v = ActiveVessel;
+            if (v == null || v.isEVA || v.LandedOrSplashed || v.radarAltitude < 100 || !InWreck(v)) return;
+            wreckCraft = 0;
+            Log.Info("Aftermath: the wreck flies again");
+        }
+
         /// <summary>A wreck is no plane anymore, but the crew keeps talking to the tower that saw it happen.</summary>
         bool TowerStays(Vessel v)
         {
@@ -28,6 +55,12 @@ namespace Lonapse
         /// <summary>From the events: the active vessel is a wreck. down: on the ground or in the water.</summary>
         public void StartWreck(bool down)
         {
+            if (down)
+            {
+                wreckCraft = CraftOf(ActiveVessel);
+                wreckCrew.Clear();
+                if (host.events != null) host.events.crewLoss.CopyKnown(wreckCrew);
+            }
             if (host.probeMode)
             {
                 float probeTime = (float)(down ? Aftermath.ProbeTime : Aftermath.FlyingWreckTime);
@@ -83,9 +116,10 @@ namespace Lonapse
         /// <summary>Every frame. hold: something else has the air.</summary>
         void AftermathTick(bool hold)
         {
+            ForgetWreck();
             if (hold || !AftermathOn || !aftermath.Due(clock)) return;
             if (!host.CanStartAudio || radioSilent || !TakeoffAirFree || airEventPrio > 0 || pendingEvents.Count > 0) return;
-            if (AftermathLine()) aftermath.Spoke(clock, rng.NextDouble());
+            if (AftermathLine()) aftermath.Spoke(clock, rng.NextDouble(), RadioRate);
             else aftermath.Later(clock);
         }
 

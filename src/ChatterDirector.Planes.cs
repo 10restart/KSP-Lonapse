@@ -118,6 +118,7 @@ namespace Lonapse
                 Log.Info("Plane radio: " + (tower ? "inside the radius of the tower" : "Mission Control has the air"));
             }
             if ((call == PlaneCall.Handoff || call == PlaneCall.Inbound) && !host.settings.towerRadio) call = PlaneCall.None;
+            if (call == PlaneCall.Ready && InWreck(v)) call = PlaneCall.None;
             if (call == PlaneCall.Landed) landedPlane = v.id;
             else if (call == PlaneCall.Ready) landedPlane = Guid.Empty;
             if (call == PlaneCall.Landed && v.situation == Vessel.Situations.SPLASHED) call = PlaneCall.None;   // has its own exchange

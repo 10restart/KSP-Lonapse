@@ -5626,6 +5626,18 @@ public static class Tests
             var pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); int early = 0, late = 0;
             for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5); if (t < 60) early++; else if (t >= 180) late++; }
             Check(early >= 6 && late <= 2 && late >= 1, "aftermath: much talk in the first minute, little in the last", early + " and " + late);
+            string paces = ""; bool slows = true; int before = 0;
+            foreach (double rate in new[] { 0.25, 1, 4 })
+            {
+                pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); early = late = 0;
+                for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5, rate); if (t < 120) early++; else late++; }
+                paces += early + "/" + late + " ";
+                slows &= late > 0 && early >= 2 * late && early + late > before; before = early + late;
+            }
+            Check(slows, "aftermath: the radio amount changes the pace, and it slows down at every amount", paces);
+            var praise = new List<string>(); var rep = DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/reports.tsv"), "reports.tsv", praise);
+            int gated = 0; foreach (DialogueLine dl in rep.Lines) if (dl.Id == "landed" || dl.Id == "landed_home" || dl.Id == "landed_far") if (new List<string>(dl.Common).Contains("wreck=0")) gated++;
+            Check(gated == 3 && Slots.IsNumber("wreck"), "aftermath: no welcome to the surface for a wreck", gated + string.Join(";", praise.ToArray()));
             am.Start(AftermathKind.Loss, 170, 180, 8); am.Start(AftermathKind.Wreck, 175, 240, 8);
             Check(am.Kind == AftermathKind.Loss && am.Said == 0 && am.Active(349) && !am.Active(351), "aftermath: a death outweighs the wreck and ends on its own time", am.Kind.ToString());
             am.Start(AftermathKind.Wreck, 400, 75, 8);

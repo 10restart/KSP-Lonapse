@@ -14,8 +14,8 @@ re_sunrise__v03	re_sunrise	re_sunrise	1	kerbal_a	reply	radio		sunrise*		0	Mis oj
 biome	biome	biome	1	mission_control	report	radio			orbit flight suborbital	0	Pasáis por encima de {biome}.	You're passing over the {biome} area.	calm	chatter	both	any	any	any	any	any	any						
 biome__v02	biome	biome	1	mission_control	report	radio			orbit flight suborbital	0	Debajo tenéis {biome}. Saludad.	Below you is the {biome} area. Wave.	calm	chatter	both	any	any	any	any	any	any						
 biome__v03	biome	biome	1	mission_control	report	radio			orbit flight suborbital	0	Según el mapa, estáis sobre {biome}.	According to the map, the area below is called {biome}.	calm	chatter	both	any	any	any	any	any	any						
-biome_landed	biome_landed	biome_landed	1	mission_control	report	radio			landed	0	Os tenemos en {biome}, en {body}.	Your position: {biome}, on {body}.	calm	chatter	both	any	any	any	any	any	any						
-biome_landed__v02	biome_landed	biome_landed	1	mission_control	report	radio			landed	0	{biome}. Buen sitio para aparcar.	{biome}. Nice place to park.	calm	chatter	both	any	any	any	any	any	any						
+biome_landed	biome_landed	biome_landed	1	mission_control	report	radio			landed wreck=0	0	Os tenemos en {biome}, en {body}.	Your position: {biome}, on {body}.	calm	chatter	both	any	any	any	any	any	any						
+biome_landed__v02	biome_landed	biome_landed	1	mission_control	report	radio			landed wreck=0	0	{biome}. Buen sitio para aparcar.	{biome}. Nice place to park.	calm	chatter	both	any	any	any	any	any	any						
 re_biome	re_biome	re_biome	1	kerbal_a	reply	radio		biome*		0	Ya lo vemos. Muy bonito. Muy marrón.	We see it. Very pretty. Very brown.	calm	chatter	both	any	any	any	any	any	any						
 re_biome__v02	re_biome	re_biome	1	kerbal_a	reply	radio		biome*		0	¿{biome}? ¿Quién pone estos nombres?	{biome}? Who comes up with these names?	calm	chatter	both	any	any	any	any	any	any						
 re_biome__v03	re_biome	re_biome	1	kerbal_a	reply	radio		biome*		0	Recibido. Desde aquí parece un mapa sin nombres.	Copy. From up here it looks like a map without names.	calm	chatter	both	any	any	any	any	any	any						

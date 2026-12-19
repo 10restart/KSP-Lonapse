@@ -19,7 +19,7 @@ Planes get a cockpit that talks back.
 
 - The crew and Mission Control wait while a cockpit warning sounds.
 - After a crash of a plane or a rocket the crew went on joking as if nothing had happened. Now they and Mission Control talk about the wreck, kerbals in different pieces of it call each other, and a death gets its own lines for a few minutes.
-- After a crash they talk a lot at first and less as time goes on. When a plane crashes near the space center, the crew talks to the tower about it.
+- After a crash they talk a lot at first and less as time goes on. The radio amount slider changes the pace. Nobody welcomes a wreck to the surface or praises its landing anymore. When a plane crashes near the space center, the crew talks to the tower about it.
 - The crew of a parked plane talks more often, about every 30 seconds at a radio amount of 1x.
 - A probe that survives a crash beeps about it with Mission Control for a while, and a lost probe can get a goodbye.
 - The crew no longer chats during a takeoff, on short final, at the touchdown or in the last seconds of a rocket landing.

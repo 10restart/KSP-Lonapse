@@ -434,6 +434,7 @@ namespace Lonapse
             foreach (string tag in SlotConditions()) nums["tag_" + tag] = 1;
             nums["tag_" + sit] = 1;
             nums["splashed"] = v.situation == Vessel.Situations.SPLASHED ? 1 : 0;
+            nums["wreck"] = InWreck(v) ? 1 : 0;
             nums["eva_thrusting"] = 0;
             nums["eva_grounded"] = 0;
             if (v.isEVA && v.rootPart != null)

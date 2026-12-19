@@ -12,6 +12,7 @@ namespace Lonapse
         public const int WreckParts = 4;          // fewer is a damaged craft, part_lost has lines for that
         public const int ProbeWreckParts = 3;     // a probe has fewer parts to lose
         public const double ProbeTime = 120;      // and less to say
+        public const double MinGap = 6;           // s, an exchange needs about that long itself
         public const double WreckTime = 240, FlyingWreckTime = 75;
 
         public AftermathKind Kind { get; private set; }
@@ -39,11 +40,12 @@ namespace Lonapse
 
         /// <summary>An exchange was queued. roll 0..1. After a wreck they come one after the other at first and get rare
         /// later. A death starts slower. The gap counts from the start of the exchange.</summary>
-        public void Spoke(double now, double roll)
+        /// rate is the radio amount. It counts half as much here (the square root), so a high amount still slows down.
+        public void Spoke(double now, double roll, double rate = 1)
         {
             Said++;
             double gap = Said < 5 ? (Kind == AftermathKind.Loss ? 11 : 7.5) : Said < 9 ? 14 : Said < 13 ? 26 : 45;
-            next = now + gap * (0.8 + 0.5 * roll);
+            next = now + Math.Max(MinGap, gap / Math.Sqrt(rate > 0 ? rate : 1) * (0.8 + 0.5 * roll));
         }
 
         /// <summary>Nothing fits now, try again soon.</summary>

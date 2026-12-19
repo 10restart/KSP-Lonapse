@@ -51,8 +51,8 @@ chat_body_1__v02	chat_body_1	chat_body	1	kerbal_a	chat	intercom			orbit	0	{other
 chat_body_2	chat_body_2	chat_body	2	kerbal_b	chat	intercom				0	Pensaba que sería más grande.	I thought it would be bigger.	calm	chatter	both	any	any	any	any	any	any						
 chat_body_2__v02	chat_body_2	chat_body	2	kerbal_b	chat	intercom				0	Desde aquí parece de juguete.	It looks like a toy from here.	calm	chatter	both	any	any	any	any	any	any						
 chat_body_2__v03	chat_body_2	chat_body	2	kerbal_b	chat	intercom				0	¿Seguro? En el mapa era azul.	Are you sure? It was blue on the map.	calm	chatter	both	any	any	any	any	any	any						
-chat_landed_1	chat_landed_1	chat_landed	1	kerbal_a	chat	intercom			landed	0	Bueno, {other}. Ya estamos en {body}.	Well, {other}. We're on {body}.	calm	chatter	both	any	any	any	any	any	any						
-chat_landed_1__v02	chat_landed_1	chat_landed	1	kerbal_a	chat	intercom			landed	0	{other}, hemos llegado a {body}. Enteros.	{other}, we made it to {body}. In one piece.	calm	chatter	both	any	any	any	any	any	any						
+chat_landed_1	chat_landed_1	chat_landed	1	kerbal_a	chat	intercom			landed wreck=0	0	Bueno, {other}. Ya estamos en {body}.	Well, {other}. We're on {body}.	calm	chatter	both	any	any	any	any	any	any						
+chat_landed_1__v02	chat_landed_1	chat_landed	1	kerbal_a	chat	intercom			landed wreck=0	0	{other}, hemos llegado a {body}. Enteros.	{other}, we made it to {body}. In one piece.	calm	chatter	both	any	any	any	any	any	any						
 chat_landed_2	chat_landed_2	chat_landed	2	kerbal_b	chat	intercom				0	¿Quién sale primero?	Who goes out first?	calm	chatter	both	any	any	any	any	any	any						
 chat_landed_2__v02	chat_landed_2	chat_landed	2	kerbal_b	chat	intercom				0	¿Quién abre la escotilla?	Who opens the hatch?	calm	chatter	both	any	any	any	any	any	any						
 chat_landed_3	chat_landed_3	chat_landed	3	kerbal_a	chat	intercom				0	Tú. Siempre tú.	You. Always you.	calm	chatter	both	any	any	any	any	any	any						
@@ -714,14 +714,14 @@ im_074_1	im_074_1	im_074	1	kerbal_a	flight.chatter	intercom				0	El suelo se ve 
 im_074_1__v02	im_074_1	im_074	1	kerbal_a	flight.chatter	intercom				0	{other}, el suelo se ve muy blando.	{other}, the ground looks very soft.	calm	chatter	both	landed	any	any	any	any	any						
 im_074_2	im_074_2	im_074	2	kerbal_b	flight.chatter	intercom				0	Es roca.	It's rock.	calm	chatter	both	landed	any	any	any	any	any						
 im_074_3	im_074_3	im_074	3	kerbal_a	flight.chatter	intercom				0	Blanda de mirar.	Soft to look at.	calm	chatter	both	landed	any	any	any	any	any						
-im_075_1	im_075_1	im_075	1	kerbal_a	flight.chatter	intercom				0	¡Hemos aterrizado!	We landed!	calm	chatter	both	landed	any	any	any	any	any						
-im_075_1__v02	im_075_1	im_075	1	kerbal_a	flight.chatter	intercom				0	¡Hemos aterrizado, {other}!	We landed, {other}!	calm	chatter	both	landed	any	any	any	any	any						
+im_075_1	im_075_1	im_075	1	kerbal_a	flight.chatter	intercom			wreck=0	0	¡Hemos aterrizado!	We landed!	calm	chatter	both	landed	any	any	any	any	any						
+im_075_1__v02	im_075_1	im_075	1	kerbal_a	flight.chatter	intercom			wreck=0	0	¡Hemos aterrizado, {other}!	We landed, {other}!	calm	chatter	both	landed	any	any	any	any	any						
 im_075_2	im_075_2	im_075	2	kerbal_b	flight.chatter	intercom				0	¿Lo celebramos?	Shall we celebrate?	calm	chatter	both	landed	any	any	any	any	any						
 im_075_2__v02	im_075_2	im_075	2	kerbal_b	flight.chatter	intercom				0	¿Lo celebramos, {other}?	Shall we celebrate, {other}?	calm	chatter	both	landed	any	any	any	any	any						
 im_075_3	im_075_3	im_075	3	kerbal_a	flight.chatter	intercom				0	Con galletas.	With cookies.	calm	chatter	both	landed	any	any	any	any	any						
 im_075_4	im_075_4	im_075	4	kerbal_b	flight.chatter	intercom				0	Con todas las galletas.	With all the cookies.	calm	chatter	both	landed	any	any	any	any	any						
-im_076_1	im_076_1	im_076	1	kerbal_a	flight.chatter	intercom				0	Aquí estamos. En otro sitio.	Here we are. Somewhere else.	calm	chatter	both	landed	any	any	any	any	any						
-im_076_1__v02	im_076_1	im_076	1	kerbal_a	flight.chatter	intercom				0	Aquí estamos, {other}. En otro sitio.	Here we are, {other}. Somewhere else.	calm	chatter	both	landed	any	any	any	any	any						
+im_076_1	im_076_1	im_076	1	kerbal_a	flight.chatter	intercom			wreck=0	0	Aquí estamos. En otro sitio.	Here we are. Somewhere else.	calm	chatter	both	landed	any	any	any	any	any						
+im_076_1__v02	im_076_1	im_076	1	kerbal_a	flight.chatter	intercom			wreck=0	0	Aquí estamos, {other}. En otro sitio.	Here we are, {other}. Somewhere else.	calm	chatter	both	landed	any	any	any	any	any						
 im_076_2	im_076_2	im_076	2	kerbal_b	flight.chatter	intercom				0	Se parece a casa, pero sin casa.	It looks like home, but without the home.	calm	chatter	both	landed	any	any	any	any	any						
 ct_dim_07_1	ct_dim_07_1	ct_dim_07	1	kerbal_a	flight.chatter	intercom				0	¿Por qué flota mi cepillo de dientes?	Why is my toothbrush floating?	calm	chatter	both	orbit	any	any	dim	any	any						
 ct_dim_07_2	ct_dim_07_2	ct_dim_07	2	kerbal_b	flight.chatter	intercom				0	Porque estamos en órbita.	Because we're in orbit.	calm	chatter	both	orbit	any	any	dim	any	any						
@@ -745,8 +745,8 @@ ct_nerv_04_3	ct_nerv_04_3	ct_nerv_04	3	kerbal_a	flight.chatter	intercom				0	Men
 ct_nerv_05_1	ct_nerv_05_1	ct_nerv_05	1	kerbal_a	flight.chatter	intercom				0	Si me duermo, ¿quién vigila las luces?	If I fall asleep, who watches the lights?	calm	chatter	both	orbit	any	any	nervous	any	any						
 ct_nerv_05_2	ct_nerv_05_2	ct_nerv_05	2	kerbal_b	flight.chatter	intercom				0	Las luces se vigilan solas.	The lights watch themselves.	calm	chatter	both	orbit	any	any	nervous	any	any						
 ct_nerv_05_3	ct_nerv_05_3	ct_nerv_05	3	kerbal_a	flight.chatter	intercom				0	Eso es justo lo que me preocupa.	That's exactly what worries me.	calm	chatter	both	orbit	any	any	nervous	any	any						
-ct_brave_03_1	ct_brave_03_1	ct_brave_03	1	kerbal_a	flight.chatter	intercom				0	¿Quién quiere salir primero a la superficie?	Who wants to go out on the surface first?	calm	chatter	both	landed	any	any	brave	any	any						
-ct_brave_03_1__v02	ct_brave_03_1	ct_brave_03	1	kerbal_a	flight.chatter	intercom				0	¿Quién sale primero a {here}?	Who's first out onto {here}?	calm	chatter	both	landed	any	any	brave	any	any						
+ct_brave_03_1	ct_brave_03_1	ct_brave_03	1	kerbal_a	flight.chatter	intercom			wreck=0	0	¿Quién quiere salir primero a la superficie?	Who wants to go out on the surface first?	calm	chatter	both	landed	any	any	brave	any	any						
+ct_brave_03_1__v02	ct_brave_03_1	ct_brave_03	1	kerbal_a	flight.chatter	intercom			wreck=0	0	¿Quién sale primero a {here}?	Who's first out onto {here}?	calm	chatter	both	landed	any	any	brave	any	any						
 ct_brave_03_2	ct_brave_03_2	ct_brave_03	2	kerbal_b	flight.chatter	intercom				0	Tú. Siempre tú.	You. Always you.	calm	chatter	both	landed	any	any	brave	any	any						
 ct_brave_03_3	ct_brave_03_3	ct_brave_03	3	kerbal_a	flight.chatter	intercom				0	¡Perfecto!	Perfect!	calm	chatter	both	landed	any	any	brave	any	any						
 ct_brave_05_1	ct_brave_05_1	ct_brave_05	1	kerbal_a	flight.chatter	intercom				0	Si nos perdemos, yo exploro primero.	If we get lost, I'll scout ahead first.	calm	chatter	both	idle	any	any	brave	any	any						
@@ -761,7 +761,7 @@ ct_pil_03_3	ct_pil_03_3	ct_pil_03	3	kerbal_a	flight.chatter	intercom				0	Pues n
 ct_pil_04_1	ct_pil_04_1	ct_pil_04	1	kerbal_a	flight.chatter	intercom				0	Agarraos, voy a girar la nave.	Hold on, I'm going to turn the ship.	calm	chatter	both	orbit	any	pilot	any	any	any						
 ct_pil_04_2	ct_pil_04_2	ct_pil_04	2	kerbal_b	flight.chatter	intercom				0	¿Otra vez?	Again?	calm	chatter	both	orbit	any	pilot	any	any	any						
 ct_pil_04_3	ct_pil_04_3	ct_pil_04	3	kerbal_a	flight.chatter	intercom				0	Es por la vista. Confiad en mí.	It's for the view. Trust me.	calm	chatter	both	orbit	any	pilot	any	any	any						
-ct_pil_08_1	ct_pil_08_1	ct_pil_08	1	kerbal_a	flight.chatter	intercom				0	¿Habéis visto ese aterrizaje? Ni un rebote.	Did you see that landing? Not one bounce.	calm	chatter	both	landed	any	pilot	any	any	any						
+ct_pil_08_1	ct_pil_08_1	ct_pil_08	1	kerbal_a	flight.chatter	intercom			wreck=0	0	¿Habéis visto ese aterrizaje? Ni un rebote.	Did you see that landing? Not one bounce.	calm	chatter	both	landed	any	pilot	any	any	any						
 ct_pil_08_2	ct_pil_08_2	ct_pil_08	2	kerbal_b	flight.chatter	intercom				0	Rebotamos tres veces.	We bounced three times.	calm	chatter	both	landed	any	pilot	any	any	any						
 ct_pil_08_3	ct_pil_08_3	ct_pil_08	3	kerbal_a	flight.chatter	intercom				0	Esos no cuentan como rebotes.	Those don't count as bounces.	calm	chatter	both	landed	any	pilot	any	any	any						
 ct_eng_02_1	ct_eng_02_1	ct_eng_02	1	kerbal_a	flight.chatter	intercom				0	¿Quién ha usado mi cinta adhesiva?	Who used my duct tape?	calm	chatter	both	idle	any	engineer	any	any	any						
@@ -858,7 +858,7 @@ tu_ct_06_2	tu_ct_06_2	tu_ct_06	2	kerbal_b	flight.chatter	intercom				0	¿Y si gr
 tu_ct_06_3	tu_ct_06_3	tu_ct_06	3	kerbal_a	flight.chatter	intercom				0	Un poquito vale.	A little is fine.	calm	chatter	both	prelaunch	any	to_tourist	any	any	any						
 tu_ct_07_1	tu_ct_07_1	tu_ct_07	1	kerbal_a	flight.chatter	intercom				0	Deja de girar el asiento.	Stop spinning the seat.	calm	chatter	both	orbit	any	to_tourist	any	any	any						
 tu_ct_07_2	tu_ct_07_2	tu_ct_07	2	kerbal_b	flight.chatter	intercom				0	El asiento no gira. Giro yo.	The seat isn't spinning. I am.	calm	chatter	both	orbit	any	to_tourist	any	any	any						
-tu_ct_08_1	tu_ct_08_1	tu_ct_08	1	kerbal_a	flight.chatter	intercom				0	Te doy la bienvenida a otro mundo.	Welcome to another world.	calm	chatter	both	landed	any	to_tourist	any	any	any						
+tu_ct_08_1	tu_ct_08_1	tu_ct_08	1	kerbal_a	flight.chatter	intercom			wreck=0	0	Te doy la bienvenida a otro mundo.	Welcome to another world.	calm	chatter	both	landed	any	to_tourist	any	any	any						
 tu_ct_08_2	tu_ct_08_2	tu_ct_08	2	kerbal_b	flight.chatter	intercom				0	Huele igual que el de antes.	It smells just like the old one.	calm	chatter	both	landed	any	to_tourist	any	any	any						
 tu_ct_09_1	tu_ct_09_1	tu_ct_09	1	kerbal_a	flight.chatter	intercom				0	Ponte el cinturón para dormir.	Strap in when you sleep.	calm	chatter	both	orbit	any	to_tourist	any	any	any						
 tu_ct_09_2	tu_ct_09_2	tu_ct_09	2	kerbal_b	flight.chatter	intercom				0	¿Para no caerme?	So I don't fall?	calm	chatter	both	orbit	any	to_tourist	any	any	any						

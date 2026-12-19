@@ -511,7 +511,8 @@ first, then a stock translation. For an unlisted experiment it uses KSP's displa
 for the voice. If no name is available, it says “experiment”. You only need a registration when you want your
 own translation or a separate topic for that experiment.
 
-Conditions can use `splashed=1` for water and `splashed=0` for dry ground or flight. The `landed` situation
+Conditions can use `splashed=1` for water and `splashed=0` for dry ground or flight. Use `wreck=0` for a line that
+praises a landing, so a crashed craft does not get it. The `landed` situation
 includes splashdown. For EVA, `eva_grounded=1` requires the kerbal to be landed, off ladders and not thrusting.
 Use `orbit eva_thrusting=1` for jetpack lines around any body.
 

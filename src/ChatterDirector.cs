@@ -1912,6 +1912,7 @@ namespace Lonapse
         /// <summary>After landing or splashdown: one crew/MC exchange (the end of the descent sequence).</summary>
         public void EnqueueTouchdown(float delay, bool splash)
         {
+            if (InWreck(ActiveVessel)) return;   // a wreck that slides or rolls over is no landing
             // The probe beeps about its landing, Mission Control answers
             if (host.probeMode)
             {

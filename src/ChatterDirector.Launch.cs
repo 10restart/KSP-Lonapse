@@ -226,7 +226,7 @@ namespace Lonapse
             if (!atHome || sit == Vessel.Situations.ORBITING || sit == Vessel.Situations.ESCAPING
                 || (body.atmosphere && v.altitude > body.atmosphereDepth))
                 spaceSeen.Add(v.id);
-            if (homeSaid.Contains(v.id)) return;
+            if (homeSaid.Contains(v.id) || InWreck(v)) return;
             bool down = sit == Vessel.Situations.LANDED || sit == Vessel.Situations.SPLASHED;
             double speed;
             try { speed = v.srfSpeed; } catch (Exception) { speed = double.NaN; }

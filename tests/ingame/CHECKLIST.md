@@ -250,6 +250,8 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Crash a plane so that a cabin survives, on land and in water. Mission Control asks first, then only lines about the wreck for 4 minutes. No jokes, reports or landing calls. They talk a lot in the first minute and little in the last.
 - Crash a plane near the runway. The tower answers with its own voice the whole time, and the crew says Tower, not Control. Also after a kerbal climbs out. Crash one far away, there it is Mission Control.
 - Park a plane and wait with the radio amount at 1x. Something is said about every 30 s.
+- Crash, stay there for 6 minutes. After the crash talk normal chatter returns, without a welcome to the surface, a landing report or jokes about a nice landing. The same with a probe.
+- Crash at a radio amount of 0.25x, 1x and 4x. More talk at a higher amount, and it slows down at each.
 - Crash so that two kerbals end up in different pieces. They call each other.
 - Crash so that one of two kerbals dies. The loss comes before the wreck, and the lines stay about the loss.
 - Blow up a rocket on the pad, in the climb and in orbit, with a cabin that survives. Only the first gets lines about the ground.
