@@ -389,11 +389,12 @@ public static class Tests
               pilotFirst + " " + otherFirst + " " + oneSided + " " + string.Join("; ", roleErrors.ToArray()));
 
         // a rocket can break up on the pad ("other"), in the air or in space, and every place needs lines that fit it
-        var places = new Dictionary<string, HashSet<string>>(); string wrongPlace = "";
+        var places = new Dictionary<string, HashSet<string>>(); string wrongPlace = ""; var exchanges = new HashSet<string>();
         foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/events.tsv"))
         {
             string[] c = row.Split('\t');
             if (!c[0].StartsWith("af_", StringComparison.Ordinal)) continue;
+            exchanges.Add(c[2]);
             var at = new List<string>();
             foreach (string t in c[9].Split(' ')) if (Array.IndexOf(RuntimeLines.Situations, t) >= 0) at.Add(t);
             if (at.Count == 0) at.AddRange(RuntimeLines.Situations);
@@ -407,11 +408,12 @@ public static class Tests
             }
         }
         foreach (string t in RuntimeLines.Situations)
-            foreach (string ev in new[] { "crash 3", "after_wreck 7" })
+            foreach (string ev in new[] { "crash 10", "after_wreck 25" })
             {
                 string[] p = ev.Split(' '); HashSet<string> have;
                 if (!places.TryGetValue(p[0] + " " + t, out have) || have.Count < int.Parse(p[1])) wrongPlace += "few " + p[0] + " " + t + " ";
             }
+        Check(exchanges.Count >= 250, "aftermath: at least 250 different exchanges", exchanges.Count.ToString());
         Check(wrongPlace == "", "aftermath: enough lines on the pad, in the air and in space, and no ground lines up there", wrongPlace);
 
         // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
