@@ -43,6 +43,12 @@ for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.
          Sounds/sfx/cabin_separation/sfx_cabin_separation_000.wav; do
   grep -qx "GameData/Lonapse/$f" <<<"$LIST" || { echo "ERROR: $f is missing from the zip" >&2; exit 1; }
 done
+for key in pull_up stall sinking wheels bank_angle traffic height_500 height_100 height_50 height_30 height_20 height_10; do
+  for lang in lo en; do
+    grep -qx "GameData/Lonapse/Sounds/warnings/${key}_${lang}.ogg" <<<"$LIST" || { echo "ERROR: cockpit warning $key ($lang) missing from the zip" >&2; exit 1; }
+  done
+done
+grep -qx "GameData/Lonapse/Sounds/warnings/stall_rattle.wav" <<<"$LIST" || { echo "ERROR: the stall rattle is missing from the zip" >&2; exit 1; }
 for key in countdown_01 countdown_02 countdown_03 countdown_04 countdown_05 countdown_06 countdown_07 \
            countdown_08 countdown_09 countdown_10 countdown_liftoff countdown_abort; do
   for lang in m en; do

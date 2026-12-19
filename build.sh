@@ -221,9 +221,11 @@ if [[ $NO_SOUNDS -eq 0 ]]; then
   if [[ -d "$SND" ]]; then
     mkdir -p "$GD/Sounds"
     case "$GD/Sounds" in */GameData/Lonapse/Sounds) ;; *) echo "ERROR: sounds path sanity check failed" >&2; exit 1 ;; esac
-    rsync -a --delete --prune-empty-dirs --exclude='/crew/***' --exclude='/control/***' --exclude='/countdown/***' --include='*/' --include='*.wav' --include='*.ogg' --exclude='*' "$SND/" "$GD/Sounds/"
+    rsync -a --delete --prune-empty-dirs --exclude='/crew/***' --exclude='/control/***' --exclude='/countdown/***' --exclude='/warnings/***' --include='*/' --include='*.wav' --include='*.ogg' --exclude='*' "$SND/" "$GD/Sounds/"
     mkdir -p "$GD/Sounds/countdown"
     cp -f "$REPO"/GameData/Lonapse/Sounds/countdown/*.ogg "$GD/Sounds/countdown/"
+    mkdir -p "$GD/Sounds/warnings"
+    rsync -a --delete "$REPO/GameData/Lonapse/Sounds/warnings/" "$GD/Sounds/warnings/"
     # Retired stock speech folders are never used by the runtime-only release.
     rm -rf -- "$GD/Sounds/crew" "$GD/Sounds/control"
     echo "Installed sounds from: $SND"

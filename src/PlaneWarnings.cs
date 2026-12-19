@@ -1,0 +1,248 @@
+// Decides when the cockpit warnings of a plane play. Pure C#, no Unity or KSP, so the offline tests can fly planes
+// through it. CockpitWarnings reads the vessel and plays the sounds.
+// The limits are starting values from reasoning and simulated flights. They are not tuned in the game.
+using System;
+
+namespace Lonapse
+{
+    /// <summary>Every warning, the most urgent first. The height callouts come last, highest first.</summary>
+    public enum PlaneWarning
+    {
+        None, PullUp, Stall, Sinking, Wheels, BankAngle, Traffic,
+        Height500, Height100, Height50, Height30, Height20, Height10
+    }
+
+    public enum GearState { None, Up, Down }
+
+    /// <summary>One moment of the flight. Meters, m/s, degrees and seconds.</summary>
+    public struct WarningInput
+    {
+        public bool plane;          // PlaneWatch
+        public bool ready;          // physics runs: loaded, off rails, not an EVA kerbal
+        public bool onGround;       // prelaunch, landed or splashed
+        public bool inAir;          // inside an atmosphere
+        public bool overWater;      // the surface below is the sea
+        public bool noseUp;         // the nose points more than 45 degrees up
+        public bool chute;          // a parachute is open
+        public bool reentry;        // the flight phase is reentry
+        public bool farWings;       // Ferram Aerospace Research wings stall earlier than stock ones
+        public bool trafficNear;    // another vessel comes dangerously close
+        public GearState gear;
+        public double height;       // wheels above the ground, a building or the sea
+        public double vs, speed, mach;
+        public double alpha;        // nose against the direction of flight, positive is nose high
+        public double bank;         // 0 level, 180 upside down
+        public double load;         // felt G in units of the local gravity, 1 in level flight
+        public double gravity;      // local gravity, m/s2
+        public double thrustLift;   // upward engine thrust divided by the weight, 1 hovers
+        public double wallTime;     // s until the flight path meets steep ground or a building, infinity for none
+        public int controlPoint;    // id of the part and transform the vessel is controlled from
+    }
+
+    public sealed class PlaneWarnings
+    {
+        public const double StartQuiet = 3.0;      // s of silence after a load or a vessel switch
+        public const double TakeoffQuiet = 2.0;    // s in the air before anything may sound, also after a bounce
+        public const double ClimbedHeight = 60.0;  // a flight has to get this high before it can be a landing
+        public const double MinSpeed = 25.0;       // slower than this the wings do not carry the plane
+        public const double HoverSpeed = 60.0;     // below this, upward thrust means a vertical landing
+        public const double LandingSink = 6.0;     // wheels down: a landing this hard gets no pull up
+        public const double BellySink = 3.0;
+        public static readonly double[] Heights = { 500, 100, 50, 30, 20, 10 };
+
+        /// <summary>The stick shaker should run.</summary>
+        public bool Rattle { get; private set; }
+        /// <summary>The most urgent warning that is true now, None for a height callout.</summary>
+        public PlaneWarning Active { get; private set; }
+
+        private double sinceReset, airTime, trusted;
+        private double pullFor, pullOff, stallFor, rattleFor, sinkFor, wheelsFor, bankFor;
+        private bool pull, climbed, trafficSaid;
+        private int wheelsSaid, bankSaid, control;
+        private bool haveControl;
+        private readonly bool[] armed = new bool[Heights.Length];
+        private readonly double[] quiet = new double[7];   // real s until the warning may repeat
+
+        public void Reset()
+        {
+            sinceReset = 0;
+            haveControl = false;
+            trusted = 0;
+            trafficSaid = false;
+            Array.Clear(quiet, 0, quiet.Length);
+            EndFlight();
+        }
+
+        private void EndFlight()
+        {
+            airTime = pullFor = pullOff = stallFor = rattleFor = sinkFor = wheelsFor = bankFor = 0;
+            pull = climbed = Rattle = false;
+            wheelsSaid = bankSaid = 0;
+            Active = PlaneWarning.None;
+            Array.Clear(armed, 0, armed.Length);
+        }
+
+        /// <summary>Height below which a sinking plane has to pull up now: 2 s to react, then a pull of 1 G more than
+        /// level flight. A wing that carries the plane in thin air on Duna can pull that too, so the local gravity
+        /// makes the limit fit every planet.</summary>
+        public static double PullUpHeight(double sink, double gravity)
+        {
+            return Math.Min(4000, sink * 2 + sink * sink / (2 * Math.Max(0.5, gravity)));
+        }
+
+        /// <summary>Height below which the sink rate gets a calm warning.</summary>
+        public static double SinkingHeight(double sink, double gravity)
+        {
+            return Math.Min(6000, sink * 5 + sink * sink / Math.Max(0.5, gravity));
+        }
+
+        /// <summary>The bank that gets a warning: 35 degrees near the ground, 60 from 150 m up, none above 300 m.</summary>
+        public static double BankLimit(double height)
+        {
+            if (height > 300) return double.PositiveInfinity;
+            double t = Math.Max(0, Math.Min(1, (height - 10) / 140));
+            return 35 + 25 * t;
+        }
+
+        private static double Held(double time, bool on, double dt) { return on ? time + dt : 0; }
+
+        /// <summary>One frame. dt is game time, realDt real time, playing the warning that sounds now. Returns the
+        /// warning to start, None for nothing. A more urgent warning may cut off the one that plays.</summary>
+        public PlaneWarning Update(WarningInput i, double dt, double realDt, PlaneWarning playing)
+        {
+            if (!(dt > 0)) dt = 0;
+            if (!(realDt > 0)) realDt = 0;
+            for (int k = 0; k < quiet.Length; k++) if (quiet[k] > 0) quiet[k] -= realDt;
+            sinceReset += realDt;
+
+            if (!i.plane || !i.ready || i.onGround || double.IsNaN(i.height) || double.IsNaN(i.vs) || double.IsNaN(i.speed))
+            {
+                EndFlight();
+                return PlaneWarning.None;
+            }
+            airTime += dt;
+            if (i.height > ClimbedHeight) climbed = true;
+
+            // Controlled from a docking port on the roof, the "nose" points at the sky. The nose only counts after the
+            // plane has really flown along it for a moment.
+            if (!haveControl || control != i.controlPoint) { haveControl = true; control = i.controlPoint; trusted = 0; }
+            if (i.speed > 30 && Math.Abs(i.alpha) < 12) trusted = Math.Min(2, trusted + dt);
+            bool noseKnown = trusted >= 2;
+
+            double sink = -i.vs;
+            bool quietStart = sinceReset < StartQuiet || airTime < TakeoffQuiet;
+            // a vertical landing on engines, belly or tail first, is meant to sink slowly without wings
+            bool vertical = (i.thrustLift > 0.6 && i.speed < HoverSpeed) || (i.noseUp && i.thrustLift > 0.3);
+            bool wings = i.inAir && i.speed > MinSpeed && !vertical && !i.chute;
+
+            double floor = i.gear == GearState.Down ? LandingSink : BellySink;
+            bool dive = wings && sink > floor && i.height < PullUpHeight(sink, i.gravity);
+            // a wall ahead on short final is the end of the runway or a hangar next to it
+            bool shortFinal = i.gear == GearState.Down && i.height < 30;
+            bool wall = wings && i.speed > 40 && i.wallTime < 4 && !shortFinal;
+            pullFor = Held(pullFor, dive || wall, dt);
+            pullOff = Held(pullOff, !(dive || wall), dt);
+            if (pullFor >= 0.3) pull = true;
+            else if (pullOff >= 0.5 || !wings) pull = false;
+
+            sinkFor = Held(sinkFor, wings && sink > floor && i.height < SinkingHeight(sink, i.gravity), dt);
+
+            // Stall: nose high and the wings no longer carry. A hard turn also has the nose high, but is felt as G.
+            // Supersonic and in a reentry a high nose is how you fly.
+            double shake = i.farWings ? 14 : 20, stallAt = i.farWings ? 18 : 27, a = Math.Abs(i.alpha);
+            bool canStall = i.inAir && i.speed > 15 && !vertical && !i.chute && !i.reentry && i.mach < 0.95 && i.thrustLift < 0.8
+                            && noseKnown && i.load < 1.5;
+            rattleFor = Held(rattleFor, canStall && (a > shake || (Rattle && a > shake - 5)), dt);
+            Rattle = rattleFor >= 0.25 && !quietStart;
+            bool flare = i.gear == GearState.Down && i.height < 10;
+            stallFor = Held(stallFor, canStall && a > stallAt && sink > 2 && !flare, dt);
+
+            // Wheels up and about to touch the ground. Not over the sea, a seaplane lands without wheels.
+            if (i.gear != GearState.Up || i.height > 250) wheelsSaid = 0;
+            wheelsFor = Held(wheelsFor, i.gear == GearState.Up && !i.overWater && climbed && airTime > 15 && !i.noseUp && !i.chute
+                                        && i.mach < 0.7 && i.height < 150 && sink > 1 && i.height < sink * 30, dt);
+
+            bool banked = wings && noseKnown && Math.Abs(i.bank) > BankLimit(i.height);
+            bankFor = Held(bankFor, banked, dt);
+            if (Math.Abs(i.bank) < 20) bankSaid = 0;
+
+            if (!i.trafficNear) trafficSaid = false;
+
+            PlaneWarning height = HeightCall(i, sink);
+
+            Active = pull ? PlaneWarning.PullUp : stallFor >= 0.7 ? PlaneWarning.Stall : sinkFor >= 0.5 ? PlaneWarning.Sinking
+                   : wheelsFor >= 1.5 ? PlaneWarning.Wheels : bankFor >= 1 ? PlaneWarning.BankAngle
+                   : i.trafficNear && wings && i.height > 100 ? PlaneWarning.Traffic : PlaneWarning.None;
+            if (quietStart) { Active = PlaneWarning.None; return PlaneWarning.None; }
+
+            if (Active != PlaneWarning.None && MaySay(Active, playing)) return Say(Active);
+            // a landing call never talks over a warning, but a newer height replaces an older one
+            bool clear = playing == PlaneWarning.None || playing >= PlaneWarning.Height500;
+            bool urgent = Active != PlaneWarning.None && Active <= PlaneWarning.Sinking;
+            return height != PlaneWarning.None && clear && !urgent ? height : PlaneWarning.None;
+        }
+
+        private bool MaySay(PlaneWarning w, PlaneWarning playing)
+        {
+            if (playing != PlaneWarning.None && playing <= w) return false;   // the same or a more urgent one still sounds
+            if (quiet[(int)w] > 0) return false;
+            if (w == PlaneWarning.Wheels) return wheelsSaid < 3;
+            if (w == PlaneWarning.BankAngle) return bankSaid < 3;
+            if (w == PlaneWarning.Traffic) return !trafficSaid;
+            return true;
+        }
+
+        private PlaneWarning Say(PlaneWarning w)
+        {
+            // counted from the start of the sound, pull up goes on as soon as the last one ended
+            quiet[(int)w] = w == PlaneWarning.PullUp ? 0.5 : w == PlaneWarning.Stall ? 2.5 : w == PlaneWarning.Traffic ? 30 : 4;
+            if (w == PlaneWarning.Wheels) wheelsSaid++;
+            else if (w == PlaneWarning.BankAngle) bankSaid++;
+            else if (w == PlaneWarning.Traffic) trafficSaid = true;
+            return w;
+        }
+
+        /// <summary>The height that was just passed on the way down. A roof or a raised runway sliding under the plane can
+        /// pass several at once, then only the lowest is said. With the wheels up it is no landing.</summary>
+        private PlaneWarning HeightCall(WarningInput i, double sink)
+        {
+            int said = -1;
+            bool landing = climbed && i.gear != GearState.Up && sink > 0.5 && sink < 40 && !i.noseUp && i.speed > 5;
+            for (int k = 0; k < Heights.Length; k++)
+            {
+                if (i.height > Heights[k] * 1.5) armed[k] = true;
+                else if (armed[k] && i.height <= Heights[k]) { armed[k] = false; if (landing) said = k; }
+            }
+            return said < 0 ? PlaneWarning.None : PlaneWarning.Height500 + said;
+        }
+
+        /// <summary>File name of a warning, in Sounds/warnings and in the folder for own sounds.</summary>
+        public static string FileName(PlaneWarning w)
+        {
+            switch (w)
+            {
+                case PlaneWarning.PullUp: return "pull_up";
+                case PlaneWarning.Stall: return "stall";
+                case PlaneWarning.Sinking: return "sinking";
+                case PlaneWarning.Wheels: return "wheels";
+                case PlaneWarning.BankAngle: return "bank_angle";
+                case PlaneWarning.Traffic: return "traffic";
+                case PlaneWarning.None: return null;
+                default: return "height_" + (int)Heights[w - PlaneWarning.Height500];
+            }
+        }
+        public const string RattleFile = "stall_rattle";
+
+        /// <summary>Another vessel counts as traffic when both keep flying like this and pass within 150 m in 20 s.
+        /// Positions and speeds are the other one minus ours.</summary>
+        public static bool Closing(double x, double y, double z, double vx, double vy, double vz)
+        {
+            double v2 = vx * vx + vy * vy + vz * vz;
+            if (v2 < 100) return false;   // formation flight
+            double t = -(x * vx + y * vy + z * vz) / v2;
+            if (t <= 0 || t > 20) return false;
+            x += vx * t; y += vy * t; z += vz * t;
+            return x * x + y * y + z * z < 150 * 150;
+        }
+    }
+}

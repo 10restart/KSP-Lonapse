@@ -44,6 +44,11 @@ The IVA separation clunk (`cabin_separation`) uses the owner-provided metal clun
 
 No audio from the Chatterer mod or any other mod was used.
 
+The cockpit warnings in `Sounds/warnings/` are made by `audio/build_warnings.sh`. The loñapsE voice is `es_ES-davefx-medium`
+(CC0), the English one is `en_US-libritts-high`, speaker 410 (CC BY 4.0, changed in pitch, speed and tone). The tones and the
+stall rattle are synthesized. Their pitch, rhythm and overtones follow measurements of real cockpit sounds, no recording is
+used.
+
 ## Runtime voice
 
 Lonapse ships a speech engine in `GameData/Lonapse/PluginData/Runtime` that speaks lines while you play. It is not

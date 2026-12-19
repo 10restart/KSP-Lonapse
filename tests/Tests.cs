@@ -200,6 +200,145 @@ public static class Tests
         Check(PhraseTable.IsSpaceScene("im_052") && !PhraseTable.IsSpaceScene("im_001"), "plane: space scenes are known by their id", null);
     }
 
+    // Flies a plane through PlaneWarnings. Each leg changes the input per step, a sound takes 1.2 s.
+    sealed class WarningFlight
+    {
+        public readonly PlaneWarnings rules = new PlaneWarnings();
+        public readonly List<string> said = new List<string>();
+        public WarningInput i;
+        public int rattles;
+        private PlaneWarning playing;
+        private double left;
+
+        public WarningFlight(double gravity, GearState gear)
+        {
+            i.plane = i.ready = i.inAir = true;
+            i.gravity = gravity; i.gear = gear; i.load = 1; i.height = 1000; i.speed = 100; i.mach = 0.3; i.alpha = 4;
+            i.wallTime = double.PositiveInfinity;
+            Fly(5, 0);   // past the quiet start, and long enough to know the nose
+        }
+
+        public WarningFlight Fly(double seconds, double vs)
+        {
+            const double dt = 0.02;
+            i.vs = vs;
+            for (double t = 0; t < seconds && i.height > 0; t += dt)
+            {
+                i.height += i.vs * dt;
+                left -= dt;
+                if (left <= 0) playing = PlaneWarning.None;
+                PlaneWarning w = rules.Update(i, dt, dt, playing);
+                if (rules.Rattle) rattles++;
+                if (w == PlaneWarning.None) continue;
+                said.Add(PlaneWarnings.FileName(w)); playing = w; left = 1.2;
+            }
+            return this;
+        }
+
+        public WarningFlight DownTo(double height, double vs) { return Fly((i.height - height) / -vs, vs); }
+        public string Said { get { return string.Join(" ", said.ToArray()); } }
+        public int Count(string w) { int n = 0; foreach (string x in said) if (x == w) n++; return n; }
+    }
+
+    static void WarningTests()
+    {
+        const double Kerbin = 9.81, Duna = 2.94, Eve = 16.7, Mun = 1.63;
+        const string Heights = "height_500 height_100 height_50 height_30 height_20 height_10";
+        WarningFlight f;
+
+        foreach (double g in new[] { Kerbin, Duna, Eve })
+        {
+            f = new WarningFlight(g, GearState.Down); f.i.speed = g == Duna ? 130 : 75;
+            f.DownTo(40, -5).DownTo(0, -2);
+            Check(f.Said == Heights, "warnings: a normal landing only reads the height, gravity " + g, f.Said);
+        }
+        f = new WarningFlight(Kerbin, GearState.None); f.DownTo(0, -3);
+        Check(f.Said == Heights, "warnings: fixed wheels land without a wheels warning", f.Said);
+
+        // sinking and diving
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(30, -60);
+        Check(f.Count("pull_up") >= 2 && f.said[0] == "sinking", "warnings: a dive first says sinking, then pull up until it ends", f.Said);
+        f.said.Clear(); f.Fly(3, 10);
+        Check(f.Count("pull_up") <= 1 && f.rules.Active == PlaneWarning.None, "warnings: climbing away ends the pull up", f.Said);
+        Check(PlaneWarnings.PullUpHeight(40, Duna) > PlaneWarnings.PullUpHeight(40, Kerbin) + 100
+              && PlaneWarnings.PullUpHeight(40, Eve) < PlaneWarnings.PullUpHeight(40, Kerbin), "warnings: thin air and low gravity warn earlier", null);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 9000; f.DownTo(3000, -60);
+        Check(f.Said == "", "warnings: a fast descent high up is silent", f.Said);
+
+        // wheels
+        f = new WarningFlight(Kerbin, GearState.Up); f.Fly(15, 0).DownTo(5, -2.5);
+        Check(f.Said == "wheels wheels wheels", "warnings: wheels up on approach says it three times and no height", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.overWater = true; f.Fly(15, 0).DownTo(1, -2.5);
+        Check(f.Count("wheels") == 0, "warnings: a seaplane lands on water without wheels", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 80; f.Fly(60, 0);
+        Check(f.Said == "", "warnings: a low pass with the wheels up is silent", f.Said);
+
+        // stall
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.speed = 40; f.i.alpha = 23; f.Fly(2, -1);
+        Check(f.Said == "" && f.rattles > 50, "warnings: near the stall only the rattle", f.Said);
+        f.i.alpha = 32; f.i.load = 0.7; f.Fly(4, -8);
+        Check(f.Count("stall") == 2, "warnings: a stall adds the voice", f.Said);
+        f.i.alpha = 5; f.Fly(1, -8); f.rattles = 0; f.Fly(2, -5);
+        Check(f.rattles == 0, "warnings: nose down ends the rattle", null);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.alpha = 30; f.i.load = 5; f.i.speed = 200; f.Fly(5, 0);
+        Check(f.rattles == 0 && f.Said == "", "warnings: a hard turn is no stall", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 40000; f.i.alpha = 40; f.i.mach = 6; f.i.speed = 1900; f.i.reentry = true; f.Fly(30, -60);
+        Check(f.rattles == 0 && f.Said == "", "warnings: an SSTO comes back nose high in silence", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.controlPoint = 7; f.i.alpha = -86; f.i.bank = 90; f.i.height = 200; f.Fly(10, 0);
+        Check(f.rattles == 0 && f.Said == "", "warnings: controlled from a docking port on the roof, no false stall or bank", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.farWings = true; f.i.alpha = 16; f.Fly(2, 0);
+        Check(f.rattles > 50, "warnings: FAR wings rattle earlier", null);
+
+        // landings without wings
+        f = new WarningFlight(Kerbin, GearState.Down); f.i.speed = 10; f.i.thrustLift = 0.95; f.i.alpha = 80; f.DownTo(0, -8);
+        Check(f.Said == Heights && f.rattles == 0, "warnings: a VTOL landing only reads the height", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.noseUp = true; f.i.alpha = 178; f.i.thrustLift = 0.9; f.DownTo(0, -30);
+        Check(f.Said == "" && f.rattles == 0, "warnings: an SSTO landing on its tail is silent", f.Said);
+        f = new WarningFlight(Duna, GearState.Down); f.i.chute = true; f.i.speed = 30; f.i.alpha = 60; f.DownTo(0, -9);
+        Check(f.Said == Heights && f.rattles == 0, "warnings: a plane under a parachute only reads the height", f.Said);
+        f = new WarningFlight(Mun, GearState.Down); f.i.inAir = false; f.i.mach = 0; f.i.alpha = 60; f.DownTo(0, -8);
+        Check(f.Said == Heights && f.rattles == 0, "warnings: no pull up or stall without air, the height still counts down", f.Said);
+
+        // bases and terrain
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(120, -4); f.said.Clear(); f.i.height = 24; f.Fly(0.2, -4);
+        Check(f.Said == "height_30", "warnings: a raised runway sliding under the plane says one height", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(28, -4); f.said.Clear(); f.i.wallTime = 2; f.Fly(1.5, -3);
+        Check(f.Count("pull_up") == 0, "warnings: a hangar behind the runway on short final is fine", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.wallTime = 3; f.Fly(1, 0);
+        Check(f.Said == "pull_up", "warnings: a mountain straight ahead in level flight", f.Said);
+
+        // takeoff, bounces, loading
+        f = new WarningFlight(Kerbin, GearState.Down); f.i.onGround = true; f.Fly(5, 0); f.i.onGround = false; f.i.height = 0.5; f.Fly(4, 4);
+        f.i.gear = GearState.Up; f.Fly(30, 5);
+        Check(f.Said == "", "warnings: a takeoff is silent", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(0.1, -4); f.said.Clear(); f.i.onGround = true; f.Fly(0.1, 0); f.i.onGround = false; f.i.height = 3; f.Fly(1, -2.5);
+        Check(f.Said == "", "warnings: a bounce is silent", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.rules.Reset(); f.i.height = 300; f.Fly(2.5, -80);
+        Check(f.Said == "", "warnings: quiet just after a load", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.plane = false; f.i.alpha = 40; f.DownTo(0, -100);
+        Check(f.Said == "" && f.rattles == 0, "warnings: a rocket never gets them", f.Said);
+
+        // bank and traffic
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 120; f.i.bank = 70; f.Fly(30, 0);
+        Check(f.Said == "bank_angle bank_angle bank_angle", "warnings: a steep bank low down, three times at most", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.bank = 170; f.Fly(10, 0);
+        Check(f.Said == "", "warnings: stunts high up are silent", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.trafficNear = true; f.Fly(40, 0);
+        Check(f.Said == "traffic", "warnings: traffic is said once", f.Said);
+        Check(PlaneWarnings.Closing(2000, 50, 0, -200, 0, 0) && !PlaneWarnings.Closing(2000, 600, 0, -200, 0, 0)
+              && !PlaneWarnings.Closing(2000, 0, 0, 200, 0, 0) && !PlaneWarnings.Closing(40, 0, 0, -2, 0, 0),
+              "warnings: traffic only when it comes close, not in formation", null);
+
+        // every sound is there, for the runtime and for the release
+        string dir = System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "GameData/Lonapse/Sounds/warnings");
+        string lost = System.IO.File.Exists(dir + "/" + PlaneWarnings.RattleFile + ".wav") ? "" : PlaneWarnings.RattleFile;
+        foreach (PlaneWarning w in Enum.GetValues(typeof(PlaneWarning)))
+            if (w != PlaneWarning.None)
+                foreach (string lang in new[] { "_lo", "_en" })
+                    if (!System.IO.File.Exists(dir + "/" + PlaneWarnings.FileName(w) + lang + ".ogg")) lost += " " + PlaneWarnings.FileName(w) + lang;
+        Check(lost == "", "warnings: every sound file exists", lost);
+    }
+
     public static int Main()
     {
         var shippedChoiceErrors = new List<string>();
@@ -395,6 +534,7 @@ public static class Tests
         }
 
         PlaneTests();
+        WarningTests();
 
         // ---- stress model ----
         Tuning tu = new Tuning();
@@ -4335,7 +4475,7 @@ public static class Tests
             Check(source == 0f && filter == 1f, "volume: invalid levels cannot reach the audio thread", null);
             var volumes = new Settings();
             string[] volumeFields = { "crewVolume", "controlVolume", "beepVolume", "sfxVolume",
-                "thudVolume", "footstepVolume", "hatchVolume", "dockingVolume", "jetpackVolume", "breathVolume",
+                "warningVolume", "thudVolume", "footstepVolume", "hatchVolume", "dockingVolume", "jetpackVolume", "breathVolume",
                 "cabinVolume", "cabinThrustVolume", "cabinSeparationVolume", "weakSignalVolume", "intercomVolume", "calloutVolume", "evaRadioVolume", "radioStatic" };
             foreach (string field in volumeFields) typeof(Settings).GetField(field).SetValue(volumes, 2f);
             volumes.Clamp();

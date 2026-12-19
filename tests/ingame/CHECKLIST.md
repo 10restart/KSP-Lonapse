@@ -224,6 +224,23 @@ Turn on the debug overlay and watch `mode:`, the phase and the stress parts.
 - Launch a rocket without wings, also on Retooled. The liftoff exchange plays and the launch cap is on until 10 km.
 - Come back from orbit with a spaceplane. The phase goes reentry, cruise, descent, landed.
 
+## Cockpit warnings
+
+Turn on the debug overlay and watch the `warnings:` line. Note every warning that comes too early, too late or for no reason.
+
+- Take off from the KSC runway, fly a circle and land. Only the heights sound, and 10 fits the height of the wheels.
+- Approach with the wheels up. It says wheels three times at most, and no heights. Do the same on water with a seaplane.
+- Slow down at 1000 m until the plane stalls. The rattle comes first, then the voice. Pull a hard turn at high speed, neither sounds.
+- Dive at the ground, and fly at a mountain. Pull up leaves enough time to recover.
+- Bring an SSTO back from orbit. No stall, bank or pull up during the reentry.
+- Land a plane on Duna or Laythe, and one on the Mun or Minmus. Also land a VTOL and a plane with parachutes.
+- Land on a raised Kerbal Konstructs runway next to hangars. The heights follow the runway and no pull up comes from the buildings.
+- Control a plane from a docking port on its roof. No false stall or bank angle.
+- Fly with FAR and stall.
+- Drop a vessel in flight. No traffic. Fly towards another flying vessel, traffic is said once.
+- Put a `pull_up.wav` in the folder of the Sound tab, restart and dive. Yours plays.
+- Try both languages, "Only in IVA", a quickload in flight, pause and time warp.
+
 ## Docking and empty stations
 
 - Undock from a station with a probe core on the active vessel. Expect undocking dialogue and no ignition, separation or staging tone from the stage-number change. Repeat with crew aboard and from each side of the docking connection.

@@ -428,6 +428,34 @@ for 5 s with the engines off, with a jet running, or after it has been in space.
 
 The debug overlay shows `mode: plane`. The rules are in [PlaneWatch.cs](../src/PlaneWatch.cs).
 
+## Cockpit warnings
+
+[PlaneWarnings.cs](../src/PlaneWarnings.cs) decides what a plane says and has no KSP code, so the tests fly simulated
+planes through it. [CockpitWarnings.cs](../src/CockpitWarnings.cs) reads the vessel and plays the sounds. The limits are
+reasoned starting values.
+
+| Warning, most urgent first | When |
+|---|---|
+| Pull up | Too low to stop the descent with 2 s to react and a pull of 1 G more than level flight, or a slope or wall less than 4 s ahead |
+| Stall | Nose more than 27 degrees above the flight path (18 with FAR), sinking, and no extra G. The rattle starts at 20 (14 with FAR) |
+| Sinking | The same as pull up with more margin |
+| Wheels | All retractable wheels up, below 150 m and about to touch land. Three times at most |
+| Bank angle | Below 300 m, more than 35 degrees near the ground up to 60 degrees from 150 m. Three times at most |
+| Traffic | Another vessel passes within 150 m in the next 20 s. Once per encounter |
+| Heights | Passed on the way down with the wheels down or fixed, after the flight has been above 60 m |
+
+- G limits use the local gravity, so a plane on Duna gets its pull up earlier than on Kerbin.
+- The height comes from KSP's own ray to the ground, which also hits buildings and statics. It is measured from the wheels.
+- Silent for 3 s after a load and 2 s after a takeoff or bounce, and always on the ground, on rails and in rockets.
+- Landing on engines, on the tail or under a parachute gives no pull up, stall or sinking. Without air only the wheels
+  and the heights are left.
+- Stall and bank need a known nose. After a change of the control point the plane first has to fly along its nose for 2 s.
+
+A more urgent warning cuts off a less urgent one. The debug overlay shows the values, and every warning is logged with them.
+`audio/build_warnings.sh` renders the sounds, which are committed in `Sounds/warnings` as `<name>_lo` and `<name>_en`.
+Own sounds live in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`, outside the Lonapse folder so an update
+does not delete them.
+
 ## Stations and bases
 
 When you set a vessel's type to Station or Base (in the rename dialog, this works for ground bases too):

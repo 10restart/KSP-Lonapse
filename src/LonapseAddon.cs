@@ -9,7 +9,7 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour
     {
-        public const string Version = "1.1.1";
+        public const string Version = "1.2.0";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
@@ -40,8 +40,10 @@ namespace Lonapse
         public PortraitRefresh portraits; // portraits rendered again at the end of the frame, after the jaw and head writes
         public GameEventHub events;       // game events to director.PlayEvent
         private DeepFreezeBridge deepFreeze;   // DeepFreeze freeze and thaw as mod events, when it is installed
-        /// <summary>A DeepFreeze freeze or thaw is running or its line waits: the director starts no other talk.</summary>
-        public bool ModHoldsAir { get { return deepFreeze != null && deepFreeze.Busy; } }
+        /// <summary>A DeepFreeze freeze or thaw is running or its line waits, or a cockpit warning sounds: the director
+        /// starts no other talk.</summary>
+        public bool ModHoldsAir { get { return deepFreeze != null && deepFreeze.Busy || warnings != null && warnings.HoldsAir; } }
+        public CockpitWarnings warnings;   // the cockpit computer of a plane
         private bool eventsTickFailed;    // log a failing hub Tick once, never kill Update
 
         public bool gateOpen;
@@ -389,7 +391,8 @@ namespace Lonapse
             cabinDownCh = new VoiceChannel(t, "cabinPowerDown", ChannelKind.Sfx, 115, 10f, 22000f, 0f, false);
             cabinRattleCh = new VoiceChannel(t, "cabinRattle", ChannelKind.Sfx, 115, 10f, 22000f, 0f, false);
             cabinSeparationCh = new VoiceChannel(t, "cabinSeparation", ChannelKind.Sfx, 94, 10f, 22000f, 0f, false);
-            allChannels = new VoiceChannel[] { crew[0], crew[1], crew[2], control, controlBed, beep[0], beep[1], staticCh, blackoutBedCh, blackoutBurstCh, crewBed, clickCh, calloutCh, keyCh, breathCh, alarmCh, sfxCh, airlockCh, thrustCh, groundCh, stepCh, cabinCh, cabinDownCh, cabinRattleCh, cabinSeparationCh };
+            warnings = new CockpitWarnings(this, t);
+            allChannels = new VoiceChannel[] { warnings.voice, warnings.shaker, crew[0], crew[1], crew[2], control, controlBed, beep[0], beep[1], staticCh, blackoutBedCh, blackoutBurstCh, crewBed, clickCh, calloutCh, keyCh, breathCh, alarmCh, sfxCh, airlockCh, thrustCh, groundCh, stepCh, cabinCh, cabinDownCh, cabinRattleCh, cabinSeparationCh };
         }
 
         private void ReadPhysicsGlobals()
@@ -1145,6 +1148,7 @@ namespace Lonapse
                     plan.Reset();
                     signal.Reset();
                     closing.Clear();
+                    warnings.Reset();
                     hardDockPending = false;
                     rolledOut = false;
                     // subtitles stay: a line that is still playing keeps its subtitle after a switch
@@ -1267,6 +1271,7 @@ namespace Lonapse
 
                 UpdateBreath(dt);
                 UpdateCabin();
+                warnings.Update(v, ref sample, InIva(), Time.deltaTime, dt);
                 UpdateJetpackThrust();
                 UpdateAlarm(dt);
                 EnforceCategoryToggles();

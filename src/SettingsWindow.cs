@@ -574,6 +574,13 @@ namespace Lonapse
             s.evaBreathing = Toggle(s.evaBreathing, "Helmet breathing on EVA");
             s.cabinSfx = Toggle(s.cabinSfx, "Cabin sound in IVA");
             Hint("Fans and hum in IVA, with a cabin rattle while the engines thrust. When the batteries run flat the fans power down.");
+            Header("Cockpit warnings");
+            s.cockpitWarnings = Toggle(s.cockpitWarnings, "Cockpit warnings in planes");
+            s.heightCallouts = Toggle(s.heightCallouts, "Read out the height while landing");
+            s.warningsIvaOnly = Toggle(s.warningsIvaOnly, "Only in IVA");
+            s.warningVolume = Volume("Cockpit warnings", s.warningVolume);
+            if (GUILayout.Button("Open the folder for your own warning sounds")) CockpitWarnings.OpenCustomFolder();
+            Hint("Pull up, stall, sinking, wheels, bank angle and traffic. Your own sounds replace ours after a restart of KSP.");
             Header("Sound effect volumes");
             s.hatchVolume = Volume("Hatch", s.hatchVolume);
             s.dockingVolume = Volume("Airlock (dock and undock)", s.dockingVolume);

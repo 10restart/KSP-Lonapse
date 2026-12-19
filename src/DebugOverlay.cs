@@ -63,6 +63,15 @@ namespace Lonapse
                 sb.Append("station MC check-in in ").Append(host.director.stationMcLeft.ToString("0", Inv)).Append(" s\n");
             sb.Append("mode: ").Append(host.stationMode ? "station/base" : host.sample.plane ? "plane" : "normal")
               .Append("  rails warp ").Append(host.railsWarp).Append(host.warpChatter ? " (chatter)" : "").Append('\n');
+            if (s.plane && host.warnings != null)
+            {
+                WarningInput wi = host.warnings.input;
+                sb.Append("warnings: ").Append(host.warnings.rules.Active).Append(host.warnings.rules.Rattle ? " RATTLE" : "")
+                  .Append("  wheels ").Append(wi.height.ToString("0", Inv)).Append(" m, gear ").Append(wi.gear)
+                  .Append(", alpha ").Append(wi.alpha.ToString("0", Inv)).Append(", bank ").Append(wi.bank.ToString("0", Inv))
+                  .Append(", load ").Append(wi.load.ToString("0.0", Inv)).Append(", lift by thrust ").Append(wi.thrustLift.ToString("0.0", Inv))
+                  .Append(wi.overWater ? ", sea" : "").Append(wi.wallTime < 10 ? ", wall in " + wi.wallTime.ToString("0.0", Inv) + " s" : "").Append('\n');
+            }
             DockingWatcher dw = host.docking;
             if (dw.hasTarget)
                 sb.Append("docking: target ").Append(dw.distance.ToString("0.0", Inv)).Append(" m (port ")

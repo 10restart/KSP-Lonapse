@@ -39,7 +39,7 @@ bash tests/run.sh >/dev/null || { echo "ERROR: tests failed, run tests/run.sh to
 mkdir -p "$GD/Plugins" "$GD/Sounds" "$GD/Phrases"
 cp build/Lonapse.dll "$GD/Plugins/Lonapse.dll"
 # Only audio files. A .cfg under GameData would be parsed by KSP.
-rsync -a --delete --prune-empty-dirs --exclude='/crew/***' --exclude='/control/***' --exclude='/countdown/***' --include='*/' --include='*.wav' --include='*.ogg' --exclude='*' \
+rsync -a --delete --prune-empty-dirs --exclude='/crew/***' --exclude='/control/***' --exclude='/countdown/***' --exclude='/warnings/***' --include='*/' --include='*.wav' --include='*.ogg' --exclude='*' \
   "$SOUNDS/" "$GD/Sounds/"
 cp LICENSE "$GD/LICENSE.txt"
 cp LICENSE-CC-BY-4.0 "$GD/LICENSE-CC-BY-4.0.txt"

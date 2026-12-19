@@ -494,6 +494,10 @@ namespace Lonapse
         public float breathVolume = SfxVolumeDefault;    // helmet breathing on EVA
         public bool thudSfx = true;                 // a dull thud when an EVA kerbal lands hard or falls
         public float thudVolume = SfxVolumeDefault;      // ground thuds
+        public bool cockpitWarnings = true;         // the cockpit computer of a plane: pull up, stall, wheels ...
+        public bool heightCallouts = true;          // it reads out the height on the way down to land
+        public bool warningsIvaOnly = false;        // only heard from inside the cockpit
+        public float warningVolume = SfxVolumeDefault;
         public bool footstepSfx = true;             // footsteps of an EVA kerbal on the ground
         public float footstepVolume = SfxVolumeDefault;  // footsteps
         public bool jetpackLoopSfx = true;          // a gas hiss under the radio for as long as the EVA jetpack thrusts
@@ -728,6 +732,7 @@ namespace Lonapse
             staticVolume = DcMath.Clamp(DcMath.Finite(staticVolume), 0f, 1f);
             thudVolume = MixMath.ClampVolume(thudVolume);
             footstepVolume = MixMath.ClampVolume(footstepVolume);
+            warningVolume = MixMath.ClampVolume(warningVolume);
             hatchVolume = MixMath.ClampVolume(hatchVolume);
             dockingVolume = MixMath.ClampVolume(dockingVolume);
             jetpackVolume = MixMath.ClampVolume(jetpackVolume);
@@ -885,6 +890,10 @@ namespace Lonapse
                 n.TryGetValue("staticVolume", ref s.staticVolume);
                 n.TryGetValue("hatchVolume", ref s.hatchVolume);
                 n.TryGetValue("footstepVolume", ref s.footstepVolume);
+                n.TryGetValue("cockpitWarnings", ref s.cockpitWarnings);
+                n.TryGetValue("heightCallouts", ref s.heightCallouts);
+                n.TryGetValue("warningsIvaOnly", ref s.warningsIvaOnly);
+                n.TryGetValue("warningVolume", ref s.warningVolume);
                 n.TryGetValue("footstepSfx", ref s.footstepSfx);
                 n.TryGetValue("thudVolume", ref s.thudVolume);
                 n.TryGetValue("thudSfx", ref s.thudSfx);
@@ -1063,6 +1072,10 @@ namespace Lonapse
                 n.AddValue("blackoutStaticVolume", F(blackoutStaticVolume));
                 n.AddValue("hatchVolume", F(hatchVolume));
                 n.AddValue("footstepVolume", F(footstepVolume));
+                n.AddValue("cockpitWarnings", cockpitWarnings);
+                n.AddValue("heightCallouts", heightCallouts);
+                n.AddValue("warningsIvaOnly", warningsIvaOnly);
+                n.AddValue("warningVolume", F(warningVolume));
                 n.AddValue("footstepSfx", footstepSfx);
                 n.AddValue("thudVolume", F(thudVolume));
                 n.AddValue("thudSfx", thudSfx);
