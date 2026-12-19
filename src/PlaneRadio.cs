@@ -1,10 +1,10 @@
-// When a plane calls on the radio: takeoff, approach, final, go-around. Pure C#, no Unity or KSP, so the offline tests
+// When a plane calls on the radio: takeoff, approach, final, go-around, landing. Pure C#, no Unity or KSP, so the offline tests
 // can fly it. ChatterDirector.Planes picks the lines. The limits are reasoned starting values, not tuned in the game.
 using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround }
+    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround, Landed }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
@@ -27,10 +27,13 @@ namespace Lonapse
         public const double ZoneIn = 16000;        // the radius of the tower, measured through the air
         public const double ZoneOut = 18000;       // a bit wider on the way out, so the edge does not flicker
         public const double FieldRange = 6000;     // the final call
-        public const double StopTime = 5;          // s on the ground that end a flight, shorter is a bounce
+        public const double StopTime = 3;          // s on the ground without a break that end a flight, shorter is a bounce
 
         /// <summary>Inside the radius of the tower. There only the tower talks, outside only Mission Control.</summary>
         public bool Zone { get; private set; }
+
+        /// <summary>The wheels touched, but it can still be a bounce.</summary>
+        public bool Settling { get { return tookOff && groundFor > 0; } }
 
         private bool known, tookOff, approached, final, low;
         private double groundFor, airTime, sinceCall, approachFor, climbFor, wait, lowest, lastDist, closing;
@@ -63,8 +66,11 @@ namespace Lonapse
             {
                 groundFor += dt;
                 approachFor = climbFor = 0;
-                if (groundFor >= StopTime) { tookOff = approached = final = low = false; airTime = 0; wait = 0; }
-                return PlaneCall.None;
+                if (groundFor < StopTime) return PlaneCall.None;
+                bool landed = tookOff;
+                tookOff = approached = final = low = false;
+                airTime = wait = 0;
+                return landed ? Call(PlaneCall.Landed) : PlaneCall.None;
             }
             groundFor = 0;
             airTime += dt;
@@ -135,6 +141,7 @@ namespace Lonapse
                 case PlaneCall.Approach: return tower ? "tower_approach" : "plane_approach";
                 case PlaneCall.Final: return tower ? "tower_final" : null;
                 case PlaneCall.GoAround: return tower ? "tower_go_around" : "plane_go_around";
+                case PlaneCall.Landed: return tower ? "tower_landed" : "plane_landed";
                 default: return null;
             }
         }

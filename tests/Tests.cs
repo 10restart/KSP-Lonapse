@@ -302,6 +302,12 @@ public static class Tests
 
         f = new RadioFlight(1000, true); takeoff(f); f.Leg(2, 3, 1000); f.i.onGround = true; f.Leg(1, 0, 1000); f.i.onGround = false; f.i.height = 0.1; f.Leg(1.5, 2, 1000);
         Check(f.Said == "", "plane radio: a bounce on the takeoff run is no takeoff", f.Said);
+        f = new RadioFlight(None, false); f.i.height = 50; f.Leg(5, -1, None);
+        for (int n = 0; n < 3; n++) { f.i.onGround = true; f.Leg(2.5, 0, None); f.i.onGround = false; f.i.height = 0.1; f.Leg(1.5, 1, None); }
+        bool quiet = f.Said == "" && !f.radio.Settling; f.i.onGround = true; f.Leg(2.5, 0, None); quiet &= f.Said == "" && f.radio.Settling; f.Leg(20, 0, None);
+        Check(quiet && f.Said == "plane_landed" && !f.radio.Settling, "plane radio: a bouncing landing is called once, when the wheels stay down", f.Said);
+        f.i.onGround = false; f.Leg(1.5, 1, None); f.i.onGround = true; f.Leg(10, 0, None);
+        Check(f.Said == "plane_landed", "plane radio: a late hop is not another landing", f.Said);
         f = new RadioFlight(1000, true); f.i.plane = false; takeoff(f); f.Leg(60, 100, 5000);
         Check(f.Said == "", "plane radio: a rocket never calls the tower", f.Said);
         Check(Math.Abs(PlaneRadio.GroundDistance(0, -74.5, 0, -73.5, 600000) - 10472) < 1 && PlaneRadio.GroundDistance(10, 179.9, 10, -179.9, 600000) < 2100,

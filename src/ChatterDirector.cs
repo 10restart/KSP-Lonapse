@@ -1906,10 +1906,7 @@ namespace Lonapse
                 return;
             }
             if (count + 7 > Capacity) return;
-            string planeEv = splash ? null : PlaneTouchdownEvent();
-            if (planeEv != null && clock - planeLandedAt < PlaneLandedGap) { planeLandedAt = clock; return; }   // one landing, however often it bounces
-            if (planeEv != null) planeLandedAt = clock;
-            if (planeEv != null && EnqueueRadioScene(PickScene(planeEv, null, null), null, delay)) return;
+            if (!splash && PlaneCallsLanding) return;
             if (EnqueueRadioScene(PickScene(splash ? "splashdown" : "touchdown", null, null), null, delay)) return;
             if (PhraseClips.Loaded) return;
             string f = (rng.NextDouble() < 0.6 && ClipLibrary.CountOf("crew/relief") > 0) ? "crew/relief" : "crew/calm";

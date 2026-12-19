@@ -469,7 +469,8 @@ pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
-- Touchdowns within 30 s count as one landing, so a bounce is not announced again.
+- The landing is called when the wheels stayed down for 3 s without a break. Every bounce starts that again, and new chatter
+  waits for it. KSP's own touchdown comes at the first touch, so planes do not use it for the radio.
 - A call waits up to 8 s for a free radio and is dropped after that.
 - The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
   tones. It needs one more Piper process.
