@@ -222,8 +222,8 @@ sr_025	sr_025	sr_025	1	mission_control	flight.chatter	radio				0	Trayectoria de 
 sr_026	sr_026	sr_026	1	kerbal_a	flight.chatter	radio				0	El escudo trabaja. Nosotros, también.	The shield is working. So are we.	calm	chatter	both	reentry	any	any	any	any	any						
 sr_027	sr_027	sr_027	1	mission_control	flight.chatter	radio				0	Ya estáis abajo del todo. Casi.	You're almost all the way down. Almost.	calm	chatter	m	descent	any	any	any	any	any						
 sr_028	sr_028	sr_028	1	mission_control	flight.chatter	radio				0	Velocidad bajando. Muy bien.	Speed coming down. Very good.	calm	chatter	m	descent	any	any	any	any	any						
-sr_029_1	sr_029_1	sr_029	1	kerbal_a	flight.chatter	radio				0	Control, ya veo el suelo. Qué bonito es.	Control, I can see the ground. It's so pretty.	calm	chatter	both	descent	any	any	any	any	any						
-sr_029_2	sr_029_2	sr_029	2	mission_control	flight.chatter	radio				0	Pronto lo pisaréis. Con calma.	You'll be standing on it soon. Easy.	calm	chatter	m	descent	any	any	any	any	any						
+sr_029_1	sr_029_1	sr_029	1	kerbal_a	flight.chatter	radio				0	Control, ya veo el suelo. Qué bonito es.	Control, I can see the ground. It's so pretty.	calm	chatter	both	descent	any	any	any	rocket	any						
+sr_029_2	sr_029_2	sr_029	2	mission_control	flight.chatter	radio				0	Pronto lo pisaréis. Con calma.	You'll be standing on it soon. Easy.	calm	chatter	m	descent	any	any	any	rocket	any						
 sr_030	sr_030	sr_030	1	kerbal_a	flight.chatter	radio				0	Todo listo para bajar. Manos quietas.	All set for the way down. Hands still.	calm	chatter	both	descent	any	any	any	any	any						
 sr_031	sr_031	sr_031	1	kerbal_a	flight.chatter	radio				0	Bajando suave. Como una pluma gorda.	Coming down softly. Like a fat feather.	calm	chatter	both	descent	any	any	any	any	any						
 sr_032_1	sr_032_1	sr_032	1	kerbal_a	flight.chatter	radio				0	Control, ¿hay alguien esperando abajo?	Control, is anyone waiting down there?	calm	chatter	both	descent	any	any	any	any	any						

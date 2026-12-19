@@ -1,0 +1,203 @@
+// The crew of a plane among themselves: the checklist before the takeoff, the speed calls on the runway and a few words
+// about the plane in the climb. It needs two kerbals who can talk, a tourist does not count. TakeoffCalls decides when a
+// speed is called. The tower and Mission Control are in ChatterDirector.Planes.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Lonapse
+{
+    public partial class ChatterDirector
+    {
+        const float TakeoffCallWait = 2f;     // s the calls that can be missed wait for free air
+        const int ClimbTalks = 4;             // exchanges soon after a takeoff, later they get rare
+
+        /// <summary>A speed call rendered at the start of the roll. Rendered at the moment itself it would come late.</summary>
+        sealed class ReadyCall { public PhraseEntry entry; public AudioClip clip; public bool dropped; }
+
+        readonly TakeoffCalls takeoffCalls = new TakeoffCalls();
+        readonly Dictionary<TakeoffCall, ReadyCall> readyCalls = new Dictionary<TakeoffCall, ReadyCall>();
+        /// <summary>Rotation speed per craft name, until KSP closes. A revert to the launch keeps it.</summary>
+        static readonly Dictionary<string, double> rotateSpeeds = new Dictionary<string, double>();
+        KerbalVoice takeoffPilot, takeoffCaller;
+        TakeoffCall waitingCall;
+        float waitingCallAt, checklistAt = -1f, climbTalkAt = -1f;
+        int climbTalks;
+        bool towerTalkNext;
+
+        /// <summary>The pilot and the one who reads the speeds. False with fewer than two kerbals who can.</summary>
+        bool CockpitPair(out KerbalVoice pilot, out KerbalVoice other)
+        {
+            other = null;
+            List<KerbalVoice> all = host.roster.voices;
+            pilot = null;
+            for (int i = 0; i < all.Count && pilot == null; i++)
+                if (all[i] != null && all[i].isPilot && CanChat(all[i])) pilot = all[i];
+            if (pilot == null) pilot = KerbalVoice.PickWithTrait(all, null, null, rng, k => CanChat(k) && !k.persona.IsTourist);
+            if (pilot == null) return false;
+            KerbalVoice first = pilot;
+            other = KerbalVoice.PickWithTrait(all, null, null, rng, k => k != first && CanChat(k) && !k.persona.IsTourist);
+            return other != null;
+        }
+
+        bool CockpitMayTalk { get { return host.CanStartAudio && host.settings.intercomEnabled && !Somber; } }
+
+        void ResetTakeoff()
+        {
+            takeoffCalls.Reset();
+            DropReadyCalls();
+            waitingCall = TakeoffCall.None;
+            checklistAt = climbTalkAt = -1f;
+            climbTalks = 0;
+        }
+
+        void DropReadyCalls()
+        {
+            foreach (ReadyCall r in readyCalls.Values)
+            {
+                r.dropped = true;
+                if (r.clip != null) UnityEngine.Object.Destroy(r.clip);
+                r.clip = null;
+            }
+            readyCalls.Clear();
+            takeoffPilot = takeoffCaller = null;
+        }
+
+        /// <summary>The plane was cleared for takeoff: the crew goes through its checklist.</summary>
+        void ChecklistSoon() { checklistAt = clock + U(0.5f, 1.5f); }
+
+        /// <summary>The plane is in the air: the tower and the crew have more to say during the climb.</summary>
+        void ClimbTalkSoon()
+        {
+            climbTalkAt = clock + U(12f, 18f);
+            climbTalks = 0;
+            towerTalkNext = rng.NextDouble() < 0.5;
+        }
+
+        bool CrewScene(string ev)
+        {
+            KerbalVoice pilot, other;
+            if (!CockpitMayTalk || !CockpitPair(out pilot, out other)) return false;
+            PhraseScene sc = PickScene(ev, null, x => x.IsIntercom);
+            if (sc == null) return false;
+            var lines = PlayLines(sc);
+            // kerbal_a is the pilot in these scenes, also when the other one starts
+            bool ok = lines.Count > 0 && QueueChatTurns(pilot, other, lines, lines.Count, null, false);
+            Log.Info("Exchange " + ev + (ok ? ": " + sc.Id + " queued, " + pilot.displayName + " and " + other.displayName : ": not queued"));
+            return ok;
+        }
+
+        void PrepareCalls()
+        {
+            DropReadyCalls();
+            if (!CockpitMayTalk || !host.settings.takeoffCalls || !CockpitPair(out takeoffPilot, out takeoffCaller)) return;
+            foreach (TakeoffCall c in new[] { TakeoffCall.V1, TakeoffCall.Rotate, TakeoffCall.Speed, TakeoffCall.Climb })
+            {
+                var lines = PlayLinesOf(PickScene(TakeoffCalls.Event(c), null, x => x.IsIntercom));
+                if (lines == null) continue;
+                var r = new ReadyCall { entry = lines[0] };
+                readyCalls[c] = r;
+                PhraseClips.Render(r.entry, takeoffCaller.isFemale, clip =>
+                {
+                    if (clip == null) return;
+                    if (r.dropped) UnityEngine.Object.Destroy(clip);
+                    else r.clip = clip;
+                });
+            }
+        }
+
+        List<PhraseEntry> PlayLinesOf(PhraseScene sc)
+        {
+            var lines = sc != null ? PlayLines(sc) : null;
+            return lines != null && lines.Count > 0 ? lines : null;
+        }
+
+        /// <summary>Plays a rendered speed call. V1 and rotate push other talk aside, they mean nothing a second later.</summary>
+        void SayTakeoffCall(TakeoffCall c)
+        {
+            ReadyCall r;
+            if (!readyCalls.TryGetValue(c, out r) || r.clip == null || !CockpitMayTalk || !CanChat(takeoffCaller))
+            {
+                Log.Info("Takeoff call " + c + " not spoken");
+                return;
+            }
+            if (c == TakeoffCall.V1 || c == TakeoffCall.Rotate) MakeRoomForAction();
+            PhraseClips.SetRuntimeClip(r.entry, r.clip);
+            r.clip = null;   // the clip store destroys it
+            QueueIntercomLine(takeoffCaller, r.entry, 0f);
+            Log.Info("Takeoff call " + c + " at " + host.sample.srfSpeed.ToString("0") + " m/s by " + takeoffCaller.displayName);
+        }
+
+        /// <summary>Every frame for a plane, from PlaneTick.</summary>
+        void TakeoffTick(Vessel v, WarningInput w, bool hold)
+        {
+            string craft = v.vesselName ?? "";
+            double known;
+            takeoffCalls.RotateSpeed = rotateSpeeds.TryGetValue(craft, out known) ? known : 0;
+            bool wasRolling = takeoffCalls.Rolling;
+            Vector3 up = (Vector3)v.upAxis;
+            Transform t = v.ReferenceTransform;
+            TakeoffCall call = takeoffCalls.Update(new TakeoffInput
+            {
+                ready = w.ready && w.inAir && t != null, onGround = w.onGround, speed = w.speed, vs = w.vs, height = w.height,
+                pitch = t != null ? Math.Asin(Math.Max(-1f, Math.Min(1f, Vector3.Dot(t.up, up)))) * 180 / Math.PI : 0,
+            }, Time.deltaTime);
+            if (takeoffCalls.RotateSpeed > 0) rotateSpeeds[craft] = takeoffCalls.RotateSpeed;
+            if (takeoffCalls.Rolling && !wasRolling) { checklistAt = -1f; PrepareCalls(); }
+            if (takeoffCalls.Rolling && readyCalls.Count > 0) holdoff = Math.Max(holdoff, 0.5f);   // no small talk on the runway
+            // broken off or long in the air
+            if (!takeoffCalls.Rolling && wasRolling && call == TakeoffCall.None) { DropReadyCalls(); waitingCall = TakeoffCall.None; }
+
+            if (call != TakeoffCall.None && readyCalls.Count > 0)
+            {
+                if (call == TakeoffCall.V1 || call == TakeoffCall.Rotate) { waitingCall = TakeoffCall.None; SayTakeoffCall(call); }
+                else { waitingCall = call; waitingCallAt = clock; }
+            }
+            if (waitingCall != TakeoffCall.None)
+            {
+                bool late = clock - waitingCallAt > TakeoffCallWait;
+                if (late || (!hold && TakeoffAirFree))
+                {
+                    TakeoffCall c = waitingCall;
+                    waitingCall = TakeoffCall.None;
+                    if (!late) SayTakeoffCall(c);
+                    if (c == TakeoffCall.Climb) DropReadyCalls();
+                }
+            }
+
+            if (checklistAt >= 0f && clock >= checklistAt)
+            {
+                if (!w.onGround || w.speed > 3 || clock - checklistAt > 25f) checklistAt = -1f;
+                else if (!hold && TakeoffAirFree) { checklistAt = -1f; CrewScene("crew_ready"); }
+            }
+            if (climbTalkAt >= 0f) ClimbTalkTick(w, hold);
+        }
+
+        bool TakeoffAirFree { get { return count == 0 && Idle && !Holding && !calloutPending && !ChatHoldsAir; } }
+
+        void ClimbTalkTick(WarningInput w, bool hold)
+        {
+            if (w.onGround) { climbTalkAt = -1f; return; }
+            if (clock < climbTalkAt || hold || planeEvent != null || planeRadio.Approaching || !TakeoffAirFree) return;
+            if (host.stress.stress > Tu.intercomMaxStress) { climbTalkAt = clock + 10f; return; }
+            bool tower = RuntimeDelivery.TowerOnAir && !handingOver;
+            if (climbTalks >= ClimbTalks && !tower) { climbTalkAt = -1f; return; }   // the normal chatter goes on from here
+            bool said = false;
+            // the tower and the crew take turns, and one takes the place of the other when that has nothing to say
+            for (int n = 0; n < 2 && !said; n++)
+            {
+                bool towerTurn = towerTalkNext;
+                towerTalkNext = !towerTalkNext;
+                if (!towerTurn) said = CrewScene("crew_plane");
+                else if (tower && LaunchAirFree)
+                {
+                    int before = count;
+                    PlayLaunchScene("tower_departure", 0f);
+                    said = count > before;
+                }
+            }
+            climbTalks++;
+            climbTalkAt = clock + (climbTalks < ClimbTalks ? U(16f, 26f) : U(60f, 100f));
+        }
+    }
+}

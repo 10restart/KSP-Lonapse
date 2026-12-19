@@ -5,7 +5,7 @@ using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Handoff, Approach, Final, GoAround, TouchAndGo, Landed, Ready }
+    public enum PlaneCall { None, Takeoff, Handoff, Inbound, Approach, InSight, Final, GoAround, TouchAndGo, Landed, Ready }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
@@ -25,10 +25,11 @@ namespace Lonapse
     /// </summary>
     public sealed class PlaneRadio
     {
-        public const double TowerRange = 15000;    // the tower answers an approach
+        public const double TowerRange = 11000;    // the tower answers an approach, well after the check-in at the edge of its radius
         public const double ZoneIn = 16000;        // the radius of the tower, measured through the air
         public const double ZoneOut = 18000;       // a bit wider on the way out, so the edge does not flicker
         public const double FieldRange = 6000;     // the final call
+        public const double SightRange = 8000;     // flying toward the runway from here it is in sight
         public const double StopTime = 3;          // s on the ground without a break that end a flight, shorter is a bounce
 
         public const double ReadyTime = 20;        // s standing still on the runway after a landing before the next clearance
@@ -43,7 +44,11 @@ namespace Lonapse
         /// <summary>This plane has landed before and may get another clearance. For a vessel the player comes back to.</summary>
         public void LandedBefore() { landedOnce = true; }
 
+        /// <summary>On an approach, until the landing or a go-around.</summary>
+        public bool Approaching { get { return approached; } }
+
         private bool known, tookOff, approached, final, low;
+        private bool sighted;       // the runway was called in sight on this approach
         private bool touched;       // the wheels touched, and the plane has not climbed away or settled since
         private bool rolling;       // landed and not stopped yet, a takeoff now is a touch and go
         private bool landedOnce;
@@ -62,7 +67,8 @@ namespace Lonapse
         {
             if (!i.plane) { Reset(); return PlaneCall.None; }
             if (!i.ready || !(dt > 0) || double.IsNaN(i.height) || double.IsNaN(i.vs)) return PlaneCall.None;
-            if (!known)
+            bool first = !known;
+            if (first)
             {
                 known = true;
                 // loaded in flight: no takeoff to talk about
@@ -110,6 +116,9 @@ namespace Lonapse
                 return Call(PlaneCall.Handoff);
             }
 
+            // loaded inside the radius is not an arrival
+            if (Zone && !wasInside && !first && tookOff) return Call(PlaneCall.Inbound);
+
             if (!tookOff)
             {
                 if (airTime > 30) { tookOff = true; rolling = false; }   // a hop along the ground
@@ -142,6 +151,7 @@ namespace Lonapse
                 if (approachFor >= 4 && airTime > 40 && wait <= 0 && sinceCall > 10)
                 {
                     approached = true;
+                    sighted = false;
                     lowest = i.height;
                     return Call(PlaneCall.Approach);
                 }
@@ -158,6 +168,11 @@ namespace Lonapse
                 approachFor = 0;
                 wait = around ? 25 : 60;
                 return around ? Call(PlaneCall.GoAround) : PlaneCall.None;
+            }
+            if (!final && !sighted && i.towerDist < SightRange && i.towerDist > 3000 && closing > 0.5 * i.speed && sinceCall > 12)
+            {
+                sighted = true;
+                return Call(PlaneCall.InSight);
             }
             if (!final && i.towerDist < FieldRange && i.height < 300 && i.height > 40 && i.vs < -1 && i.gear != GearState.Up && sinceCall > 8)
             {
@@ -176,7 +191,9 @@ namespace Lonapse
             {
                 case PlaneCall.Takeoff: return tower ? "tower_airborne" : "plane_takeoff";
                 case PlaneCall.Handoff: return "tower_handoff";
+                case PlaneCall.Inbound: return "control_handoff";
                 case PlaneCall.Approach: return tower ? "tower_approach" : "plane_approach";
+                case PlaneCall.InSight: return tower ? "tower_runway" : null;
                 case PlaneCall.Final: return tower ? "tower_final" : null;
                 case PlaneCall.GoAround: return tower ? "tower_go_around" : "plane_go_around";
                 case PlaneCall.TouchAndGo: return tower ? "tower_touch_go" : "plane_touch_go";

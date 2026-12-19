@@ -942,7 +942,8 @@ namespace Lonapse
         private void ApplyProfile(VoiceChannel c)
         {
             RadioProfile p = Profile;
-            c.CapLowPass(host.settings.useDsp ? 3000f : p.LowPassHz);
+            // the cap follows the kerbal too, a fixed one made every voice equally dark
+            c.CapLowPass((host.settings.useDsp ? 3000f : p.LowPassHz) * (c.speaker != null ? c.speaker.timbre : 1f));
             bool helmet = host.settings.radioProfile == "auto" ? c.speaker != null && c.speaker.onEva : p.Context == RadioContext.Eva;
             c.SetRadioVoice(helmet ? RadioVoice.Helmet : RadioVoice.Headset);
         }

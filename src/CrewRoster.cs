@@ -73,6 +73,8 @@ namespace Lonapse
         /// <summary>Key for per-speaker cooldowns in Pacing ("sk:&lt;name&gt;").</summary>
         public string CooldownKey { get { return "sk:" + (name ?? "?"); } }
 
+        const float HashPitchMin = 0.90f, HashPitchMax = 1.12f;
+
         /// <summary>
         /// Same as Create, plus gender. The gender pitch factor is applied after the hash, so the
         /// hash-based profile of a kerbal stays the same. The defaults match Tuning.genderPitchFemale/Male.
@@ -82,7 +84,14 @@ namespace Lonapse
         {
             KerbalVoice k = Create(name, courage, stupidity, isBadass);
             k.isFemale = female;
-            k.basePitch *= female ? pitchFemale : pitchMale;
+            if (female)
+            {
+                // The raised range of the women used to end above the ceiling, so about three in ten had the same pitch.
+                // Now it fills the playable range and every name keeps a pitch of its own.
+                float place = (k.basePitch - HashPitchMin) / (HashPitchMax - HashPitchMin);
+                k.basePitch = DcMath.Lerp(DcMath.CrewPitchMin, DcMath.CrewSpreadMax, place) * pitchFemale / DcMath.GenderPitchFemale;
+            }
+            else k.basePitch *= pitchMale;
             return k;
         }
 
@@ -98,7 +107,7 @@ namespace Lonapse
             double u1 = StableHash.Unit(k.name, 1);
             double u2 = StableHash.Unit(k.name, 2);
             k.rngSeed = StableHash.Hash(k.name, 3);
-            k.basePitch = DcMath.Lerp(0.90f, 1.12f, (float)u0);
+            k.basePitch = DcMath.Lerp(HashPitchMin, HashPitchMax, (float)u0);
             k.tremRate = 5.5f + DcMath.Lerp(-0.8f, 0.8f, (float)u1);
             k.timbre = DcMath.Lerp(0.85f, 1.15f, (float)u2);
             k.rng = new Random(unchecked((int)k.rngSeed));

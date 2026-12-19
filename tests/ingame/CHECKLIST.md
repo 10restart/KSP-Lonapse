@@ -253,6 +253,11 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Touch the runway and bounce. No takeoff call, and one landing call about 3 s after the last bounce. Crash, and no call comes after it.
 - Touch the runway and climb away at once, and once more after rolling for 5 s. Both give touch and go lines, no go-around.
 - Land on the runway, stop and wait 20 s. The tower clears the plane again, once. Also try it with an EVA in between, and parked next to the runway, where nothing is said.
+- Come back into the radius at 16 km. Mission Control hands over, then the same pilot calls the tower. They never overlap.
+- Stay in the climb for a minute. The tower and the crew take turns, about every 20 s. With one kerbal only the tower talks.
+- Fly toward the runway from 8 km. "Runway in sight" comes once, and nobody says they see the ground.
+- Take off with two crew, twice with the same craft. Checklist, speed, V1, rotate, positive climb. The second time V1 and rotate fit the craft better. The caller is not the pilot.
+- Break off a takeoff after V1 and try again. Take off with a pilot and a tourist, and alone. No speed calls in the last two.
 - The tower sounds lower and scratchier than Mission Control, has no beeps around it and is about as loud. Check both languages.
 - Land on the island runway, at a Kerbal Konstructs base and on Duna or Laythe. Mission Control answers there.
 - Try a probe plane, a plane without signal and the tower switched off in the Crew tab.

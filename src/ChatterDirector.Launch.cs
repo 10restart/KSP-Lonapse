@@ -108,6 +108,7 @@ namespace Lonapse
                 padDone = true;
                 padSaid.Add(v.id);
                 PlayLaunchScene(PadEvent(v), U(0f, 0.4f));
+                if (host.sample.plane) ChecklistSoon();
             }
 
             // after liftoff: once, when the radio is free, dropped after LiftoffMaxWait

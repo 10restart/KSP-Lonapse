@@ -304,6 +304,10 @@ Flight actions:
 - `flight.tower_ready`, `tower_airborne`, `tower_handoff`, `tower_approach`, `tower_final`, `tower_go_around`,
   `tower_touch_go` and `tower_landed` are exchanges of a
   plane with the tower of the space center. The speaker `mission_control` is the tower in these rows.
+- `flight.control_handoff` is Mission Control sending a plane to the tower, `tower_checkin` the first call to the tower after it.
+  `tower_departure` plays in the climb and `tower_runway` when the plane flies toward the runway.
+- `flight.crew_ready`, `crew_speed`, `crew_v1`, `crew_rotate`, `crew_climb_out` and `crew_plane` are on the `intercom` and need two
+  kerbals. `kerbal_a` flies the plane, `kerbal_b` reads the instruments. The speed calls use the first line of a scene only.
 - `flight.plane_checkin` is the first call to Mission Control after the tower handed the plane over.
 - `flight.plane_takeoff`, `plane_approach`, `plane_go_around`, `plane_touch_go` and `plane_landed` are the same moments of a plane away from the
   space center, with Mission Control.

@@ -498,6 +498,7 @@ namespace Lonapse
         public bool thudSfx = true;                 // a dull thud when an EVA kerbal lands hard or falls
         public float thudVolume = SfxVolumeDefault;      // ground thuds
         public bool towerRadio = true;              // the tower of the space center talks to planes, off: Mission Control does
+        public bool takeoffCalls = true;              // with two crew aboard, one calls V1 and rotate
         public bool cockpitWarnings = true;         // the cockpit computer of a plane: pull up, stall, wheels ...
         public bool heightCallouts = true;          // it reads out the height on the way down to land
         public bool warningsIvaOnly = false;        // only heard from inside the cockpit
@@ -895,6 +896,7 @@ namespace Lonapse
                 n.TryGetValue("hatchVolume", ref s.hatchVolume);
                 n.TryGetValue("footstepVolume", ref s.footstepVolume);
                 n.TryGetValue("towerRadio", ref s.towerRadio);
+                n.TryGetValue("takeoffCalls", ref s.takeoffCalls);
                 n.TryGetValue("cockpitWarnings", ref s.cockpitWarnings);
                 n.TryGetValue("heightCallouts", ref s.heightCallouts);
                 n.TryGetValue("warningsIvaOnly", ref s.warningsIvaOnly);
@@ -1078,6 +1080,7 @@ namespace Lonapse
                 n.AddValue("hatchVolume", F(hatchVolume));
                 n.AddValue("footstepVolume", F(footstepVolume));
                 n.AddValue("towerRadio", towerRadio);
+                n.AddValue("takeoffCalls", takeoffCalls);
                 n.AddValue("cockpitWarnings", cockpitWarnings);
                 n.AddValue("heightCallouts", heightCallouts);
                 n.AddValue("warningsIvaOnly", warningsIvaOnly);

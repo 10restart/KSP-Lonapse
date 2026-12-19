@@ -8,14 +8,16 @@ Planes get a cockpit that talks back.
 
 - **Cockpit warnings.** A plane now warns you with its own voice, in loñapsE and English. It calls pull up, stall, sinking, wheels, bank angle and traffic, and the stick rattles when you get close to a stall. The limits follow the gravity and the air of the planet you fly on. Runways and buildings count as ground, so bases made with Kerbal Konstructs should work too.
 - **Height callouts.** On the way down to land the cockpit reads out 500, 100, 50, 30, 20 and 10 meters above the ground. All warnings have subtitles.
-- **The tower.** The space center has a tower that talks to planes: clearance for takeoff, the handoff to Mission Control, the approach, the final, a touch and go and the landing. Stop on the runway for a moment and it clears you for the next flight. It has its own voice and radio sound. Within 16 km of the space center only the tower talks to you, and when you leave it hands you over. Your pilot then calls Mission Control with the ship and the altitude. The Crew tab can turn the tower off.
-- **Plane talk.** 122 new exchanges for planes, with two wordings for every line, and small talk for the long way to your destination.
+- **The tower.** The space center has a tower that talks to planes: clearance for takeoff, the handoff to Mission Control, the approach, the final, a touch and go and the landing. Stop on the runway for a moment and it clears you for the next flight. It has its own voice and radio sound. Within 16 km of the space center only the tower talks to you, and when you leave it hands you over. Your pilot then calls Mission Control with the ship and the altitude. Coming back goes the same way, from Mission Control to the tower. The tower also talks to you in the climb and asks about the runway on the way in. The Crew tab can turn the tower off.
+- **Two in the cockpit.** With two or more crew aboard they go through a checklist, call V1, rotate and positive climb, and talk about the plane in the climb. The Crew tab can turn the speed calls off.
+- **Plane talk.** 173 new exchanges for planes, with two wordings for every line, and small talk for the long way to your destination.
 - **Your own warning sounds.** The Sound tab has a button that opens `GameData/LonapseCustom/Warnings`. A sound you put there replaces ours, and it survives updates of Lonapse.
 - The Sound tab can turn the warnings and the height callouts off, keep them to IVA, and set their volume.
 
 ### Changed
 
 - The crew and Mission Control wait while a cockpit warning sounds.
+- The women sounded too much alike. About three in ten had exactly the same pitch, now every kerbal has their own again. On the radio each voice also gets its own brightness back.
 - Action group voicelines go first now. The talk that was on the air makes room, so "gear down" no longer comes late.
 - The crew of a plane stays calm in hard turns, fast low flight and a normal descent. A dive they can barely pull out of still scares them.
 

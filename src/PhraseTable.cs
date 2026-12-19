@@ -85,8 +85,10 @@ namespace Lonapse
             // atmospheric entry and the vessel at rest on the home body after a trip to space
             "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home",
             // planes: the tower at the space center, and Mission Control everywhere else
-            "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+            "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+            "control_handoff", "tower_checkin", "tower_departure",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
+            "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
             // probe mode

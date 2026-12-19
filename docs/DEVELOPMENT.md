@@ -466,6 +466,7 @@ the tower plays `tower_*`, speaks every other line Mission Control would have (`
 Mission Control and its reports stop. Leaving the radius plays `tower_handoff`, then the same
 pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps the air until that call. Outside it is all Mission Control with
 `plane_*`. `towerRadio` off gives everything to Mission Control.
+On the way in it goes the other way around: `control_handoff`, then `tower_checkin`, and Mission Control keeps the air until that.
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
 - A go-around is a steady climb after the plane was below 100 m on an approach.
@@ -474,9 +475,22 @@ pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps
   after an EVA. A quickload forgets it.
 - The landing is called when the wheels stayed down for 3 s without a break. Every bounce starts that again, and new chatter
   waits for it. KSP's own touchdown comes at the first touch, so planes do not use it for the radio.
+- The runway is in sight between 8 and 3 km out, flying toward it on an approach. Lines about seeing the ground are for rockets.
+- After a takeoff there are four exchanges in the climb, the tower and the crew in turn. Circling near the tower gives a rare one.
 - A call waits up to 8 s for a free radio and is dropped after that.
 - The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
   tones. It needs one more Piper process.
+
+### The crew during a takeoff
+
+[TakeoffCalls.cs](../src/TakeoffCalls.cs) decides the calls, [ChatterDirector.Takeoff.cs](../src/ChatterDirector.Takeoff.cs) speaks them on
+the intercom. It needs two kerbals who can talk, tourists do not count. The pilot flies and the other one calls.
+
+- KSP does not know the takeoff speeds of a plane. The first time V1 comes at 50 m/s and rotate when the nose comes up 2.5 degrees.
+- After that the rotation speed is known per craft name, until KSP closes. Then V1 comes at 85% of it and rotate just before it.
+- A nose that comes up early skips V1. A takeoff that is broken off resets everything. A touch and go has no calls.
+- The calls are rendered at the start of the roll, so they play at once. V1 and rotate cut off other talk.
+- `takeoffCalls` switches the speed calls off.
 
 ## Stations and bases
 

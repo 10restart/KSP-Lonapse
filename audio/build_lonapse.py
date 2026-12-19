@@ -248,8 +248,10 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           # atmospheric entry and the vessel at rest on the home body after a trip to space
           "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home",
           # planes: the tower at the space center, and Mission Control everywhere else
-          "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+          "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+          "control_handoff", "tower_checkin", "tower_departure",
           "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
+          "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
           # game events
           "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
           # probe mode
@@ -261,8 +263,10 @@ EVENTS = ["chatter", "staging", "chute_semi", "chute_drogue", "chute_full", "bla
           # Probe and crew on one vessel, in the cabin
           "probe_crew"]
 # Newer events: allowed, but not yet held to MIN_PER_EVENT. A shortfall is a warning.
-NEW_EVENTS = ["tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+NEW_EVENTS = ["tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+              "control_handoff", "tower_checkin", "tower_departure",
               "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
+              "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
               "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home", "vessel_lost", "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost",
               "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone",
               "probe_rover", "probe_data", "probe_blackout", "probe_crew"]

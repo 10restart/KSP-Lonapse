@@ -85,7 +85,7 @@ namespace Lonapse
             bool tower = voice == RadioVoice.Tower, mc = voice == RadioVoice.Control || tower;
             // the tower is on an old airband set: narrower than Mission Control, overdriven, with hiss while it talks
             double hp = tower ? 480 : mc ? 300 + 100 * weak : 320;
-            double lp = tower ? 2100 : mc ? 3000 - 500 * weak : Math.Min(3000, lowPass);
+            double lp = tower ? 2100 : mc ? 3000 - 500 * weak : Math.Min(3450, lowPass);
             band[0].Peak(mc ? 250 : 1800, mc ? 2 : 3, mc ? 1 : 1.2, rate);
             for (int i = 1; i <= 3; i++) band[i].Pass(hp, rate, true);
             band[4].Pass(lp, rate, false);

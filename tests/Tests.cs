@@ -274,6 +274,34 @@ public static class Tests
         public string Said { get { return string.Join(" ", said.ToArray()); } }
     }
 
+    static string TakeoffRun(TakeoffCalls t, double noseAt, double top, double accel)
+    {
+        var said = new List<string>(); const double dt = 0.02;
+        var i = new TakeoffInput { ready = true, onGround = true, pitch = 1 };
+        for (double s = 0; s < 1; s += dt) t.Update(i, dt);
+        while (i.speed < top) { i.speed += accel * dt; if (i.speed >= noseAt) i.pitch = Math.Min(10, i.pitch + 8 * dt); TakeoffCall c = t.Update(i, dt); if (c != TakeoffCall.None) said.Add(c.ToString()); }
+        if (noseAt < top) { i.onGround = false; i.vs = 8; for (double s = 0; s < 20; s += dt) { i.height += 8 * dt; TakeoffCall c = t.Update(i, dt); if (c != TakeoffCall.None) said.Add(c.ToString()); } }
+        else while (i.speed > 0) { i.speed -= 10 * dt; TakeoffCall c = t.Update(i, dt); if (c != TakeoffCall.None) said.Add(c.ToString()); }
+        return string.Join(" ", said.ToArray());
+    }
+
+    static void TakeoffTests()
+    {
+        var t = new TakeoffCalls();
+        string run = TakeoffRun(t, 80, 95, 10);
+        Check(run == "Speed V1 Rotate Climb" && Math.Abs(t.RotateSpeed - 83) < 3 && !t.Rolling, "takeoff calls: all four in order, and the speed is remembered", run + " " + t.RotateSpeed);
+        run = TakeoffRun(t, 200, 82, 10);
+        Check(run == "Speed V1 Rotate" && !t.Rolling, "takeoff calls: a known craft gets its call before the nose comes up, a stop ends it", run);
+        t = new TakeoffCalls(); run = TakeoffRun(t, 35, 60, 10);
+        Check(run == "Speed Rotate Climb", "takeoff calls: no V1 after an early rotation", run);
+        t = new TakeoffCalls(); run = TakeoffRun(t, 200, 24, 5);
+        Check(run == "", "takeoff calls: taxiing is silent", run);
+        t = new TakeoffCalls(); var land = new TakeoffInput { ready = true, speed = 90, height = 20, vs = -3 }; bool quiet = t.Update(land, 0.02) == TakeoffCall.None;
+        land.onGround = true; for (int n = 0; n < 100; n++) { land.pitch = n % 8; quiet &= t.Update(land, 0.02) == TakeoffCall.None; }
+        land.onGround = false; land.vs = 8; land.height = 30; for (int n = 0; n < 200; n++) quiet &= t.Update(land, 0.02) == TakeoffCall.None;
+        Check(quiet && !t.Rolling, "takeoff calls: a landing or a touch and go has none", null);
+    }
+
     static void PlaneRadioTests()
     {
         const double None = double.PositiveInfinity;
@@ -282,7 +310,7 @@ public static class Tests
         RadioFlight f = new RadioFlight(1000, true); takeoff(f);
         f.Leg(10, 8, 2000); f.i.gear = GearState.Up; f.Leg(100, 10, 30000).Leg(120, 0, 25000);
         f.Leg(150, -5, 8000); f.i.gear = GearState.Down; f.Leg(60, -5, 2000).Leg(10, -2, 1000);
-        Check(f.Said == "tower_airborne tower_handoff tower_approach tower_final", "plane radio: out and back at the space center", f.Said);
+        Check(f.Said == "tower_airborne tower_handoff control_handoff tower_approach tower_runway tower_final", "plane radio: out and back at the space center", f.Said);
 
         f = new RadioFlight(1000, true); takeoff(f);
         f.Leg(20, 15, 2000).Leg(60, 0, 4000).Leg(45, -6, 1500); double low = f.i.height; f.Leg(20, 8, 3000);
@@ -298,7 +326,7 @@ public static class Tests
         f.Leg(200, 0, None).Leg(60, -30, None).Leg(60, 30, None);
         Check(f.Said == "", "plane radio: loaded in flight and only flying around says nothing", f.Said);
         f = new RadioFlight(20000, false); f.i.height = 6000; f.i.gear = GearState.Up; f.Leg(100, 0, 8000).Leg(100, 0, 20000);
-        Check(f.Said == "tower_handoff", "plane radio: passing the space center is no approach, only a handoff", f.Said);
+        Check(f.Said == "control_handoff tower_handoff", "plane radio: passing the space center is no approach, only two handoffs", f.Said);
 
         f = new RadioFlight(1000, true); takeoff(f); f.Leg(2, 3, 1000); f.i.onGround = true; f.Leg(1, 0, 1000); f.i.onGround = false; f.i.height = 0.1; f.Leg(1.5, 2, 1000);
         Check(f.Said == "", "plane radio: a bounce on the takeoff run is no takeoff", f.Said);
@@ -335,7 +363,7 @@ public static class Tests
 
         f = new RadioFlight(10000, false); f.i.height = 5000; f.i.gear = GearState.Up;
         f.Leg(20, 0, 17000); bool edge = f.radio.Zone; f.Leg(20, 0, 19000); bool left = !f.radio.Zone; f.Leg(20, 0, 17000); bool still = !f.radio.Zone; f.Leg(20, 0, 12000);
-        Check(edge && left && still && f.radio.Zone && f.Said == "tower_handoff", "plane radio: one handoff at the edge of the radius, no flicker", f.Said);
+        Check(edge && left && still && f.radio.Zone && f.Said == "tower_handoff control_handoff", "plane radio: one handoff each way at the edge of the radius, no flicker", f.Said);
         f = new RadioFlight(3000, false); f.i.height = 5000; f.i.gear = GearState.Up; f.Leg(60, 250, 3000);
         Check(!f.radio.Zone && f.Said == "tower_handoff", "plane radio: climbing out straight up leaves the radius too", f.Said);
         RuntimeDelivery.TowerOnAir = true;
@@ -343,6 +371,22 @@ public static class Tests
                    && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "mc";
         RuntimeDelivery.TowerOnAir = false;
         Check(one && RuntimeDelivery.KindFor("mc", "calm", "chatter", "throttle_full") == "mc", "plane radio: one voice on the air inside the radius", null);
+
+        TakeoffTests();
+        var roleErrors = new List<string>();
+        PhraseTable planes = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"), "planes.tsv", roleErrors).SceneRows(), roleErrors);
+        string notCabin = "";
+        foreach (PhraseScene sc in planes.Scenes) if (sc.Event.StartsWith("crew_", StringComparison.Ordinal) != sc.IsIntercom && sc.Event != "chatter") notCabin += sc.Id + " ";
+        Check(notCabin == "", "crew takeoff: every crew event is on the intercom and nothing else", notCabin);
+        int pilotFirst = 0, otherFirst = 0, oneSided = 0;
+        foreach (PhraseScene sc in planes.ScenesFor("crew_ready", null, null))
+        {
+            if (!sc.IsIntercom) continue;
+            if (sc.Lines[0].DialogueRole == "partner") otherFirst++; else pilotFirst++;
+            if (sc.Lines.TrueForAll(l => l.DialogueRole == sc.Lines[0].DialogueRole)) oneSided++;
+        }
+        Check(roleErrors.Count == 0 && pilotFirst >= 3 && otherFirst >= 2 && oneSided == 0, "crew takeoff: the checklist keeps who flies and who reads, whoever starts",
+              pilotFirst + " " + otherFirst + " " + oneSided + " " + string.Join("; ", roleErrors.ToArray()));
 
         // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
         var lines = new Dictionary<string, Dictionary<string, int>>();   // event, scene and seq, wordings
@@ -355,7 +399,8 @@ public static class Tests
             int n; lines[ev].TryGetValue(key, out n); lines[ev][key] = n + 1;
         }
         string thin = "";
-        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+                                      "control_handoff", "tower_checkin", "tower_departure", "crew_ready", "crew_plane",
                                       "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed", "cruise_radio", "cruise_intercom" })
         {
             var scenes = new Dictionary<string, int>();
@@ -5129,12 +5174,20 @@ public static class Tests
             KerbalVoice mal = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false, false);
             KerbalVoice val4 = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true);
             KerbalVoice bill4 = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false);
-            Near(fem.basePitch, val4.basePitch * 1.06, 1e-5, "gender: female pitch is base x 1.06");
+            Near(fem.basePitch, 0.92 + (val4.basePitch - 0.90) / 0.22 * 0.20, 1e-5, "gender: a female pitch fills the playable range");
+            var heard = new HashSet<int>(); int atLimit = 0;
+            for (int n = 0; n < 300; n++)
+            {
+                KerbalVoice w = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, true);
+                float p = DcMath.CrewVoicePitch(w.basePitch, true, 0f, 0f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false);
+                heard.Add((int)Math.Round((p - 0.92f) * 100)); if (p >= 1.1199f || p <= 0.9201f) atLimit++;
+            }
+            Check(heard.Count >= 20 && atLimit < 9, "gender: women do not pile up at the pitch limit", heard.Count + " pitches, " + atLimit + " at the limit");
             Near(mal.basePitch, bill4.basePitch * 0.96, 1e-5, "gender: male pitch is base x 0.96");
             Check(fem.isFemale && !mal.isFemale && !val4.isFemale, "gender: flag set for female only", null);
             Check(fem.tremRate == val4.tremRate && fem.timbre == val4.timbre && fem.rngSeed == val4.rngSeed,
                   "gender: hash profile (tremolo, timbre, seed) unchanged by gender", null);
-            Near(KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true, 1.2f, 0.8f).basePitch, val4.basePitch * 1.2, 1e-5, "gender: custom female factor is applied");
+            Near(KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true, 1.2f, 0.8f).basePitch, fem.basePitch * 1.2 / 1.06, 1e-5, "gender: custom female factor is applied");
             Check(KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false).basePitch == KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false, false, 1f, 1f).basePitch,
                   "gender: factors 1 give the hash pitch", null);
             Check(bill4.CooldownKey == "sk:Bill Kerman", "cooldown key: sk:<name>", bill4.CooldownKey);
