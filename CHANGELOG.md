@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.1.1
+
+Flying a spaceplane no longer scares your crew for no reason.
+
+### New
+
+- **Planes.** Lonapse now treats a vessel as a plane when its type is set to Plane, just like it does with stations. Ships and probes with wings and jets are recognised by themselves. A vessel that launches straight up still counts as a rocket until it flies level.
+
+### Changed
+
+- The crew of a plane stays calm in steady, fast flight. Overheating, tumbling, losing parts and diving at the ground are as scary as before.
+- Rolling a plane no longer counts as spinning out of control.
+- A cruising plane no longer gets lines about gravity turns, reentry or going for orbit, and no lines about the launch pad, the tower or the rocket at takeoff.
+
+### Fixed
+
+- The crew could panic right after a runway takeoff, and the liftoff exchange never played there.
+- On KSP Retooled, rockets could miss the liftoff exchange and the calmer launch too.
+- A jet that runs out of air high up is no longer called an engine failure.
+- Kerbals in external command seats now move their mouths and faces when they talk. Thanks to R-T-B (#23).
+
 ## 1.1.0
 
 Your kerbals can now speak English! Install the new [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages to make them sound a bit livelier. Additionally, you can now enter your own custom lines for any contract!
