@@ -323,6 +323,7 @@ namespace Lonapse
             "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
+            "crash", "after_wreck", "after_split", "after_loss",
             // Probe and crew in the cabin (a crewed vessel with a probe core)
             "probe_crew",
             // probe events

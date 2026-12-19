@@ -91,6 +91,7 @@ namespace Lonapse
             "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
+            "crash", "after_wreck", "after_split", "after_loss",
             // probe mode
             "probe_chat", "probe_sleepy",
             // probe mode: the probe calls Mission Control first, stress per cause, "say again?" on a weak

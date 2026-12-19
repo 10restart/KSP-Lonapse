@@ -42,7 +42,8 @@ namespace Lonapse
 
         public const string SoiEnter = "soi_enter", Science = "science", PartLost = "part_lost",
                             PowerLow = "power_low", PowerOk = "power_ok", SignalLost = "signal_lost",
-                            SignalBack = "signal_back", CrewLost = "crew_lost", VesselLost = "vessel_lost";
+                            SignalBack = "signal_back", CrewLost = "crew_lost", VesselLost = "vessel_lost",
+                            Crash = "crash";
 
         // Max ages for the events without a tuning key. Crew loss uses eventMaxAge, SOI and science eventMaxAge capped below.
         public const float PartLostMaxAge = 8f;     // only a fresh explosion is worth a call
@@ -344,6 +345,7 @@ namespace Lonapse
         public void Reset() { known.Clear(); reported.Clear(); pending.Clear(); lastNames.Clear(); }
 
         public void Know(string name) { if (!string.IsNullOrEmpty(name)) known.Add(name); }
+        public void CopyKnown(HashSet<string> into) { into.UnionWith(known); }
         public bool IsKnown(string name) { return !string.IsNullOrEmpty(name) && known.Contains(name); }
 
         /// <summary>Returns true when the loss was accepted (known, not reported yet).</summary>

@@ -1,0 +1,51 @@
+// What the crew and Mission Control talk about after something bad: a wreck, a crew split over two pieces of it, or a
+// dead kerbal. While it lasts these lines take the place of the normal chatter. Pure C#, no Unity or KSP, so the offline
+// tests can drive it. ChatterDirector.Aftermath picks the scenes. The times are reasoned starting values.
+using System;
+
+namespace Lonapse
+{
+    public enum AftermathKind { None, Wreck, Loss }
+
+    public sealed class Aftermath
+    {
+        public const int WreckParts = 4;          // fewer is a damaged craft, part_lost has lines for that
+        public const double WreckTime = 240, FlyingWreckTime = 75;
+
+        public AftermathKind Kind { get; private set; }
+        public int Said { get; private set; }
+        private double until, next;
+
+        public bool Active(double now) { return Kind != AftermathKind.None && now < until; }
+        public bool Due(double now) { return Active(now) && now >= next; }
+
+        /// <summary>The lost parts make it a wreck: many of them in a crash, or at least half of the craft in the air.</summary>
+        public static bool IsWreck(int lost, int left, bool down)
+        {
+            return lost >= WreckParts && (down || lost >= left);
+        }
+
+        /// <summary>A dead kerbal outweighs the wreck, and a wreck never ends the mourning.</summary>
+        public void Start(AftermathKind kind, double now, double seconds, double firstIn)
+        {
+            if (kind == AftermathKind.None || !(seconds > 0)) return;
+            if (Active(now) && kind < Kind) return;
+            if (!Active(now) || kind != Kind) { Said = 0; next = now + firstIn; }
+            until = Math.Max(Active(now) ? until : now, now + seconds);
+            Kind = kind;
+        }
+
+        /// <summary>An exchange was queued. roll 0..1. Close together at first, further apart later.</summary>
+        public void Spoke(double now, double roll)
+        {
+            Said++;
+            double gap = Said < 4 ? 11 : Said < 8 ? 18 : 28;
+            next = now + gap * (0.8 + 0.5 * roll);
+        }
+
+        /// <summary>Nothing fits now, try again soon.</summary>
+        public void Later(double now) { next = now + 5; }
+
+        public void Stop() { Kind = AftermathKind.None; }
+    }
+}

@@ -125,7 +125,16 @@ namespace Lonapse
                 if (partLoss.Tick(now, tu.partLostWindow, tu.partLostCooldown, lastPanic, out r))
                 {
                     Log.Info("Event part_lost: " + partLoss.lastCount + " parts");
-                    if (cfg.eventPartLoss) Send(r);
+                    // pieces that break off are vessels of their own, so what is left can be small
+                    bool down = v != null && (v.LandedOrSplashed || v.heightFromTerrain < 30);
+                    bool wreck = v != null && !v.isEVA && Aftermath.IsWreck(partLoss.lastCount, v.parts.Count, down);
+                    bool after = host.director != null && host.director.AftermathOn;
+                    if (cfg.eventPartLoss && wreck && !after && !host.probeMode)
+                    {
+                        host.director.StartWreck(down);
+                        r.ev = EventWatchers.Crash;
+                    }
+                    if (cfg.eventPartLoss && !after) Send(r);
                 }
                 if (crewLoss.Tick(now, tu.crewLostDelay, tu.eventMaxAge, StillLost, out r))
                 {

@@ -457,6 +457,17 @@ makes the warnings up to four times louder. The debug overlay shows the values, 
 Own sounds live in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`, outside the Lonapse folder so an update
 does not delete them.
 
+## After a crash or a death
+
+[Aftermath.cs](../src/Aftermath.cs) replaces the normal chatter with lines that fit. The lines are in `Phrases/Crew/events.tsv`.
+
+- A wreck is at least 4 parts lost on or near the ground, or at least half of the craft in the air. It plays `crash` in place of
+  `part_lost`, then `after_wreck` for 4 minutes, or 75 s when the craft still flies.
+- A kerbal in another piece of the wreck talks over the radio with the one in the active piece (`after_split`).
+- A dead kerbal plays `crew_lost`, then `after_loss` for `somberTime`. This outweighs the wreck.
+- No scene plays twice in one aftermath. Reports, power and signal calls, tower calls and the welcome home wait or are left out.
+- Action groups and staging still get their lines, the player asked for those. Probes have their own lines and no aftermath.
+
 ## Plane radio
 
 [PlaneRadio.cs](../src/PlaneRadio.cs) decides when a plane calls: takeoff, handoff, approach, final and go-around. It has no KSP code and

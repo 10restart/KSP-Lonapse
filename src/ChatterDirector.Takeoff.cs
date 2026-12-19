@@ -178,6 +178,7 @@ namespace Lonapse
         void ClimbTalkTick(WarningInput w, bool hold)
         {
             if (w.onGround) { climbTalkAt = -1f; return; }
+            if (AftermathOn) { climbTalkAt = -1f; return; }
             if (clock < climbTalkAt || hold || planeEvent != null || planeRadio.Approaching || !TakeoffAirFree) return;
             if (host.stress.stress > Tu.intercomMaxStress) { climbTalkAt = clock + 10f; return; }
             bool tower = RuntimeDelivery.TowerOnAir && !handingOver;

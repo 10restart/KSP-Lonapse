@@ -245,6 +245,15 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Lower the gear, switch the lights and brake while the crew and Mission Control talk. The line comes within about a second and no radio noise stays on.
 - Fly hard turns low over the ground at high speed. The crew stays calm.
 
+## After a crash
+
+- Crash a plane so that a cabin survives, on land and in water. Mission Control asks first, then only lines about the wreck for 4 minutes. No jokes, reports or tower.
+- Crash so that two kerbals end up in different pieces. They call each other.
+- Crash so that one of two kerbals dies. The loss comes before the wreck, and the lines stay about the loss.
+- Lose a single part, and drop a stage. The normal lines go on.
+- After a crash, switch to another ship. It has its normal chatter.
+- Revert after a crash. The next flight starts with normal chatter.
+
 ## Plane radio
 
 - Load a plane on the KSC runway and wait. The tower clears it. Take off and fly out. Mission Control says nothing until the tower hands over at about 18 km. Then the pilot calls Control first, with the right altitude and the right word for climbing, level or descending.

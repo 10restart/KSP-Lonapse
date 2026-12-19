@@ -1020,7 +1020,7 @@ public static class Tests
         Near(1.02f * DcMath.PairPitchNudge(1.00f, 1.02f, 0.05f), 1.05, 1e-4, "intercom pitch: second voice pushed up to a 0.05 gap");
         Near(0.99f * DcMath.PairPitchNudge(1.00f, 0.99f, 0.05f), 0.95, 1e-4, "intercom pitch: second voice pushed down to a 0.05 gap");
         Near(1.00f * DcMath.PairPitchNudge(1.00f, 1.00f, 0.05f), 1.05, 1e-4, "intercom pitch: identical pitches get the full gap");
-        Near(0.93f * DcMath.PairPitchNudge(0.94f, 0.93f, 0.05f, DcMath.CrewPitchMin, 1.12f), 0.99, 1e-4, "intercom pitch: near the crew floor the second voice goes up, not down");
+        Near(0.86f * DcMath.PairPitchNudge(0.87f, 0.86f, 0.05f, DcMath.CrewPitchMin, 1.12f), 0.92, 1e-4, "intercom pitch: near the crew floor the second voice goes up, not down");
         Near(1.11f * DcMath.PairPitchNudge(1.10f, 1.11f, 0.05f, DcMath.CrewPitchMin, 1.12f), 1.05, 1e-4, "intercom pitch: near the top the second voice goes down");
         {
             KerbalVoice jeb = KerbalVoice.Create("Jebediah Kerman", 0.5f, 0.5f, true), bob = KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false);
@@ -1116,8 +1116,8 @@ public static class Tests
         Near(DcMath.CrewPitch(1.12f, 1f, 0f, 2f, 1.2f), 1.2, 1e-6, "pitch: total capped at 1.2");
         Near(DcMath.CrewPitch(1.0f, 0f, 1f, 2f, 1.2f), 0.94, 1e-6, "pitch: full G strain lowers 6%");
         Near(DcMath.CrewPitch(0.82f, 0f, 1f, 0.5f, 1.12f), DcMath.CrewPitchMin, 1e-6, "pitch: a low kerbal under full G stays at the crew floor");
-        Check(5.0 + 12.0 * Math.Log(DcMath.CrewPitch(0.5f, 0f, 1f, 0.5f, 1.12f), 2.0) > 3.0,
-              "pitch: the playback pitch never undoes the male Kerbal shift (+5 st) to under +3 st", null);
+        Check(5.0 + 12.0 * Math.Log(DcMath.CrewPitch(0.5f, 0f, 1f, 0.5f, 1.12f), 2.0) > 2.0,
+              "pitch: the playback pitch never undoes the male Kerbal shift (+5 st) to under +2 st", null);
         Near(DcMath.CrewPitch(1.0f, 1f, 0f, 0.5f, 1.12f, true), 1.0, 1e-6, "pitch: recorded panic clip gets no stress raise");
         Near(DcMath.CrewPitch(1.05f, 1f, 1f, 0.5f, 1.12f, true), 1.05 * 0.94, 1e-6, "pitch: recorded panic keeps base pitch and G drop");
         Near(DcMath.CrewPitch(1.0f, 1f, 0f, 0.5f, 1.12f, false), DcMath.CrewPitch(1.0f, 1f, 0f, 0.5f, 1.12f), 1e-6, "pitch: other clips unchanged");
@@ -5174,13 +5174,13 @@ public static class Tests
             KerbalVoice mal = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false, false);
             KerbalVoice val4 = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true);
             KerbalVoice bill4 = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false);
-            Near(fem.basePitch, 0.92 + (val4.basePitch - 0.90) / 0.22 * 0.20, 1e-5, "gender: a female pitch fills the playable range");
+            Near(fem.basePitch, 0.85 + (val4.basePitch - 0.90) / 0.22 * 0.27, 1e-5, "gender: a female pitch fills the playable range");
             var heard = new HashSet<int>(); int atLimit = 0;
             for (int n = 0; n < 300; n++)
             {
                 KerbalVoice w = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, true);
                 float p = DcMath.CrewVoicePitch(w.basePitch, true, 0f, 0f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false);
-                heard.Add((int)Math.Round((p - 0.92f) * 100)); if (p >= 1.1199f || p <= 0.9201f) atLimit++;
+                heard.Add((int)Math.Round((p - 0.85f) * 100)); if (p >= 1.1199f || p <= 0.8501f) atLimit++;
             }
             Check(heard.Count >= 20 && atLimit < 9, "gender: women do not pile up at the pitch limit", heard.Count + " pitches, " + atLimit + " at the limit");
             Near(mal.basePitch, bill4.basePitch * 0.96, 1e-5, "gender: male pitch is base x 0.96");
@@ -5482,6 +5482,22 @@ public static class Tests
             Check(sc.OnExperiment(460, null, "kerbin", 0, 0, 600, out r) && r.topic == "any", "events: null subject gives topic any", null);
             sc.Reset();
             Check(sc.OnExperiment(461, "mysteryGoo@a", "kerbin", 30, 300, 600, out r), "events: science Reset clears the cooldowns", null);
+
+            // aftermath: a wreck or a dead kerbal replaces the normal chatter
+            Check(Aftermath.IsWreck(22, 5, true) && Aftermath.IsWreck(4, 30, true) && !Aftermath.IsWreck(3, 1, true) && Aftermath.IsWreck(10, 8, false) && !Aftermath.IsWreck(6, 40, false),
+                  "aftermath: a wreck is many parts in a crash or half the craft in the air", null);
+            var am = new Aftermath();
+            Check(!am.Active(0) && !am.Due(0), "aftermath: none at the start", null);
+            am.Start(AftermathKind.Wreck, 100, 240, 8);
+            bool amOk = am.Active(100) && !am.Due(107) && am.Due(108); am.Spoke(108, 0); amOk &= !am.Due(116) && am.Due(117);
+            for (int n = 0; n < 10; n++) am.Spoke(120, 1); amOk &= !am.Due(150) && am.Due(160);
+            Check(amOk, "aftermath: the first lines are close together, later ones further apart", null);
+            am.Start(AftermathKind.Loss, 170, 180, 8); am.Start(AftermathKind.Wreck, 175, 240, 8);
+            Check(am.Kind == AftermathKind.Loss && am.Said == 0 && am.Active(349) && !am.Active(351), "aftermath: a death outweighs the wreck and ends on its own time", am.Kind.ToString());
+            am.Start(AftermathKind.Wreck, 400, 75, 8);
+            Check(am.Kind == AftermathKind.Wreck && am.Active(474) && !am.Active(476), "aftermath: a later wreck starts again", null);
+            am = new Aftermath(); am.Start(AftermathKind.Loss, 0, 0, 8);
+            Check(!am.Active(0), "aftermath: a mourning time of 0 switches it off", null);
 
             // part loss
             PartLossWatcher pl = new PartLossWatcher();

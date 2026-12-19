@@ -334,6 +334,9 @@ Game events:
 - `flight.signal_lost` is a response to losing the signal.
 - `flight.signal_back` is a response when the signal returns.
 - `flight.crew_lost` is a response to losing a crew member.
+- `flight.crash` is the first call after a crash that wrecks the craft. It replaces `part_lost`.
+- `flight.after_wreck` and `after_loss` take the place of normal chatter for a while after a crash or a death. They can be on the
+  `radio` or the `intercom`. `after_split` is for two kerbals in different pieces of the wreck, on the radio.
 - `flight.vessel_lost` is the Mission Control line when the active probe crashes in probe mode. It plays as a
   final call after the vessel is gone, so a scene must have one Mission Control line and no slots.
 

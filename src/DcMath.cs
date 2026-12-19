@@ -148,11 +148,11 @@ namespace Lonapse
         }
 
         /// <summary>
-        /// Lowest playback pitch of a crew voice (about -1.4 semitones). The clips are already shifted up into the
-        /// Kerbal register (+5 st male, +4 st female) and a pitch under 1 slows them down again. The old floor of 0.75
-        /// undid the whole male shift, so a low kerbal sounded like the plain, slow Piper voice.
+        /// Lowest playback pitch of a crew voice (about -2.8 semitones). Lower gives the crew more room to differ.
+        /// The clips are already shifted up into the Kerbal register (+5 st male, +4 st female) and a pitch under 1
+        /// slows them down again. A floor of 0.75 undid the whole male shift, so a low kerbal sounded like the plain, slow Piper voice.
         /// </summary>
-        public const float CrewPitchMin = 0.92f;
+        public const float CrewPitchMin = 0.85f;
 
         /// <summary>Highest pitch the crew spread uses: the default crewPitchMax, above it the voices clamp together.</summary>
         public const float CrewSpreadMax = 1.12f;

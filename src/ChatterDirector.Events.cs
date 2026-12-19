@@ -235,7 +235,7 @@ namespace Lonapse
             {
                 case EventWatchers.SoiEnter: return c.eventSoi;
                 case EventWatchers.Science: return c.eventScience;
-                case EventWatchers.PartLost: return c.eventPartLoss;
+                case EventWatchers.PartLost: case EventWatchers.Crash: return c.eventPartLoss;
                 case EventWatchers.PowerLow: case EventWatchers.PowerOk: return c.eventPower;
                 case EventWatchers.SignalLost: case EventWatchers.SignalBack: return c.eventSignal;
                 case EventWatchers.CrewLost: return c.eventCrewLoss;
@@ -523,7 +523,7 @@ namespace Lonapse
             lastLine = "MC: " + e.ClipKey + " (final call)";
             Audit.Add(lastLine);
             finalStep = FinalStep.Line;
-            if (finalEvent != EventWatchers.VesselLost) StartSomber("crew lost");
+            if (finalEvent != EventWatchers.VesselLost) { StartSomber("crew lost"); StartAftermath(AftermathKind.Loss, Tu.somberTime); }
             lastEventResult = (finalEvent ?? EventWatchers.CrewLost) + " played (gate closed)";
         }
 
@@ -545,7 +545,7 @@ namespace Lonapse
             finalEntry = null;
         }
 
-        private static bool Preempts(string ev) { return ev == EventWatchers.PartLost || ev == EventWatchers.CrewLost; }
+        private static bool Preempts(string ev) { return ev == EventWatchers.PartLost || ev == EventWatchers.Crash || ev == EventWatchers.CrewLost; }
 
         /// <summary>Wait or drop reasons first (cheap), then the scene choice and the queueing.</summary>
         private EvGo TryEvent(EventRequest r, out string why)
@@ -558,6 +558,8 @@ namespace Lonapse
             // time warp chatter: an event waits for the end of the warp, as it did with the gate closed
             if (host.warpChatter) { why = "time warp"; return EvGo.Wait; }
             if (host.probeMode) return TryProbeEvent(r, out why); // probe scenes, crew_lost dropped
+            // a dead battery is no news in a wreck
+            if (AftermathOn && ev != EventWatchers.Crash && ev != EventWatchers.CrewLost) { why = "aftermath"; return EvGo.Drop; }
             if (!host.settings.radioEnabled) { why = "radio disabled"; return EvGo.Drop; }
             if (!host.CanStartAudio) { why = "gate " + host.gateReason; return EvGo.Wait; }
             if (!PhraseClips.Loaded) { why = "Lonapse table not loaded"; return EvGo.Drop; }
@@ -596,7 +598,7 @@ namespace Lonapse
             airEventPrio = Math.Max(airEventPrio, Math.Max(1, r.priority));
             // give the event room before the scheduled chatter fires
             if (progress > target * 0.5f) progress = target * 0.5f;
-            if (ev == EventWatchers.CrewLost) StartSomber("crew lost");
+            if (ev == EventWatchers.CrewLost) { StartSomber("crew lost"); StartAftermath(AftermathKind.Loss, Tu.somberTime); }
             lastEventResult = ev + " played";
             return EvGo.Played;
         }

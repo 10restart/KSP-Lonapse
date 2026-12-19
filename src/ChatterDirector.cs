@@ -614,6 +614,7 @@ namespace Lonapse
             calmSaid.Clear();
             classifier.Reset(); // new vessel: its own phase, no hold from the old one
             ResetEventsForVessel(evaHop);
+            AftermathVesselChanged();
             if (!evaHop) sciBatch = null;   // experiments of the old vessel
             wasProbeMode = false; // the probe timers start fresh on the next probe-mode frame
         }
@@ -1712,6 +1713,7 @@ namespace Lonapse
         private bool Fire(bool appendOverlap)
         {
             if (ProbeStationChecks) return true; // the station check-in timer owns routine probe conversation
+            if (AftermathOn) return true;   // AftermathTick has other lines now
             if (!TakeToken()) return false;
             // time warp: often a runtime line about the warp instead of the usual exchange
             if (!appendOverlap && host.warpChatter && rng.NextDouble() < WarpLineChance && QueueWarpLine()) return true;
@@ -1875,6 +1877,7 @@ namespace Lonapse
                 else Log.Info("Probe blackout relief not played");
                 return;
             }
+            if (AftermathOn) return;
             // a blackout chat is not cut: a started chat holds the air and the relief follows when it ends (AirRules)
             ClearRadioQueue();
             Enqueue(UttKind.StaticBurst, null, 0f, 0f, null);
@@ -1906,7 +1909,7 @@ namespace Lonapse
                 EnqueueProbeReaction(splash ? ProbeRules.Splashdown : ProbeRules.Touchdown, delay, false);
                 return;
             }
-            if (count + 7 > Capacity) return;
+            if (count + 7 > Capacity || AftermathOn) return;
             if (!splash && PlaneCallsLanding) return;
             if (EnqueueRadioScene(PickScene(splash ? "splashdown" : "touchdown", null, null), null, delay)) return;
             if (PhraseClips.Loaded) return;
@@ -2356,6 +2359,7 @@ namespace Lonapse
             else UpdateEvents();
             if (!modHold) RuntimeTick();
             PlaneTick(dt, modHold);
+            AftermathTick(modHold);
             if (!modHold) LaunchTick(dt);
             ModTick();
             ProcessQueue();
@@ -2369,7 +2373,7 @@ namespace Lonapse
             // With a probe core aboard one kerbal is enough, the probe is the other partner
             bool probeCrew = ProbeCrewPossible;
             int speakable = host.roster.SpeakableCount();
-            intercomEligible = host.settings.intercomEnabled && !blackoutPhase && !host.evaMode && !Somber
+            intercomEligible = host.settings.intercomEnabled && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
                                && s < tu.intercomMaxStress && (speakable >= 2 || (probeCrew && speakable >= 1));
             float lowStressInterval = DcMath.IntercomInterval(tu.intercomInterval, host.stationMode, QuietCoast,
                                                               tu.intercomStationBoost, tu.intercomQuietBoost);
