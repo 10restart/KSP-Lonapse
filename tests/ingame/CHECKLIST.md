@@ -250,6 +250,7 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Crash a plane so that a cabin survives, on land and in water. Mission Control asks first, then only lines about the wreck for 4 minutes. No jokes, reports or tower.
 - Crash so that two kerbals end up in different pieces. They call each other.
 - Crash so that one of two kerbals dies. The loss comes before the wreck, and the lines stay about the loss.
+- Blow up a rocket on the pad, in the climb and in orbit, with a cabin that survives. Only the first gets lines about the ground.
 - Lose a single part, and drop a stage. The normal lines go on.
 - After a crash, switch to another ship. It has its normal chatter.
 - Revert after a crash. The next flight starts with normal chatter.

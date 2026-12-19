@@ -126,7 +126,7 @@ namespace Lonapse
                 {
                     Log.Info("Event part_lost: " + partLoss.lastCount + " parts");
                     // pieces that break off are vessels of their own, so what is left can be small
-                    bool down = v != null && (v.LandedOrSplashed || v.heightFromTerrain < 30);
+                    bool down = v != null && (v.LandedOrSplashed || v.radarAltitude < 30);
                     bool wreck = v != null && !v.isEVA && Aftermath.IsWreck(partLoss.lastCount, v.parts.Count, down);
                     bool after = host.director != null && host.director.AftermathOn;
                     if (cfg.eventPartLoss && wreck && !after && !host.probeMode)

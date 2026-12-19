@@ -17,7 +17,7 @@ Planes get a cockpit that talks back.
 ### Changed
 
 - The crew and Mission Control wait while a cockpit warning sounds.
-- After a crash the crew went on joking as if nothing had happened. Now they and Mission Control talk about the wreck, kerbals in different pieces of it call each other, and a death gets its own lines for a few minutes.
+- After a crash of a plane or a rocket the crew went on joking as if nothing had happened. Now they and Mission Control talk about the wreck, kerbals in different pieces of it call each other, and a death gets its own lines for a few minutes.
 - The lowest voices can go lower, so the crew differs more.
 - The women sounded too much alike. About three in ten had exactly the same pitch, now every kerbal has their own again. On the radio each voice also gets its own brightness back.
 - Action group voicelines go first now. The talk that was on the air makes room, so "gear down" no longer comes late.

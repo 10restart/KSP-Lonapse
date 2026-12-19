@@ -388,6 +388,32 @@ public static class Tests
         Check(roleErrors.Count == 0 && pilotFirst >= 3 && otherFirst >= 2 && oneSided == 0, "crew takeoff: the checklist keeps who flies and who reads, whoever starts",
               pilotFirst + " " + otherFirst + " " + oneSided + " " + string.Join("; ", roleErrors.ToArray()));
 
+        // a rocket can break up on the pad ("other"), in the air or in space, and every place needs lines that fit it
+        var places = new Dictionary<string, HashSet<string>>(); string wrongPlace = "";
+        foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/events.tsv"))
+        {
+            string[] c = row.Split('\t');
+            if (!c[0].StartsWith("af_", StringComparison.Ordinal)) continue;
+            var at = new List<string>();
+            foreach (string t in c[9].Split(' ')) if (Array.IndexOf(RuntimeLines.Situations, t) >= 0) at.Add(t);
+            if (at.Count == 0) at.AddRange(RuntimeLines.Situations);
+            foreach (string t in at)
+            {
+                string key = c[5].Substring(7) + " " + t;
+                if (!places.ContainsKey(key)) places[key] = new HashSet<string>();
+                places[key].Add(c[2]);
+                if (t != "landed" && t != "other" && System.Text.RegularExpressions.Regex.IsMatch(c[12], @"crashed|impact|on the ground|Don't move|Rescue|rescue|hatch"))
+                    wrongPlace += c[0] + " ";
+            }
+        }
+        foreach (string t in RuntimeLines.Situations)
+            foreach (string ev in new[] { "crash 3", "after_wreck 7" })
+            {
+                string[] p = ev.Split(' '); HashSet<string> have;
+                if (!places.TryGetValue(p[0] + " " + t, out have) || have.Count < int.Parse(p[1])) wrongPlace += "few " + p[0] + " " + t + " ";
+            }
+        Check(wrongPlace == "", "aftermath: enough lines on the pad, in the air and in space, and no ground lines up there", wrongPlace);
+
         // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
         var lines = new Dictionary<string, Dictionary<string, int>>();   // event, scene and seq, wordings
         foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"))
