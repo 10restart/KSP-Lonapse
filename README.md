@@ -52,6 +52,7 @@ bigger than the rest of Lonapse.
   command seats and in the portraits while flying.
 - **Launch countdown.** Press Alt+C on the pad and launch control counts you down (well, up. It is reversed after all). If you want a real countdown from 10, pick Down in the General tab.
 - **Planes.** Mark a vessel as a Plane and the crew stays relaxed in normal flight, without the rocket talk. Most planes are recognised by themselves.
+- **A tower for planes.** It clears you for takeoff and landing at the space center, and takes a go-around calmly.
 - **Cockpit warnings.** Planes call pull up, stall, wheels and more, and read out the height on landing. You can use your own sounds.
 - **Stations and bases.** These get regular check-ins from mission control on a larger interval. The crew will still joke on the intercom though.
 - **Runtime dialogue.** Piper speaks crew and Mission Control dialogue while you play, including names and live values. Category tables in `Phrases/Crew` and `Phrases/Probe` contain the dialogue. The launch countdown uses twelve pre-generated clips so it can start immediately and keep its timing. Runtime speech runs on Windows and Linux.

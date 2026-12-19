@@ -533,6 +533,8 @@ namespace Lonapse
             new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 7.0 },
             new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 4.0 },
             new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
+            // the tower is the voice of Mission Control, lower and on an airband radio (RadioVoice.Tower)
+            new RuntimeDelivery { Kind = "tower", Voice = "es_MX-ald-medium", PitchSt = 1.5 },
         };
 
         /// <summary>The voices of English mode (RuntimeVoice.English), picked by ear from sample lines. The men are
@@ -545,6 +547,7 @@ namespace Lonapse
             new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 8.0, NoiseW = 0.5, SpeedUp = 1.15 },
             new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15, HighCutHz = 7500 },
             new RuntimeDelivery { Kind = "mc", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15 },
+            new RuntimeDelivery { Kind = "tower", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 2.5, NoiseW = 0.5, SpeedUp = 1.15 },
         };
 
         // BAND_DELIVERY, MC_LIVELY_* and PANIC_NOISE_* in build_lonapse.py: a runtime line must sound like the
@@ -558,7 +561,10 @@ namespace Lonapse
         /// <summary>Every kind KindFor gives: Mission Control calm, tense, panic and callout, and the calm, tense (also
         /// panic) and callout voice of both genders. Each is one Piper process, all loaded at the save start.</summary>
         public static readonly string[] Kinds = { "mc", "mc.tense", "mc.mc_panic", "mc.callout", "m", "m.tense", "m.callout",
-                                                  "f", "f.tense", "f.callout" };
+                                                  "f", "f.tense", "f.callout", "tower" };
+
+        /// <summary>The events where Mission Control's part is spoken by the tower.</summary>
+        public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }
         public const double PanicNoise = 0.90, PanicNoiseW = 1.10;
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
         /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
@@ -577,6 +583,7 @@ namespace Lonapse
         {
             if (ev == "countdown") return null;
             bool mc = speaker == "mc";
+            if (mc && IsTowerEvent(ev)) return "tower";   // always calm, so one Piper process is enough
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";
@@ -605,7 +612,7 @@ namespace Lonapse
             string band = b == kind ? "calm" : kind.Substring(b.Length + 1);
             double[] bd;
             if (!Bands.TryGetValue(band, out bd)) return null;
-            bool mc = b == "mc";
+            bool mc = b == "mc" || b == "tower";
             var r = new RuntimeDelivery { Kind = kind, Voice = basis.Voice, PitchSt = basis.PitchSt + bd[1], Tempo = bd[0],
                                           NoiseScale = basis.NoiseScale, NoiseW = basis.NoiseW, SpeakerId = basis.SpeakerId, SpeedUp = basis.SpeedUp,
                                           HighCutHz = basis.HighCutHz };

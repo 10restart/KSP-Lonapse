@@ -247,7 +247,8 @@ namespace Lonapse
         {
             if (e == null || !RuntimeOn) return null;
             string[] name = null;
-            if (!NamesRecent && rng.NextDouble() < RuntimeNameChance)
+            if (IsTower(e)) { if (!NamesRecent && rng.NextDouble() < 0.5) name = VesselNames(); }   // a tower talks to the plane
+            else if (!NamesRecent && rng.NextDouble() < RuntimeNameChance)
             {
                 int crew = host.roster.voices.Count;
                 // MC named one kerbal and another answered. The scene's own crew speaker wins
@@ -1528,6 +1529,8 @@ namespace Lonapse
             if (b != null) names["body"] = b;
             string[] own = VesselNames();
             if (own != null) names["vessel"] = own;
+            // the cockpit of a plane reads the heights out itself
+            if (host.sample.plane && host.settings.cockpitWarnings && host.settings.heightCallouts) return;
             QueueKind("land", SituationOf(v), nums, names, 0.2f, false);
         }
 

@@ -317,6 +317,8 @@ namespace Lonapse
             "plan_node", "burn_soon", "eva_check", "eva_fall", "station_check", "dock_approach", "dock_close", "dock_hard", "docked",
             "chute_semi", "chute_drogue", "chute_full", "blackout_enter", "launch_pad", "liftoff", "orbit_reached", "fuel_low",
             "reentry_heat", "welcome_home",
+            "tower_ready", "tower_airborne", "tower_approach", "tower_final", "tower_go_around", "tower_landed",
+            "plane_takeoff", "plane_approach", "plane_go_around", "plane_landed",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
             // Probe and crew in the cabin (a crewed vessel with a probe core)
@@ -600,6 +602,7 @@ namespace Lonapse
             Header("Radio");
             s.throttleCallouts = Toggle(s.throttleCallouts, "Throttle callouts");
             s.planChatter = Toggle(s.planChatter, "Maneuver node talk");
+            s.towerRadio = Toggle(s.towerRadio, "Space center tower talks to planes");
             s.lightDelay = Toggle(s.lightDelay, "Light delay");
             if (s.lightDelay)
             {

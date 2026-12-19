@@ -247,6 +247,93 @@ public static class Tests
         public int Count(string w) { int n = 0; foreach (string x in said) if (x == w) n++; return n; }
     }
 
+    // Flies legs through PlaneRadio: seconds, climb, distance to the tower at the end of the leg.
+    sealed class RadioFlight
+    {
+        public readonly PlaneRadio radio = new PlaneRadio();
+        public readonly List<string> said = new List<string>();
+        public PlaneRadioInput i;
+        public RadioFlight(double towerDist, bool onGround)
+        {
+            i.plane = i.ready = true; i.gear = GearState.Down; i.onGround = onGround; i.towerDist = towerDist; i.speed = 100;
+        }
+        public RadioFlight Leg(double seconds, double vs, double towerDist)
+        {
+            const double dt = 0.02;
+            double step = double.IsInfinity(towerDist) ? 0 : (towerDist - i.towerDist) / (seconds / dt);
+            i.vs = vs;
+            for (double t = 0; t < seconds; t += dt)
+            {
+                if (!i.onGround) i.height = Math.Max(0.1, i.height + vs * dt);
+                i.towerDist += step;
+                string e = PlaneRadio.Event(radio.Update(i, dt), i.towerDist < PlaneRadio.TowerRange);
+                if (e != null) said.Add(e);
+            }
+            return this;
+        }
+        public string Said { get { return string.Join(" ", said.ToArray()); } }
+    }
+
+    static void PlaneRadioTests()
+    {
+        const double None = double.PositiveInfinity;
+        Action<RadioFlight> takeoff = r => { r.Leg(10, 0, r.i.towerDist); r.i.onGround = false; };
+
+        RadioFlight f = new RadioFlight(1000, true); takeoff(f);
+        f.Leg(10, 8, 2000); f.i.gear = GearState.Up; f.Leg(100, 10, 30000).Leg(120, 0, 25000);
+        f.Leg(150, -5, 8000); f.i.gear = GearState.Down; f.Leg(60, -5, 2000).Leg(10, -2, 1000);
+        Check(f.Said == "tower_airborne tower_approach tower_final", "plane radio: out and back at the space center", f.Said);
+
+        f = new RadioFlight(1000, true); takeoff(f);
+        f.Leg(20, 15, 2000).Leg(60, 0, 4000).Leg(45, -6, 1500); double low = f.i.height; f.Leg(20, 8, 3000);
+        Check(low < 100 && f.Said == "tower_airborne tower_approach tower_final tower_go_around", "plane radio: a small circuit and a go-around", low + " " + f.Said);
+        f.said.Clear(); f.Leg(30, 2, 5000).Leg(30, -6, 1500);
+        Check(f.Said.StartsWith("tower_approach", StringComparison.Ordinal), "plane radio: the next try is announced again", f.Said);
+
+        f = new RadioFlight(None, true); takeoff(f);
+        f.Leg(30, 15, None).Leg(60, 0, None).Leg(52, -8.5, None).Leg(15, 8, None);
+        Check(f.Said == "plane_takeoff plane_approach plane_go_around", "plane radio: the same on another planet, without the tower", f.Said);
+
+        f = new RadioFlight(None, false); f.i.height = 5000; f.i.gear = GearState.Up;
+        f.Leg(200, 0, None).Leg(60, -30, None).Leg(60, 30, None);
+        Check(f.Said == "", "plane radio: loaded in flight and only flying around says nothing", f.Said);
+        f = new RadioFlight(20000, false); f.i.height = 6000; f.i.gear = GearState.Up; f.Leg(100, 0, 8000).Leg(100, 0, 20000);
+        Check(f.Said == "", "plane radio: passing the space center is no approach", f.Said);
+
+        f = new RadioFlight(1000, true); takeoff(f); f.Leg(2, 3, 1000); f.i.onGround = true; f.Leg(1, 0, 1000); f.i.onGround = false; f.i.height = 0.1; f.Leg(1.5, 2, 1000);
+        Check(f.Said == "", "plane radio: a bounce on the takeoff run is no takeoff", f.Said);
+        f = new RadioFlight(1000, true); f.i.plane = false; takeoff(f); f.Leg(60, 100, 5000);
+        Check(f.Said == "", "plane radio: a rocket never calls the tower", f.Said);
+        Check(Math.Abs(PlaneRadio.GroundDistance(0, -74.5, 0, -73.5, 600000) - 10472) < 1 && PlaneRadio.GroundDistance(10, 179.9, 10, -179.9, 600000) < 2100,
+              "plane radio: distance over the ground, also across the date line", null);
+
+        Check(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_final") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "mc"
+              && RuntimeDelivery.KindFor("m", "calm", "chatter", "tower_final") == "m" && RuntimeDelivery.For("tower", true).PitchSt == 2.5
+              && RuntimeDelivery.For("tower", false).PitchSt == 1.5, "plane radio: only Mission Control's part gets the tower voice", null);
+
+        // enough lines: count the exchanges a moment can give, every wording of a line fits every wording of the next
+        var lines = new Dictionary<string, Dictionary<string, int>>();   // event, scene and seq, wordings
+        foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"))
+        {
+            string[] c = row.Split('\t');
+            if (!c[0].StartsWith("pl_", StringComparison.Ordinal)) continue;
+            string ev = c[5].Substring(7) == "chatter" ? "cruise_" + c[6] : c[5].Substring(7), key = c[2] + "\t" + c[3];
+            if (!lines.ContainsKey(ev)) lines[ev] = new Dictionary<string, int>();
+            int n; lines[ev].TryGetValue(key, out n); lines[ev][key] = n + 1;
+        }
+        string thin = "";
+        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_approach", "tower_final", "tower_go_around", "tower_landed",
+                                      "plane_takeoff", "plane_approach", "plane_go_around", "plane_landed", "cruise_radio", "cruise_intercom" })
+        {
+            var scenes = new Dictionary<string, int>();
+            if (lines.ContainsKey(ev))
+                foreach (var kv in lines[ev]) { string sc = kv.Key.Split('\t')[0]; int n; scenes[sc] = (scenes.TryGetValue(sc, out n) ? n : 1) * kv.Value; }
+            int total = 0; foreach (int n in scenes.Values) total += n;
+            if (scenes.Count < 6 || total < 24) thin += ev + " " + scenes.Count + "/" + total + " ";
+        }
+        Check(thin == "", "plane radio: at least 24 different exchanges for every moment", thin);
+    }
+
     static void WarningTests()
     {
         const double Kerbin = 9.81, Duna = 2.94, Eve = 16.7, Mun = 1.63;
@@ -555,6 +642,7 @@ public static class Tests
 
         PlaneTests();
         WarningTests();
+        PlaneRadioTests();
 
         // ---- stress model ----
         Tuning tu = new Tuning();
@@ -3547,6 +3635,7 @@ public static class Tests
                 foreach (string band in new[] { "calm", "tense", "panic", "none" })
                     foreach (string sev in new[] { "chatter", "warning", "callout" })
                         kinds.Add(RuntimeDelivery.KindFor(who, band, sev, "chatter"));
+            kinds.Add(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_ready"));
             bool covered = true;
             foreach (string k in kinds) if (Array.IndexOf(RuntimeDelivery.Kinds, k) < 0) covered = false;
             Check(covered && kinds.Count == RuntimeDelivery.Kinds.Length,

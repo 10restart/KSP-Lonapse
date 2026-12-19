@@ -245,6 +245,17 @@ Turn on the debug overlay and watch the `warnings:` line. Note every warning tha
 - Lower the gear, switch the lights and brake while the crew and Mission Control talk. The line comes within about a second and no radio noise stays on.
 - Fly hard turns low over the ground at high speed. The crew stays calm.
 
+## Plane radio
+
+- Load a plane on the KSC runway and wait. The tower clears it. Take off, the tower hands over to Mission Control.
+- Fly 20 km out and back, then land. The tower answers the approach, the final and the landing, each once.
+- Fly a small circuit and go around below 100 m. The go-around is called, and so is the next approach.
+- Touch the runway and bounce. No takeoff call. Crash, and no call comes after it.
+- The tower sounds lower and scratchier than Mission Control, has no beeps around it and is about as loud. Check both languages.
+- Land on the island runway, at a Kerbal Konstructs base and on Duna or Laythe. Mission Control answers there.
+- Try a probe plane, a plane without signal and the tower switched off in the Crew tab.
+- Launch a rocket from the pad. The pad and liftoff talk is the same as before.
+
 ## Docking and empty stations
 
 - Undock from a station with a probe core on the active vessel. Expect undocking dialogue and no ignition, separation or staging tone from the stage-number change. Repeat with crew aboard and from each side of the docking connection.

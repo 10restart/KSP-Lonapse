@@ -1218,15 +1218,17 @@ namespace Lonapse
                     RadioProfile p = Profile;
                     c.SetBand(p.HighPassHz, p.LowPassHz);
                     c.Play(clip, vol, pitch, false, 0f);
-                    c.SetRadioVoice(RadioVoice.Control, ReceiverWeakness, true);
+                    bool tower = IsTower(u.entry);
+                    if (tower) c.SetRadioVoice(RadioVoice.Tower);
+                    else c.SetRadioVoice(RadioVoice.Control, ReceiverWeakness, true);
                     c.boost = VoiceBoost;
                     c.compressor = cfg.voiceCompressor;
                     c.phraseKey = u.entry != null ? u.entry.ClipKey : null; // the table row (FaceDriver), also for a named line
                     c.baseDistortion = Math.Max(tu.controlDistortion, p.Distortion) + 0.3f * host.StaticLevel * host.settings.weakSignalVolume;
                     c.dropout = host.Dropout;
                     if (staticChop) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
-                    ShowSubtitle(shown, "MC", c.duration);
-                    lastLine = "MC: " + (shown != null ? shown.ClipKey : u.folder);
+                    ShowSubtitle(shown, tower ? "Tower" : "MC", c.duration);
+                    lastLine = (tower ? "Tower: " : "MC: ") + (shown != null ? shown.ClipKey : u.folder);
                     Audit.Add(lastLine + " s " + s.ToString("0.00"));
                     Log.Debug("control " + (u.entry != null ? u.entry.ClipKey : u.folder) + " " + c.clipName + " pitch " + pitch.ToString("0.00") + " vol " + vol.ToString("0.00"));
                     ch = c;
@@ -1342,6 +1344,14 @@ namespace Lonapse
         private void EnqueueMc(string folder, float delay, PhraseEntry e = null, KerbalVoice to = null)
         {
             if (count + 8 > Capacity) return;
+            if (IsTower(e))
+            {
+                // an airband radio on the field: no quindar tones, no room behind it, only the key going up
+                Utterance t = Enqueue(UttKind.ControlLine, folder, delay, 0f, null);
+                if (t != null) { t.entry = e; t.rt = PlanMc(e, to); }
+                Enqueue(UttKind.ControlFx, "sfx/squelch", 0.02f, 0f, null);
+                return;
+            }
             // a weak signal sometimes cracks before the transmission
             // far away the delayed answer arrives with a short crackle first
             // radioStatic also gives an occasional crackle at a full signal
@@ -1894,6 +1904,8 @@ namespace Lonapse
                 return;
             }
             if (count + 7 > Capacity) return;
+            string planeEv = splash ? null : PlaneTouchdownEvent();
+            if (planeEv != null && EnqueueRadioScene(PickScene(planeEv, null, null), null, delay)) return;
             if (EnqueueRadioScene(PickScene(splash ? "splashdown" : "touchdown", null, null), null, delay)) return;
             if (PhraseClips.Loaded) return;
             string f = (rng.NextDouble() < 0.6 && ClipLibrary.CountOf("crew/relief") > 0) ? "crew/relief" : "crew/calm";
@@ -2341,6 +2353,7 @@ namespace Lonapse
             if (modHold) holdoff = Math.Max(holdoff, 0.5f);
             else UpdateEvents();
             if (!modHold) RuntimeTick();
+            PlaneTick(dt, modHold);
             if (!modHold) LaunchTick(dt);
             ModTick();
             ProcessQueue();

@@ -52,6 +52,7 @@ namespace Lonapse
             if (liftoffDone) return;
             padDone = true;   // too late for the pad call
             padSaid.Add(v.id);
+            if (host.sample.plane) { liftoffDone = true; liftoffSaid.Add(v.id); return; }   // PlaneTick calls the takeoff
             liftoffAt = clock + U(LiftoffDelayMin, LiftoffDelayMax);
             Log.Info("Liftoff: exchange due in " + (liftoffAt - clock).ToString("0.0") + " s");
         }
@@ -106,7 +107,7 @@ namespace Lonapse
             {
                 padDone = true;
                 padSaid.Add(v.id);
-                PlayLaunchScene("launch_pad", U(0f, 0.4f));
+                PlayLaunchScene(PadEvent(v), U(0f, 0.4f));
             }
 
             // after liftoff: once, when the radio is free, dropped after LiftoffMaxWait

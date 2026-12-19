@@ -457,6 +457,19 @@ makes the warnings up to four times louder. The debug overlay shows the values, 
 Own sounds live in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`, outside the Lonapse folder so an update
 does not delete them.
 
+## Plane radio
+
+[PlaneRadio.cs](../src/PlaneRadio.cs) decides when a plane calls: takeoff, approach, final and go-around. It has no KSP code and
+the tests fly it. [ChatterDirector.Planes.cs](../src/ChatterDirector.Planes.cs) plays the exchange from
+`Phrases/Crew/planes.tsv`. Near the space center (`tower_*`) the tower answers, up to 15 km out for an approach and 6 km for the
+rest. Everywhere else (`plane_*`) it is Mission Control. `towerRadio` off gives every call to Mission Control.
+
+- A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
+- A go-around is a steady climb after the plane was below 100 m on an approach.
+- A call waits up to 8 s for a free radio and is dropped after that.
+- The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
+  tones. It needs one more Piper process.
+
 ## Stations and bases
 
 When you set a vessel's type to Station or Base (in the rename dialog, this works for ground bases too):

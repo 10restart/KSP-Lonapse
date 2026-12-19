@@ -4,7 +4,7 @@ using System;
 
 namespace Lonapse
 {
-    public enum RadioVoice { Off, Headset, Helmet, Control }
+    public enum RadioVoice { Off, Headset, Helmet, Control, Tower }
 
     public sealed class RadioDsp
     {
@@ -55,6 +55,8 @@ namespace Lonapse
         private double envelope, heldGain = 1, ambienceAt;
         private double attack, release, threshold, ratio, makeup, drive;
         private float weak;
+        private uint noise = 1;   // hiss of the airband, a plain xorshift: no allocation on the audio thread
+        private const double TowerHiss = 0.045;
         private int frame;
 
         public float ReductionDb { get; private set; }
@@ -80,21 +82,22 @@ namespace Lonapse
 
         private void Configure(RadioVoice voice, float rate, float lowPass)
         {
-            bool mc = voice == RadioVoice.Control;
-            double hp = mc ? 300 + 100 * weak : 320;
-            double lp = mc ? 3000 - 500 * weak : Math.Min(3000, lowPass);
+            bool tower = voice == RadioVoice.Tower, mc = voice == RadioVoice.Control || tower;
+            // the tower is on an old airband set: narrower than Mission Control, overdriven, with hiss while it talks
+            double hp = tower ? 480 : mc ? 300 + 100 * weak : 320;
+            double lp = tower ? 2100 : mc ? 3000 - 500 * weak : Math.Min(3000, lowPass);
             band[0].Peak(mc ? 250 : 1800, mc ? 2 : 3, mc ? 1 : 1.2, rate);
             for (int i = 1; i <= 3; i++) band[i].Pass(hp, rate, true);
             band[4].Pass(lp, rate, false);
             band[5].Pass(lp, rate, false);
-            band[6].Pass(mc ? 3200 - 500 * weak : Math.Min(3200, lowPass + 200), rate, false);
-            band[7].Peak(mc ? 2200 - 400 * weak : 500, mc ? 2 + weak : -3, mc ? 1 + 0.2 * weak : 1, rate);
+            band[6].Pass(tower ? 2300 : mc ? 3200 - 500 * weak : Math.Min(3200, lowPass + 200), rate, false);
+            band[7].Peak(tower ? 1500 : mc ? 2200 - 400 * weak : 500, mc ? 2 + weak : -3, mc ? 1 + 0.2 * weak : 1, rate);
             helmet.Peak(750, 5, 3, rate);
-            output.Pass(mc ? 3400 - 500 * weak : Math.Min(3400, lowPass + 400), rate, false);
+            output.Pass(tower ? 2400 : mc ? 3400 - 500 * weak : Math.Min(3400, lowPass + 400), rate, false);
             threshold = mc ? -26 - 4 * weak : -28;
             ratio = mc ? 6 + 4 * weak : 8;
             makeup = MixMath.DbToLin((float)(mc ? 10 + 4 * weak : 12));
-            drive = MixMath.DbToLin((float)(mc ? 3 + 3 * weak : 1));
+            drive = MixMath.DbToLin((float)(tower ? 10 : mc ? 3 + 3 * weak : 1));
             attack = 1 - Math.Exp(-1 / ((mc ? 0.003 - 0.001 * weak : 0.002) * rate));
             release = 1 - Math.Exp(-1 / ((mc ? 0.150 - 0.040 * weak : 0.090) * rate));
             tap1 = Math.Min(DelayFrames - 1, Math.Max(1, (int)(rate * 2.5 / 1000)));
@@ -140,7 +143,8 @@ namespace Lonapse
             double step = hasAmbience ? ambienceRate / (double)rate : 0;
             double drivenGain = drive * MixMath.DbToLin((voice == RadioVoice.Control ? 6f : 3f) * Unit(grit));
             // Fixed makeup keeps the processed voice near the level of the listening previews.
-            double level = MixMath.DbToLin(voice == RadioVoice.Control ? 3.3f + 4.74f * weak : 4f);
+            bool hiss = voice == RadioVoice.Tower;
+            double level = MixMath.DbToLin(hiss ? 5.5f : voice == RadioVoice.Control ? 3.3f + 4.74f * weak : 4f);
             float reduction = 0;
             for (int i = 0; i < data.Length; i += channels)
             {
@@ -180,6 +184,11 @@ namespace Lonapse
                     double driven = voice == RadioVoice.Control
                         ? (1 - weak) * Math.Tanh(x * drivenGain) + weak * (2 / Math.PI) * Math.Atan(x * drivenGain)
                         : Math.Tanh(x * drivenGain);
+                    if (hiss)
+                    {
+                        noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
+                        driven += (noise / 4294967296.0 - 0.5) * 2 * TowerHiss;
+                    }
                     x = output.Step(driven / drivenGain, ch);
                     data[i + ch] = Limit(x * gain * level);
                 }

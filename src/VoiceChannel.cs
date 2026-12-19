@@ -469,7 +469,7 @@ namespace Lonapse
                 dsp.radioWeakness = radioWeakness;
                 dsp.radioGrit = extraDistortion + (kind == ChannelKind.Crew ? baseDistortion : 0f);
                 dsp.pickupGain = pickupGain;
-                dsp.ambience = radioVoice == RadioVoice.Control ? controlPickup : cabinPickup;
+                dsp.ambience = radioVoice == RadioVoice.Tower ? null : radioVoice == RadioVoice.Control ? controlPickup : cabinPickup;
                 dsp.ambienceRate = radioVoice == RadioVoice.Control ? controlPickupRate : cabinPickupRate;
                 dsp.radioVoice = radioVoice;
                 if (!on) boostMul = boost; // no DSP: boost through the source volume (clamped at 1)

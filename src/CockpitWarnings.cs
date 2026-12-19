@@ -65,9 +65,10 @@ namespace Lonapse
             boost = PlaneWarnings.Boost(host.gameGain);
             if (!ReferenceEquals(v, vessel)) { Reset(); vessel = v; }
 
-            bool on = cfg.cockpitWarnings && host.CanStartAudio && !host.railsWarp && v != null && s.valid && s.plane;
-            if (!on || !Read(v, ref s, dt)) input = new WarningInput();
-            PlaneWarning say = rules.Update(input, dt, realDt, playing);
+            // the radio of the plane (PlaneTick) uses the same readings, so they go on with the warnings switched off
+            if (host.railsWarp || v == null || !s.valid || !s.plane || !Read(v, ref s, dt)) input = new WarningInput();
+            bool on = cfg.cockpitWarnings && host.CanStartAudio && input.plane;
+            PlaneWarning say = rules.Update(on ? input : new WarningInput(), dt, realDt, playing);
 
             // the rules run on outside the cockpit too, so nothing old is said on the way back in
             bool heard = on && (inIva || !cfg.warningsIvaOnly);
