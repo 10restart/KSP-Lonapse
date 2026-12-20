@@ -328,6 +328,7 @@ Flight actions:
   `land_body` is Mission Control after the first landing on a body, its first line has to have `{body}` in it.
   `refuel_open` and `refuel_done` are for fuel that goes to another docked ship, `tanks_move` is for fuel between tanks of one ship.
   `after_burn=1` means this ship made a burn in space in the last five minutes.
+  `screamed=1` means somebody aboard really screamed in the last ten minutes, `screamed=0` that nobody did.
   `slope` is the steepest ground in degrees under the ship and along its path down, for example `slope<=5`. It has no value far from the ground.
   `fuel_call=1`, `fast_call=1`, `sunlit=1` and `heat_shield=1` work in `when`.
 - `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are
@@ -372,6 +373,8 @@ Game events:
 - `flight.crash` is the first call after a crash that wrecks the craft. It replaces `part_lost`.
 - `flight.after_wreck` and `after_loss` take the place of normal chatter for a while after a crash or a death. They can be on the
   `radio` or the `intercom`. `after_split` is for two kerbals in different pieces of the wreck, on the radio.
+- `flight.scare_over` plays when the crew screamed and it went well after all, on the `radio` or the `intercom`.
+  `flight.probe_scare_over` is the same for a probe.
 - `flight.probe_crash` and `flight.probe_wreck` are the same for a probe. A `probe_wreck` scene without probe lines plays when
   the probe has no power.
 - `flight.probe_goodbye` is one Mission Control line after the call that a probe is lost. Use `topic` `data` when its science came

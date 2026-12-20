@@ -67,6 +67,8 @@ namespace Lonapse
         private bool feet;
 
         private double sinceReset, airTime, trusted;
+        /// <summary>The wings do not carry the plane anymore, also while a more urgent warning sounds.</summary>
+        public bool Stalled { get { return stallFor >= 0.7; } }
         private double pullFor, pullOff, stallFor, rattleFor, sinkFor, terrainFor, wheelsFor, bankFor;
         private bool pull, climbed, trafficSaid;
         private int wheelsSaid, bankSaid, control;
@@ -200,7 +202,7 @@ namespace Lonapse
             if (height != PlaneWarning.None) { waiting = height; waited = 0; }
             else if (waiting != PlaneWarning.None && ((waited += dt) > HeightWait || sink < 0)) waiting = PlaneWarning.None;
 
-            Active = pull ? PlaneWarning.PullUp : stallFor >= 0.7 ? PlaneWarning.Stall : terrainFor >= 0.5 ? PlaneWarning.Terrain : sinkFor >= 0.5 ? PlaneWarning.Sinking
+            Active = pull ? PlaneWarning.PullUp : Stalled ? PlaneWarning.Stall : terrainFor >= 0.5 ? PlaneWarning.Terrain : sinkFor >= 0.5 ? PlaneWarning.Sinking
                    : wheelsFor >= 1.5 ? PlaneWarning.Wheels : bankFor >= 1 ? PlaneWarning.BankAngle
                    : i.trafficNear && wings && i.height > 100 ? PlaneWarning.Traffic : PlaneWarning.None;
             if (quietStart) { Active = PlaneWarning.None; return PlaneWarning.None; }

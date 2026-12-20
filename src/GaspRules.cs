@@ -9,6 +9,7 @@ namespace Lonapse
         public ScreamInput ship;     // the same numbers the screams use
         public bool screamed;        // somebody screams now
         public bool engineOut;       // an engine died that should still run
+        public bool stall;           // the wings of a plane do not carry it anymore
         public bool hardDock;        // a docking that was much too fast, since the last tick
         public bool wreck;           // this is what is left after a crash, on the ground
         public bool silent;          // nobody talks and nothing waits to be said
@@ -22,10 +23,11 @@ namespace Lonapse
         public const double AfterPart = 4, AfterSpin = 2, AfterCrash = 2;    // s before the whimper
         public const double GiveUp = 15;                    // s that a whimper waits for silence
         public const double StressLevel = 0.75, StressTime = 8, StressSilence = 5, StressGap = 60;
+        public const double StallOver = 5;                  // s without a stall before the next one counts
         public const double Gap = 6;
 
-        double quiet, engineFor, air, sinkSeen, sinceClose, touched, sincePart, whimperIn, waited, stressFor, silentFor, sinceStress;
-        bool engineSaid, spun, wreckWas, pending;
+        double quiet, flying, engineFor, air, sinkSeen, sinceClose, touched, sincePart, whimperIn, waited, stressFor, silentFor, sinceStress;
+        bool stallSaid, engineSaid, spun, wreckWas, pending;
 
         /// <summary>The whimper is from the survivors of a crash, Mission Control hears that one too.</summary>
         public bool Survivors { get; private set; }
@@ -34,10 +36,10 @@ namespace Lonapse
 
         public void Reset()
         {
-            quiet = engineFor = air = sinkSeen = whimperIn = waited = stressFor = silentFor = 0;
+            quiet = flying = engineFor = air = sinkSeen = whimperIn = waited = stressFor = silentFor = 0;
             sinceClose = sincePart = sinceStress = 1e6;
             touched = -1;
-            engineSaid = spun = wreckWas = pending = Survivors = false;
+            stallSaid = engineSaid = spun = wreckWas = pending = Survivors = false;
         }
 
         /// <summary>Full thrust or pulling up is only just enough, or the ground is very near.</summary>
@@ -74,6 +76,11 @@ namespace Lonapse
             engineFor = g.engineOut && !i.down ? engineFor + dt : 0;
             if (!g.engineOut) engineSaid = false;
             if (engineFor > 0.2 && !engineSaid) { engineSaid = true; gasp = true; }
+
+            // a stall, also once. The nose goes up and down in one, so it has to be over for a while
+            flying = g.stall ? 0 : flying + dt;
+            if (flying > StallOver) stallSaid = false;
+            if (g.stall && !i.down && !stallSaid) { stallSaid = true; gasp = true; }
 
             // it nearly went wrong, and then it did not
             if (Close(i)) sinceClose = 0;

@@ -392,7 +392,9 @@ namespace Lonapse
             cabinRattleCh = new VoiceChannel(t, "cabinRattle", ChannelKind.Sfx, 115, 10f, 22000f, 0f, false);
             cabinSeparationCh = new VoiceChannel(t, "cabinSeparation", ChannelKind.Sfx, 94, 10f, 22000f, 0f, false);
             warnings = new CockpitWarnings(this, t);
-            allChannels = new VoiceChannel[] { warnings.voice, warnings.shaker, crew[0], crew[1], crew[2], control, controlBed, beep[0], beep[1], staticCh, blackoutBedCh, blackoutBurstCh, crewBed, clickCh, calloutCh, keyCh, breathCh, alarmCh, sfxCh, airlockCh, thrustCh, groundCh, stepCh, cabinCh, cabinDownCh, cabinRattleCh, cabinSeparationCh };
+            var all = new List<VoiceChannel>(crew);
+            all.AddRange(new VoiceChannel[] { warnings.voice, warnings.shaker, control, controlBed, beep[0], beep[1], staticCh, blackoutBedCh, blackoutBurstCh, crewBed, clickCh, calloutCh, keyCh, breathCh, alarmCh, sfxCh, airlockCh, thrustCh, groundCh, stepCh, cabinCh, cabinDownCh, cabinRattleCh, cabinSeparationCh });
+            allChannels = all.ToArray();
         }
 
         private void ReadPhysicsGlobals()
@@ -2004,7 +2006,20 @@ namespace Lonapse
             bool cut = director != null && director.ScreamOnAir && settings.enabled && !settings.muted && settings.radioEnabled
                        && Time.unscaledTime - activePartDiedAt < CrashPartWindow;
             HardSilence(why);
-            AudioClip c = cut ? ClipLibrary.Next("sfx/burst", new System.Random()) : null;
+            if (cut) CrashBurst();
+        }
+
+        /// <summary>The ship hits the ground while they scream.</summary>
+        public void CutScreams()
+        {
+            foreach (VoiceChannel c in crew) if (c.Busy) c.FadeOutOnce(0.03f);
+            beep[1].FadeOutOnce(0.03f);
+            if (settings.radioEnabled) CrashBurst();
+        }
+
+        private void CrashBurst()
+        {
+            AudioClip c = ClipLibrary.Next("sfx/burst", new System.Random());
             if (c == null) return;
             staticCh.Play(c, 1f, 1f, false, 0f);
             staticCh.FadeOut(CrashStatic);

@@ -56,6 +56,7 @@ namespace Lonapse
         public float duration;       // real seconds the item is expected to take (length / pitch, or truncated)
 
         public float baseDistortion;
+        public Scream scream;             // the face, jaw and head follow this, None for a spoken line
         public bool recordedPanic;        // the clip is from crew/panic: no stress distortion on top (SetCrewFilters)
         public float extraDistortion;
         public float tremDepth;
@@ -248,6 +249,7 @@ namespace Lonapse
             speaker = null;
             tremDepth = 0f;
             recordedPanic = false;
+            scream = Scream.None;
             if (trem != null) trem.depth = 0f;
             if (dsp != null) { dsp.radioVoice = RadioVoice.Off; dsp.radioGeneration++; dsp.active = true; }
             src.volume = 0f; // real volume is applied in Update before the next audio frame

@@ -36,19 +36,30 @@ grep "Readout:" KSP.log
 
 `grep "Scream" KSP.log` shows every scream, how high it was and who did it.
 
-- [ ] Drop a capsule without a parachute. Everybody aboard screams on the way down, nobody says a normal line anymore, and static cuts the last one off.
-- [ ] The same with a parachute that opens in time. Nobody screams.
-- [ ] Land with a late burn that works. Nobody screams.
-- [ ] Let a ship tumble out of control for a few seconds. One shaky scream.
-- [ ] Break off a part in flight. One yelp, and the mayday or the talk about the part still comes.
-- [ ] The same fall with only Jeb aboard. He stays cool and only screams in the last second.
-- [ ] Crash a probe. It shrieks with its own beeps.
-- [ ] Stop a landing burn at the last moment. Somebody gasps in the cabin.
-- [ ] Land hard without breaking anything. A gasp. A normal parachute landing gives none.
-- [ ] Break off a part and fly on. After a few quiet seconds somebody whimpers.
+- [x] Drop a capsule without a parachute. Everybody aboard screams on the way down, nobody says a normal line anymore, and static cuts the last one off.
+- [ ] That scream is one long one per kerbal. No silence and no restart before the ground, also from high up. It does not sound like a loop.
+- [ ] Open the parachute while they scream. The screams fade out after about a second.
+- [x] The same with a parachute that opens in time. Nobody screams.
+- [x] Land with a late burn that works. Nobody screams.
+- [x] Let a ship tumble out of control for a few seconds. One shaky scream.
+- [x] Break off a part in flight. One yelp, and the mayday or the talk about the part still comes.
+- [x] The same fall with only Jeb aboard. He stays cool and only screams in the last second.
+- [x] Crash a probe. It shrieks with its own beeps.
+- [ ] Let them scream and then save the ship, for example with the parachute at the last moment. After a few calm seconds somebody says that it was scary. After a real crash nobody does.
+- [ ] The same with a probe.
+- [ ] Land without a scream, and land after one. The talk after it fits what happened.
+- [ ] Fly a plane into a mountain. The whole crew screams in the last second. Turn away in time and they stay quiet.
+- [ ] Land at the KSC between the buildings. Nobody screams.
+- [x] Stall a plane high up. One gasp, also with the cockpit warnings off.
+- [x] Crash with six aboard and the volume low. Nobody is louder than the rest, and all of them stop at the crash.
+- [x] Stop a landing burn at the last moment. Somebody gasps in the cabin.
+- [x] Land hard without breaking anything. A gasp. A normal parachute landing gives none.
+- [x] Break off a part and fly on. After a few quiet seconds somebody whimpers.
 - [ ] Crash with survivors. A whimper on the radio, before they talk about it.
 - [ ] Do the hard landing with a probe. One startled chirp.
-- [ ] The men, the women and different kerbals sound like themselves, and not too loud next to the normal voices.
+- [ ] Debug tab, the six scream buttons, with the portraits and in IVA. The mouth opens wide without going through the chin, the face is scared and the head goes back. With a whimper it goes down. Afterwards everything goes back to normal.
+- [x] The same four scream buttons, now the arms. They go up and wave, do not go through the helmet and come back down. Also on EVA. On a ladder the hands keep holding on. With "Flail the arms while screaming" off they stay still.
+- [x] The men, the women and different kerbals sound like themselves, and not too loud next to the normal voices.
 
 ## Flight 1. To orbit, with two kerbals
 
@@ -58,7 +69,7 @@ grep "Readout:" KSP.log
 - [ ] Change the node close to the burn and run an experiment. Both still get their talk.
 - [ ] Time warp in the middle of the count of five. It stops, and nothing old is said after the warp.
 - [ ] Warp through a burn and leave the node there. The small talk comes back within a minute.
-- [ ] Listen to a woman on the intercom and on the radio. She sounds equally high.
+- [x] Listen to a woman on the intercom and on the radio. She sounds equally high.
 
 ## Flight 2. Docking
 

@@ -527,6 +527,7 @@ namespace Lonapse
         public bool screams = true;                 // recorded screams, gasps and whimpers of the crew
         public float screamVolume = 1.0f;           // 0..2
         public bool faceExpressions = true;         // faces match the line
+        public bool armFlail = true;                // arms go up and wave in a scream
         public bool headTurn = true;                // listeners turn their head to the speaker
         public bool subtitleSpeaker = true;         // speaker name above the subtitle
         public bool subtitleColors = true;          // colour per speaker, MC amber
@@ -1001,6 +1002,7 @@ namespace Lonapse
                 n.TryGetValue("screamVolume", ref s.screamVolume);
                 n.TryGetValue("faceExpressions", ref s.faceExpressions);
                 n.TryGetValue("headTurn", ref s.headTurn);
+                n.TryGetValue("armFlail", ref s.armFlail);
                 n.TryGetValue("subtitleSpeaker", ref s.subtitleSpeaker);
                 n.TryGetValue("subtitleColors", ref s.subtitleColors);
                 n.TryGetValue("eventSoi", ref s.eventSoi);
@@ -1194,6 +1196,7 @@ namespace Lonapse
                 n.AddValue("screamVolume", F(screamVolume));
                 n.AddValue("faceExpressions", faceExpressions);
                 n.AddValue("headTurn", headTurn);
+                n.AddValue("armFlail", armFlail);
                 n.AddValue("subtitleSpeaker", subtitleSpeaker);
                 n.AddValue("subtitleColors", subtitleColors);
                 n.AddValue("eventSoi", eventSoi);

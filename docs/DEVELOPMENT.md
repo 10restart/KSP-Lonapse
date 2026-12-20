@@ -307,12 +307,21 @@ Nearby suit-to-suit and ship-to-ship conversations use only the normal conversat
 - **Panic sounds like panic.** The crew shouts in broken pieces with ragged pauses in between. Mission Control answers slowly
   and calmly.
 - **Screams have a reason.** They are recordings, and `ScreamRules` decides when one plays: a part that breaks off, 2 s out
-  of control, a fall that nothing can stop anymore, and the last 1.2 s before the crash. Static cuts that last one off. A
+  of control, a fall that nothing can stop anymore, and the last 0.9 s before the crash. Static cuts that last one off at the first part that hits the ground. A
   kerbal screams about a spin or a broken part at most once a minute (`screamCooldown`), and a badass never does.
-  When the crash is certain the talk stops and everybody aboard screams, up to six at once. A badass waits for the last
+  When the crash is certain the talk stops and everybody aboard screams, up to six at once. For a plane
+  that is also a mountain or a building 1.1 s ahead. A badass waits for the last
   second. A
   probe shrieks with its own beeps.
-- **Gasps and whimpers are for the cabin.** `GaspRules` picks the moments: a dead engine, a close call, a hard landing or a
+- **One long scream.** The `fall` recordings are held for about 10 s and the `impact` ones for 3 s, built from pieces of the
+  same recording. A kerbal who screams in a fall goes on until the crash cuts it off, the last second does not start it again.
+  When the ship is saved it fades out a second later. Who passes out stops too. A probe strings its trills together.
+- **They show it.** `ScreamPose` gives every scream, gasp and whimper its own face, jaw and head movement. It uses the same
+  switches as the normal faces, jaw and head turn. In a scream the arms flail too (`armFlail`), but not on a ladder or in
+  ragdoll. The arms are aimed by direction, so the local axes of the bones do not matter. The Debug tab has a button for each one.
+- **It went well after all.** When they screamed and nothing crashed, `ReliefWatch` waits for 3 calm seconds and then
+  somebody talks about it (`scare_over`, for a probe `probe_scare_over`). At most once a minute.
+- **Gasps and whimpers are for the cabin.** `GaspRules` picks the moments: a dead engine, a stall, a close call, a hard landing or a
   hard dock gives a gasp. After a lost part, a spin or a crash, or in long stress without talk, someone whimpers once it is
   quiet. Only the survivors of a crash do that on the radio. A badass never whimpers.
 - **The master alarm is for real trouble.** A soft alarm plays far in the background only when the stress of the

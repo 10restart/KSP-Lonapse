@@ -342,13 +342,13 @@ namespace Lonapse
             "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
-            "crash", "after_wreck", "after_damage", "after_split", "after_loss",
+            "crash", "after_wreck", "after_damage", "after_split", "after_loss", "scare_over",
             // Probe and crew in the cabin (a crewed vessel with a probe core)
             "probe_crew",
             // probe events
             "probe_chat", "probe_sleepy",
             "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover", "probe_data", "probe_blackout",
-            "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
+            "probe_crash", "probe_wreck", "probe_damage", "probe_scare_over", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
         };
         // "" (any), the science topics and home (soi_enter)
         private static readonly string[] TestTopics = PhraseTable.TopicCycle();
@@ -684,6 +684,7 @@ namespace Lonapse
             s.screams = Toggle(s.screams, "Screams and gasps");
             s.faceExpressions = Toggle(s.faceExpressions, "Facial expressions");
             s.headTurn = Toggle(s.headTurn, "Turn to the speaker");
+            s.armFlail = Toggle(s.armFlail, "Flail the arms while screaming");
 
             Header("EVA");
             s.evaRadio = Toggle(s.evaRadio, "Suit radio");
@@ -1301,6 +1302,11 @@ namespace Lonapse
             bool alt = Toggle(tu.mouthPortraitAlternate >= 0.5f, "Portraits: wide/closed per portrait frame");
             tu.mouthPortraitAlternate = alt ? 1f : 0f;
             if (GUILayout.Button("Test mouth (3 s)") && host.mouth != null) host.mouth.TestMouth(3f);
+            GUILayout.Label("Everybody aboard, with face and head:");
+            GUILayout.BeginHorizontal();
+            foreach (Scream kind in new[] { Scream.Yelp, Scream.Spin, Scream.Fall, Scream.Impact, Scream.Gasp, Scream.Whimper })
+                if (GUILayout.Button(kind.ToString()) && host.director != null) Log.Info("Test " + kind + ": " + host.director.TestScream(kind));
+            GUILayout.EndHorizontal();
             GUILayout.Label("Hinge axis:");
             int axis = Choice((int)Math.Round(tu.mouthAxis), AxisNames);
             if (axis != (int)Math.Round(tu.mouthAxis)) { tu.mouthAxis = axis; pendingSave = true; }

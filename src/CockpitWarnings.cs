@@ -18,6 +18,8 @@ namespace Lonapse
 
         public readonly VoiceChannel voice, shaker;
         public readonly PlaneWarnings rules = new PlaneWarnings();
+        private readonly PlaneWarnings unheard = new PlaneWarnings();   // with the warnings switched off the crew still feels a stall
+        public bool Stalled { get { return rules.Stalled || unheard.Stalled; } }
         public WarningInput input;
         private readonly LonapseAddon host;
         private PlaneWarning playing;
@@ -45,6 +47,7 @@ namespace Lonapse
         public void Reset()
         {
             rules.Reset();
+            unheard.Reset();
             vessel = null;
             partCount = -1;
             playing = PlaneWarning.None;
@@ -70,6 +73,8 @@ namespace Lonapse
             rules.Feet = cfg.heightsInFeet;
             bool on = cfg.cockpitWarnings && host.CanStartAudio && input.plane;
             PlaneWarning say = rules.Update(on ? input : new WarningInput(), dt, realDt, playing);
+
+            unheard.Update(on ? new WarningInput() : input, dt, realDt, PlaneWarning.None);
 
             // the rules run on outside the cockpit too, so nothing old is said on the way back in
             bool heard = on && (inIva || !cfg.warningsIvaOnly);

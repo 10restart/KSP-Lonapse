@@ -924,7 +924,7 @@ tu_tt_15_2	tu_tt_15_2	tu_tt_15	2	kerbal_b	flight.chatter	intercom				0	Yo veo mi
 tu_tt_16_1	tu_tt_16_1	tu_tt_16	1	kerbal_a	flight.chatter	intercom				0	¿Nos dejarán quedarnos una noche más?	Will they let us stay one more night?	calm	chatter	both	landed	any	tourist_pair	any	any	any						
 tu_tt_16_2	tu_tt_16_2	tu_tt_16	2	kerbal_b	flight.chatter	intercom				0	Pregunta tú. Yo ya pregunté lo de conducir.	You ask. I already asked about driving.	calm	chatter	both	landed	any	tourist_pair	any	any	any						
 tu_ttt_01_1	tu_ttt_01_1	tu_ttt_01	1	kerbal_a	flight.chatter	intercom				0	¿Es normal este calor?	Is this heat normal?	tense	chatter	both	blackout	heat	tourist_pair	any	any	any						
-tu_ttt_01_2	tu_ttt_01_2	tu_ttt_01	2	kerbal_b	flight.chatter	intercom				0	La tripulación no grita. Será normal.	The crew isn't screaming. Must be normal.	tense	chatter	both	blackout	heat	tourist_pair	any	any	any						
+tu_ttt_01_2	tu_ttt_01_2	tu_ttt_01	2	kerbal_b	flight.chatter	intercom			screamed=0	0	La tripulación no grita. Será normal.	The crew isn't screaming. Must be normal.	tense	chatter	both	blackout	heat	tourist_pair	any	any	any						
 tu_ttt_02_1	tu_ttt_02_1	tu_ttt_02	1	kerbal_a	flight.chatter	intercom				0	¡Estamos girando!	We're spinning!	tense	chatter	both	idle	spin	tourist_pair	any	any	any						
 tu_ttt_02_2	tu_ttt_02_2	tu_ttt_02	2	kerbal_b	flight.chatter	intercom				0	¡Ya lo sé! ¡Mi bocadillo también!	I know! So is my sandwich!	tense	chatter	both	idle	spin	tourist_pair	any	any	any						
 tu_ttt_03_1	tu_ttt_03_1	tu_ttt_03	1	kerbal_a	flight.chatter	intercom				0	Me pesan hasta las orejas.	Even my ears feel heavy.	tense	chatter	both	blackout	gforce	tourist_pair	any	any	any						

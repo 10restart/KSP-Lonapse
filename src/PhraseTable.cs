@@ -110,7 +110,7 @@ namespace Lonapse
             "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
-            "crash", "after_wreck", "after_damage", "after_split", "after_loss",
+            "crash", "after_wreck", "after_damage", "after_split", "after_loss", "scare_over",
             // probe mode
             "probe_chat", "probe_sleepy",
             // probe mode: the probe calls Mission Control first, stress per cause, "say again?" on a weak
@@ -119,7 +119,7 @@ namespace Lonapse
             // probe mode: the probe beeps to itself in a reentry blackout, nothing gets through the plasma
             "probe_blackout",
             // probe mode: after a crash, and a few words more when the probe is gone
-            "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
+            "probe_crash", "probe_wreck", "probe_damage", "probe_scare_over", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
             // The probe and the crew on one vessel talk in the cabin
             ProbeCrewEvent };
         /// <summary>
@@ -138,7 +138,7 @@ namespace Lonapse
             "probe_burn_late", "probe_burn_short", "probe_burn_done", "probe_burn_over", "probe_orbit_apoapsis", "probe_orbit_done", "probe_orbit_low", "probe_entry_ease", "probe_entry_shield", "probe_entry_steep",
             "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover",
-            "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing" };
+            "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_damage", "probe_scare_over", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing" };
         // Existing events that also have probe scenes (marked by a core or a probe-mode role).
         // Same as PROBE_VARIANT_EVENTS in audio/build_lonapse.py.
         public static readonly string[] ProbeVariantEvents = {

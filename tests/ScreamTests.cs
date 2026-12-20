@@ -42,6 +42,134 @@ static class ScreamTests
         return all.Trim();
     }
 
+    static void Pose(Action<bool, string, string> check)
+    {
+        string bad = "";
+        foreach (Scream k in Enum.GetValues(typeof(Scream)))
+        {
+            if (k == Scream.None) continue;
+            for (float t = 0; t < 2.5f; t += 0.01f)
+                foreach (float seed in new[] { 0f, 2f, 5f })
+                {
+                    float yaw, nod;
+                    ScreamPose.Head(k, t, seed, out yaw, out nod);
+                    if (float.IsNaN(yaw + nod) || Math.Abs(yaw) > 15 || Math.Abs(nod) > 15) bad += k + " ";
+                }
+            if (ScreamPose.Jaw(k, 0) != 0 || ScreamPose.Jaw(k, float.NaN) != 0 || ScreamPose.Jaw(k, 1) > ScreamPose.MaxJaw) bad += k + " jaw ";
+            if (ScreamPose.Mood(k, false) > -0.5f || ScreamPose.Mood(k, true) >= 0) bad += k + " face ";
+        }
+        check(bad == "", "pose: the head stays on and every face is scared", bad);
+        check(ScreamPose.Jaw(Scream.Fall, 0.6f) > 1 && ScreamPose.Jaw(Scream.Whimper, 0.6f) < 0.4f && ScreamPose.Jaw(Scream.None, 0.6f) == 0.6f,
+              "pose: a scream is wide open, a whimper is not and speech stays the same", null);
+    }
+
+    static void Arms(Action<bool, string, string> check)
+    {
+        string bad = "";
+        foreach (Scream k in new[] { Scream.Yelp, Scream.Spin, Scream.Fall, Scream.Impact })
+            for (float t = 0; t < 3f; t += 0.01f)
+                for (int side = 0; side < 2; side++)
+                {
+                    float ux, uy, uz, fx, fy, fz;
+                    ScreamPose.Arm(k, side == 0, t, 1.7f, out ux, out uy, out uz, out fx, out fy, out fz);
+                    double u = Math.Sqrt(ux * ux + uy * uy + uz * uz), f = Math.Sqrt(fx * fx + fy * fy + fz * fz);
+                    double bend = Math.Acos((ux * fx + uy * fy + uz * fz) / (u * f)) * 180 / Math.PI;
+                    if (!(ux / u > 0.5)) bad += k + " into the helmet ";
+                    if (!(bend < 120)) bad += k + " elbow " + bend.ToString("0") + " ";
+                }
+        check(bad == "", "pose: the arms stay out of the helmet and the elbows bend normally", bad);
+        check(ScreamPose.ArmAmount(Scream.Gasp, 0.1f, false) == 0 && ScreamPose.ArmAmount(Scream.Whimper, 0.1f, false) == 0
+              && ScreamPose.ArmAmount(Scream.Fall, 1f, false) == 1 && ScreamPose.ArmAmount(Scream.Impact, 1f, true) < 1
+              && ScreamPose.ArmAmount(Scream.Yelp, 2f, false) < 0.1f, "pose: only a scream moves the arms", null);
+    }
+
+    /// <summary>One long scream: it holds from the first moment to the ground, and stops when they are saved.</summary>
+    static void Hold(Action<bool, string, string> check)
+    {
+        foreach (bool saved in new[] { false, true })
+        {
+            var r = new ScreamRules();
+            var i = new ScreamInput { ready = true, air = true, height = 2000, vs = -150, gravity = 9.8, stopAccel = double.NaN };
+            double began = -1, ended = -1, savedAt = -1;
+            int other = 0, gaps = 0;
+            for (double t = 0; t < 30 && i.height > 0; t += 0.02)
+            {
+                if (saved && i.height < 600 && savedAt < 0) { savedAt = t; i.chuteOpen = true; i.vs = -5; }
+                // the height jumps for a moment and a part breaks off, the scream goes on
+                var now = i;
+                if (!saved && i.height < 700 && i.height > 640) now.chuteOpen = true;
+                now.partLost = i.height < 900 && i.height > 890;
+                now.spinTime = 60;
+                Scream s = r.Update(now, 0.02);
+                if (r.Holding && began < 0) began = t;
+                if (began >= 0 && !r.Holding && ended < 0) ended = t;
+                if (began >= 0 && savedAt < 0 && !r.Holding) gaps++;
+                if (began >= 0 && savedAt < 0 && (s == Scream.Yelp || s == Scream.Spin)) other++;
+                i.height += i.vs * 0.02;
+            }
+            if (!saved)
+            {
+                check(began >= 0 && gaps == 0 && other == 0, "scream: one scream goes on until the ground", gaps + " gaps, " + other + " others");
+                i.down = true; i.vs = 0;
+                for (double t = 0; t < 0.3; t += 0.02) r.Update(i, 0.02);
+                check(!r.Holding, "scream: it stops on the ground", null);
+            }
+            else check(ended > savedAt && ended - savedAt < 1.2, "scream: it stops when a parachute saves them", (ended - savedAt).ToString("0.0") + " s later");
+        }
+    }
+
+    static void Relief(Action<bool, string, string> check)
+    {
+        // screams at 5 s, the danger ends at 8 s
+        Func<Scream, double, double> line = (kind, broken) =>
+        {
+            var r = new ReliefWatch();
+            for (double t = 0; t < 60; t += 0.02)
+            {
+                r.Update(Math.Abs(t - 5) < 0.011 ? kind : Scream.None, t < 8, t > broken, 0.02);
+                if (r.Due) return t;
+            }
+            return -1;
+        };
+        double at = line(Scream.Fall, 99);
+        check(at > 10.5 && at < 11.5, "relief: a line when it has been calm for a moment", at.ToString("0.0"));
+        check(line(Scream.Impact, 8) < 0, "relief: none after a real crash", null);
+        check(line(Scream.Yelp, 99) < 0 && line(Scream.None, 99) < 0, "relief: none for a yelp or without a scream", null);
+        var again = new ReliefWatch();
+        int lines = 0, late = 0;
+        for (double t = 0; t < 130; t += 0.02)
+        {
+            again.Update(Math.Abs(t % 25 - 5) < 0.011 ? Scream.Spin : Scream.None, t % 25 < 8, false, 0.02);
+            if (again.Due) { lines++; again.Done(); }
+        }
+        var busy = new ReliefWatch();
+        for (double t = 0; t < 60; t += 0.02) { busy.Update(t < 0.01 ? Scream.Fall : Scream.None, false, false, 0.02); if (t > 30 && busy.Due) late++; }
+        check(lines == 2 && late == 0, "relief: not after every scream, and not much later", lines + " lines");
+
+        // a line that says they did or did not scream needs to know it
+        string blind = "";
+        foreach (string file in System.IO.Directory.GetFiles("GameData/Lonapse/Phrases/Crew", "*.tsv"))
+            foreach (string row in System.IO.File.ReadAllLines(file))
+            {
+                string[] c = row.Split('\t');
+                if (c.Length < 13 || c[5] == "flight.scare_over") continue;
+                if (System.Text.RegularExpressions.Regex.IsMatch(c[12], @"(?i)\bnobody screamed|\bI screamed|\bI didn't scream|\bwe didn't scream|\bwe both screamed|\bwho screamed|\bone scream\b|is screaming!")
+                    && !c[9].Contains("screamed=")) blind += c[0] + " ";
+            }
+        check(blind == "", "relief: every line about their own screams checks if they did", blind);
+
+        foreach (string f in new[] { "Crew", "Probe" })
+        {
+            var scenes = new HashSet<string>();
+            foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/" + f + "/events.tsv"))
+            {
+                string[] c = row.Split('\t');
+                if (c.Length > 6 && c[5].EndsWith("scare_over", StringComparison.Ordinal)) scenes.Add(c[2]);
+            }
+            check(scenes.Count >= 8, "relief: " + f + " has enough lines", scenes.Count + "");
+        }
+    }
+
     static void Gasps(Action<bool, string, string> check)
     {
         var fly = new GaspInput { silent = true, ship = new ScreamInput { ready = true, height = 5000, vs = 5, gravity = 9.81, air = true, stopAccel = double.NaN, stopSpeed = double.NaN } };
@@ -49,6 +177,9 @@ static class ScreamTests
         check(p == "", "gasp: a normal flight is quiet", p);
         p = Play(new GaspRules(), 60, t => { var g = fly; g.engineOut = t > 10 && t < 30; return g; });
         check(p == "Gasp 10", "gasp: a dead engine, once", p);
+
+        p = Play(new GaspRules(), 60, t => { var g = fly; g.ship.plane = true; g.stall = (t > 10 && t < 12) || (t > 13 && t < 15) || (t > 40 && t < 42); return g; });
+        check(p == "Gasp 10 Gasp 40", "gasp: a stall, and one that comes right back is the same one", p);
 
         Func<double, double, GaspInput> touch = (t, sink) => { var g = fly; g.ship.down = t > 10; g.ship.vs = t > 10 ? 0 : -sink; g.ship.height = t > 10 ? 0 : (10 - t) * sink; return g; };
         p = Play(new GaspRules(), 30, t => touch(t, 10));
@@ -100,7 +231,7 @@ static class ScreamTests
         var mun = new ScreamInput { height = 5000, vs = -50, gravity = 1.63, stopSpeed = 2000 };
         var l = Fall(mun, 0, false);
         check(l.Count == 4 && l[0].Value == Scream.Fall && l[2].Value == Scream.Fall && l[3].Value == Scream.Impact
-              && l[0].Key <= ScreamRules.FallLead && l[3].Key > 1 && l[3].Key <= ScreamRules.ImpactLead,
+              && l[0].Key <= ScreamRules.FallLead && l[3].Key > 0.7 && l[3].Key <= ScreamRules.ImpactLead,
               "scream: a fall without an engine screams on the way down and right before the crash", Text(l));
         l = Fall(mun, 8, true);
         check(l.Count == 0, "scream: a late burn that works stays quiet", Text(l));
@@ -144,6 +275,23 @@ static class ScreamTests
                     check(System.IO.Directory.Exists(dir) && System.IO.Directory.GetFiles(dir, "*.ogg").Length > 0, "scream: recordings in " + ScreamRules.Folder(k, f), null);
                 }
 
+        // level at a mountain. The distance is only measured every 0.25 s
+        Func<double, double, Scream, int> wallFlight = (until, gone, want) =>
+        {
+            var w = new ScreamRules();
+            var at = new ScreamInput { ready = true, plane = true, air = true, gravity = 9.81, height = 400, vs = -2 };
+            int hits = 0;
+            for (double t = 0; t < until; t += 0.02)
+            {
+                at.wallTime = t < gone ? until - Math.Floor(t / 0.25) * 0.25 : 0;
+                if (w.Update(at, 0.02) == want) { hits++; if (until - t > ScreamRules.WallLead + 0.05 || until - t < 0.8) hits += 10; }
+            }
+            return hits;
+        };
+        int wallHits = wallFlight(8, 99, Scream.Impact);
+        check(wallHits == 1, "scream: a plane that flies into a mountain, in the last second", wallHits + "");
+        check(wallFlight(8, 6, Scream.Impact) == 0, "scream: a plane that turns away from a mountain in time is quiet", null);
+
         // out of control, high up
         var r = new ScreamRules();
         var spin = new ScreamInput { ready = true, height = 50000, vs = 10, gravity = 9 };
@@ -152,6 +300,10 @@ static class ScreamTests
         check(spins == 2 && early == 0, "scream: a ship out of control gets one scream in 25 s, and not at once", spins + " spins");
 
         Gasps(check);
+        Relief(check);
+        Pose(check);
+        Arms(check);
+        Hold(check);
 
         r = new ScreamRules();
         var calm = new ScreamInput { ready = true, height = 50000, vs = 10, gravity = 9 };

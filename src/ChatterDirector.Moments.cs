@@ -53,6 +53,7 @@ namespace Lonapse
             nums["plane"] = s.valid && s.plane ? 1 : 0;
             nums["tips"] = tip.Tipped ? Math.Min(TipWatch.Lines, tip.Said + 1) : 0;
             nums["late_call"] = lateCalled ? 1 : 0;
+            nums["screamed"] = CrewScreamed ? 1 : 0;
             double slope = GroundSlope();
             if (!double.IsNaN(slope)) nums["slope"] = slope;
             nums["fuel_call"] = landing.HadFuelCall ? 1 : 0;

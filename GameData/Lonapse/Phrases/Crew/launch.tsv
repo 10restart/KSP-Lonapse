@@ -637,8 +637,8 @@ lx_tense_22_1	lx_tense_22_1	lx_tense_22	1	mission_control	flight.chatter	radio		
 lx_tense_22_1__v02	lx_tense_22_1	lx_tense_22	1	mission_control	flight.chatter	radio				0	Atención todos, viene un tramo movido.	Heads up, everyone, bumpy stretch ahead.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_22_2	lx_tense_22_2	lx_tense_22	2	kerbal_a	flight.chatter	radio				0	¡Un poco! ¡Nos estamos sacudiendo!	A bit?! We're being shaken around!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_22_2__v02	lx_tense_22_2	lx_tense_22	2	kerbal_a	flight.chatter	radio				0	¡Ya nos movemos bastante!	We're moving plenty already!	tense	chatter	both	launch	any	any	any	any	any						
-lx_tense_23_1	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio				0	¡Alguien aquí detrás está gritando!	Someone back here is screaming!	tense	chatter	both	launch	any	any	any	any	any						
-lx_tense_23_1__v02	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio				0	¡Mi compañero no para de gritar!	My crewmate won't stop screaming!	tense	chatter	both	launch	any	any	any	any	any						
+lx_tense_23_1	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1	0	¡Alguien aquí detrás está gritando!	Someone back here is screaming!	tense	chatter	both	launch	any	any	any	any	any						
+lx_tense_23_1__v02	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1	0	¡Mi compañero no para de gritar!	My crewmate won't stop screaming!	tense	chatter	both	launch	any	any	any	any	any						
 lx_tense_23_2	lx_tense_23_2	lx_tense_23	2	mission_control	flight.chatter	radio				0	Que grite. Mientras el cohete suba, todo bien.	Let them. As long as the rocket climbs, all is well.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_23_2__v02	lx_tense_23_2	lx_tense_23	2	mission_control	flight.chatter	radio				0	Normal. Decidle que respire.	Normal. Tell them to breathe.	tense	chatter	m	launch	any	any	any	any	any						
 lx_tense_24_1	lx_tense_24_1	lx_tense_24	1	kerbal_a	flight.chatter	radio				0	¡Estamos temblando como hojas!	We're shaking like leaves!	tense	chatter	both	launch	any	any	any	any	any						

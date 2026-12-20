@@ -1085,3 +1085,22 @@ af_after_damage_b29_1	af_after_damage_b29_1	af_after_damage_b29	1	mission_contro
 af_after_damage_b29_2	af_after_damage_b29_2	af_after_damage_b29	2	probe	flight.probe_damage	radio				0		[beeps gratefully]	none	chatter	both	any	any	any	any	any	any	happy					
 af_after_damage_b30_1	af_after_damage_b30_1	af_after_damage_b30	1	probe	flight.probe_damage	radio				0		[beeps missing a part]	none	chatter	both	any	any	any	any	any	any	scared					
 af_after_damage_b30_2	af_after_damage_b30_2	af_after_damage_b30	2	mission_control	flight.probe_damage	radio				0	Un minuto de silencio por la pieza.	A minute of silence for the part.	none	chatter	m	any	any	any	any	any	any						
+																											
+# probe_scare_over, the probe shrieked and it went well after all																											
+probe_scare_over_01_1	probe_scare_over_01_1	probe_scare_over_01	1	probe	flight.probe_scare_over	radio				0		[beeps very shakily]	none	chatter	both	any	any	any	any	any	any	scared					
+probe_scare_over_01_2	probe_scare_over_01_2	probe_scare_over_01	2	mission_control	flight.probe_scare_over	radio				0	Ya pasó, sonda. Ya pasó.	It is over, probe. It is over.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_02_1	probe_scare_over_02_1	probe_scare_over_02	1	mission_control	flight.probe_scare_over	radio				0	Eso nos ha asustado, sonda.	That scared us, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_02_2	probe_scare_over_02_2	probe_scare_over_02	2	probe	flight.probe_scare_over	radio				0		[beeps even more]	none	chatter	both	any	any	any	any	any	any	scared					
+probe_scare_over_03_1	probe_scare_over_03_1	probe_scare_over_03	1	probe	flight.probe_scare_over	radio				0		[beeps with relief]	none	chatter	both	any	any	any	any	any	any	happy					
+probe_scare_over_03_2	probe_scare_over_03_2	probe_scare_over_03	2	mission_control	flight.probe_scare_over	radio				0	Nosotros también respiramos otra vez.	We are breathing again too.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_04_1	probe_scare_over_04_1	probe_scare_over_04	1	mission_control	flight.probe_scare_over	radio				0	¿Sigues ahí, sonda?	Are you still there, probe?	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_04_2	probe_scare_over_04_2	probe_scare_over_04	2	probe	flight.probe_scare_over	radio				0		[beeps proudly]	none	chatter	both	any	any	any	any	any	any	proud					
+probe_scare_over_04_3	probe_scare_over_04_3	probe_scare_over_04	3	mission_control	flight.probe_scare_over	radio				0	Qué susto nos has dado.	You gave us quite a scare.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_05_1	probe_scare_over_05_1	probe_scare_over_05	1	probe	flight.probe_scare_over	radio				0		[beeps very quickly]	none	chatter	both	any	any	any	any	any	any	scared					
+probe_scare_over_05_2	probe_scare_over_05_2	probe_scare_over_05	2	mission_control	flight.probe_scare_over	radio				0	Despacio, sonda. Ya estás a salvo.	Slowly, probe. You are safe now.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_06_1	probe_scare_over_06_1	probe_scare_over_06	1	mission_control	flight.probe_scare_over	radio				0	Hemos oído ese grito, sonda.	We heard that scream, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_06_2	probe_scare_over_06_2	probe_scare_over_06	2	probe	flight.probe_scare_over	radio				0		[beeps innocently]	none	chatter	both	any	any	any	any	any	any	curious					
+probe_scare_over_07_1	probe_scare_over_07_1	probe_scare_over_07	1	probe	flight.probe_scare_over	radio				0		[beeps happily]	none	chatter	both	any	any	any	any	any	any	happy					
+probe_scare_over_07_2	probe_scare_over_07_2	probe_scare_over_07	2	mission_control	flight.probe_scare_over	radio				0	No lo vuelvas a hacer.	Do not do that again.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_08_1	probe_scare_over_08_1	probe_scare_over_08	1	mission_control	flight.probe_scare_over	radio				0	Eso ha estado muy cerca, sonda.	That was very close, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scare_over_08_2	probe_scare_over_08_2	probe_scare_over_08	2	probe	flight.probe_scare_over	radio				0		[beeps too close]	none	chatter	both	any	any	any	any	any	any	offended					

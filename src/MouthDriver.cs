@@ -54,6 +54,7 @@ namespace Lonapse
             public Camera portraitCam;     // Kerbal.kerbalCam, null for EVA or when not created yet
             public int portraitCamId;
             public RenderTexture avatarTex; // Kerbal.avatarTexture, the portrait target
+            public Scream scream;          // the jaw goes further in a scream (ScreamPose)
             public Quaternion refPose;     // jaw pose at resolve time, re-taken once the rig is warm
             public int warmFrames;         // frames observed since resolve
             public float warmAge;          // seconds observed since resolve
@@ -243,7 +244,8 @@ namespace Lonapse
                 work.Add(r);
                 Observe(r, tu, true);
                 Warm(r, dt);
-                r.rawTarget = Target(r, c, dt, tu);
+                r.scream = c.scream;
+                r.rawTarget = ScreamPose.Jaw(r.scream, Target(r, c, dt, tu));
                 Drive(r, true, dt, tu);
             }
 
@@ -434,6 +436,7 @@ namespace Lonapse
         private void Drive(Rig r, bool talking, float dt, Tuning tu)
         {
             r.speaking = talking;
+            if (!talking) r.scream = Scream.None;
             float target = talking ? r.rawTarget : 0f;
             r.open = MouthMath.Follow(r.open, target, dt, 0.025f, 0.06f);
             if (target <= 0f && r.open < CloseEps) r.open = 0f;
@@ -545,7 +548,8 @@ namespace Lonapse
                 if (tu == null) return;
                 Observe(r, tu, false);
                 float open = r.open;
-                if (r.speaking && tu.mouthPortraitAlternate > 0.5f)
+                // a scream holds the mouth open, only speech flaps
+                if (r.speaking && tu.mouthPortraitAlternate > 0.5f && !ScreamPose.IsScream(r.scream))
                 {
                     bool voiced = r.rawTarget > VoicedTarget || r.open > VoicedOpen;
                     // flip once per frame, even when kerbalCam and the seat camera both render this frame

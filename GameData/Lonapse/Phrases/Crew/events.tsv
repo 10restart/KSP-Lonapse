@@ -938,8 +938,8 @@ af_after_wreck_ic_16_1	af_after_wreck_ic_16_1	af_after_wreck_ic_16	1	kerbal_a	fl
 af_after_wreck_ic_16_2	af_after_wreck_ic_16_2	af_after_wreck_ic_16	2	kerbal_b	flight.after_wreck	intercom				0	Yo preferiría otro sitio. Pero contigo.	I'd prefer another place. But with you.	calm	chatter	both	any	any	any	any	any	any						
 af_after_wreck_ic_17_1	af_after_wreck_ic_17_1	af_after_wreck_ic_17	1	kerbal_b	flight.after_wreck	intercom				0	No puedo dejar de temblar.	I can't stop shaking.	calm	chatter	both	any	any	any	any	any	any						
 af_after_wreck_ic_17_2	af_after_wreck_ic_17_2	af_after_wreck_ic_17	2	kerbal_a	flight.after_wreck	intercom				0	Dame la mano un rato.	Hold my hand for a while.	calm	chatter	both	any	any	any	any	any	any						
-af_after_wreck_ic_18_1	af_after_wreck_ic_18_1	af_after_wreck_ic_18	1	kerbal_a	flight.after_wreck	intercom				0	Grité, ¿verdad?	I screamed, didn't I?	calm	chatter	both	any	any	any	any	any	any						
-af_after_wreck_ic_18_2	af_after_wreck_ic_18_2	af_after_wreck_ic_18	2	kerbal_b	flight.after_wreck	intercom				0	Los dos gritamos.	We both screamed.	calm	chatter	both	any	any	any	any	any	any						
+af_after_wreck_ic_18_1	af_after_wreck_ic_18_1	af_after_wreck_ic_18	1	kerbal_a	flight.after_wreck	intercom			screamed=1	0	Grité, ¿verdad?	I screamed, didn't I?	calm	chatter	both	any	any	any	any	any	any						
+af_after_wreck_ic_18_2	af_after_wreck_ic_18_2	af_after_wreck_ic_18	2	kerbal_b	flight.after_wreck	intercom			screamed=1	0	Los dos gritamos.	We both screamed.	calm	chatter	both	any	any	any	any	any	any						
 af_after_wreck_ic_19_1	af_after_wreck_ic_19_1	af_after_wreck_ic_19	1	kerbal_b	flight.after_wreck	intercom				0	Deja de mirar los paneles.	Stop looking at the panels.	calm	chatter	both	any	any	any	any	any	any						
 af_after_wreck_ic_19_2	af_after_wreck_ic_19_2	af_after_wreck_ic_19	2	kerbal_a	flight.after_wreck	intercom				0	Busco uno que no esté en rojo.	I'm looking for one that isn't red.	calm	chatter	both	any	any	any	any	any	any						
 af_after_wreck_ic_20_1	af_after_wreck_ic_20_1	af_after_wreck_ic_20	1	kerbal_a	flight.after_wreck	intercom				0	¿En qué piensas?	What are you thinking about?	calm	chatter	both	any	any	any	any	any	any						
@@ -1303,3 +1303,67 @@ af_after_damage_p29_1	af_after_damage_p29_1	af_after_damage_p29	1	kerbal_b	fligh
 af_after_damage_p29_2	af_after_damage_p29_2	af_after_damage_p29	2	kerbal_a	flight.after_damage	intercom				0	El manual salió volando.	The manual flew away.	calm	chatter	both	any	any	any	any	any	any						
 af_after_damage_p30_1	af_after_damage_p30_1	af_after_damage_p30	1	kerbal_a	flight.after_damage	intercom				0	Vamos a mirar los daños despacio.	Let's look at the damage slowly.	calm	chatter	both	any	any	any	any	any	any						
 af_after_damage_p30_2	af_after_damage_p30_2	af_after_damage_p30	2	kerbal_b	flight.after_damage	intercom				0	Despacio. Qué palabra tan bonita.	Slowly. What a lovely word.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# scare_over, they screamed and it went well after all																											
+scare_over_01_1	scare_over_01_1	scare_over_01	1	kerbal_a	flight.scare_over	radio				0	Control, eso ha dado miedo.	Control, that was scary.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_01_2	scare_over_01_2	scare_over_01	2	mission_control	flight.scare_over	radio				0	Aquí también. Respira.	Here too. Breathe.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_02_1	scare_over_02_1	scare_over_02	1	kerbal_a	flight.scare_over	radio				0	Seguimos vivos. Creo.	We are still alive. I think.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_02_2	scare_over_02_2	scare_over_02	2	mission_control	flight.scare_over	radio				0	Lo confirmamos. Seguís vivos.	We confirm. You are still alive.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_03_1	scare_over_03_1	scare_over_03	1	mission_control	flight.scare_over	radio				0	¿Todo bien ahí arriba?	Everything okay up there?	calm	chatter	m	any	any	any	any	any	any						
+scare_over_03_2	scare_over_03_2	scare_over_03	2	kerbal_a	flight.scare_over	radio				0	Ahora sí. Antes no.	Now it is. It was not before.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_04_1	scare_over_04_1	scare_over_04	1	kerbal_a	flight.scare_over	radio				0	¿Habéis oído los gritos?	Did you hear the screaming?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_04_2	scare_over_04_2	scare_over_04	2	mission_control	flight.scare_over	radio				0	Los ha oído todo el edificio.	The whole building heard it.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_05_1	scare_over_05_1	scare_over_05	1	kerbal_a	flight.scare_over	radio				0	Control, olvidad esos gritos.	Control, forget that screaming.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_05_2	scare_over_05_2	scare_over_05	2	mission_control	flight.scare_over	radio				0	Está todo grabado.	It is all on tape.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_06_1	scare_over_06_1	scare_over_06	1	mission_control	flight.scare_over	radio				0	Eso ha estado muy cerca.	That was very close.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_06_2	scare_over_06_2	scare_over_06	2	kerbal_a	flight.scare_over	radio				0	Demasiado cerca.	Too close.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_07_1	scare_over_07_1	scare_over_07	1	kerbal_a	flight.scare_over	radio				0	No quiero repetir eso nunca.	I never want to do that again.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_07_2	scare_over_07_2	scare_over_07	2	mission_control	flight.scare_over	radio				0	Nosotros tampoco.	Neither do we.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_08_1	scare_over_08_1	scare_over_08	1	kerbal_a	flight.scare_over	radio				0	Ya pasó. Ya pasó.	It is over. It is over.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_08_2	scare_over_08_2	scare_over_08	2	mission_control	flight.scare_over	radio				0	Tranquilo todo el mundo. Buen trabajo.	Everybody calm down. Good work.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_09_1	scare_over_09_1	scare_over_09	1	mission_control	flight.scare_over	radio				0	Ya podéis dejar de gritar.	You can stop screaming now.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_09_2	scare_over_09_2	scare_over_09	2	kerbal_a	flight.scare_over	radio				0	Danos un minuto.	Give us a minute.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_10_1	scare_over_10_1	scare_over_10	1	kerbal_a	flight.scare_over	radio				0	Control, necesito pantalones nuevos.	Control, I need new pants.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_10_2	scare_over_10_2	scare_over_10	2	mission_control	flight.scare_over	radio				0	Lo apuntamos en la lista.	We are adding it to the list.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_11_1	scare_over_11_1	scare_over_11	1	kerbal_a	flight.scare_over	radio				0	He visto pasar toda mi vida.	I saw my whole life go by.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_11_2	scare_over_11_2	scare_over_11	2	mission_control	flight.scare_over	radio				0	¿Y qué tal?	And how was it?	calm	chatter	m	any	any	any	any	any	any						
+scare_over_11_3	scare_over_11_3	scare_over_11	3	kerbal_a	flight.scare_over	radio				0	Muchos aperitivos.	Lots of snacks.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_12_1	scare_over_12_1	scare_over_12	1	kerbal_a	flight.scare_over	radio				0	Eso no estaba en el plan.	That was not in the plan.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_12_2	scare_over_12_2	scare_over_12	2	mission_control	flight.scare_over	radio				0	Ahora lo está. Con letra roja.	Now it is. In red letters.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_13_1	scare_over_13_1	scare_over_13	1	kerbal_a	flight.scare_over	radio				0	Me tiemblan las manos.	My hands are shaking.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_13_2	scare_over_13_2	scare_over_13	2	mission_control	flight.scare_over	radio				0	Pues no toques nada.	Then do not touch anything.	calm	chatter	m	any	any	any	any	any	any						
+scare_over_14_1	scare_over_14_1	scare_over_14	1	kerbal_a	flight.scare_over	radio				0	Vaya susto.	What a scare.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_15_1	scare_over_15_1	scare_over_15	1	kerbal_a	flight.scare_over	radio				0	Uf. Por los pelos.	Phew. Just barely.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_16_1	scare_over_16_1	scare_over_16	1	kerbal_a	flight.scare_over	radio				0	Eso ha sido divertido. ¿Otra vez?	That was fun. Again?	calm	chatter	both	any	any	any	badass	any	any						
+scare_over_16_2	scare_over_16_2	scare_over_16	2	mission_control	flight.scare_over	radio				0	No. Nunca más.	No. Never again.	calm	chatter	m	any	any	any	badass	any	any						
+scare_over_17_1	scare_over_17_1	scare_over_17	1	kerbal_a	flight.scare_over	radio				0	¿Por qué gritaba todo el mundo?	Why was everybody screaming?	calm	chatter	both	any	any	any	badass	any	any						
+scare_over_17_2	scare_over_17_2	scare_over_17	2	mission_control	flight.scare_over	radio				0	Mira tu altímetro y lo sabrás.	Look at your altimeter and you will know.	calm	chatter	m	any	any	any	badass	any	any						
+scare_over_18_1	scare_over_18_1	scare_over_18	1	kerbal_a	flight.scare_over	radio				0	Quiero bajarme. Ahora mismo.	I want to get off. Right now.	calm	chatter	both	any	any	any	nervous	any	any						
+scare_over_18_2	scare_over_18_2	scare_over_18	2	mission_control	flight.scare_over	radio				0	Espera a que pare la nave.	Wait until the ship stops.	calm	chatter	m	any	any	any	nervous	any	any						
+scare_over_19_1	scare_over_19_1	scare_over_19	1	kerbal_a	flight.scare_over	radio				0	Sabía que esto iba a pasar.	I knew this was going to happen.	calm	chatter	both	any	any	any	nervous	any	any						
+scare_over_19_2	scare_over_19_2	scare_over_19	2	mission_control	flight.scare_over	radio				0	No ha pasado nada. Casi.	Nothing happened. Almost.	calm	chatter	m	any	any	any	nervous	any	any						
+scare_over_ic_01_1	scare_over_ic_01_1	scare_over_ic_01	1	kerbal_a	flight.scare_over	intercom				0	Eso ha dado mucho miedo.	That was really scary.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_01_2	scare_over_ic_01_2	scare_over_ic_01	2	kerbal_b	flight.scare_over	intercom				0	No me digas.	You don't say.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_02_1	scare_over_ic_02_1	scare_over_ic_02	1	kerbal_a	flight.scare_over	intercom				0	¿Has gritado?	Did you scream?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_02_2	scare_over_ic_02_2	scare_over_ic_02	2	kerbal_b	flight.scare_over	intercom				0	No. Has sido tú.	No. That was you.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_03_1	scare_over_ic_03_1	scare_over_ic_03	1	kerbal_b	flight.scare_over	intercom				0	¿Ya puedo abrir los ojos?	Can I open my eyes now?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_03_2	scare_over_ic_03_2	scare_over_ic_03	2	kerbal_a	flight.scare_over	intercom				0	Sí. Yo también los abro.	Yes. I am opening mine too.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_04_1	scare_over_ic_04_1	scare_over_ic_04	1	kerbal_a	flight.scare_over	intercom				0	Creía que no lo contábamos.	I thought we were not going to make it.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_04_2	scare_over_ic_04_2	scare_over_ic_04	2	kerbal_b	flight.scare_over	intercom				0	Yo ya me había despedido.	I had already said goodbye.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_05_1	scare_over_ic_05_1	scare_over_ic_05	1	kerbal_a	flight.scare_over	intercom				0	Nadie habla de esos gritos. ¿Vale?	Nobody talks about that screaming. Okay?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_05_2	scare_over_ic_05_2	scare_over_ic_05	2	kerbal_b	flight.scare_over	intercom				0	¿Qué gritos?	What screaming?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_06_1	scare_over_ic_06_1	scare_over_ic_06	1	kerbal_b	flight.scare_over	intercom				0	¿Estamos vivos?	Are we alive?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_06_2	scare_over_ic_06_2	scare_over_ic_06	2	kerbal_a	flight.scare_over	intercom				0	Eso parece.	Looks like it.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_07_1	scare_over_ic_07_1	scare_over_ic_07	1	kerbal_a	flight.scare_over	intercom				0	Todo controlado.	Everything under control.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_07_2	scare_over_ic_07_2	scare_over_ic_07	2	kerbal_b	flight.scare_over	intercom				0	Estabas gritando.	You were screaming.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_07_3	scare_over_ic_07_3	scare_over_ic_07	3	kerbal_a	flight.scare_over	intercom				0	Con control.	With control.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_08_1	scare_over_ic_08_1	scare_over_ic_08	1	kerbal_b	flight.scare_over	intercom				0	Puedes soltarme el brazo.	You can let go of my arm.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_08_2	scare_over_ic_08_2	scare_over_ic_08	2	kerbal_a	flight.scare_over	intercom				0	Todavía no.	Not yet.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_09_1	scare_over_ic_09_1	scare_over_ic_09	1	kerbal_a	flight.scare_over	intercom				0	Me va el corazón a mil.	My heart is racing.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_09_2	scare_over_ic_09_2	scare_over_ic_09	2	kerbal_b	flight.scare_over	intercom				0	Lo oigo desde aquí.	I can hear it from here.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_10_1	scare_over_ic_10_1	scare_over_ic_10	1	kerbal_b	flight.scare_over	intercom				0	La próxima vez piloto yo.	Next time I fly.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_10_2	scare_over_ic_10_2	scare_over_ic_10	2	kerbal_a	flight.scare_over	intercom				0	Entonces gritaré yo más.	Then I will scream even more.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_11_1	scare_over_ic_11_1	scare_over_ic_11	1	kerbal_a	flight.scare_over	intercom				0	¿Quién ha gritado tan agudo?	Who screamed that high?	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_11_2	scare_over_ic_11_2	scare_over_ic_11	2	kerbal_b	flight.scare_over	intercom				0	Prefiero no decirlo.	I would rather not say.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_12_1	scare_over_ic_12_1	scare_over_ic_12	1	kerbal_a	flight.scare_over	intercom				0	Casi nos matamos.	We almost died.	calm	chatter	both	any	any	any	any	any	any						
+scare_over_ic_12_2	scare_over_ic_12_2	scare_over_ic_12	2	kerbal_b	flight.scare_over	intercom				0	Casi no cuenta.	Almost does not count.	calm	chatter	both	any	any	any	any	any	any						

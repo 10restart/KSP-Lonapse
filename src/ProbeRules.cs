@@ -128,7 +128,7 @@ namespace Lonapse
                 case Touchdown: return HappyMood;
                 case Splashdown: return "curious";
                 case "probe_mayday": return ScaredMood;
-                case "probe_mayday_down": case "probe_takeoff": case "probe_touch_go": return HappyMood;
+                case "probe_mayday_down": case "probe_scare_over": case "probe_takeoff": case "probe_touch_go": return HappyMood;
                 case "probe_ready": case "probe_checklist": case "probe_clear": case "probe_approach": case "probe_go_around": case "probe_passing": return "curious";
                 case Docked: return HappyMood;
                 // the calls around the numbers

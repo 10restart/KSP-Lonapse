@@ -76,6 +76,16 @@ namespace Lonapse
             public float lastExpr;
             public bool exprWritten;           // SetFloat ran this frame
             public bool exprLost;              // LateUpdate read back a different value: the override did not hold
+            // a scream, gasp or whimper (ScreamPose). It fades out after the sound
+            public Scream scream;
+            public float screamT, screamW, screamSeed;
+            public float shakeYaw, shakeNod;   // degrees on top of the turn and the nod
+            public float Yaw { get { return yaw + shakeYaw; } }
+            public float Nod { get { return nod + shakeNod; } }
+            public bool Moved { get { return Yaw != 0f || Nod != 0f; } }
+            public Arm leftArm, rightArm;      // null: the bones were not found
+            public KerbalEVA evaBody;          // null in IVA
+            public bool armsWritten;           // the arms are off their Animator pose
             // head
             public Face lookAt;                // face to turn toward this frame, null = straight
             public float lookScale;            // 1 listener, GlanceScale speaker
@@ -93,6 +103,39 @@ namespace Lonapse
             public int portraitSeen, portraitApplied;
         }
 
+        /// <summary>A bone we turn on top of the Animator, with what we wrote so a new Animator pose is recognised.</summary>
+        private sealed class Bone
+        {
+            public Transform t;
+            Quaternion anim, last;
+            bool written;
+            public Bone(Transform t) { this.t = t; }
+
+            /// <summary>Back to the pose of the Animator.</summary>
+            public void Reset()
+            {
+                if (!written || !Same(t.localRotation, last)) anim = t.localRotation;
+                t.localRotation = anim;
+                written = false;
+            }
+
+            /// <summary>Turns the bone until its child end points along dir, for the part w of the way.</summary>
+            public void Aim(Transform end, Vector3 dir, float w)
+            {
+                Quaternion q = Quaternion.FromToRotation(end.position - t.position, dir);
+                t.rotation = Quaternion.Slerp(Quaternion.identity, q, w) * t.rotation;
+                last = t.localRotation;
+                written = true;
+            }
+        }
+
+        private sealed class Arm
+        {
+            public Bone upper, fore;
+            public Transform wrist;
+            public bool Alive { get { return upper.t != null && fore.t != null && wrist != null; } }
+        }
+
         private readonly Dictionary<string, Face> faces = new Dictionary<string, Face>();
         private readonly Dictionary<string, float> missingUntil = new Dictionary<string, float>();
         private readonly Dictionary<int, Face> portraitCams = new Dictionary<int, Face>();
@@ -100,11 +143,12 @@ namespace Lonapse
         private readonly List<string> dropKeys = new List<string>();
         private readonly List<Face> speakers = new List<Face>();
         private readonly List<float> speakerMoods = new List<float>();
+        private readonly List<Scream> speakerScreams = new List<Scream>();
         private VoiceChannel[] speakingCh = new VoiceChannel[8];
         private int speakingCount;
         private float testUntil = -1f, testStart;
         private bool wasEnabled;
-        private bool exprOn, headOn;
+        private bool exprOn, headOn, armsOn;
         private bool active;                    // LateUpdate ran with the head turn on: the pre-cull hook may write
         private bool crewDirty = true;
         private bool portraitMapDirty;
@@ -267,10 +311,10 @@ namespace Lonapse
         {
             exprPass = false;   // set again at the end when this frame's weights are ready
             Settings s = host != null ? host.settings : null;
-            bool on = s != null && host.Started && HighLogic.LoadedSceneIsFlight && (s.faceExpressions || s.headTurn);
+            bool on = s != null && host.Started && HighLogic.LoadedSceneIsFlight && (s.faceExpressions || s.headTurn || s.armFlail);
             if (!on)
             {
-                exprOn = headOn = false;
+                exprOn = headOn = armsOn = false;
                 if (wasEnabled) { Invalidate(); status = "face: off"; }
                 wasEnabled = false;
                 return;
@@ -278,6 +322,7 @@ namespace Lonapse
             wasEnabled = true;
             exprOn = s.faceExpressions;
             headOn = s.headTurn;
+            armsOn = s.armFlail;
             Tuning tu = s.tuning;
             activeTuning = tu;
             float now = Time.unscaledTime;
@@ -298,6 +343,7 @@ namespace Lonapse
                 f.lookScale = 0f;
                 f.exprWritten = false;
             }
+            TickScreams(dt);
 
             // speakers: their own mood, and the strongest mood they hear for the listeners
             for (int i = 0; i < speakers.Count; i++)
@@ -327,6 +373,7 @@ namespace Lonapse
             for (int i = 0; i < speakers.Count; i++)
             {
                 Face sp = speakers[i];
+                if (speakerScreams[i] != Scream.None) continue;   // nobody looks around while screaming
                 Face best = null;
                 float bestD = float.MaxValue;
                 foreach (Face f in faces.Values)
@@ -390,6 +437,9 @@ namespace Lonapse
                 if (w <= 0f) continue;
                 f.lastExpr = FaceMath.Blend(f.kes.expression, mood, w, exprSign);
                 if (!exprTest) f.lastExpr = exprSign * FaceMath.LimitFear(exprSign * f.lastExpr, f.calmStress);
+                // a scream is always scared, also when the stress is still low
+                if (!exprTest && f.screamW > 0f)
+                    f.lastExpr += (exprSign * ScreamPose.Mood(f.scream, f.badass) - f.lastExpr) * FaceMath.Smooth01(f.screamW);
                 f.anim.SetFloat(f.exprHash, f.lastExpr);
                 f.exprWritten = true;
             }
@@ -419,6 +469,7 @@ namespace Lonapse
         {
             speakers.Clear();
             speakerMoods.Clear();
+            speakerScreams.Clear();
             speakingCount = 0;
             VoiceChannel[] crew = host.crew;
             int need = (crew != null ? crew.Length : 0) + 1;
@@ -433,6 +484,21 @@ namespace Lonapse
                 if (f == null || speakers.Contains(f)) continue;
                 speakers.Add(f);
                 speakerMoods.Add(MoodOf(c));
+                speakerScreams.Add(c.scream);
+            }
+        }
+
+        private void TickScreams(float dt)
+        {
+            foreach (Face f in faces.Values)
+            {
+                int i = speakers.IndexOf(f);
+                bool on = i >= 0 && speakerScreams[i] != Scream.None;
+                f.screamT += dt * ScreamPose.Speed(f.scream);
+                if (on && f.screamW > 0f && ScreamPose.Held(f.scream) && ScreamPose.Held(speakerScreams[i])) f.scream = speakerScreams[i];
+                else if (on && f.scream != speakerScreams[i]) { f.scream = speakerScreams[i]; f.screamT = 0f; f.screamSeed = UnityEngine.Random.value * 6f; }
+                f.screamW = FaceMath.Ramp(f.screamW, on, dt, ScreamPose.Rise, ScreamPose.Fall);
+                if (f.screamW <= 0f) f.scream = Scream.None;
             }
         }
 
@@ -449,6 +515,7 @@ namespace Lonapse
         private static float MoodOf(VoiceChannel c)
         {
             KerbalVoice k = c.speaker;
+            if (c.scream != Scream.None) return ScreamPose.Mood(c.scream, k.BadassEffective);
             string band = null, ev = null, phase = null;
             PhraseEntry e = null;
             if (!string.IsNullOrEmpty(c.phraseKey) && PhraseClips.table != null) e = PhraseClips.table.Get(c.phraseKey);
@@ -506,9 +573,19 @@ namespace Lonapse
                 float nodTarget = headOn && !test ? NodTarget(f, dt, tu) : 0f;
                 f.nod = FaceMath.Follow(f.nod, nodTarget, dt, 14f);
                 if (nodTarget == 0f && Math.Abs(f.nod) < YawEps) f.nod = 0f;
-                if (f.yaw != 0f || f.nod != 0f || f.needFinal)
+                f.shakeYaw = f.shakeNod = 0f;
+                if (headOn && !test && f.screamW > 0f)
                 {
-                    Write(f, Compose(f, f.yaw, f.nod, tu));
+                    ScreamPose.Head(f.scream, f.screamT, f.screamSeed, out f.shakeYaw, out f.shakeNod);
+                    float w = FaceMath.Smooth01(f.screamW);
+                    f.shakeYaw *= w;
+                    f.shakeNod *= tu.headNodInvert > 0.5f ? -w : w;
+                }
+                if (TickArms(f, tu, armsOn && !test) && f.kerbal != null && tu.portraitRefresh > 0.5f && host.portraits != null)
+                    host.portraits.Request(f.kerbal);
+                if (f.Moved || f.needFinal)
+                {
+                    Write(f, Compose(f, f.Yaw, f.Nod, tu));
                     if (f.kerbal != null && tu.portraitRefresh > 0.5f && host.portraits != null) host.portraits.Request(f.kerbal);
                 }
             }
@@ -523,6 +600,63 @@ namespace Lonapse
             active = true;
 
             if (now >= statusAt) { statusAt = now + 0.5f; status = BuildStatus(tu, test); }
+        }
+
+        /// <summary>The arms in a scream (ScreamPose). True when they were moved or put back this frame.</summary>
+        private static bool TickArms(Face f, Tuning tu, bool on)
+        {
+            if (f.leftArm == null || f.rightArm == null || !f.leftArm.Alive || !f.rightArm.Alive) return false;
+            // on a ladder the hands hold on, and in ragdoll the physics move the arms
+            if (f.evaBody != null && f.evaBody.isRagdoll) { f.armsWritten = false; return false; }
+            if (f.evaBody != null && f.evaBody.OnALadder) on = false;
+            float w = on && f.screamW > 0f ? FaceMath.Smooth01(f.screamW) * ScreamPose.ArmAmount(f.scream, f.screamT, f.badass) : 0f;
+            if (w <= 0f && !f.armsWritten) return false;
+            ResetArms(f);
+            if (w <= 0f) return true;
+            Vector3 up = AxisWorld(f, tu), fwd = ForwardWorld(f, tu);
+            Vector3 left = Vector3.ProjectOnPlane(f.leftArm.upper.t.position - f.rightArm.upper.t.position, up).normalized;
+            for (int i = 0; i < 2; i++)
+            {
+                Arm a = i == 0 ? f.leftArm : f.rightArm;
+                Vector3 side = i == 0 ? left : -left;
+                float ux, uy, uz, fx, fy, fz;
+                ScreamPose.Arm(f.scream, i == 0, f.screamT, f.screamSeed, out ux, out uy, out uz, out fx, out fy, out fz);
+                a.upper.Aim(a.fore.t, side * ux + up * uy + fwd * uz, w);
+                a.fore.Aim(a.wrist, side * fx + up * fy + fwd * fz, w);
+            }
+            f.armsWritten = true;
+            return true;
+        }
+
+        private static void ResetArms(Face f)
+        {
+            f.leftArm.upper.Reset();
+            f.leftArm.fore.Reset();
+            f.rightArm.upper.Reset();
+            f.rightArm.fore.Reset();
+            f.armsWritten = false;
+        }
+
+        /// <summary>Upper arm, forearm and wrist of one side in the skeleton of this head. Null when they do not hang
+        /// together as expected, then the arms stay as they are.</summary>
+        private static Arm FindArm(Transform head, Transform root, string side)
+        {
+            string pre = "bn_" + side + "_";
+            for (Transform p = head; p != null; p = p.parent)
+            {
+                Transform fore = null, wrist = null;
+                foreach (Transform t in p.GetComponentsInChildren<Transform>(true))
+                {
+                    if (fore == null && t.name == pre + "elbow_a01") fore = t;
+                    else if (wrist == null && t.name == pre + "wrist01") wrist = t;
+                }
+                if (fore != null && wrist != null && wrist.IsChildOf(fore))
+                    for (Transform u = fore.parent; u != null && u != root; u = u.parent)
+                        if (u.name.StartsWith(pre + "arm01"))
+                            return new Arm { upper = new Bone(u), fore = new Bone(fore), wrist = wrist };
+                if (p == root) break;
+            }
+            return null;
         }
 
         /// <summary>Head nod in degrees: the speaker dips the head on stressed syllables (the mouth gets wider than
@@ -613,7 +747,7 @@ namespace Lonapse
             h.localRotation = q;
             f.lastWritten = h.localRotation;
             f.hasWritten = true;
-            f.needFinal = f.yaw != 0f || f.nod != 0f;
+            f.needFinal = f.Moved;
         }
 
         /// <summary>Camera.onPreCull: a kerbalCam portrait render (avatar coroutine, before the Animator and LateUpdate).</summary>
@@ -632,11 +766,11 @@ namespace Lonapse
                 if (f.head == null || f.root == null) return;
                 if (PortraitRefresh.Rendering) return; // our end-of-frame render: LateUpdate already set the head
                 f.portraitSeen++;
-                if (f.yaw == 0f && f.nod == 0f) return; // not turned: the Animator pose stays untouched
+                if (!f.Moved) return; // not turned: the Animator pose stays untouched
                 Tuning tu = activeTuning;
                 if (tu == null) return;
                 Observe(f, false);
-                Write(f, Compose(f, f.yaw, f.nod, tu));
+                Write(f, Compose(f, f.Yaw, f.Nod, tu));
                 f.portraitApplied++;
             }
             catch (Exception e)
@@ -680,6 +814,8 @@ namespace Lonapse
                     f.head.localRotation = f.animPose;
                 f.yaw = 0f;
                 f.nod = 0f;
+                f.shakeYaw = f.shakeNod = f.screamW = 0f;
+                if (f.armsWritten && f.leftArm.Alive && f.rightArm.Alive && (f.evaBody == null || !f.evaBody.isRagdoll)) ResetArms(f);
                 f.listenNodT = -1f;
                 f.needFinal = false;
             }
@@ -842,6 +978,10 @@ namespace Lonapse
             {
                 f.animPose = head.localRotation;
                 f.lastWritten = f.animPose;
+                f.leftArm = FindArm(head, root, "l");
+                f.rightArm = FindArm(head, root, "r");
+                if (eva) f.evaBody = root.GetComponentInParent<KerbalEVA>();
+                if (f.leftArm == null || f.rightArm == null) Log.Info("Face: no arm bones found for " + name + ", the arms stay still in a scream");
             }
             if (kes != null)
             {
@@ -852,7 +992,8 @@ namespace Lonapse
             {
                 Log.Info("Face: " + (eva ? "EVA " : "IVA ") + name + ": expression " + (f.hasExpr ? "yes" : "no") +
                          (f.anim != null ? " (Animator " + f.anim.updateMode + "/" + f.anim.cullingMode + ")" : "") +
-                         ", head " + (head != null ? head.name : "not found"));
+                         ", head " + (head != null ? head.name : "not found") +
+                         ", arms " + (f.leftArm != null && f.rightArm != null ? "yes" : "no"));
             }
             return f;
         }
