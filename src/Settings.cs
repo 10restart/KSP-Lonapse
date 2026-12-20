@@ -63,6 +63,8 @@ namespace Lonapse
         public float intercomInterval = 60f, intercomStationBoost = 1f, intercomQuietBoost = 1f;
         public float intercomStressMin = 25f, intercomStressPeak = 0.6f;
         public float intercomMaxStress = 0.7f, intercomAbortStress = 0.78f, quietCoastStress = 0.1f, quietCoastTime = 60f;
+        // the radio cuts the low end of a voice. With all of it on the intercom a woman sounded deeper there than on the radio
+        public float intercomHpFemale = 240f;
         public float intercomHp = 100f, intercomLp = 8000f, intercomClickVolume = 0.9f, intercomGapMin = 0.25f, intercomGapMax = 0.9f;
         // small-room reverb, attenuations in millibels (applied as negative values)
         public float intercomRoomAtten = 600f, intercomReverbAtten = 200f, intercomReflAtten = 400f, intercomDecay = 0.4f;
@@ -449,6 +451,8 @@ namespace Lonapse
         public bool evaRelay = true;                // the EVA suit radio reaches MC through a nearby ship
         public float evaRadioVolume = 0.8f;         // 0..2
         public bool planChatter = true;             // chatter about maneuver nodes
+        public bool fuelTalk = true;                // talk about fuel that goes to another tank or ship
+        public bool groundTalk = true;              // where they landed, the celebrations and leaving again
         public string signalMode = "auto";          // auto | off | fixed
         public float signalFixed = 0.7f;            // 0..1
         public bool signalOcclusion = true;         // a body between vessel and Kerbin weakens the signal
@@ -501,6 +505,9 @@ namespace Lonapse
         public bool takeoffCalls = true;              // with two crew aboard, one calls V1 and rotate
         public bool cockpitWarnings = true;         // the cockpit computer of a plane: pull up, stall, wheels ...
         public bool heightCallouts = true;          // it reads out the height on the way down to land
+        public bool readNumbers = true;             // the crew reads the numbers, with a switch for each part
+        public bool readLanding = true, readDocking = true, readBurns = true, readEntry = true, readEva = true, readScience = true;
+        public bool heightsInFeet = false;          // the same numbers, but in feet
         public bool warningsIvaOnly = false;        // only heard from inside the cockpit
         public float warningVolume = SfxVolumeDefault;
         public bool footstepSfx = true;             // footsteps of an EVA kerbal on the ground
@@ -899,6 +906,14 @@ namespace Lonapse
                 n.TryGetValue("takeoffCalls", ref s.takeoffCalls);
                 n.TryGetValue("cockpitWarnings", ref s.cockpitWarnings);
                 n.TryGetValue("heightCallouts", ref s.heightCallouts);
+                n.TryGetValue("heightsInFeet", ref s.heightsInFeet);
+                n.TryGetValue("readNumbers", ref s.readNumbers);
+                n.TryGetValue("readLanding", ref s.readLanding);
+                n.TryGetValue("readDocking", ref s.readDocking);
+                n.TryGetValue("readBurns", ref s.readBurns);
+                n.TryGetValue("readEntry", ref s.readEntry);
+                n.TryGetValue("readEva", ref s.readEva);
+                n.TryGetValue("readScience", ref s.readScience);
                 n.TryGetValue("warningsIvaOnly", ref s.warningsIvaOnly);
                 n.TryGetValue("warningVolume", ref s.warningVolume);
                 n.TryGetValue("footstepSfx", ref s.footstepSfx);
@@ -945,6 +960,8 @@ namespace Lonapse
                 n.TryGetValue("evaRelay", ref s.evaRelay);
                 n.TryGetValue("evaRadioVolume", ref s.evaRadioVolume);
                 n.TryGetValue("planChatter", ref s.planChatter);
+                n.TryGetValue("fuelTalk", ref s.fuelTalk);
+                n.TryGetValue("groundTalk", ref s.groundTalk);
                 n.TryGetValue("signalMode", ref s.signalMode);
                 n.TryGetValue("signalFixed", ref s.signalFixed);
                 n.TryGetValue("signalOcclusion", ref s.signalOcclusion);
@@ -1083,6 +1100,14 @@ namespace Lonapse
                 n.AddValue("takeoffCalls", takeoffCalls);
                 n.AddValue("cockpitWarnings", cockpitWarnings);
                 n.AddValue("heightCallouts", heightCallouts);
+                n.AddValue("heightsInFeet", heightsInFeet);
+                n.AddValue("readNumbers", readNumbers);
+                n.AddValue("readLanding", readLanding);
+                n.AddValue("readDocking", readDocking);
+                n.AddValue("readBurns", readBurns);
+                n.AddValue("readEntry", readEntry);
+                n.AddValue("readEva", readEva);
+                n.AddValue("readScience", readScience);
                 n.AddValue("warningsIvaOnly", warningsIvaOnly);
                 n.AddValue("warningVolume", F(warningVolume));
                 n.AddValue("footstepSfx", footstepSfx);
@@ -1127,6 +1152,8 @@ namespace Lonapse
                 n.AddValue("evaRelay", evaRelay);
                 n.AddValue("evaRadioVolume", F(evaRadioVolume));
                 n.AddValue("planChatter", planChatter);
+                n.AddValue("fuelTalk", fuelTalk);
+                n.AddValue("groundTalk", groundTalk);
                 n.AddValue("signalMode", signalMode);
                 n.AddValue("signalFixed", F(signalFixed));
                 n.AddValue("signalOcclusion", signalOcclusion);

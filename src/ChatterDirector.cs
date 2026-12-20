@@ -12,6 +12,8 @@ namespace Lonapse
         ProbeBeep,
         // A probe core on a crewed vessel beeps in the cabin (beep[1], intercom sound), part of a chat
         CabinBeep,
+        // the same beep while a kerbal alone aboard keeps the radio microphone open
+        OpenMicBeep,
         // a line shown as a subtitle only, no voice (a mod event with the runtime voice off). speaker null: Mission Control
         SubtitleLine,
         // a faint open carrier while the ship waits out the light delay, cut by the burst before the MC line
@@ -27,12 +29,14 @@ namespace Lonapse
         public float pitchMul = 1f;   // intercom pair pitch nudge
         public PhraseEntry entry;     // Lonapse row, null for folder clips
         public Func<bool> contextValid;
+        public string text;           // subtitle of a probe beep in place of the mood, for example "[beeps 500]"
+        public bool openMic;          // a kerbal alone aboard talks to an open microphone, also when nobody can hear it
         public bool tower;            // the tower says this line, not Mission Control
         public ChatterDirector.RuntimeLine rt; // experimental: the same MC line with a crew name, rendered at runtime
 
         public void Set(UttKind k, string f, float delay, float overlap, KerbalVoice sp)
         {
-            who = k; folder = f; startDelay = delay; overlapAt = overlap; speaker = sp; pitchMul = 1f; entry = null; rt = null; contextValid = null; tower = false;
+            who = k; folder = f; startDelay = delay; overlapAt = overlap; speaker = sp; pitchMul = 1f; entry = null; rt = null; contextValid = null; tower = false; text = null; openMic = false;
         }
     }
 
@@ -263,7 +267,7 @@ namespace Lonapse
                             else if (m is RetractableLadder) tag = "ladder";
                             else if (m is ModuleDockingNode) tag = "docking";
                             else if (m is ModuleAblator) tag = "heatshield";
-                            else if (m is ModuleParachute) tag = "chute";
+                            else if (ChuteReader.IsChute(m)) tag = "chute";
                             else if (m is ModuleEngines) tag = "engine";
                             else if (m is ModuleRCS) tag = "rcs";
                             else if (m is CompoundParts.CModuleStrut) tag = "strut";
@@ -306,36 +310,38 @@ namespace Lonapse
             bool singleCrew = false;
             try { singleCrew = crewVessel != null && !crewVessel.isEVA && crewVessel.GetCrewCount() == 1; }
             catch (Exception) { }
-            if (singleCrew)
-                foreach (PhraseEntry line in sc.Lines)
-                {
-                    if (line.Role == "crew" && System.Text.RegularExpressions.Regex.IsMatch(line.English ?? "",
-                        @"\b(we|us|our|ours|they|them|their|theirs|themselves|everyone|both of us|each other|one another)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
-                    if (line.Role == "crew" && System.Text.RegularExpressions.Regex.IsMatch(line.Spanish ?? "",
-                        @"\b(todos|todas|nosotros|nosotras|nos|nuestro|nuestra|nuestros|nuestras|ellos|ellas|ustedes|ambos|ambas|juntos|juntas|estamos|seguimos|tenemos|podemos|vamos|somos|hemos)\b",
-                        System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
-                    if (line.Role == "mc" && System.Text.RegularExpressions.Regex.IsMatch(line.Spanish ?? "",
-                        @"\b(os|vosotros|vosotras|vuestro|vuestra|vuestros|vuestras|preparad|seguid|comprobad|apagad|frenad|mantened|mirad|guardad|intentad|revisad|esperad|avisad|bajad|subid|abrid|cerrad|haced|tened|poned|continuad|orientad|activad|soltad|agarrad|respirad|usad|escuchad|vigilad|recordad|pensad)\b",
-                        System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
-                }
+            // the lines of the number reader for one kerbal are written for that, "we" is the ship or Mission Control there
+            if (singleCrew && !ReadWords.ForOne(sc.Id))
+            {
+                bool one;
+                if (!oneCrewOk.TryGetValue(sc, out one)) oneCrewOk[sc] = one = FitsOneKerbal(sc);
+                if (!one) return false;
+            }
+            bool praise;
+            if (!praisesFuel.TryGetValue(sc, out praise)) praisesFuel[sc] = praise = sc.Lines.Exists(l => ReadWords.PraisesFuel(l.English));
+            if (praise && !(FuelNow >= FuelFinePercent)) return false;   // also when it is not known
             string predicate = sc.Lines.Count > 0 ? sc.Lines[0].RuntimeWhen : null;
             if (!string.IsNullOrEmpty(predicate))
             {
                 Vessel vessel = ActiveVessel;
                 if (vessel == null) return false;
-                var nums = new System.Collections.Generic.Dictionary<string, double>();
-                var predicateNames = new System.Collections.Generic.Dictionary<string, string[]>();
                 string situation = SituationOf(vessel) ?? "other";
-                CollectValues(vessel, situation, nums, predicateNames);
-                var templates = RuntimeLines.Parse(new System.Collections.Generic.List<string> {
-                    "id\tkind\twhen\tspanish\tenglish", "scene_condition\treport\t" + predicate + "\tHola.\tHello." }, null);
-                if (RuntimeLines.Fitting(templates, "report", situation, nums, predicateNames).Count == 0) return false;
+                // collecting the values walks every part, so one pick does it once for all its scenes
+                if (whenNums == null || whenClock != clock || !ReferenceEquals(whenVessel, vessel))
+                {
+                    whenNums = new System.Collections.Generic.Dictionary<string, double>();
+                    whenNames = new System.Collections.Generic.Dictionary<string, string[]>();
+                    CollectValues(vessel, situation, whenNums, whenNames);
+                    whenClock = clock;
+                    whenVessel = vessel;
+                }
+                System.Collections.Generic.List<RuntimeTemplate> templates;
+                if (!whenTemplates.TryGetValue(predicate, out templates))
+                    whenTemplates[predicate] = templates = RuntimeLines.Parse(new System.Collections.Generic.List<string> {
+                        "id\tkind\twhen\tspanish\tenglish", "scene_condition\treport\t" + predicate + "\tHola.\tHello." }, null);
+                if (RuntimeLines.Fitting(templates, "report", situation, whenNums, whenNames).Count == 0) return false;
             }
             if (!sc.HasSlots) return true;
-            System.Collections.Generic.IDictionary<string, string> names = new System.Collections.Generic.Dictionary<string, string> {
-                { SubtitleSlots.Self, "a" }, { SubtitleSlots.Other, "b" } };
-            Func<int, System.Collections.Generic.IDictionary<string, string>> per = null;
-            if (sc.IsIntercom) per = i => names;
             // flight values and conditions once per frame: a pick checks hundreds of scenes
             if (slotCacheClock != clock || slotCacheValues == null || slotCacheDebugPhase != debugSlotPhase || slotCacheBody != Body || slotCacheBodyName != bodyNameOverride)
             {
@@ -345,9 +351,41 @@ namespace Lonapse
                 slotCacheConds = SlotConditions();
                 slotCacheClock = clock;
                 slotCacheDebugPhase = debugSlotPhase;
+                radioMoment = new SubtitleSlots.Moment(PhraseClips.pools, slotCacheValues, null, slotCacheConds);
+                cabinMoment = new SubtitleSlots.Moment(PhraseClips.pools, slotCacheValues, new System.Collections.Generic.Dictionary<string, string> {
+                    { SubtitleSlots.Self, "a" }, { SubtitleSlots.Other, "b" } }, slotCacheConds);
             }
-            return SubtitleSlots.CanFill(PhraseClips.LinesFor(sc, Body), PhraseClips.pools, slotCacheValues, per, slotCacheConds);
+            return (sc.IsIntercom ? cabinMoment : radioMoment).CanFill(PhraseClips.LinesFor(sc, Body));
         }
+        private SubtitleSlots.Moment radioMoment, cabinMoment;
+        private readonly System.Collections.Generic.Dictionary<PhraseScene, bool> oneCrewOk = new System.Collections.Generic.Dictionary<PhraseScene, bool>();
+
+        /// <summary>No line talks about or to more than one kerbal. The words never change, so each scene is checked once.</summary>
+        private static bool FitsOneKerbal(PhraseScene sc)
+        {
+            foreach (PhraseEntry line in sc.Lines)
+            {
+                if (line.Role == "crew" && System.Text.RegularExpressions.Regex.IsMatch(line.English ?? "",
+                    @"\b(we|us|our|ours|they|them|their|theirs|themselves|everyone|both of us|each other|one another)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
+                if (line.Role == "crew" && System.Text.RegularExpressions.Regex.IsMatch(line.Spanish ?? "",
+                    @"\b(todos|todas|nosotros|nosotras|nos|nuestro|nuestra|nuestros|nuestras|ellos|ellas|ustedes|ambos|ambas|juntos|juntas|estamos|seguimos|tenemos|podemos|vamos|somos|hemos)\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
+                if (line.Role == "mc" && System.Text.RegularExpressions.Regex.IsMatch(line.Spanish ?? "",
+                    @"\b(os|vosotros|vosotras|vuestro|vuestra|vuestros|vuestras|preparad|seguid|comprobad|apagad|frenad|mantened|mirad|guardad|intentad|revisad|esperad|avisad|bajad|subid|abrid|cerrad|haced|tened|poned|continuad|orientad|activad|soltad|agarrad|respirad|usad|escuchad|vigilad|recordad|pensad)\b",
+                    System.Text.RegularExpressions.RegexOptions.IgnoreCase)) return false;
+            }
+            return true;
+        }
+        private System.Collections.Generic.Dictionary<string, double> whenNums;
+        private System.Collections.Generic.Dictionary<string, string[]> whenNames;
+        private float whenClock = -1f;
+        private Vessel whenVessel;
+        private readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<RuntimeTemplate>> whenTemplates
+            = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<RuntimeTemplate>>();
+
+        /// <summary>A new pick: something may have changed since the last one in the same frame.</summary>
+        void FreshValues() { whenNums = null; }
+
         private System.Collections.Generic.Dictionary<string, string> slotCacheValues;
         private System.Collections.Generic.List<string> slotCacheConds;
         private float slotCacheClock = -1f;
@@ -584,6 +622,7 @@ namespace Lonapse
             probeContextPending = false;
             carrierRunning = false;
             head = 0; count = 0;
+            readMcOpen = false;
             chatA = chatB = null;
             abortChat = false;
             progress = 0f;
@@ -624,8 +663,8 @@ namespace Lonapse
             stressSaid.Clear();
             calmSaid.Clear();
             classifier.Reset(); // new vessel: its own phase, no hold from the old one
+            AftermathVesselChanged();   // first, the events look at it
             ResetEventsForVessel(evaHop);
-            AftermathVesselChanged();
             if (!evaHop) sciBatch = null;   // experiments of the old vessel
             wasProbeMode = false; // the probe timers start fresh on the next probe-mode frame
         }
@@ -647,6 +686,7 @@ namespace Lonapse
         public void ClearQueue()
         {
             head = 0; count = 0;
+            readMcOpen = false;
             chatA = chatB = null;
             abortChat = false;
             chatForced = false;
@@ -729,7 +769,7 @@ namespace Lonapse
             for (int i = 0; i < count; i++)
             {
                 Utterance u = queue[(head + i) % Capacity];
-                if (u.who == UttKind.CrewLine && AddressesControl(u.entry)) return true;
+                if (u.who == UttKind.CrewLine && !u.openMic && AddressesControl(u.entry)) return true;
             }
             return false;
         }
@@ -739,7 +779,7 @@ namespace Lonapse
         {
             int before = count;
             // also the crew lines that call Control: nobody would answer them
-            KeepOnly(x => !IsMcItem(x.who) && !(x.who == UttKind.CrewLine && AddressesControl(x.entry)));
+            KeepOnly(x => !IsMcItem(x.who) && !(x.who == UttKind.CrewLine && !x.openMic && AddressesControl(x.entry)));
             if (before != count) Log.Debug("Blackout: " + (before - count) + " Mission Control item(s) dropped");
         }
 
@@ -753,6 +793,8 @@ namespace Lonapse
         {
             if (!McUnreachable) return true;
             if (sc.Lines.Count == 0 || sc.McLines > 0) return false;
+            // a kerbal alone knows that nobody answers, and may say so
+            if (sc.Event != null && sc.Event.EndsWith("_alone", StringComparison.Ordinal)) return true;
             for (int i = 0; i < sc.Lines.Count; i++) if (AddressesControl(sc.Lines[i])) return false;
             return true;
         }
@@ -801,7 +843,7 @@ namespace Lonapse
         {
             return k == UttKind.CrewLine || k == UttKind.ControlLine || k == UttKind.ControlFx
                    || k == UttKind.BedStart || k == UttKind.StaticBurst || k == UttKind.RadioOpen || k == UttKind.RadioClose
-                   || k == UttKind.RogerBeep || k == UttKind.ProbeBeep || k == UttKind.SubtitleLine;
+                   || k == UttKind.RogerBeep || k == UttKind.ProbeBeep || k == UttKind.OpenMicBeep || k == UttKind.SubtitleLine;
         }
 
         /// <summary>A crew reply to a Mission Control runtime line, logged when it plays or is skipped.</summary>
@@ -984,9 +1026,10 @@ namespace Lonapse
             if (host.subtitles != null) host.subtitles.Note("Roger", true);
         }
 
-        private void ShowSubtitle(PhraseEntry e, string who, float seconds)
+        private void ShowSubtitle(PhraseEntry e, string who, float seconds, VoiceChannel c = null)
         {
             if (e == null || !host.settings.subtitles || host.subtitles == null) return;
+            if (CountStarts(who, c)) return;
             host.subtitles.Show(who, PhraseClips.Subtitle(e), seconds);
         }
 
@@ -1088,7 +1131,7 @@ namespace Lonapse
                     if (keep < 1f) c.TruncateAt(clip.length * keep);
                     if (staticChop && !panic) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
                     StampLine(sp, panic);
-                    ShowSubtitle(shown, sp.displayName, c.duration);
+                    ShowSubtitle(shown, sp.displayName, c.duration, c);
                     lastLine = sp.displayName + ": " + what + " (" + sp.BandName + ")";
                     Audit.Add("crew " + lastLine + " s " + s.ToString("0.00"));
                     Log.Debug("crew " + sp.displayName + " " + what + " " + c.clipName + " pitch " + pitch.ToString("0.00") + " vol " + vol.ToString("0.00") + (overlapping ? " overlap" : ""));
@@ -1123,7 +1166,7 @@ namespace Lonapse
                     bool recordedPanic = rtClip == null && (u.entry != null ? u.entry.Band == "panic" : icFolder == "crew/panic");
                     float pitch = CrewPlaybackPitch(sp, sp.Pitch * u.pitchMul, sk, gs, recordedPanic) * WarpPitch;
                     float vol = DcMath.CrewVolume(sk) * (recordedPanic ? DcMath.PanicClipGain : 1f);
-                    c.SetPreset(true, tu, cfg.intercomRadioFx);
+                    c.SetPreset(true, tu, cfg.intercomRadioFx, sp.isFemale);
                     c.Play(clip, vol, pitch, false, 0f);
                     c.recordedPanic = recordedPanic;
                     c.speaker = sp;
@@ -1136,7 +1179,7 @@ namespace Lonapse
                     if (c.radioFx) { RadioFxFilters(c, sp, gs, tu); StartCrewBed(); }
                     else c.SetIntercomFilters(sp.timbre, gs, tu);
                     StampLine(sp, false);
-                    ShowSubtitle(shown, sp.displayName, c.duration);
+                    ShowSubtitle(shown, sp.displayName, c.duration, c);
                     lastLine = "intercom " + sp.displayName + ": " + (shown != null ? shown.ClipKey : c.clipName);
                     Audit.Add(lastLine);
                     Log.Debug("intercom " + sp.displayName + " " + c.clipName + " pitch " + pitch.ToString("0.00"));
@@ -1242,7 +1285,8 @@ namespace Lonapse
                     c.baseDistortion = Math.Max(tu.controlDistortion, p.Distortion) + 0.3f * host.StaticLevel * host.settings.weakSignalVolume;
                     c.dropout = host.Dropout;
                     if (staticChop) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
-                    ShowSubtitle(shown, tower ? "Tower" : "MC", c.duration);
+                    ShowSubtitle(shown, tower ? "Tower" : "MC", c.duration, c);
+                    if (shown != null && groundBody != null && BodyTalk.Names(shown.English, groundBody.bodyName)) bodyTalk.Named(clock);
                     lastLine = (tower ? "Tower: " : "MC: ") + (shown != null ? shown.ClipKey : u.folder);
                     Audit.Add(lastLine + " s " + s.ToString("0.00"));
                     Log.Debug("control " + (u.entry != null ? u.entry.ClipKey : u.folder) + " " + c.clipName + " pitch " + pitch.ToString("0.00") + " vol " + vol.ToString("0.00"));
@@ -1299,6 +1343,7 @@ namespace Lonapse
                 case UttKind.ProbeBeep:
                     return StartProbe(u, out ch);
                 case UttKind.CabinBeep:
+                case UttKind.OpenMicBeep:
                     return StartCabinBeep(u, out ch);
                 case UttKind.PingPattern:
                 {
@@ -1497,6 +1542,8 @@ namespace Lonapse
                 float v = st.comp[i] * st.weight[i];
                 if (v > bestV) { bestV = v; best = i; }
             }
+            // the rows about fuel and the ground ask for thrust or talk about a tank. This ship has neither
+            if (fuelOut.Active && !enginesAboard && (best == StressModel.Fuel || best == StressModel.Ground)) return NoCause;
             // rover and eva have no cause rows: they count as no cause (only cause-any rows)
             if (best < 0 || best == StressModel.Rover || best == StressModel.Eva) return NoCause;
             return StressModel.Names[best];
@@ -1531,6 +1578,7 @@ namespace Lonapse
         private System.Collections.Generic.List<PhraseScene> CoreList(string ev, string band, string cause, bool intercom, Predicate<PhraseScene> filter)
         {
             if (!PhraseClips.Loaded) return null;
+            FreshValues();
             string phase = CurrentPhase;
             // phase is checked here (radio and intercom rules differ), cause by the table
             var list = PhraseClips.table.ScenesFor(ev, band, null, cause, sc => PhraseClips.Playable(sc)
@@ -1726,11 +1774,14 @@ namespace Lonapse
         {
             if (ProbeStationChecks) return true; // the station check-in timer owns routine probe conversation
             if (AftermathOn) return true;   // AftermathTick has other lines now
+            float s = host.stress.stress;
+            // low over the ground or without fuel: FlightTalkTick has the words for that, no small talk
+            bool only = FlightOnly && !testFire;
+            if (only && (fuelOut.Active || (host.probeMode ? !ProbeTense : s < Tu.quietBand))) return true;
             if (!TakeToken()) return false;
             // time warp: often a runtime line about the warp instead of the usual exchange
-            if (!appendOverlap && host.warpChatter && rng.NextDouble() < WarpLineChance && QueueWarpLine()) return true;
+            if (!appendOverlap && warpTalk.Due && rng.NextDouble() < WarpLineChance && QueueWarpLine()) return true;
             if (host.probeMode) return FireProbe(appendOverlap); // pet talk instead of crew exchanges
-            float s = host.stress.stress;
             Tuning tu = Tu;
 
             if (host.evaMode)
@@ -1802,6 +1853,7 @@ namespace Lonapse
             if (PhraseClips.Loaded)
             {
                 string band = BandOf(sp, s);
+                if (only && band == KerbalVoice.BandNames[0]) return true;   // a calm kerbal would still make small talk
                 double mcP = McP(1.0);
                 // Persona and trait scenes for this speaker are preferred (PickSceneFor), never a misfit
                 PhraseScene sc = PickSceneFor("chatter", band, sp, x => !x.IsIntercom && x.GenderOk(sp.isFemale) && ScreamOk(x, sp)
@@ -1882,6 +1934,7 @@ namespace Lonapse
         /// <summary>Scripted relief exchange after a reentry blackout.</summary>
         public void EnqueueRelief()
         {
+            if (AlarmOnAir) return;
             if (host.probeMode)
             {
                 // the probe comes out of the plasma: Mission Control finds it again and it beeps back (signal_back scenes)
@@ -1914,12 +1967,16 @@ namespace Lonapse
         public void EnqueueTouchdown(float delay, bool splash)
         {
             if (InWreck(ActiveVessel)) return;   // a wreck that slides or rolls over is no landing
+            if (!splash && LandingReadTakes) return;   // after "engine stop"
+            if (!splash && groundWatch.Stood && groundWatch.Top < TipWatch.Flown) { Log.Info("A bounce at the takeoff, no landing"); return; }
+            if (tip.Tipped) return;
             // The probe beeps about its landing, Mission Control answers
             if (host.probeMode)
             {
                 if (AftermathOn) return;
                 // The first landing on a body this session is a milestone, otherwise the normal touchdown beeps
                 if (host.ProbeFirstLanding() && EnqueueProbeMilestone(ProbeMilestones.Landing, delay)) return;
+                if (!splash && PlaneCallsLanding) return;   // MomentTick rates it once the wheels stay down
                 EnqueueProbeReaction(splash ? ProbeRules.Splashdown : ProbeRules.Touchdown, delay, false);
                 return;
             }
@@ -1947,6 +2004,7 @@ namespace Lonapse
         /// <summary>Docking approach: short crew call, Mission Control answers.</summary>
         public void EnqueueDockingApproach()
         {
+            if (DockRead) return;   // the numbers are being read
             if (host.probeMode)
             {
                 // the probe has no crew to call it: its own beeps (a probe scene for the event when there is one)
@@ -1968,6 +2026,7 @@ namespace Lonapse
         /// <summary>Close approach (within ~30 m and closing): crew calm or tense by closing speed, MC answers.</summary>
         public void EnqueueDockingClose(bool tense)
         {
+            if (DockRead) return;
             if (host.probeMode)
             {
                 string why = PlayProbeCallout(tense ? "dock_close_tense" : "dock_close", null, "docking close approach");
@@ -1985,8 +2044,16 @@ namespace Lonapse
         }
 
         /// <summary>Docked. A hard dock is a warning: it cuts chatter and plays the dock_hard scene.</summary>
-        public void EnqueueDocked(bool hard)
+        public void EnqueueDocked(bool hard, float speed)
         {
+            if (DockCaptured(hard, speed)) return;
+            DockedTalk(hard);
+        }
+
+        /// <summary>The exchange of the tables about a docking.</summary>
+        void DockedTalk(bool hard)
+        {
+            if (AlarmOnAir) return;
             if (host.probeMode)
             {
                 if (!hard && RuntimeOn && host.settings.runtimeReports && TryRuntimeProbeTopic("docking")) return;
@@ -2033,6 +2100,8 @@ namespace Lonapse
         /// <summary>A burn is near: warning priority, cuts chatter.</summary>
         public bool EnqueueBurnSoon()
         {
+            if (BurnReadTakes) return true;
+            if (AlarmOnAir) return false;   // after the mayday
             // Mission Control gets the probe ready for the burn (consumed either way)
             if (host.probeMode) { if (host.settings.probePlanTalk) EnqueueProbeReaction(ProbeRules.BurnSoon, 0.3f, true); return true; }
             if (!host.CanStartAudio || radioSilent || !host.settings.radioEnabled) return false;
@@ -2153,6 +2222,11 @@ namespace Lonapse
             AudioClip rendered = null, PhraseScene renderedScene = null, KerbalVoice renderedSpeaker = null,
             System.Collections.Generic.List<PhraseEntry> renderedLines = null)
         {
+            if (AlarmOnAir)
+            {
+                if (rendered != null) UnityEngine.Object.Destroy(rendered);
+                return "a mayday is on the air";
+            }
             KerbalVoice sp = renderedSpeaker ?? KerbalVoice.PickCallout(host.roster.voices, rng);
             if (sp == null) return "no conscious crew";
 
@@ -2300,8 +2374,7 @@ namespace Lonapse
             lastChatClock = clock;
             chatLimit = IntercomAbortLimit;   // a blackout chat keeps the blackout limit after the blackout ends
             // keep the two voices audibly apart even when their base pitches are close
-            float nudge = DcMath.PairPitchNudge(a.Pitch, b.Pitch, Tu.intercomMinPitchGap,
-                                               DcMath.CrewFloor(b.isFemale), Math.Max(DcMath.CrewPitchMin, Tu.crewPitchMax));
+            float nudge = DcMath.CrewPairNudge(a.Pitch, a.isFemale, b.Pitch, b.isFemale, Tu.intercomMinPitchGap, Math.Max(DcMath.CrewPitchMin, Tu.crewPitchMax));
             for (int i = 0; i < turns; i++)
             {
                 bool second = lines != null && i < lines.Count && !string.IsNullOrEmpty(lines[i].DialogueRole) ? lines[i].DialogueRole == "partner" : (i % 2) == 1;
@@ -2328,6 +2401,7 @@ namespace Lonapse
             UpdateClosedGate(true);
             ModTick();
             ProcessQueue();
+            CountSubtitleTick();
         }
 
         /// <summary>An approach is on and the crew is calm: no other chatter, chat, report or event call starts. The docking
@@ -2340,7 +2414,7 @@ namespace Lonapse
             TickUndock();
             Tuning tu = Tu;
             float s = host.stress.stress;
-            float rate = host.settings.rateMultiplier * (host.stationMode ? tu.stationRateFactor : 1f)
+            float rate = DcMath.StressRate(host.settings.rateMultiplier, s) * (host.stationMode ? tu.stationRateFactor : 1f)
                          * (host.evaMode ? tu.evaRateFactor : 1f)
                          * (host.warpChatter ? DcMath.WarpFactor(host.warpRate, tu.warpRateGain, tu.warpRateMax) : 1f);
             currentInterval = DcMath.MeanInterval(s, tu.tQuiet, tu.tManic, rate);
@@ -2368,17 +2442,23 @@ namespace Lonapse
             UpdatePendingCallout();
             // a DeepFreeze group is busy: no new event call, chatter, report or chat starts until its line played.
             // Events wait in their list (with their max age), the group takes seconds.
-            ScienceTick();
+            if (!ScienceReadFirst()) ScienceTick();
             bool modHold = host.ModHoldsAir || DockHoldNow || ScienceHoldNow;
+            ReadoutTick(dt, host.ModHoldsAir || sciPhase != SciPhase.None);
+            GroundTick(dt, modHold || MaydayWaits);
+            FlightTalkTick(dt, modHold || MaydayWaits);
+            FuelTick(modHold || MaydayWaits);
             if (modHold) holdoff = Math.Max(holdoff, 0.5f);
-            else UpdateEvents();
+            if (!host.ModHoldsAir) UpdateEvents(modHold);
             if (!modHold) RuntimeTick();
-            PlaneTick(dt, modHold);
+            MomentTick(modHold);
+            PlaneTick(dt, modHold || MaydayWaits);
             AftermathTick(modHold);
             CriticalTick();
             if (!modHold) LaunchTick(dt);
             ModTick();
             ProcessQueue();
+            CountSubtitleTick();
 
             bool blackoutPhase = InBlackoutPhase;
             UpdateBlackoutIntercom(dt, blackoutPhase, s);
@@ -2389,7 +2469,7 @@ namespace Lonapse
             // With a probe core aboard one kerbal is enough, the probe is the other partner
             bool probeCrew = ProbeCrewPossible;
             int speakable = host.roster.SpeakableCount();
-            intercomEligible = host.settings.intercomEnabled && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
+            intercomEligible = (host.settings.intercomEnabled || SoloOnAir) && !FlightOnly && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
                                && s < tu.intercomMaxStress && (speakable >= 2 || (probeCrew && speakable >= 1));
             float lowStressInterval = DcMath.IntercomInterval(tu.intercomInterval, host.stationMode, QuietCoast,
                                                               tu.intercomStationBoost, tu.intercomQuietBoost);
@@ -2517,7 +2597,7 @@ namespace Lonapse
             blackoutIntercomLeft -= dt;
             if (blackoutIntercomLeft > 0f) return;
 
-            if (!host.settings.intercomEnabled || host.evaMode || Somber || host.roster.SpeakableCount() < 2)
+            if (!host.settings.intercomEnabled || host.evaMode || Somber || AftermathOn || FlightOnly || host.roster.SpeakableCount() < 2)
             {
                 // one kerbal (or intercom off): nobody to talk to, check again after a gap
                 blackoutIntercomLeft = NextBlackoutGap();

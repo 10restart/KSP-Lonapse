@@ -194,6 +194,8 @@ namespace Lonapse
 
         private readonly List<PendingEvent> pendingEvents = new List<PendingEvent>(PendingCapacity);
         private int airEventPrio;            // priority of the event scene in the queue or on the air, 0 = none
+        /// <summary>A lost part, a crash or a death is being told. Nothing cuts that off.</summary>
+        private bool AlarmOnAir { get { return EventPriority.Alarm(airEventPrio); } }
         private float nextEventTry;
         public string lastEventResult = "";  // overlay and log: what the last event did
 
@@ -266,12 +268,18 @@ namespace Lonapse
             r.maxAge = EventWatchers.MaxAgeFor(r.ev, r.maxAge, Tu.eventMaxAge); // science 600 s, soi 120 s at most
             // the vessel is gone and the gate closed: only the final call can play it (UpdateClosedGate)
             if (r.ev == EventWatchers.VesselLost) return EventEnabled(r.ev) && AddPending(r, "the vessel is gone");
+            // nobody said yet that the power was low, so that it is back is no news either
+            if (r.ev == EventWatchers.PowerOk && pendingEvents.Exists(p => p.r.ev == EventWatchers.PowerLow))
+            {
+                RemovePending(EventWatchers.PowerLow, "the power is back");
+                return false;
+            }
             RemovePending(OppositeOf(r.ev), "superseded by " + r.ev);
             RemovePending(r.ev, null); // a newer request of the same event replaces the waiting one
             // a DeepFreeze group is busy: the event waits a few seconds, its line comes right after the freezer line
             if (host.ModHoldsAir && r.ev != EventWatchers.CrewLost) return AddPending(r, "a DeepFreeze line goes first");
-            if (DockHoldNow && r.ev != EventWatchers.CrewLost && r.ev != EventWatchers.PartLost) return AddPending(r, "a docking is going on");
-            if (ScienceHoldNow && r.ev != EventWatchers.CrewLost && r.ev != EventWatchers.PartLost) return AddPending(r, "a science talk is going on");
+            if (DockHoldNow && !Preempts(r.ev)) return AddPending(r, "a docking is going on");
+            if (ScienceHoldNow && !Preempts(r.ev)) return AddPending(r, "a science talk is going on");
             string why;
             EvGo go = TryEvent(r, out why);
             if (go == EvGo.Played) return true;
@@ -320,21 +328,25 @@ namespace Lonapse
             }
         }
 
-        /// <summary>Vessel switch: pending events of the old vessel go, a crew loss call stays (the kerbal is still gone).</summary>
+        /// <summary>Vessel switch: pending events of the old vessel go, a crew loss call stays (the kerbal is still gone).
+        /// When the root part breaks, KSP switches to another piece of the same wreck. The aftermath is still on then, so the
+        /// call about the crash stays too, and one on the air is still not cut off.</summary>
         private void ResetEventsForVessel(bool evaHop = false)
         {
+            bool sameWreck = aftermath.Active(clock);
             for (int i = pendingEvents.Count - 1; i >= 0; i--)
             {
                 string ev = pendingEvents[i].r.ev;
-                if (ev == EventWatchers.CrewLost || (evaHop && ev == EventWatchers.Science)) continue;
+                if (EventWatchers.KeptOnSwitch(ev, sameWreck, evaHop)) continue;
                 Log.Info("Pending event " + ev + " dropped: vessel switch");
                 pendingEvents.RemoveAt(i);
             }
-            airEventPrio = 0;
+            if (!sameWreck) airEventPrio = 0;
         }
 
-        /// <summary>Per frame (gate open): expire pending events, play the best one that may play now.</summary>
-        private void UpdateEvents()
+        /// <summary>Per frame (gate open): expire pending events, play the best one that may play now. urgent: a docking or a
+        /// science talk has the air, only a crash, lost parts or a lost kerbal may break in.</summary>
+        private void UpdateEvents(bool urgent = false)
         {
             if (airEventPrio > 0 && !HasRadioItems() && !RadioAudible && !Holding) airEventPrio = 0;
             if (pendingEvents.Count == 0) return;
@@ -354,6 +366,7 @@ namespace Lonapse
             for (int i = 0; i < pendingEvents.Count; i++)
             {
                 PendingEvent p = pendingEvents[i];
+                if (urgent && !Preempts(p.r.ev)) continue;
                 string why;
                 EvGo go = TryEvent(p.r, out why);
                 if (go == EvGo.Wait) { p.why = why; continue; }
@@ -595,9 +608,10 @@ namespace Lonapse
             if (!EventEnabled(ev)) { why = "disabled"; return EvGo.Drop; }
             // time warp chatter: an event waits for the end of the warp, as it did with the gate closed
             if (host.warpChatter) { why = "time warp"; return EvGo.Wait; }
+            if (soi && burnNear) { why = "maneuver burn"; return EvGo.Wait; }
             if (host.probeMode) return TryProbeEvent(r, out why); // probe scenes, crew_lost dropped
             // a dead battery is no news in a wreck
-            if (AftermathOn && ev != EventWatchers.Crash && ev != EventWatchers.CrewLost) { why = "aftermath"; return EvGo.Drop; }
+            if (AftermathOn && !OnlyDamaged && ev != EventWatchers.Crash && ev != EventWatchers.CrewLost) { why = "aftermath"; return EvGo.Drop; }
             if (!host.settings.radioEnabled) { why = "radio disabled"; return EvGo.Drop; }
             if (!host.CanStartAudio) { why = "gate " + host.gateReason; return EvGo.Wait; }
             if (!PhraseClips.Loaded) { why = "Lonapse table not loaded"; return EvGo.Drop; }
@@ -681,6 +695,7 @@ namespace Lonapse
 
         private List<PhraseScene> EventCoreList(string ev, string band, string topic, Predicate<PhraseScene> filter)
         {
+            FreshValues();
             string phase = CurrentPhase;
             return PhraseClips.table.ScenesFor(ev, band, null, null, null, null, topic, true,
                 sc => PhraseClips.Playable(sc) && !sc.IsProbe && RadioPhaseOk(sc, phase) && CrewCanVoice(sc) && PartsOk(sc)

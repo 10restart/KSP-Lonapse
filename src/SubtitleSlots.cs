@@ -343,6 +343,37 @@ namespace Lonapse
         /// for {other} and {self}). The director skips a scene that cannot, so a template about the solar panels
         /// never plays on a ship without one.
         /// </summary>
+        /// <summary>The values of one moment, worked out once for all the scenes of a pick. per: the names of {self} and
+        /// {other}, the same for every line.</summary>
+        public sealed class Moment
+        {
+            readonly SlotPools pools;
+            readonly IDictionary<string, string> values, per;
+            readonly ICollection<string> conditions;
+            readonly Dictionary<string, double> nums;
+            readonly Dictionary<string, string[]> names;
+
+            public Moment(SlotPools pools, IDictionary<string, string> values, IDictionary<string, string> per, ICollection<string> conditions)
+            {
+                this.pools = pools; this.values = values; this.per = per; this.conditions = conditions;
+                DialogueTable.Prepare(values, per, null, conditions, out nums, out names);
+            }
+
+            public bool CanFill(IList<PhraseEntry> lines)
+            {
+                if (lines == null) return true;
+                bool old = false;
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    if (lines[i] == null) continue;
+                    if (lines[i].Dialogue == null) old = true;
+                    else if (!lines[i].Dialogue.Fits(nums, names)) return false;
+                }
+                // rows of an older table without a dialogue line
+                return !old || SubtitleSlots.CanFill(lines, pools, values, per == null ? (Func<int, IDictionary<string, string>>)null : i => per, conditions);
+            }
+        }
+
         public static bool CanFill(IList<PhraseEntry> lines, SlotPools pools, IDictionary<string, string> values,
                                    Func<int, IDictionary<string, string>> lineValues, ICollection<string> conditions)
         {

@@ -62,6 +62,7 @@ namespace Lonapse
                 GameEvents.OnTriggeredDataTransmission.Add(OnDataTransmission);
                 GameEvents.onGroundSciencePartDeployed.Add(OnGroundPartDeployed);
                 GameEvents.onPartDie.Add(OnPartDie);
+                GameEvents.onPartJointBreak.Add(OnPartJointBreak);
                 GameEvents.onKerbalStatusChange.Add(OnKerbalStatusChange);
                 GameEvents.onCrewKilled.Add(OnCrewKilled);
                 GameEvents.Contract.onCompleted.Add(OnContractCompleted);
@@ -82,6 +83,7 @@ namespace Lonapse
                 GameEvents.OnTriggeredDataTransmission.Remove(OnDataTransmission);
                 GameEvents.onGroundSciencePartDeployed.Remove(OnGroundPartDeployed);
                 GameEvents.onPartDie.Remove(OnPartDie);
+                GameEvents.onPartJointBreak.Remove(OnPartJointBreak);
                 GameEvents.onKerbalStatusChange.Remove(OnKerbalStatusChange);
                 GameEvents.onCrewKilled.Remove(OnCrewKilled);
                 GameEvents.Contract.onCompleted.Remove(OnContractCompleted);
@@ -126,15 +128,17 @@ namespace Lonapse
                 {
                     Log.Info("Event part_lost: " + partLoss.lastCount + " parts");
                     // pieces that break off are vessels of their own, so what is left can be small
-                    bool down = v != null && (v.LandedOrSplashed || v.radarAltitude < 30);
+                    bool down = v != null && (v.LandedOrSplashed || FlightSampler.Height(v) < 30);
                     bool wreck = v != null && !v.isEVA && Aftermath.IsWreck(partLoss.lastCount, v.parts.Count, down, host.probeMode);
-                    bool after = host.director != null && host.director.AftermathOn;
+                    bool after = host.director != null && host.director.AftermathOn && !host.director.OnlyDamaged;
+                    bool damage = !wreck && !after && down && v != null && !v.isEVA && host.director != null;
                     if (cfg.eventPartLoss && wreck && !after && host.director != null)
                     {
                         host.director.StartWreck(down);
                         r.ev = host.probeMode ? EventWatchers.ProbeCrash : EventWatchers.Crash;
                     }
                     if (cfg.eventPartLoss && !after) Send(r);
+                    if (cfg.eventPartLoss && damage) host.director.StartDamage();
                 }
                 if (crewLoss.Tick(now, tu.crewLostDelay, tu.eventMaxAge, StillLost, out r))
                 {
@@ -257,6 +261,9 @@ namespace Lonapse
             }
         }
 
+        /// <summary>The crew talked about these experiments already.</summary>
+        internal void ScienceWasSaid() { pendingScience.Clear(); }
+
         private static bool ResultsDialogOpen
         {
             get
@@ -268,7 +275,7 @@ namespace Lonapse
 
         /// <summary>The data of the subject is aboard the active vessel, went out by antenna, or may be on its way
         /// (an antenna is sending). True when it cannot be checked.</summary>
-        private bool DataKept(Vessel v, string subject)
+        internal bool DataKept(Vessel v, string subject)
         {
             if (sentSubjects.Contains(subject)) return true;
             try
@@ -315,7 +322,8 @@ namespace Lonapse
                 // only data the active vessel sends: another vessel's antenna says nothing about this batch
                 if (data != null && !aborted && v != null && ReferenceEquals(v, FlightGlobals.ActiveVessel))
                 {
-                    if (sentSubjects.Count < 64) sentSubjects.Add(data.subjectID);
+                    if (sentSubjects.Count >= 64) sentSubjects.Clear();   // a long flight, the old ones are long decided
+                    sentSubjects.Add(data.subjectID);
                     if (host.director != null) host.director.NoteTransmitted(data.subjectID);
                 }
                 if (data != null && aborted && host.director != null && v != null && ReferenceEquals(v, FlightGlobals.ActiveVessel))
@@ -377,8 +385,23 @@ namespace Lonapse
                 if (!IsActive(v) && !ReferenceEquals(v, lastVessel)) return;
                 if (v.isEVA) return;   // a kerbal, not a part: crew_lost covers it
                 partLoss.OnPartLost(now, 1);
+                if (host.director != null) host.director.PlanePartBroke(FlightSampler.FliesThePlane(p));
             }
             catch (Exception e) { Log.Exception("GameEventHub.OnPartDie", e); }
+        }
+
+        // a wing that breaks off is not destroyed until it hits the ground
+        private void OnPartJointBreak(PartJoint joint, float force)
+        {
+            try
+            {
+                if (!FlightSampler.JointBroke(force)) return;
+                Part p = joint != null ? joint.Child : null;
+                if (!Enabled || p == null || host.director == null) return;
+                if (!IsActive(p.vessel) && !(joint.Host != null && IsActive(joint.Host.vessel))) return;
+                host.director.PlanePartBroke(FlightSampler.FliesThePlane(p));
+            }
+            catch (Exception e) { Log.Exception("GameEventHub.OnPartJointBreak", e); }
         }
 
         private void OnKerbalStatusChange(ProtoCrewMember pcm, ProtoCrewMember.RosterStatus from, ProtoCrewMember.RosterStatus to)

@@ -132,6 +132,8 @@ clips each folder has against its target, in red when it has too few.
 | `sfx/jetpack_on`, `sfx/jetpack_off`, `sfx/jetpack_loop` | 1 each | EVA jetpack |
 | `sfx/footstep`, `sfx/thud_heavy`, `sfx/thud_light`, `sfx/flag_plant` | 1 each | EVA steps, falls and planting a flag |
 | `sfx/soi_change` | 1 | entering another sphere of influence |
+| `sfx/contact_light`, `sfx/fuel_light`, `sfx/program_alarm` | 1 each | a landing that is read aloud: contact, low fuel (also the jetpack) and the 1202 alarm |
+| `sfx/data_saved` | 1 | the crew or a probe stores an experiment |
 
 Speech is generated in game from the alternative-row category tables and optional structural columns in `Phrases/Crew` and `Phrases/Probe`.
 Scene selectors in `when` preserve conversations, speaker roles, core/lineset targeting, and eligibility.
@@ -265,6 +267,8 @@ These keys are not all in the window, but you can edit them in the file:
 | `probeRover` | `True` | Probe mode: probe rover moments (fast, air time, tilt, idle), one per `roverMomentCooldown` (180 s) |
 | `probeTransmit` | `True` | Probe mode: data stream beeps while an antenna sends science (`dataBeepGap` 12 s, at most `dataBeepMax` 4 per send) |
 | `planChatter` | `True` | Pre-planning exchange after a node change, warning before a burn |
+| `fuelTalk` | `True` | Talk about fuel that goes to another docked ship or another tank |
+| `groundTalk` | `True` | Mission Control names the body after a first landing, the celebrations and the talk when a ship leaves again |
 | `signalMode` | `auto` | `auto` (CommNet, RemoteTech, distance to KSC), `off` (static ignores the signal), `fixed`. With CommNet off in the game (and no RemoteTech) the signal is full everywhere, like the game. The distance fallback only runs when CommNet is on but unreadable |
 | `signalFixed` | `0.7` | Signal value for `fixed`, 0 to 1 |
 | `signalOcclusion` | `True` | Distance fallback: no signal when Kerbin blocks the line to KSC |
@@ -377,6 +381,8 @@ the pitch and volume like any other line. Callouts happen:
   the radio is off, the stage tone plays instead. Every stage logs the callout, or why it was skipped.
 - **on parachutes**. The first chute opening gets a callout. Full deployment gets another one only if it comes more
   than 3 s later (`chuteFullMinGap`). Chutes within 5 s of each other count as one (`chuteGroupCooldown`).
+  Drogues are a group of their own, so the main chutes still get their callout right after them. `ChuteReader` reads the
+  parachutes of KSP, RealChute and the RealChute inside FAR. The last two go through reflection and are not tested in the game yet.
 - **at the docking distances** 30, 15 and 5 m (see Docking).
 
 Staging and parachute callouts share a 1.5 s cooldown (`calloutCooldown`), so staging that opens the chutes gives one
@@ -438,17 +444,18 @@ reasoned starting values.
 |---|---|
 | Pull up | Too low to stop the descent with 1.5 s to react and a pull of 1 G more than level flight, or a slope or wall less than 4 s ahead |
 | Stall | Nose more than 27 degrees above the flight path (18 with FAR), sinking, and no extra G. The rattle starts at 20 (14 with FAR) |
+| Terrain | A slope or wall 4 to 8 s ahead. Not below 150 m with the wheels down |
 | Sinking | The same as pull up with more margin. With the wheels down both wait longer and need more than 10 m/s of sink |
 | Wheels | All retractable wheels up, below 150 m and about to touch land. Three times at most |
 | Bank angle | Below 300 m, more than 35 degrees near the ground up to 60 degrees from 150 m. Three times at most |
 | Traffic | Another vessel passes within 150 m in the next 20 s. Once per encounter |
-| Heights | Passed on the way down with the wheels down or fixed. One that falls under another warning waits 1 s |
+| Heights | Passed on the way down with the wheels down or fixed. One that falls under another warning or height waits 1 s, and a newer one replaces it. In meters or feet (`heightsInFeet`), with the same sounds |
 
 - G limits use the local gravity, so a plane on Duna gets its pull up earlier than on Kerbin.
 - The height comes from KSP's own ray to the ground, which also hits buildings and statics. It is measured from the wheels.
 - Silent for 3 s after a load and 2 s after a takeoff or bounce, and always on the ground, on rails and in rockets.
-- Landing on engines, on the tail or under a parachute gives no pull up, stall or sinking. Without air only the wheels
-  and the heights are left.
+- Landing on engines, on the tail or under a parachute gives no pull up, stall or sinking. Without air there is no
+  stall, wheels, bank angle or traffic warning. Pull up, terrain and sinking stop there once the engines slow the fall.
 - Stall and bank need a known nose. After a change of the control point the plane first has to fly along its nose for 2 s.
 
 A more urgent warning cuts off a less urgent one. KSP's default volume sliders leave the sound at a quarter, so `Boost`
@@ -487,6 +494,7 @@ Mission Control and its reports stop. Leaving the radius plays `tower_handoff`, 
 pilot calls Mission Control with the altitude (`plane_checkin`). The tower keeps the air until that call. Outside it is all Mission Control with
 `plane_*`. `towerRadio` off gives everything to Mission Control.
 On the way in it goes the other way around: `control_handoff`, then `tower_checkin`, and Mission Control keeps the air until that.
+The approach and "runway in sight" calls wait for that first call (`CheckingIn`), unless the plane is already below 300 m.
 A plane that flies toward the space center calls earlier: about 3 minutes out, so 25 to 50 km depending on its speed. If it turns
 away for 4 km, the tower lets go again.
 
@@ -497,7 +505,11 @@ closer before it takes over. Two radii that touch give a `tower_transfer`. All t
 Other planets have no towers. Tested with Kerbal Konstructs' source only, not with the mod in the game.
 
 - A landing is wheels down, low and sinking. It does not look for a runway, so it also works at a base or on another planet.
-- A go-around is a steady climb after the plane was below 100 m on an approach.
+- Near a tower a plane with its wheels up only asks to land when its descent ends below 500 m over the field. A shallow descent
+  that passes high over it stays quiet.
+- A go-around is a steady climb after the plane was below 100 m on an approach, or after the final call.
+- A plane that asked to land and then flies on tells the tower (`tower_passing`). That is 5 km further away than its closest point,
+  at least 8 km from the field and with the wheels not down, so a normal circuit does not trigger it.
 - A touch and go is a touch followed by a climb, or a takeoff after a landing without a stop in between.
 - After a landing the tower clears the plane again once it stood still on the runway for 20 s, once per landing. This also works
   after an EVA. A quickload forgets it.
@@ -509,6 +521,143 @@ Other planets have no towers. Tested with Kerbal Konstructs' source only, not wi
 - The tower is the voice of Mission Control at a lower pitch, with its own radio sound (`RadioVoice.Tower`) and no quindar
   tones. It needs one more Piper process.
 
+### Outside the airfield
+
+`AirFields.Outside` tells a landing on the airfield from one next to it. KSP names the structure a vessel stands on and leaves the name
+empty on open ground, and a ray down tells whether that is the planet itself. A Kerbal Konstructs runway can be grass, so there
+everything within 2.5 km counts as the airfield. The ray looks for KSP's own terrain. A mod that replaces the terrain colliders may
+hide it, then the landing counts as normal. Not tried in the game.
+
+### Probe planes
+
+A probe has nobody who can call a tower. [ChatterDirector.ProbePlanes.cs](../src/ChatterDirector.ProbePlanes.cs) uses the same
+`PlaneRadio`, but Mission Control stays the one who talks and speaks for the tower. There are no handoffs and no final call.
+
+### Landing rating and mayday
+
+[PlaneMoments.cs](../src/PlaneMoments.cs) decides both, for a crew and for a probe. [ChatterDirector.Moments.cs](../src/ChatterDirector.Moments.cs)
+plays them.
+
+- The rating uses the sink speed just before the wheels touched, the hardest touch when the plane bounced: below 1.5 m/s, 3.5 m/s,
+  7 m/s and harder. It comes when the plane has slowed down. A wreck gets none.
+- A mayday for an engine: a jet without fuel, a failed engine, or nothing left that can push. Not for a jet that only lacks air, a burnt out
+  solid booster, above 15 km or for a plane that already glided. It can not tell a planned landing without fuel from an emergency.
+- A mayday for damage: a part broke off and the vessel lost parts within a second of it. A wing, a control surface or an engine is
+  enough, of other parts it takes three. A decoupler breaks nothing, so it should not count. That is not tried in the game.
+- The mayday goes before the other calls of the plane and waits up to 25 s for a free radio. Once per flight.
+
+### Crew callouts
+
+[ReadoutRules.cs](../src/ReadoutRules.cs) has one reader for each part and no KSP code, so the tests can fly them. Each gets the state of the
+ship every frame and answers with calls. [ChatterDirector.Readout.cs](../src/ChatterDirector.Readout.cs) reads the ship, picks who says it and
+plays it.
+
+| Part | When | What |
+|---|---|---|
+| Landing | below 1500 m, falling, with an engine that has fuel, also when it is still off, and no open parachute. With the engine off and a packed parachute over a body with air it is a capsule and nothing is read. A plane only over a body without air, then the cockpit voice leaves the heights to the reader | height and speed, drift, legs, a slope of 12 degrees or more where it comes down (below 300 m), hover time, too fast, contact, engine stop |
+| Docking | from 200 m to the target port | distance and closing speed, too fast, off to the side, crooked, drifting away |
+| Burns | ten, five and two minutes before a burn, all of the last minute, and orbits without a node | the time to the burn and to the node, countdown, ignition, the node, speed to go, cut, a word when it is done or what is left when you stop early, the orbit after it |
+| Entry | fast, inside the atmosphere | kilometers, G load, shield, steep, parachute |
+| EVA | outside on the jetpack | distance to the ship, jetpack fuel, too fast, heights in a fall |
+| Science | an experiment is stored or sent | one exchange for a whole batch |
+
+- Two kerbals: one flies and one reads, over the radio with one open key (`QueueOpenMic`). Without a signal they use the intercom. One kerbal: Mission Control, or the kerbal alone without a signal or with
+  `lightDelay` on and more than 1.5 s of delay. With `lightDelay` off Mission Control reads everywhere it has a signal. A probe: Mission
+  Control, and the probe beeps. With the same long delay a probe gets one line before it starts and beeps alone after that.
+- A number is rendered a little ahead and thrown away when it comes too late. Numbers have at least 2.5 s between them, so a fast descent
+  skips some.
+- Urgent calls go before numbers, and numbers go before talk. Small talk waits for all of them. The legs and the slope
+  (`ReadRank.After`) wait at least 2 s after a number, and after 4 s without a gap they take the place of the next one. They never cut into one.
+- A probe shows the step in its subtitle, `[beeps 500]`, in feet when that is on. With Mission Control reading, a step without a mood
+  of its own only gets a beep when the next one is more than 4.5 s away. With a long light delay every step gets one.
+- The height is measured from the lowest collider of the ship. The hover time assumes that all engines drink from the same tanks.
+- It calls a hover when the ship stays within 3 to 5 m for 4 s, below 500 m. The height for that is added up from the vertical speed, so a
+  slope under the ship does not count.
+- After a slope warning a landing there anyway ends with `land_slope_done` in place of `land_done`. A ship that falls more than 40 degrees
+  after the touch gets neither, and no celebrations.
+- The opening comes once per descent, also when a time warp interrupts it. A ship that was read down to this body before opens with
+  `land_again`, from 60 m.
+- The countdown to a burn goes on after a time warp, and says how much is left when it jumped. Below 5 s between the start of the burn and
+  the node only the burn is named.
+- A count is one sound, but `CountSteps` gives every word its own subtitle in the same place. It follows the time in the clip, so it holds in
+  a pause and stops when the count is cut off. `subtitleHold` only counts for the last word.
+- The suicide burn flies the fall and the burn in steps, with gravity that grows on the way down. A test does that on 26 bodies, from
+  Phobos to Earth. Drag is left out.
+- `PathAhead` reads the height of the ground in 28 spots along the way of the ship, most of them around the place where it stops. The
+  fall and the burn both have to stay above it, so a hill on the path makes "now" come earlier. Between two spots the ground counts as
+  a straight line, so a narrow peak can be missed. It reads the terrain only, no buildings. A test flies 240 falls over hills, plateaus
+  and valleys. The reading of the terrain itself is not tested in the game.
+- The 1202 alarm is a joke, in one of ten landings.
+- The lines are in `Crew/readout.tsv` and `Probe/readout.tsv`. A test counts them: 30 for every opening, ending and exchange.
+
+### After the landing and the next takeoff
+
+[GroundWatch.cs](../src/GroundWatch.cs) says when a ship has landed (it was above 200 m and stands still for 5 s) and when it left
+(it stood there for 10 s, is 80 m up and its path goes higher than 2 km). Falling again makes it a hop, and a jump in height is a teleport. [ChatterDirector.Ground.cs](../src/ChatterDirector.Ground.cs) plays `land_party` and
+`land_leave`. Both also work with the numbers off.
+
+- A first landing on a body gets three celebrations, or two with a radio amount under 0.75x. A later one gets one. A higher radio amount
+  does not add any. They are at least 12 s apart, the last one starts within 48 s of the first, and a takeoff, a crash or a ship that falls
+  over ends them. With two aboard every second one is for Mission Control.
+- After the first landing of a ship on another body Mission Control names it with `land_body`, before the celebrations and in place of
+  the first one. That also goes for planes, rovers and a splashdown. It waits up to 10 minutes for a signal, and it is left out when a
+  line of Mission Control after the touch had the name in it. A ship that fell over or crashed gets none.
+- On the home world only a landing on the engines counts, a capsule under a parachute has `welcome_home`. `land_leave` never plays there.
+  Planes in the air and rovers have neither.
+
+### Pumping fuel
+
+KSP has no event for a fuel transfer. [PumpWatch.cs](../src/PumpWatch.cs) compares the tanks twice a second: one goes up while another
+goes down by at least as much. An engine, a drill or a launch pad that fills the ship never looks like that.
+[ChatterDirector.Fuel.cs](../src/ChatterDirector.Fuel.cs) plays `refuel_open`, `refuel_done` and `tanks_move`.
+
+- Another ship begins at a docked port or a claw. Ports that were put together in the editor are one ship, and so is a docked stage that
+  never came loose. Two modules of a station that docked to each other count as two ships.
+- Filling one tank after another is one refueling. It ends after 12 s without any flow. After that nobody talks about it for 3 minutes.
+- The talk waits 20 s for free air and is dropped near a burn, while the crew reads numbers, in a time warp and after a crash.
+- A hose of a mod that doesn't dock the ships is not seen. Nothing happens for the fuel pack of a kerbal outside either.
+
+### Talk about the flight
+
+[FlightWatch.cs](../src/FlightWatch.cs) and [LateBurn.cs](../src/LateBurn.cs) have the rules and no KSP code.
+[ChatterDirector.FlightTalk.cs](../src/ChatterDirector.FlightTalk.cs) reads the ship and plays the lines. All limits are reasoned, they are not
+tuned in the game.
+
+| Event | When |
+|---|---|
+| `land_tipped` | more than 40 degrees away from how it touched down, within 300 s after the landing. One call and two more. Not a rover or a capsule that came down on a parachute |
+| `fuel_out`, `fuel_out_fall` | no engine in any stage has fuel, no orbit that holds, not on the ground. Once at once with the fuel light sound, then every 18 to 28 s, 12 s in the last minute, and rarer on a long fall. Never with a parachute on a body with air, and not for a plane in the air, that has its mayday. A ship without any engine gets the same on the way down (`no_engine=1` in its rows), when it would hit at more than 15 m/s and its RCS can not carry it |
+| `engine_wait` | a stage was dropped, an engine with fuel is off for 4.5 s and the ship falls or the throttle is open. Three times at most |
+| `low_climb`, `low_fall` | under 10 km above the ground and no orbit that holds, every 14 to 42 s, depending on the radio amount |
+| `land_late_open`, `land_late_now`, `land_late_done` | a late landing burn, see below |
+
+- While one of them has the flight there is no small talk, no reports and no pings (`FlightOnly`).
+- Solid motors that add less than 150 m/s in total are separation motors or an escape tower. They do not count as an engine.
+- Without fuel the Fuel part of the stress is at least 0.6 and grows to 1 in the last 300 s before the ground or the air. It lifts the launch cap.
+- `SteadyPlane` lets a plane in cruise keep its small talk under 10 km. It flies at least 150 m up for 10 s, climbs or sinks less than 5 m/s or
+  6% of its speed, banks less than 30 degrees, pulls 0.6 to 1.5 G, has thrust and more than 10% fuel, no warning and no approach. A bump of less
+  than 4 s does not end it. A warning, a dive, an engine out or the approach does at once.
+- A late burn is a plan when the engine is off, the throttle is closed, the engine points within 25 degrees of where the ship falls, the ground is solid, the engine can
+  stop the ship and has to start within 25 s at 25 m/s or more. That has to hold for 3 s. Then comes the warning
+  ("Suicide burn in twenty seconds."), which cuts into other talk, and `land_late_open` when there is 16 s or more. The count ("Suicide burn in. Five. Four ...") ends with
+  "now" 0.7 s before the last safe moment, with a tenth to spare. With little time left it starts at four or three, and at last without the first words. Heights, the legs and
+  action group lines wait or stay away, and it stops when the engine comes more than a second early. `land_late_now` follows when the
+  engine is still off after it, or 1.8 s before the last safe moment when there was no count. `land_late_done` takes the place of `land_done` when the engine was lit in the last 5 s or after the call.
+- A line about the time warp needs 25 real seconds of warp, and 90 s since the one before (`WarpTalk`).
+- One kerbal aboard talks on an open radio microphone (`SoloOnAir`), also without a signal. The `_alone` rows keep the channel `intercom`,
+  that only says that Mission Control has no line in them. With the radio off in the settings the cabin voice is used.
+
+### Slow frames
+
+[FrameWatch.cs](../src/FrameWatch.cs) logs `Slow frames:` at most every 15 s when a frame in flight took more than 50 ms. The line has the
+time that Lonapse used in the worst one and whether the game collected garbage. The audio threads and Piper are not in that time.
+
+### How scary the ground is
+
+`StressModel.StopDanger` compares the height with what full thrust needs to stop the ship, plus one second. Below half of the height there
+is no fear, at 95% it is complete. Without a lit engine, with too little thrust or too little fuel the old rule counts alone. Open
+parachutes change nothing here. `DcMath.StressRate` lowers a radio amount above 1x to its square root when the stress rises to 0.6.
+
 ### Critical phases
 
 `CriticalNow` in [ChatterDirector.Rocket.cs](../src/ChatterDirector.Rocket.cs) is true for the takeoff roll and the first 12 s in the
@@ -519,13 +668,18 @@ callouts and warnings go on.
 ### The crew during a launch
 
 [LaunchCalls.cs](../src/LaunchCalls.cs) decides the calls of a rocket from the pad: clear of the tower, Mach 1, past max Q and out of
-the atmosphere. Before that comes the pad exchange, then `rocket_ready` with two kerbals, then `rocket_poll`. A countdown pauses it, and
+the atmosphere. Before that comes the pad exchange, then `rocket_ready`, then `rocket_poll`. A countdown pauses it, and
 a liftoff ends it. `takeoffCalls` off turns all of it off.
 
 ### The crew during a takeoff
 
 [TakeoffCalls.cs](../src/TakeoffCalls.cs) decides the calls, [ChatterDirector.Takeoff.cs](../src/ChatterDirector.Takeoff.cs) speaks them on
 the intercom. It needs two kerbals who can talk, tourists do not count. The pilot flies and the other one calls.
+
+The checklist (`ReadList`) is there for everybody. Two kerbals read `crew_ready` in a plane and `rocket_ready` in a rocket. A kerbal alone
+reads it and answers it on an open microphone (`crew_ready_alone`, `rocket_ready_alone`). Mission Control reads `probe_checklist` to a probe.
+When the ship still stands there 60 to 100 s later they go over it again, with the rows that have `list_again=1`, three times at
+most. There is no small talk while a checklist waits for free air. A takeoff roll or a liftoff ends it.
 
 - KSP does not know the takeoff speeds of a plane. The first time V1 comes at 50 m/s and rotate when the nose comes up 2.5 degrees.
 - After that the rotation speed is known per craft name, until KSP closes. Then V1 comes at 85% of it and rotate just before it.
@@ -587,12 +741,19 @@ each kerbal's own stress and band, the time to the next call and what is playing
 for it. It covers the stress model, the kerbal profiles, the settings and their migration, the fuel rules, docking,
 warp, the intercom, the phrase table, probe mode, the subtitles and more.
 
+`tests/ShipTests.cs` runs the code that reads a real ship (parachutes, stages, joints, nodes and docking ports) against a
+small stand-in for KSP, RealChute and FAR. It also reads our own source, for example to check that everything that cuts off
+talk looks for a mayday first. It can't show that KSP behaves like the stand-in, so `tests/ingame/CHECKLIST.md` has what is
+left to fly.
+
 ## What is untested
 
 The offline tests pass and the plugin compiles against the KSP 1.12.5 DLLs. I play-test in game, but I haven't tried
 these yet:
 
 - RemoteTech.
+- The crew that reads the numbers. Open questions are whether the numbers come in time on a slower computer, whether left, right, up
+  and down fit while docking, and whether a number every 2.5 s is too busy.
 
 If you try any of these, I would love to hear how it went!
 

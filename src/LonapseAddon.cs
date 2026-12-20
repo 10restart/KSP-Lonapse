@@ -520,7 +520,7 @@ namespace Lonapse
 
         private void OnVesselChange(Vessel v) { roster.dirty = true; switchAt = Time.unscaledTime; }
         private void OnVesselCrewWasModified(Vessel v) { roster.dirty = true; }
-        private void OnVesselWasModified(Vessel v) { roster.dirty = true; dockGeo.dirty = true; chutes.dirty = true; }
+        private void OnVesselWasModified(Vessel v) { roster.dirty = true; dockGeo.dirty = true; }
 
         // Fires before the vessel splits, also for a decoupler used from the part menu or an action group
         private void OnPartDeCouple(Part p)
@@ -549,13 +549,13 @@ namespace Lonapse
             roster.dirty = true;
             dockGeo.dirty = true;
             // moving away from the ship we just left must not trigger an approach call
-            chutes.dirty = true;
             try
             {
                 if (p != null && (ReferenceEquals(p.vessel, FlightGlobals.ActiveVessel) || stageVesselParts.Contains(p.flightID)))
                 {
                     stagePoll.TopologyChanged(Time.unscaledTime);
                     docking.Reset();
+                    dockShipA = dockShipB = null;
                     Log.Info("Undocked: " + (p.partInfo != null ? p.partInfo.title : p.name));
                     PlaySfx("sfx/airlock_undock");
                     director.NoteUndock();
@@ -568,19 +568,22 @@ namespace Lonapse
         /// <summary>A kerbal goes out: the hatch opens.</summary>
         private void OnHatchExit(GameEvents.FromToAction<Part, Part> a)
         {
-            try { if (started && InvolvesActive(a)) PlaySfx("sfx/hatch_open", settings.hatchSfx, settings.hatchVolume); }
+            try { if (started && InvolvesActive(a)) { PlaySfx("sfx/hatch_open", settings.hatchSfx, settings.hatchVolume); director.NoteHatch(true, null); } }
             catch (Exception e) { Log.Exception("OnHatchExit", e); }
         }
 
         /// <summary>A kerbal comes back in: the hatch closes.</summary>
         private void OnHatchBoard(GameEvents.FromToAction<Part, Part> a)
         {
-            try { if (started && InvolvesActive(a)) PlaySfx("sfx/hatch_close", settings.hatchSfx, settings.hatchVolume); }
+            try { if (started && InvolvesActive(a)) { PlaySfx("sfx/hatch_close", settings.hatchSfx, settings.hatchVolume); director.NoteHatch(false, a.from.vessel != null ? a.from.vessel.vesselName : null); } }
             catch (Exception e) { Log.Exception("OnHatchBoard", e); }
         }
 
         /// <summary>An airlock sound on its own channel. Same gate as every other sound, and the setting.</summary>
         private void PlaySfx(string folder) { PlaySfx(folder, settings.dockingSfx, settings.dockingVolume, 1f, airlockCh); }
+
+        /// <summary>The small sounds of the readouts: contact light, fuel light, data saved, program alarm.</summary>
+        public void PlayReadSfx(string folder) { PlaySfx(folder, true); }
 
         /// <summary>The ping of a new sphere of influence. Called by the event hub.</summary>
         public void PlaySoiSfx() { PlaySfx("sfx/soi_change", settings.soiSfx); }
@@ -916,8 +919,9 @@ namespace Lonapse
                 if (!started || !InvolvesActive(a)) return;
                 stress.QuietMotion(settings.tuning.dockQuietTime);
                 docking.OnDocked();
+                dockShipA = dockShipB = null;
                 Log.Info("Docking complete");
-                director.EnqueueDocked(hardDockPending); // checks CanStartAudio itself
+                director.EnqueueDocked(hardDockPending, lastDockSpeed); // checks CanStartAudio itself
                 hardDockPending = false;
             }
             catch (Exception e) { Log.Exception("OnDockingComplete", e); }
@@ -1093,6 +1097,13 @@ namespace Lonapse
 
         private void FixedUpdate()
         {
+            long begin = FrameWatch.Begin();
+            try { PhysicsTick(); }
+            finally { FrameWatch.End(begin); }
+        }
+
+        private void PhysicsTick()
+        {
             if (!started) return;
             try
             {
@@ -1112,6 +1123,16 @@ namespace Lonapse
         // ---------------------------------------------------------------- frame
 
         private void Update()
+        {
+            string slow = FrameWatch.Frame(Time.unscaledDeltaTime * 1000.0, GC.CollectionCount(0),
+                                           started && !paused && FlightGlobals.ready && Time.timeSinceLevelLoad > 10f);
+            if (slow != null) Log.Info(slow);
+            long begin = FrameWatch.Begin();
+            try { FrameTick(); }
+            finally { FrameWatch.End(begin); }
+        }
+
+        private void FrameTick()
         {
             Log.Flush(); // the lines the Piper threads logged
             if (!started) return;
@@ -1133,8 +1154,8 @@ namespace Lonapse
                     bool evaHop = IsEvaHop(lastVessel, v);
                     lastVessel = v;
                     docking.Reset();
+                    if (SwitchedInDocking(v)) { docking.Resume(); Log.Info("Docking: the player switched to the other ship, the approach goes on"); }
                     dockGeo.dirty = true;
-                    chutes.dirty = true;
                     stagePoll.Reset(SafeStage(v));
                     stageScanLeft = 0f;
                     stageVesselParts.Clear();
@@ -1754,7 +1775,7 @@ namespace Lonapse
         {
             Tuning tu = settings.tuning;
             if (launchPhase && sample.valid && sample.h >= tu.launchCapAlt) launchPhase = false;
-            bool fail = StressModel.RealFailure(sample.heatRatio, tu.heatHi, sample.engineOut, stress.lossOfControlTime);
+            bool fail = stress.fuelFear > 0f || StressModel.RealFailure(sample.heatRatio, tu.heatHi, sample.engineOut, stress.lossOfControlTime);
             roster.maxBand = launchPhase ? KerbalVoice.LaunchMaxBand(tu.launchCap >= 0.5f, sample.h, tu.launchCapAlt, fail) : Band.Panic;
         }
 
@@ -1766,7 +1787,7 @@ namespace Lonapse
             try { th = v.ctrlState.mainThrottle; sit = v.situation; } catch (Exception) { return; }
             bool airborne = sit != Vessel.Situations.LANDED && sit != Vessel.Situations.SPLASHED;
             string ev = throttle.Update(dt, th, airborne);
-            if (ev == null || !settings.throttleCallouts) return;
+            if (ev == null || !settings.throttleCallouts || director.FlightRead) return;
             if (countdown != null && countdown.Running) { Log.Info("Throttle callout skipped: countdown running"); return; }
             string evName = ev == "full" ? "throttle_full" : "throttle_cut";
             // a throttle call never cuts a line off, and it is checked before the shared cooldown, so a skipped one does
@@ -1982,18 +2003,63 @@ namespace Lonapse
             }
         }
 
+        public DockInput dockInput;   // for the crew that reads the distance
+
+        // The two ships of the docking that is on. Each ship has its own target in KSP, so after a switch the other ship often has
+        // none. It keeps this one then, until the player picks a target or they are far apart.
+        private Vessel dockShipA, dockShipB;
+        private bool dockGoesOn;
+        private const float DockPairRange = 240f;   // m
+        /// <summary>The target of the docking, also when the active ship itself has none.</summary>
+        public ITargetable dockTarget;
+
+        private bool SwitchedInDocking(Vessel v)
+        {
+            dockGoesOn = false;
+            if (v != null && !IsDestroyed(dockShipA) && !IsDestroyed(dockShipB) && dockShipA != null && dockShipB != null)
+                dockGoesOn = ReferenceEquals(v, dockShipA) || ReferenceEquals(v, dockShipB);
+            if (!dockGoesOn) dockShipA = dockShipB = null;
+            return dockGoesOn;
+        }
+
+        private Vessel DockPartner(Vessel v)
+        {
+            Vessel o = !dockGoesOn ? null : ReferenceEquals(v, dockShipA) ? dockShipB : ReferenceEquals(v, dockShipB) ? dockShipA : null;
+            return o == null || IsDestroyed(o) || !o.loaded ? null : o;
+        }
+
+        private void ReadDock(Vessel v, float dist, float portDist, Vector3 shipVelocity)
+        {
+            Transform t = v.ReferenceTransform;
+            Vector3 to, facing;
+            if (t == null || !dockGeo.Best(out to, out facing)) return;
+            // ports that are not lined up yet do not end a docking that is being read
+            dockInput.ready = DockIntent.Count(dockIntent) >= (director.DockRead ? 1 : 2) || dockGoesOn;
+            dockInput.going = dockGoesOn;
+            dockInput.dist = portDist >= 0f ? portDist : dist;
+            dockInput.closing = dockGeo.Closing(shipVelocity);
+            dockInput.feet = settings.heightsInFeet;
+            DockingGeometry.Sides(t, to, facing, ref dockInput);
+            dockInput.angle = dockGeo.OffAngle;
+        }
+
         /// <summary>Approach detection against the active target vessel (docking port targets resolve to their vessel).</summary>
         private void UpdateDocking(Vessel v, float dt)
         {
             bool valid = false;
             Vessel tv = null;
-            float dist = -1f, rel = 0f, portDist = -1f;
+            float dist = -1f, rel = 0f, portDist = -1f, rate = float.NaN;
+            Vector3 relVel = Vector3.zero;
+            dockTarget = null;
             try
             {
                 ITargetable t = (v != null && FlightGlobals.fetch != null) ? FlightGlobals.fetch.VesselTarget : null;
                 if (IsDestroyed(t)) t = null;
                 if (t == null && v != null) t = v.targetObject;
                 if (IsDestroyed(t)) t = null;
+                Vessel partner = DockPartner(v);
+                if (t == null) t = partner;
+                else if (dockGoesOn && !ReferenceEquals(t.GetVessel(), partner)) dockGoesOn = false;
                 tv = t != null ? t.GetVessel() : null;
                 if (tv != null && !ReferenceEquals(tv, v) && tv.loaded && v.loaded)
                 {
@@ -2001,7 +2067,10 @@ namespace Lonapse
                     if (a != null && b != null)
                     {
                         dist = (a.position - b.position).magnitude;
-                        rel = (v.GetObtVelocity() - t.GetObtVelocity()).magnitude;
+                        relVel = (Vector3)(v.GetObtVelocity() - t.GetObtVelocity());
+                        rel = relVel.magnitude;
+                        if (dist > 0.01f) rate = -Vector3.Dot(relVel, (b.position - a.position) / dist);
+                        dockTarget = t;
                         valid = !float.IsNaN(dist) && !float.IsNaN(rel);
                         if (valid && dist < DockIntentRange)
                         {
@@ -2013,9 +2082,14 @@ namespace Lonapse
             }
             catch (Exception e) { valid = false; Log.Exception("UpdateDocking", e); }
             if (!valid || dist >= DockIntentRange) dockIntent = 0;
+            dockInput = new DockInput();
+            if (valid && dist < 400f) ReadDock(v, dist, portDist, relVel);
+            if (!valid || dist > DockPairRange) dockGoesOn = false;
+            if (valid && dist < DockPairRange && (director.DockRead || docking.approachActive || docking.closePhase)) { dockShipA = v; dockShipB = tv; }
+            else if (valid && dist > DockPairRange) dockShipA = dockShipB = null;
 
             if (valid && dist < 200f) closing.Add(rel, dt); else closing.Add(0f, dt);
-            if (docking.Update(valid, tv, dist, portDist, rel, dt, settings.tuning))
+            if (docking.Update(valid, tv, dist, portDist, rel, dt, settings.tuning, rate))
             {
                 float chance = DockIntent.Chance(dockIntent, settings.tuning.dockIntentBase);
                 bool play = rng.NextDouble() < chance;
@@ -2240,7 +2314,7 @@ namespace Lonapse
                     PartModule pm = p.Modules[m];
                     if (pm is ModuleDecouplerBase || pm is ModuleProceduralFairing) bits |= 1;
                     else if (pm is ModuleEngines) bits |= 2;
-                    else if (pm is ModuleParachute) bits |= 4;
+                    else if (ChuteReader.IsChute(pm)) bits |= 4;
                 }
                 if (bits == 0) continue;
                 int st = p.inverseStage, old;
@@ -2281,7 +2355,7 @@ namespace Lonapse
                             PartModule pm = p.Modules[m];
                             if (pm is ModuleDecouplerBase || pm is ModuleProceduralFairing) bits |= 1;
                             else if (pm is ModuleEngines) bits |= 2;
-                            else if (pm is ModuleParachute) bits |= 4;
+                            else if (ChuteReader.IsChute(pm)) bits |= 4;
                         }
                     }
             }
@@ -2324,10 +2398,10 @@ namespace Lonapse
             try { chutes.Poll(v, out semi, out full, out drogue); }
             catch (Exception e) { Log.Exception("PollChutes", e); return; }
             if (semi == 0 && full == 0 && drogue == 0) return;
-            ChuteCallout c = callouts.OnChutes(Time.unscaledTime, semi + drogue, full, tu.chuteGroupCooldown, tu.chuteFullMinGap, tu.calloutCooldown);
-            string what = drogue > 0 ? "drogue deployed x" + drogue : semi > 0 ? "parachute semi-deployed x" + semi : "parachute deployed x" + full;
+            ChuteCallout c = callouts.OnChutes(Time.unscaledTime, semi, full, tu.chuteGroupCooldown, tu.chuteFullMinGap, tu.calloutCooldown, drogue);
+            string what = semi > 0 ? "parachute semi-deployed x" + semi : full > 0 ? "parachute deployed x" + full : "drogue deployed x" + drogue;
             if (c == ChuteCallout.None) { Log.Info("Parachute callout skipped (" + what + "): grouped or cooldown"); return; }
-            string why = director.PlayCallout(drogue > 0 ? "chute_drogue" : semi > 0 ? "chute_semi" : "chute_full", null, 0f, what); // checks the gate itself
+            string why = director.PlayCallout(c == ChuteCallout.Drogue ? "chute_drogue" : c == ChuteCallout.Semi ? "chute_semi" : "chute_full", null, 0f, what); // checks the gate itself
             if (why != null) Log.Info("Parachute callout not spoken (" + what + "): " + why);
         }
 

@@ -46,18 +46,19 @@ namespace Lonapse
         void StopPadTalk()
         {
             padStep = 0;
+            listAgainAt = -1f;
             if (!padTalk) return;
             padTalk = false;
             if (TakeoffAirFree) return;
             if (HasChatItems()) DropChat("liftoff");
-            if (HasRadioItems()) PreemptChatter();
+            if (HasRadioItems() && !AlarmOnAir) PreemptChatter();
         }
 
         /// <summary>From LaunchTick, once per frame.</summary>
         void RocketTick(bool onPad, float dt)
         {
             FlightSample s = host.sample;
-            if (!s.valid || !host.settings.takeoffCalls || AftermathOn) { padStep = 0; waitingLaunch = LaunchCall.None; return; }
+            if (!s.valid || !host.settings.takeoffCalls || AftermathOn) { padStep = 0; if (!s.plane) listAgainAt = -1f; waitingLaunch = LaunchCall.None; return; }
             if (onPad && s.plane) { launchCalls.Reset(); return; }
             LaunchCall call = launchCalls.Update(new LaunchInput
             {
@@ -82,7 +83,13 @@ namespace Lonapse
 
         void PadTick()
         {
-            if (padStep == 0) { if (padTalk && TakeoffAirFree) padTalk = false; return; }
+            if (padStep == 0)
+            {
+                if (padTalk && TakeoffAirFree) padTalk = false;
+                if (host.countdown == null || !host.countdown.Running) ListAgainTick("rocket_ready");
+                else if (listAgainAt >= 0f) listAgainAt = Math.Max(listAgainAt, clock + 5f);
+                return;
+            }
             holdoff = Math.Max(holdoff, 0.5f);
             if (host.countdown != null && host.countdown.Running) { padStepAt = clock + 2f; return; }
             if (!TakeoffAirFree) { padStepAt = Math.Max(padStepAt, clock + 1f); return; }
@@ -91,22 +98,24 @@ namespace Lonapse
             {
                 padStep = 2;
                 padStepAt = clock + 1.5f;
-                padTalk |= CrewScene("rocket_ready", true);
+                ReadList("rocket_ready", false);
                 return;
             }
             if (!LaunchAirFree) { if (clock - padStepAt > PadTalkMaxWait) padStep = 0; return; }
             padStep = 0;
             padTalk = true;
             PlayLaunchScene("rocket_poll", 0f);
+            ListAgainSoon(true);
         }
 
-        /// <summary>The takeoff, the last part of a landing and the first seconds of a launch. The crew has work to do, so
+        /// <summary>The takeoff, the last part of a landing, a maneuver burn and the first seconds of a launch. The crew has work to do, so
         /// only calls about the flight are made.</summary>
         bool CriticalNow
         {
             get
             {
                 FlightSample s = host.sample;
+                if (ReadoutHold || burnNear) return true;
                 if (host.probeMode || !s.valid || s.eva) return false;
                 if (s.plane) return planeRadio.Critical || takeoffCalls.Rolling;
                 return launchCalls.Leaving || (!s.landed && s.vs < -3 && s.h < 2000 && s.h < -s.vs * 15);
@@ -121,7 +130,7 @@ namespace Lonapse
             if (now) holdoff = Math.Max(holdoff, 0.5f);
             if (now && !wasCritical && HasChatItems())
             {
-                bool action = false;   // the player asked for that one
+                bool action = ScienceInBurn;   // the player asked for that one
                 for (int i = 0; i < count; i++) action |= IsActionEntry(queue[(head + i) % Capacity].entry);
                 if (!action) { DropChat("critical phase"); Log.Info("Critical phase: the crew stops chatting"); }
             }

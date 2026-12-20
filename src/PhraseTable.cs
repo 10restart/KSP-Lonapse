@@ -85,14 +85,32 @@ namespace Lonapse
             // atmospheric entry and the vessel at rest on the home body after a trip to space
             "launch_pad", "liftoff", "orbit_reached", "fuel_low", "reentry_heat", "welcome_home",
             // planes: the tower at the space center, and Mission Control everywhere else
-            "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+            "tower_ready", "tower_clear", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_passing", "tower_touch_go", "tower_landed", "tower_landed_out",
             "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
-            "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
-            "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            "crew_ready", "crew_ready_alone", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane", "landing_rating", "mayday", "mayday_down",
+            "rocket_ready", "rocket_ready_alone", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            // the crew reads the numbers, the probe events are the same calls without a crew
+            "land_open", "land_open_alone", "land_done", "land_abort", "land_abort_alone", "land_again", "land_again_alone", "land_party", "land_party_alone", "land_leave", "land_leave_alone", "land_body",
+            "land_tipped", "land_tipped_alone", "land_late_open", "land_late_open_alone", "land_late_now", "land_late_now_alone", "land_late_done", "land_late_done_alone", "fuel_out", "fuel_out_alone", "fuel_out_fall", "fuel_out_last", "fuel_out_last_alone", "stranded_open", "stranded_open_alone", "stranded", "stranded_alone", "stranded_bridge", "stranded_bridge_alone", "fuel_out_fall_alone", "engine_wait", "engine_wait_alone", "low_climb", "low_climb_alone", "low_fall", "low_fall_alone",
+            "land_fast",
+            "land_fast_alone", "land_legs", "land_legs_alone", "land_slope", "land_slope_alone", "land_slope_done", "land_slope_done_alone", "land_fuel_ten", "land_fuel_out", "land_contact", "land_engine_off", "land_1202",
+            "dock_open", "dock_abort", "dock_fast", "dock_away", "dock_crooked", "dock_left", "dock_right", "dock_up",
+            "dock_down", "dock_forward", "dock_back", "dock_capture", "dock_good", "dock_good_alone", "burn_open", "burn_point", "burn_ignition", "burn_late", "burn_over", "burn_done", "burn_done_alone", "burn_short",
+            "orbit_apoapsis", "orbit_done", "orbit_low", "entry_open", "entry_heavy", "entry_ease", "entry_shield", "entry_steep",
+            "entry_skip", "entry_chute_safe", "entry_chute_now", "entry_alone", "eva_out", "eva_far", "eva_in", "eva_in_alone",
+            "eva_pack", "eva_low", "eva_empty", "eva_slow", "eva_feet", "eva_ladder", "sci_done", "sci_alone",
+            "sci_again", "sci_value", "sci_send", "sci_send_alone", "sci_sample", "refuel_open", "refuel_open_alone", "refuel_done", "refuel_done_alone", "tanks_move", "tanks_move_alone",
+            "probe_land_open", "probe_land_far", "probe_land_done", "probe_land_abort", "probe_land_again", "probe_land_party", "probe_land_leave", "probe_land_body",
+            "probe_land_tipped", "probe_land_late_open", "probe_land_late_now", "probe_land_late_done", "probe_fuel_out", "probe_fuel_out_fall", "probe_fuel_out_last", "probe_stranded_open", "probe_stranded", "probe_stranded_bridge", "probe_engine_wait", "probe_low_climb", "probe_low_fall",
+            "probe_land_fast", "probe_land_legs", "probe_land_slope", "probe_land_slope_done", "probe_land_fuel_ten",
+            "probe_land_fuel_out", "probe_land_contact", "probe_land_engine_off", "probe_land_1202", "probe_dock_open", "probe_dock_fast", "probe_dock_away", "probe_dock_crooked",
+            "probe_dock_left", "probe_dock_right", "probe_dock_up", "probe_dock_down", "probe_dock_forward", "probe_dock_back", "probe_dock_capture", "probe_dock_good", "probe_burn_far", "probe_burn_point", "probe_burn_ignition",
+            "probe_burn_late", "probe_burn_short", "probe_burn_done", "probe_burn_over", "probe_orbit_apoapsis", "probe_orbit_done", "probe_orbit_low", "probe_entry_ease", "probe_entry_shield", "probe_entry_steep",
+            "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
-            "crash", "after_wreck", "after_split", "after_loss",
+            "crash", "after_wreck", "after_damage", "after_split", "after_loss",
             // probe mode
             "probe_chat", "probe_sleepy",
             // probe mode: the probe calls Mission Control first, stress per cause, "say again?" on a weak
@@ -101,7 +119,7 @@ namespace Lonapse
             // probe mode: the probe beeps to itself in a reentry blackout, nothing gets through the plasma
             "probe_blackout",
             // probe mode: after a crash, and a few words more when the probe is gone
-            "probe_crash", "probe_wreck", "probe_goodbye",
+            "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
             // The probe and the crew on one vessel talk in the cabin
             ProbeCrewEvent };
         /// <summary>
@@ -112,8 +130,15 @@ namespace Lonapse
         public const string ProbeCrewEvent = "probe_crew";
         // Events that only play in probe mode. Same as PROBE_EVENTS in audio/build_lonapse.py.
         public static readonly string[] ProbeEvents = {
+            "probe_land_open", "probe_land_far", "probe_land_done", "probe_land_abort", "probe_land_again", "probe_land_party", "probe_land_leave", "probe_land_body",
+            "probe_land_tipped", "probe_land_late_open", "probe_land_late_now", "probe_land_late_done", "probe_fuel_out", "probe_fuel_out_fall", "probe_fuel_out_last", "probe_stranded_open", "probe_stranded", "probe_stranded_bridge", "probe_engine_wait", "probe_low_climb", "probe_low_fall",
+            "probe_land_fast", "probe_land_legs", "probe_land_slope", "probe_land_slope_done", "probe_land_fuel_ten",
+            "probe_land_fuel_out", "probe_land_contact", "probe_land_engine_off", "probe_land_1202", "probe_dock_open", "probe_dock_fast", "probe_dock_away", "probe_dock_crooked",
+            "probe_dock_left", "probe_dock_right", "probe_dock_up", "probe_dock_down", "probe_dock_forward", "probe_dock_back", "probe_dock_capture", "probe_dock_good", "probe_burn_far", "probe_burn_point", "probe_burn_ignition",
+            "probe_burn_late", "probe_burn_short", "probe_burn_done", "probe_burn_over", "probe_orbit_apoapsis", "probe_orbit_done", "probe_orbit_low", "probe_entry_ease", "probe_entry_shield", "probe_entry_steep",
+            "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             "probe_chat", "probe_sleepy", "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover",
-            "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_goodbye" };
+            "probe_data", "probe_blackout", "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing" };
         // Existing events that also have probe scenes (marked by a core or a probe-mode role).
         // Same as PROBE_VARIANT_EVENTS in audio/build_lonapse.py.
         public static readonly string[] ProbeVariantEvents = {

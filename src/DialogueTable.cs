@@ -149,6 +149,16 @@ namespace Lonapse
             return t;
         }
 
+        /// <summary>Some wording can be said now. Same answer as Matching, but most lines have a wording without any condition
+        /// or slot, and that one needs no look at the flight.</summary>
+        public bool Fits(Dictionary<string, double> nums, Dictionary<string, string[]> names)
+        {
+            if (always < 0)
+                always = Alternatives.Exists(a => string.IsNullOrEmpty((a.When ?? "").Trim()) && (a.Spanish + a.English).IndexOf('{') < 0) ? 1 : 0;
+            return always == 1 || Matching(nums, names).Count > 0;
+        }
+        int always = -1;
+
         public List<int> Matching(Dictionary<string, double> nums, Dictionary<string, string[]> names)
         {
             var matches = new List<int>(); int best = int.MinValue;
@@ -371,6 +381,14 @@ namespace Lonapse
         public static List<int> Resolve(DialogueLine line, IDictionary<string, string> values, IDictionary<string, string> per,
             IDictionary<string, string[]> spokenNames, ICollection<string> tags, out Dictionary<string, double> nums, out Dictionary<string, string[]> names)
         {
+            Prepare(values, per, spokenNames, tags, out nums, out names);
+            return line.Matching(nums, names);
+        }
+
+        /// <summary>The flight values in the form the lines ask for. The same for every line, so a pick does it once.</summary>
+        public static void Prepare(IDictionary<string, string> values, IDictionary<string, string> per, IDictionary<string, string[]> spokenNames,
+            ICollection<string> tags, out Dictionary<string, double> nums, out Dictionary<string, string[]> names)
+        {
             nums = new Dictionary<string, double>(); names = new Dictionary<string, string[]>();
             if (values != null) foreach (var pair in values)
             {
@@ -381,7 +399,6 @@ namespace Lonapse
             }
             if (per != null) foreach (var pair in per) PutName(names, null, pair.Key, pair.Value);
             if (tags != null) foreach (string tag in tags) nums["tag_" + tag] = 1;
-            return line.Matching(nums, names);
         }
         static void PutName(Dictionary<string, string[]> names, IDictionary<string, string[]> spokenNames, string key, string value)
         {

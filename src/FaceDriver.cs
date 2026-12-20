@@ -471,6 +471,13 @@ namespace Lonapse
 
         private void LateUpdate()
         {
+            long begin = FrameWatch.Begin();
+            try { LateTick(); }
+            finally { FrameWatch.End(begin); }
+        }
+
+        private void LateTick()
+        {
             try { TickHead(); }
             catch (Exception e) { active = false; Log.Exception("FaceDriver.LateUpdate", e); }
         }

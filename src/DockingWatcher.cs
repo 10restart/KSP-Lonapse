@@ -16,13 +16,14 @@ namespace Lonapse
         public float distance = -1f;
         public float guardDistance = -1f;
         public float relSpeed;
-        public float rangeRate;     // smoothed d(distance)/dt, negative = closing
+        public float rangeRate;     // m/s, d(distance)/dt, negative = closing
         public float guardTime;     // seconds the guard has been active during this approach
         public bool guardBroken;    // parts broke during docking: no more suppression this approach
         private bool guardActive;
         private float holdTimer;
         private float prevDist = -1f;
         private object lastTarget;
+        private bool resume;
 
         // close-approach phase (within dockCloseDist and closing)
         public bool closePhase;
@@ -92,19 +93,26 @@ namespace Lonapse
             holdTimer = 0f;
             prevDist = -1f;
             lastTarget = null;
+            resume = false;
             approachActive = false;
             approachTime = 0f;
             ResetFar();
             ResetClose();
         }
 
+        /// <summary>After Reset, when the player switched to the other ship of the same docking. The approach goes on with the
+        /// next target, without a second approach call.</summary>
+        public void Resume() { resume = true; }
+
         /// <summary>
-        /// Feed the target state every frame (dt in real seconds). Returns true once per approach when:
+        /// Feed the target state every frame (dt in real seconds). rate: the measured speed at which the distance grows. Without
+        /// it the rate comes from the distance itself, which reads too low in the game: ships only move in a physics step, so
+        /// most frames see no change and the jump in between is cut off. Returns true once per approach when:
         /// the target was first seen beyond dockApproachDist, is now within it, relative speed is below
         /// dockApproachSpeed and the range is closing faster than dockClosingRate, all held for dockApproachHold.
         /// After the call it re-arms only beyond dockRearmDist, on a new target, or after docking.
         /// </summary>
-        public bool Update(bool targetValid, object target, float dist, float portDist, float speed, float dt, Tuning tu)
+        public bool Update(bool targetValid, object target, float dist, float portDist, float speed, float dt, Tuning tu, float rate = float.NaN)
         {
             hasTarget = targetValid && target != null;
             if (!hasTarget)
@@ -137,10 +145,13 @@ namespace Lonapse
                 guardTime = 0f;
                 guardBroken = false;
                 ResetClose();
+                if (resume) { seenFar = fired = true; callSkipped = false; }
+                resume = false;
             }
 
             float distBefore = prevDist;
-            if (prevDist >= 0f && dt > 1e-4f)
+            if (!float.IsNaN(rate)) rangeRate = DcMath.Finite(rate);
+            else if (prevDist >= 0f && dt > 1e-4f)
             {
                 if (Math.Abs(dist - prevDist) > 10f)
                 {
@@ -393,6 +404,7 @@ namespace Lonapse
             try { if (ownVessel != null) control = ownVessel.GetReferenceTransformPart(); } catch (Exception) { }
             int bestFlags = 0;
             float bestDist = float.MaxValue;
+            bestOwn = bestOther = null;
             bool any = false;
             for (int i = 0; i < own.Count; i++)
             {
@@ -415,10 +427,48 @@ namespace Lonapse
                         any = true;
                         bestFlags = f;
                         bestDist = d;
+                        bestOwn = a;
+                        bestOther = b;
                     }
                 }
             }
             return bestFlags;
+        }
+
+        private ModuleDockingNode bestOwn, bestOther;
+
+        /// <summary>Degrees the two ports are out of line.</summary>
+        public double OffAngle { get; private set; }
+
+        /// <summary>The way from our port to the other one, and where our port points. From the last Intent call.</summary>
+        public bool Best(out Vector3 to, out Vector3 facing)
+        {
+            to = facing = Vector3.zero;
+            if (bestOwn == null || bestOther == null || bestOwn.nodeTransform == null || bestOther.nodeTransform == null) return false;
+            to = bestOther.nodeTransform.position - bestOwn.nodeTransform.position;
+            facing = bestOwn.nodeTransform.forward;
+            OffAngle = 180 - Vector3.Angle(facing, bestOther.nodeTransform.forward);
+            return true;
+        }
+
+        /// <summary>Where the target port is, off the line our own port points along. The directions are those of the ship as it
+        /// is controlled: t.up is the nose, -t.forward the top. So it is right for a port that points any way.</summary>
+        public static void Sides(Transform t, Vector3 to, Vector3 facing, ref DockInput i)
+        {
+            Vector3 side = Vector3.ProjectOnPlane(to, facing);
+            i.ahead = Vector3.Dot(side, t.up);
+            i.right = Vector3.Dot(side, t.right);
+            i.up = Vector3.Dot(side, -t.forward);
+        }
+
+        /// <summary>m/s at which our port and the other one come closer. Measured at the ports, so a ship that turns counts too.</summary>
+        public float Closing(Vector3 shipVelocity)
+        {
+            Vector3 to = bestOther.nodeTransform.position - bestOwn.nodeTransform.position, v = shipVelocity;
+            Rigidbody a = bestOwn.part.Rigidbody, b = bestOther.part.Rigidbody;
+            if (a != null && b != null && !bestOwn.vessel.packed && !bestOther.vessel.packed)
+                v = a.GetPointVelocity(bestOwn.nodeTransform.position) - b.GetPointVelocity(bestOther.nodeTransform.position);
+            return to.sqrMagnitude > 1e-6f ? Vector3.Dot(v, to.normalized) : 0f;
         }
 
         /// <summary>Port-to-port distance, or -1 when either side has no usable docking node.</summary>

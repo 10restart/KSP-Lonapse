@@ -8,8 +8,8 @@ namespace Lonapse
     /// <summary>Every warning, the most urgent first. The height callouts come last, highest first.</summary>
     public enum PlaneWarning
     {
-        None, PullUp, Stall, Sinking, Wheels, BankAngle, Traffic,
-        Height500, Height100, Height50, Height30, Height20, Height10
+        None, PullUp, Stall, Terrain, Sinking, Wheels, BankAngle, Traffic,
+        Height500, Height100, Height50, Height40, Height30, Height20, Height10
     }
 
     public enum GearState { None, Up, Down }
@@ -48,23 +48,33 @@ namespace Lonapse
         public const double HoverSpeed = 60.0;     // below this, upward thrust means a vertical landing
         public const double LandingSink = 10.0;    // wheels down: an approach sinks, and the wheels can take a hard landing
         public const double BellySink = 6.0;
+        public const double WallPull = 4, WallSoon = 8;   // s to a slope or wall: pull up now, or only look out
         public const double HeightWait = 1.0;      // s a height may wait for a warning to end
-        public static readonly double[] Heights = { 500, 100, 50, 30, 20, 10 };
+        public static readonly double[] Heights = { 500, 100, 50, 40, 30, 20, 10 };   // meters, or feet with Feet on
+        public const double FootLength = 0.3048;
 
         /// <summary>The stick shaker should run.</summary>
         public bool Rattle { get; private set; }
         /// <summary>The most urgent warning that is true now, None for a height callout.</summary>
         public PlaneWarning Active { get; private set; }
 
+        /// <summary>Read the same numbers in feet. A switch in flight starts over, so no height that is long past is said.</summary>
+        public bool Feet
+        {
+            get { return feet; }
+            set { if (feet == value) return; feet = value; waiting = PlaneWarning.None; Array.Clear(armed, 0, armed.Length); }
+        }
+        private bool feet;
+
         private double sinceReset, airTime, trusted;
-        private double pullFor, pullOff, stallFor, rattleFor, sinkFor, wheelsFor, bankFor;
+        private double pullFor, pullOff, stallFor, rattleFor, sinkFor, terrainFor, wheelsFor, bankFor;
         private bool pull, climbed, trafficSaid;
         private int wheelsSaid, bankSaid, control;
         private bool haveControl;
         private PlaneWarning waiting;   // a height that was passed while a warning sounded
         private double waited;
         private readonly bool[] armed = new bool[Heights.Length];
-        private readonly double[] quiet = new double[7];   // real s until the warning may repeat
+        private readonly double[] quiet = new double[(int)PlaneWarning.Height500];   // real s until the warning may repeat
 
         public void Reset()
         {
@@ -78,7 +88,7 @@ namespace Lonapse
 
         private void EndFlight()
         {
-            airTime = pullFor = pullOff = stallFor = rattleFor = sinkFor = wheelsFor = bankFor = 0;
+            airTime = pullFor = pullOff = stallFor = rattleFor = sinkFor = terrainFor = wheelsFor = bankFor = 0;
             pull = climbed = Rattle = false;
             wheelsSaid = bankSaid = 0;
             Active = waiting = PlaneWarning.None;
@@ -141,18 +151,29 @@ namespace Lonapse
             bool vertical = (i.thrustLift > 0.6 && i.speed < HoverSpeed) || (i.noseUp && i.thrustLift > 0.3);
             bool wings = i.inAir && i.speed > MinSpeed && !vertical && !i.chute;
 
+            // Without air only the engines can stop the fall. A burn that already slows it down is a landing, and so is
+            // coming down on the tail with the legs out.
+            bool vacuum = !i.inAir && i.thrustLift <= 1 && !(i.noseUp && i.gear == GearState.Down);
+            bool warnGround = wings || vacuum;
+
             bool landing = i.gear != GearState.Up;   // wheels down, or wheels that are always down
             double floor = landing ? LandingSink : BellySink;
-            bool dive = wings && sink > floor && i.height < PullUpHeight(sink, i.gravity, landing);
+            bool dive = warnGround && sink > floor && i.height < PullUpHeight(sink, i.gravity, landing);
             // a wall ahead on short final is the end of the runway or a hangar next to it
             bool shortFinal = i.gear == GearState.Down && i.height < 30;
-            bool wall = wings && i.speed > 40 && i.wallTime < 4 && !shortFinal;
+            bool wall = warnGround && i.speed > 40 && i.wallTime < WallPull && !shortFinal;
+            // Without air the height to stop in is large. With more than some seconds left it is a look out, not a pull up.
+            bool early = dive && vacuum && i.height > sink * WallSoon;
+            dive &= !early;
             pullFor = Held(pullFor, dive || wall, dt);
             pullOff = Held(pullOff, !(dive || wall), dt);
             if (pullFor >= 0.3) pull = true;
-            else if (pullOff >= 0.5 || !wings || (sink < 0 && !wall)) pull = false;   // climbing away is what it asked for
+            else if (pullOff >= 0.5 || !warnGround || (sink < 0 && !wall)) pull = false;   // climbing away is what it asked for
 
-            sinkFor = Held(sinkFor, wings && sink > floor && i.height < SinkingHeight(sink, i.gravity, landing), dt);
+            // on an approach the hills before the runway are no surprise, there only pull up is left
+            terrainFor = Held(terrainFor, early || (warnGround && i.speed > 40 && i.wallTime >= WallPull && i.wallTime < WallSoon
+                                          && !(i.gear == GearState.Down && i.height < 150)), dt);
+            sinkFor = Held(sinkFor, warnGround && sink > floor && i.height < SinkingHeight(sink, i.gravity, landing), dt);
 
             // Stall: nose high and the wings no longer carry. A hard turn also has the nose high, but is felt as G.
             // Supersonic and in a reentry a high nose is how you fly.
@@ -179,15 +200,15 @@ namespace Lonapse
             if (height != PlaneWarning.None) { waiting = height; waited = 0; }
             else if (waiting != PlaneWarning.None && ((waited += dt) > HeightWait || sink < 0)) waiting = PlaneWarning.None;
 
-            Active = pull ? PlaneWarning.PullUp : stallFor >= 0.7 ? PlaneWarning.Stall : sinkFor >= 0.5 ? PlaneWarning.Sinking
+            Active = pull ? PlaneWarning.PullUp : stallFor >= 0.7 ? PlaneWarning.Stall : terrainFor >= 0.5 ? PlaneWarning.Terrain : sinkFor >= 0.5 ? PlaneWarning.Sinking
                    : wheelsFor >= 1.5 ? PlaneWarning.Wheels : bankFor >= 1 ? PlaneWarning.BankAngle
                    : i.trafficNear && wings && i.height > 100 ? PlaneWarning.Traffic : PlaneWarning.None;
             if (quietStart) { Active = PlaneWarning.None; return PlaneWarning.None; }
 
             if (Active != PlaneWarning.None && MaySay(Active, playing)) return Say(Active);
-            // a landing call never talks over a warning, but a newer height replaces an older one
-            bool clear = playing == PlaneWarning.None || playing >= PlaneWarning.Height500;
-            if (!clear || (Active != PlaneWarning.None && Active <= PlaneWarning.Stall)) return PlaneWarning.None;
+            // A landing call never talks over a warning or over another height. In feet they can follow faster than they are
+            // spoken, then the newest one waits for the end of the word and the ones in between are left out.
+            if (playing != PlaneWarning.None || (Active != PlaneWarning.None && Active <= PlaneWarning.Stall)) return PlaneWarning.None;
             height = waiting;
             waiting = PlaneWarning.None;
             return height;
@@ -219,10 +240,11 @@ namespace Lonapse
         {
             int said = -1;
             bool landing = i.gear != GearState.Up && sink > 0.5 && sink < 40 && !i.noseUp && i.speed > 5;
+            double height = feet ? i.height / FootLength : i.height;
             for (int k = 0; k < Heights.Length; k++)
             {
-                if (i.height > Heights[k] * 1.5) armed[k] = true;
-                else if (armed[k] && i.height <= Heights[k]) { armed[k] = false; if (landing) said = k; }
+                if (height > Heights[k] * 1.5) armed[k] = true;
+                else if (armed[k] && height <= Heights[k]) { armed[k] = false; if (landing) said = k; }
             }
             return said < 0 ? PlaneWarning.None : PlaneWarning.Height500 + said;
         }
@@ -234,6 +256,7 @@ namespace Lonapse
             {
                 case PlaneWarning.PullUp: return "pull_up";
                 case PlaneWarning.Stall: return "stall";
+                case PlaneWarning.Terrain: return "terrain";
                 case PlaneWarning.Sinking: return "sinking";
                 case PlaneWarning.Wheels: return "wheels";
                 case PlaneWarning.BankAngle: return "bank_angle";
@@ -245,18 +268,19 @@ namespace Lonapse
         public const string RattleFile = "stall_rattle";
 
         /// <summary>The subtitle, English like all subtitles.</summary>
-        public static string Subtitle(PlaneWarning w)
+        public static string Subtitle(PlaneWarning w, bool feet = false)
         {
             switch (w)
             {
                 case PlaneWarning.PullUp: return "Pull up! Pull up!";
                 case PlaneWarning.Stall: return "Stall! Nose down!";
+                case PlaneWarning.Terrain: return "Terrain! Terrain!";
                 case PlaneWarning.Sinking: return "Sinking. Sinking.";
                 case PlaneWarning.Wheels: return "Too low. Wheels?";
                 case PlaneWarning.BankAngle: return "Bank angle. Bank angle.";
                 case PlaneWarning.Traffic: return "Traffic! Traffic!";
                 case PlaneWarning.None: return null;
-                default: return (int)Heights[w - PlaneWarning.Height500] + " meters.";
+                default: return (int)Heights[w - PlaneWarning.Height500] + (feet ? " feet." : " meters.");
             }
         }
         public const string RattleSubtitle = "(The stick rattles: close to a stall)";

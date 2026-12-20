@@ -388,7 +388,7 @@ namespace Lonapse
                 }
             if (!host.settings.runtimeReports || RuntimeDelivery.TowerOnAir || AftermathOn) return;   // the tower gives no reports
             RuntimeLandCheck();
-            if (CriticalNow) return;
+            if (CriticalNow || FlightOnly) return;
             SunriseTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps
             if (nextReport < 0f) nextReport = clock + U(ReportFirstMin, ReportFirstMax);
@@ -419,7 +419,7 @@ namespace Lonapse
                 case Vessel.Situations.FLYING: return "flight";
                 case Vessel.Situations.SUB_ORBITAL: return "suborbital";
                 case Vessel.Situations.LANDED:
-                case Vessel.Situations.SPLASHED: return "landed";
+                case Vessel.Situations.SPLASHED: return OnShip(v) ? "other" : "landed";   // on top of a ship is not on the ground
                 case Vessel.Situations.ESCAPING: return "escape";
                 case Vessel.Situations.PRELAUNCH: return null;
                 default: return "other";
@@ -435,6 +435,7 @@ namespace Lonapse
             nums["tag_" + sit] = 1;
             nums["splashed"] = v.situation == Vessel.Situations.SPLASHED ? 1 : 0;
             nums["wreck"] = InWreck(v) ? 1 : 0;
+            MomentValues(nums);
             nums["home_tower"] = field == null || field.Home ? 1 : 0;
             nums["eva_thrusting"] = 0;
             nums["eva_grounded"] = 0;
@@ -444,11 +445,16 @@ namespace Lonapse
                 if (evaState != null)
                 {
                     nums["eva_thrusting"] = evaState.JetpackIsThrusting ? 1 : 0;
-                    nums["eva_grounded"] = v.Landed && nums["splashed"] == 0 && !evaState.OnALadder && !evaState.JetpackIsThrusting ? 1 : 0;
+                    nums["eva_grounded"] = v.Landed && !OnShip(v) && nums["splashed"] == 0 && !evaState.OnALadder && !evaState.JetpackIsThrusting ? 1 : 0;
                 }
             }
             nums["alt_km"] = v.altitude / 1000.0;
             nums["climb_ms"] = v.verticalSpeed;
+            if (!v.isEVA && FlightSampler.Height(v) < 100000)
+            {
+                nums["height_m"] = Math.Round(Math.Max(0, FlightSampler.Height(v)));
+                if (v.verticalSpeed < -0.5) nums["vspeed_ms"] = Math.Round(-v.verticalSpeed);   // only while it comes down
+            }
             nums["speed"] = sit == "orbit" || sit == "escape" ? v.obt_speed : v.srfSpeed;
             Orbit o = v.orbit;
             if (o != null && (sit == "orbit" || sit == "suborbital" || sit == "escape"))
@@ -465,7 +471,7 @@ namespace Lonapse
             bool eva = v.isEVA;
             if (!eva)
             {
-                if (!pad) Put(nums, "fuel", StageFuelPercent(v, log));
+                if (!pad) Put(nums, "fuel", fuelOut.Active && ReferenceEquals(v, ActiveVessel) ? 0 : StageFuelPercent(v, log));
                 Put(nums, "ec", ResourcePercent(v, "ElectricCharge"));
                 Put(nums, "mono", ResourcePercent(v, "MonoPropellant"));
                 try { nums["parts"] = v.parts.Count; nums["crew"] = v.GetCrewCount(); } catch (Exception) { }
@@ -499,8 +505,10 @@ namespace Lonapse
             {
                 if (v.patchedConicSolver != null && v.patchedConicSolver.maneuverNodes.Count > 0)
                 {
-                    ManeuverNode n = v.patchedConicSolver.maneuverNodes[0];
-                    double dt = n.UT - Planetarium.GetUniversalTime();
+                    // a node that was left behind is not the next one
+                    double ut = Planetarium.GetUniversalTime();
+                    ManeuverNode n = v.patchedConicSolver.maneuverNodes.Find(x => x != null && x.UT > ut);
+                    double dt = n != null ? n.UT - ut : 0;
                     if (dt > 0) { nums["node_min"] = dt / 60.0; nums["node_h"] = dt / 3600.0; nums["node_dv"] = n.DeltaV.magnitude; }
                 }
             }
@@ -551,7 +559,7 @@ namespace Lonapse
             if (sunrises > 0 && v.id == sunVessel) nums["sunrises"] = sunrises;
             // time warp chatter (only for checks, the rate is never said), and the time to the next body when the
             // orbit leaves this one
-            if (host.warpChatter) nums["in_warp"] = 1;
+            if (warpTalk.Due) nums["in_warp"] = 1;
             // 1 when Mission Control can hear the crew, 0 without a link or in a blackout (the kerbals talk among themselves)
             nums["link"] = McUnreachable ? 0 : 1;
             try
@@ -617,6 +625,7 @@ namespace Lonapse
             var names = new Dictionary<string, string[]>();
             try { CollectValues(v, SituationOf(v) ?? "other", nums, names, false); }
             catch (Exception e) { Log.Debug("Runtime voice numbers: " + e.Message); }
+            if (readExp != null) names["exp"] = readExp;
             rtNumbers = nums; rtNames = names;
             rtNumbersAt = clock;
             rtNumbersId = v.id;
@@ -659,22 +668,26 @@ namespace Lonapse
         {
             var burning = new List<Part>();
             var waiting = new List<Part>();
+            bool dry = false;
             try
             {
                 foreach (Part p in v.parts)
                     foreach (PartModule m in p.Modules)
                     {
                         var e = m as ModuleEngines;
-                        if (e == null || e.flameout) continue;
+                        if (e == null) continue;
                         bool liquid = false;
                         foreach (Propellant pr in e.propellants) if (pr.name == "LiquidFuel") liquid = true;
                         if (!liquid) continue;
+                        if (e.flameout) { dry |= e.EngineIgnited && FlightSampler.RanDry(p, e); continue; }
                         if (e.EngineIgnited) burning.Add(p);
                         else if (p.inverseStage < v.currentStage) waiting.Add(p);
                     }
             }
             catch (Exception) { burning.Clear(); waiting.Clear(); }
             if (burningOnly && burning.Count == 0) return double.NaN;
+            // the stage that should burn is empty. The next one does not count before it is lit
+            if (burning.Count == 0 && dry) return 0;
             string what = "the burning stage";
             List<Part> engines = burning;
             if (engines.Count == 0 && waiting.Count > 0)
@@ -1070,14 +1083,21 @@ namespace Lonapse
         {
             if (!RuntimeOn || !host.settings.runtimeReports || reportPending || radioSilent || mcBlackout
                 || !host.signal.connected || !host.settings.radioEnabled) return false;
-            if (host.probeMode) return TryRuntimeProbeTopic("warp");
+            if (host.probeMode)
+            {
+                if (!TryRuntimeProbeTopic("warp")) return false;
+                warpTalk.Said();
+                return true;
+            }
             Vessel v = ActiveVessel;
             if (v == null) return false;
             var nums = new Dictionary<string, double>();
             var names = new Dictionary<string, string[]>();
             string sit = SituationOf(v) ?? "other";
             CollectValues(v, sit, nums, names);
-            return QueueKind("warp", sit, nums, names, U(0f, 0.3f), true);
+            if (!QueueKind("warp", sit, nums, names, U(0f, 0.3f), true)) return false;
+            warpTalk.Said();
+            return true;
         }
 
         /// <summary>After the docking approach call: distance and closing speed to the target.</summary>
@@ -1100,7 +1120,7 @@ namespace Lonapse
         /// without a target.</summary>
         bool DockValues(Vessel v, Dictionary<string, double> nums, Dictionary<string, string[]> names)
         {
-            ITargetable t = v.targetObject;
+            ITargetable t = host.dockTarget ?? v.targetObject;
             if (t == null || t.GetTransform() == null) return false;
             Vector3d to = (Vector3d)t.GetTransform().position - (Vector3d)v.transform.position;
             double dist = to.magnitude;
@@ -1158,10 +1178,12 @@ namespace Lonapse
         /// dist_m the threshold). False when the runtime voice has no line for it, then the caller tries the rest.</summary>
         public bool RuntimeDockCallout(float threshold)
         {
+            if (DockRead) return true;
             if (host.probeMode)
             {
                 // no crew to call the distance: the probe beeps, curious at 30 and 15 m, proud at 5 m, and Mission Control answers
-                string why = PlayProbeCallout(threshold >= 10f ? "dock_callout_far" : "dock_callout_near", null, "docking " + threshold.ToString("0") + " m");
+                string why = PlayProbeCallout(threshold >= 10f ? "dock_callout_far" : "dock_callout_near", null, "docking " + threshold.ToString("0") + " m",
+                                              host.settings.heightsInFeet ? (int)Math.Round(threshold * LandingReader.Foot / 5) * 5 : (int)threshold);
                 if (why != null) Log.Info("Probe docking callout at " + threshold.ToString("0") + " m not played: " + why);
                 else QueueMc("dock_callout", true, threshold);
                 return true;
@@ -1252,7 +1274,7 @@ namespace Lonapse
         /// </summary>
         bool TryRuntimeChat(KerbalVoice a, KerbalVoice b, bool radio = false)
         {
-            double chance = radio ? 1.0 : host.warpChatter ? WarpChatChance : RuntimeChatChance;
+            double chance = radio ? 1.0 : warpTalk.Due ? WarpChatChance : RuntimeChatChance;
             if (!RuntimeOn || runtimeChatPending || a == null || b == null || (!debugForce && rng.NextDouble() >= chance)) return false;
             return StartRuntimeChat(a, b, null, null, null);
         }
@@ -1331,7 +1353,7 @@ namespace Lonapse
                     : way == ChatWay.Intercom ? c.Key[0].AboutEva || c.Key[0].AboutApart
                     : way == ChatWay.Eva ? !c.Key[0].AboutEva && !c.Key[0].AboutApart : !c.Key[0].AboutApart);
                 // in time warp a chat about the warp when one fits
-                if (host.warpChatter && way == ChatWay.Intercom)
+                if (warpTalk.Due && way == ChatWay.Intercom)
                 {
                     var warpFit = fit.FindAll(c => c.Key[0].AboutWarp);
                     if (warpFit.Count > 0) fit = warpFit;
@@ -1356,6 +1378,7 @@ namespace Lonapse
             if (chat[0].Dialogue != null && chat[0].Dialogue.Get("channel") != "auto") radio = chat[0].Dialogue.Get("channel") == "radio";
             recentRuntime.Enqueue(chat[0].Id);
             while (recentRuntime.Count > 6) recentRuntime.Dequeue();
+            if (chat[0].AboutWarp) warpTalk.Said();
 
             var entries = new List<PhraseEntry>();
             var spanish = new List<string>();
@@ -1399,7 +1422,7 @@ namespace Lonapse
                     clips[idx] = r.clip;
                     if (--left > 0) return;
                     runtimeChatPending = false;
-                    bool ok = !failed && CanChat(a) && CanChat(b) && !Somber && !CriticalNow
+                    bool ok = !failed && CanChat(a) && CanChat(b) && !Somber && (!CriticalNow || ScienceInBurn) && (ev != null || (!FlightOnly && !TalkTooLate))
                               && (radio ? host.settings.radioEnabled && !radioSilent : host.settings.intercomEnabled);
                     if (ok)
                     {
@@ -1520,11 +1543,13 @@ namespace Lonapse
         {
             Vessel v = ActiveVessel;
             if (v == null) return;
-            double h = v.heightFromTerrain;
+            double h = FlightSampler.Height(v);
             if (v.LandedOrSplashed || h > 5000) { landSaid = false; return; }
             if (landSaid || h <= 50 || h > 1500 || v.verticalSpeed > -2) return;
             if (v.situation != Vessel.Situations.FLYING && v.situation != Vessel.Situations.SUB_ORBITAL) return;
             landSaid = true;
+            if (landingReady && host.settings.readLanding && WayNow() != ReadWay.None) return;   // read step by step
+            if (host.sample.chuteOpen && ChuteReadout(h, -v.verticalSpeed)) return;
             if (rng.NextDouble() >= 0.6 || count + 7 > Capacity || radioSilent || mcBlackout || !host.signal.connected) return;
             var nums = new Dictionary<string, double> { { "height_m", h }, { "vspeed_ms", -v.verticalSpeed } };
             var names = new Dictionary<string, string[]>();
@@ -1623,7 +1648,7 @@ namespace Lonapse
                 CollectValues(live, sit, liveNums, liveNames, false);
                 if (t.Kind == "land")
                 {
-                    liveNums["height_m"] = live.heightFromTerrain;
+                    liveNums["height_m"] = Math.Max(0, FlightSampler.Height(live));
                     liveNums["vspeed_ms"] = -live.verticalSpeed;
                 }
                 if (!RuntimeLines.Holds(t, sit, liveNums) || !RuntimeLines.FillableVersions(t, liveNums, liveNames).Contains(vi)) return false;
@@ -1696,7 +1721,7 @@ namespace Lonapse
                 if (report) reportPending = false;
                 mcDone = true;
                 if (r.clip == null) { runtimeFailed++; reply(); return; }
-                if (count + 7 > Capacity || contextValid != null && !contextValid() || radioSilent || mcBlackout || !host.signal.connected || !host.settings.radioEnabled)
+                if (count + 7 > Capacity || (report && TalkTooLate) || contextValid != null && !contextValid() || radioSilent || mcBlackout || !host.signal.connected || !host.settings.radioEnabled)
                 {
                     UnityEngine.Object.Destroy(r.clip);
                     Log.Info("Runtime voice: " + e.ClipKey + " dropped, the radio is busy or cut");
@@ -1714,6 +1739,9 @@ namespace Lonapse
                 reply();
             });
         }
+
+        /// <summary>The ship crashed or somebody died while the line was made, so small talk and reports stay unsaid.</summary>
+        bool TalkTooLate { get { return Somber || AftermathOn || AlarmOnAir; } }
 
         private void GuardQueued(int start, Func<bool> contextValid)
         {
@@ -1887,7 +1915,7 @@ namespace Lonapse
             Voice.Request(RuntimeDelivery.KindFor(KindFor(rp.speaker), rp.entry.Band, rp.entry.Severity, rp.entry.Event), rp.spanish, rp.entry.English, r =>
             {
                 if (r.clip == null) { runtimeFailed++; return; }
-                if (clock - asked > RecordedReplyMaxWait || !CanChat(rp.speaker) || count + 4 > Capacity || radioSilent
+                if (clock - asked > RecordedReplyMaxWait || TalkTooLate || !CanChat(rp.speaker) || count + 4 > Capacity || radioSilent
                     || !host.signal.connected || !host.settings.radioEnabled)
                 {
                     UnityEngine.Object.Destroy(r.clip);

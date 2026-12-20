@@ -144,7 +144,9 @@ namespace Lonapse
             double drivenGain = drive * MixMath.DbToLin((voice == RadioVoice.Control ? 6f : 3f) * Unit(grit));
             // Fixed makeup keeps the processed voice near the level of the listening previews.
             bool hiss = voice == RadioVoice.Tower;
-            double level = MixMath.DbToLin(hiss ? 5.5f : voice == RadioVoice.Control ? 3.3f + 4.74f * weak : 4f);
+            // The tower measures as loud as Mission Control at 5.5 dB, but its narrow band has less of what cuts through
+            // engine noise and sounds softer. So it gets 3 dB more.
+            double level = MixMath.DbToLin(hiss ? 8.5f : voice == RadioVoice.Control ? 3.3f + 4.74f * weak : 4f);
             float reduction = 0;
             for (int i = 0; i < data.Length; i += channels)
             {

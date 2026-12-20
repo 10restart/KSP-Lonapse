@@ -208,6 +208,7 @@ namespace Lonapse
         /// the reply of the beep, or one of its standard replies, when the player wants that.</summary>
         void SpeakActionBeep(Vessel v, ActionGroupDef def, ProbeBeepLine beep, string what)
         {
+            if (lateBurn.Counting) { lastActionLine = what + ": no beep, the count before a late burn has the air"; return; }
             float asked = clock;
             ActionReply reply = AskActionReply(def, McCanAnswer() ? ActionVoiceDefaults.Library.ReplyFor(beep, rng) : null, what);
             var e = new PhraseEntry
@@ -232,10 +233,10 @@ namespace Lonapse
 
         /// <summary>The player pressed a key, so its line goes before everything that waits, and radio talk that is on the
         /// air fades out, like for a callout. A line on the intercom still ends first. An action line before this one
-        /// and its answer are kept, and after the death of a kerbal nothing is cut off.</summary>
+        /// and its answer are kept, and a mayday or the talk after a death is never cut off.</summary>
         void MakeRoomForAction()
         {
-            if (Somber) return;
+            if (Somber || AlarmOnAir) return;
             for (int i = 0; i < count; i++) if (IsActionEntry(queue[(head + i) % Capacity].entry)) return;
             if (IsActionKey(host.control.phraseKey)) return;
             foreach (VoiceChannel c in host.crew) if (c.Busy && IsActionKey(c.phraseKey)) return;
@@ -393,6 +394,7 @@ namespace Lonapse
                 string drop = !host.CanStartAudio ? "the gate closed"
                               : !ReferenceEquals(ActiveVessel, v) ? "another vessel is active"
                               : clock - asked > ActionMaxRender ? "the speech took too long"
+                              : lateBurn.Counting ? "the count before a late burn has the air"
                               : !ActionLineValid(line) ? "its speaker or the radio is gone"
                               : sp != null && !(host.roster.voices.Contains(sp) && ActionCanSpeak(sp)) ? sp.displayName + " cannot speak"
                               : count + 8 > Capacity ? "the queue is full" : null;
@@ -433,6 +435,7 @@ namespace Lonapse
         void QueueIntercomLine(KerbalVoice sp, PhraseEntry e, float delay)
         {
             if (HasChatItems()) DropChat("an action group line");
+            if (SoloOnAir) { QueueSoloMic(sp, new List<PhraseEntry> { e }, delay); return; }   // nobody else on the intercom
             if (count + 3 > Capacity) return;
             chatA = chatB = sp;
             chatForced = true;

@@ -250,6 +250,10 @@ namespace Lonapse
             return stress < burstBand ? StationAction.Check : StationAction.Exchange;
         }
 
+        /// <summary>A changed plan is worth a talk. Deleting a node that was flown is not, also when others are left. waits: a
+        /// change before this one still waits for its talk.</summary>
+        public static bool PlanNews(int before, int now, bool waits) { return now > 0 && (now >= before || waits); }
+
         // Signature of the maneuver plan. Count, the sum of node UTs rounded to 0.5 s, and the summed
         // delta-v magnitude rounded to 0.1 m/s. Dragging a node changes it, a plain clock tick does not.
         public static string PlanSignature(int count, double[] uts, double[] dvs)

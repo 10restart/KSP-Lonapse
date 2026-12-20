@@ -20,6 +20,7 @@ namespace Lonapse
             public int measuredFont = -1;
             public float textH, labelH;
             public bool active;
+            public bool count;                // a count: the next number takes its place
         }
 
         private const int Cap = SubtitleLayout.MaxEntries;
@@ -94,6 +95,7 @@ namespace Lonapse
             e.start = Time.unscaledTime;
             e.end = e.start + SubtitleLayout.Duration(seconds, hold);
             e.active = true;
+            e.count = false;
             AddToLog(who, line, e.end, merge, false);
         }
 
@@ -104,6 +106,28 @@ namespace Lonapse
             for (int i = 0; i < Cap; i++)
                 if (entries[i].active && entries[i].who == who) entries[i].active = false;
             Show(who, line, seconds, settings != null ? settings.subtitleHold : SubtitleLayout.DefaultHold, true);
+        }
+
+        /// <summary>The next word of a count, in the same place as the one before. Every word stays until the next one, only the
+        /// last one stays as long as the player set. In the comms log it is one line.</summary>
+        public void ShowCount(string who, string line, float seconds, bool last)
+        {
+            float hold = last && settings != null ? settings.subtitleHold : SubtitleLayout.DefaultHold, now = Time.unscaledTime;
+            for (int i = 0; i < Cap; i++)
+            {
+                Entry e = entries[i];
+                if (!e.active || !e.count || e.who != who || e.end <= now) continue;
+                e.line = line;
+                e.measuredW = -1f;
+                e.end = now + SubtitleLayout.Duration(seconds, hold);
+                AddToLog(who, line, e.end, true, false);
+                return;
+            }
+            // an older line of the same speaker, like the warning before it, makes room
+            for (int i = 0; i < Cap; i++)
+                if (entries[i].active && entries[i].who == who) entries[i].active = false;
+            Show(who, line, seconds, hold, true);
+            entries[Cap - 1].count = true;
         }
 
         /// <summary>

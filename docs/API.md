@@ -285,7 +285,7 @@ Flight actions:
 
 - `flight.staging` is a staging callout.
 - `flight.chute_semi` is a partially deployed parachute callout.
-- `flight.chute_drogue` is a drogue parachute callout.
+- `flight.chute_drogue` is a drogue parachute callout. A drogue has "drogue" in its part name or title, or with RealChute a size under 40% of the largest parachute on the ship.
 - `flight.chute_full` is a fully deployed parachute callout.
 - `flight.throttle_full` is a full-throttle callout.
 - `flight.throttle_cut` is a throttle-cutoff callout.
@@ -308,12 +308,41 @@ Flight actions:
   `tower_transfer` is one tower sending the plane to the next, and "Tower" in it is that next one. In these rows, `tower_ready`,
   `tower_approach` and `tower_handoff` the first "Tower" gets the name of the airfield. Use `home_tower=1` in `when` for a line
   that only fits the space center.
-  `tower_departure` plays in the climb and `tower_runway` when the plane flies toward the runway.
-- `flight.rocket_ready` is the launch checklist of two kerbals on the `intercom`, `rocket_poll` the go or no go round on the `radio`.
+  `tower_passing` plays when a plane asked to land and flies on. `tower_departure` plays in the climb and `tower_runway` when the plane flies toward the runway.
+- `flight.rocket_ready` is the launch checklist of two kerbals on the `intercom`, `rocket_ready_alone` and `crew_ready_alone` the one of a
+  kerbal alone, who says every line, and `probe_checklist` the one Mission Control reads to a probe. `list_again` in `when` is 1 when they go
+  over it again after a while. `rocket_poll` is the go or no go round on the `radio`.
   `rocket_clear`, `rocket_mach`, `rocket_maxq` and `rocket_space` are the calls on the way up, on the `intercom` with two kerbals
   and on the `radio` with one.
 - `flight.crew_ready`, `crew_speed`, `crew_v1`, `crew_rotate`, `crew_climb_out` and `crew_plane` are on the `intercom` and need two
   kerbals. `kerbal_a` flies the plane, `kerbal_b` reads the instruments. The speed calls use the first line of a scene only.
+- `flight.landing_rating` plays after a plane landed, on the `intercom` with two kerbals and on the `radio` with one. Use
+  `touch_ms` (m/s down at the hardest touch) and `bounces` in `when`. `probe_landing` is the same for a probe.
+- `flight.land_`, `dock_`, `burn_`, `orbit_`, `entry_`, `eva_` and `sci_` events are the crew that reads the numbers, see
+  `Phrases/Crew/readout.tsv`. The numbers themselves are made in the code. On the `intercom`, `kerbal_a` flies and `kerbal_b` reads. A
+  scene on the `radio` with `mission_control` is for a kerbal alone, and the events that end in `_alone` are for one without a signal or with a long light delay.
+  On EVA the crew uses the `radio` and `kerbal_a` is the one outside. The same names with `probe_` in front are for a probe.
+  `land_again` takes the place of `land_open` when the ship landed on that body before. `land_party` is the celebration after a landing
+  and `land_leave` the talk after leaving a planet or moon again. Two kerbals talk over the radio with an open microphone while there is
+  a signal, so the `intercom` in these rows only says that both are aboard. `from_pad=1` is a flight that began on the pad or a runway.
+  `land_body` is Mission Control after the first landing on a body, its first line has to have `{body}` in it.
+  `refuel_open` and `refuel_done` are for fuel that goes to another docked ship, `tanks_move` is for fuel between tanks of one ship.
+  `after_burn=1` means this ship made a burn in space in the last five minutes.
+  `slope` is the steepest ground in degrees under the ship and along its path down, for example `slope<=5`. It has no value far from the ground.
+  `fuel_call=1`, `fast_call=1`, `sunlit=1` and `heat_shield=1` work in `when`.
+- `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are
+  talk about the flight itself, with the same `_alone` and `probe_` names. One kerbal aboard says the `_alone` lines on an open radio
+  microphone, the channel stays `intercom` in the table. These all work in `when`, as 1 or 0: `has_air` (the body has an atmosphere), `in_air` (the ship is
+  inside it), `has_chute` (a packed parachute), `main_chute` (the same, but not a drogue), `no_engine` (it falls and has no engine aboard), `chute_out` (an open one), `engine_on` (an engine pushes now), `plane`, and `late_call` (they
+  said that the engine has to be lit now). `tips` is 1, 2 or 3 for the first, second and third line about a ship that fell over.
+  `{height_m}` is the height above the ground in whole meters and `{vspeed_ms}` the speed down, only while the ship comes down.
+  `fuel` is 0 as soon as the stage that burned is empty, also with fuel in a later stage, until that one is lit or the empty one is gone.
+  A line that says the fuel is fine or good only plays with at least 25% in that stage, also without a condition.
+- `flight.mayday` is the emergency call of a plane and `mayday_down` the exchange after it landed. Use `engine_out=1` for an engine
+  and `engine_out=0` for lost parts, and `tower_air=1` when a tower has the air. A probe has `probe_mayday` and `probe_mayday_down`.
+- `flight.tower_landed_out` takes the place of `tower_landed` when the plane came down near an airfield but not on it.
+- `flight.probe_ready`, `probe_takeoff`, `probe_approach`, `probe_go_around`, `probe_touch_go` and `probe_passing` are a probe plane with
+  Mission Control. Use `near_field=1` in `when` near an airfield with a tower and `off_runway=1` in `probe_landing` for a landing next to it.
 - `flight.plane_checkin` is the first call to Mission Control after the tower handed the plane over.
 - `flight.plane_takeoff`, `plane_approach`, `plane_go_around`, `plane_touch_go` and `plane_landed` are the same moments of a plane away from any
   tower, with Mission Control.
@@ -516,7 +545,7 @@ own translation or a separate topic for that experiment.
 
 Conditions can use `splashed=1` for water and `splashed=0` for dry ground or flight. Use `wreck=0` for a line that
 praises a landing, so a crashed craft does not get it. The `landed` situation
-includes splashdown. For EVA, `eva_grounded=1` requires the kerbal to be landed, off ladders and not thrusting.
+includes splashdown. For EVA, `eva_grounded=1` requires the kerbal to be landed, off ladders, not thrusting and not on top of a ship.
 Use `orbit eva_thrusting=1` for jetpack lines around any body.
 
 Science talks can also use `{temp_c}`, `{press_kpa}`, `{grav_g}`, `{sci_flight}` and `{exp_runs}`. A talk with

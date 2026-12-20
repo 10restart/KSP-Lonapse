@@ -317,20 +317,38 @@ namespace Lonapse
             "plan_node", "burn_soon", "eva_check", "eva_fall", "station_check", "dock_approach", "dock_close", "dock_hard", "docked",
             "chute_semi", "chute_drogue", "chute_full", "blackout_enter", "launch_pad", "liftoff", "orbit_reached", "fuel_low",
             "reentry_heat", "welcome_home",
-            "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+            "tower_ready", "tower_clear", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_passing", "tower_touch_go", "tower_landed", "tower_landed_out",
             "control_handoff", "tower_checkin", "tower_departure", "tower_transfer",
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
-            "crew_ready", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane",
-            "rocket_ready", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            "crew_ready", "crew_ready_alone", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane", "landing_rating", "mayday", "mayday_down",
+            "rocket_ready", "rocket_ready_alone", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            // the crew reads the numbers
+            "land_open", "land_open_alone", "land_done", "land_abort", "land_abort_alone", "land_again", "land_again_alone", "land_party", "land_party_alone", "land_leave", "land_leave_alone", "land_body",
+            "land_tipped", "land_tipped_alone", "land_late_open", "land_late_open_alone", "land_late_now", "land_late_now_alone", "land_late_done", "land_late_done_alone", "fuel_out", "fuel_out_alone", "fuel_out_fall", "fuel_out_last", "fuel_out_last_alone", "stranded_open", "stranded_open_alone", "stranded", "stranded_alone", "stranded_bridge", "stranded_bridge_alone", "fuel_out_fall_alone", "engine_wait", "engine_wait_alone", "low_climb", "low_climb_alone", "low_fall", "low_fall_alone",
+            "land_fast",
+            "land_fast_alone", "land_legs", "land_legs_alone", "land_slope", "land_slope_alone", "land_slope_done", "land_slope_done_alone", "land_fuel_ten", "land_fuel_out", "land_contact", "land_engine_off", "land_1202",
+            "dock_open", "dock_abort", "dock_fast", "dock_away", "dock_crooked", "dock_left", "dock_right", "dock_up",
+            "dock_down", "dock_forward", "dock_back", "dock_capture", "dock_good", "dock_good_alone", "burn_open", "burn_point", "burn_ignition", "burn_late", "burn_over", "burn_done", "burn_done_alone", "burn_short",
+            "orbit_apoapsis", "orbit_done", "orbit_low", "entry_open", "entry_heavy", "entry_ease", "entry_shield", "entry_steep",
+            "entry_skip", "entry_chute_safe", "entry_chute_now", "entry_alone", "eva_out", "eva_far", "eva_in", "eva_in_alone",
+            "eva_pack", "eva_low", "eva_empty", "eva_slow", "eva_feet", "eva_ladder", "sci_done", "sci_alone",
+            "sci_again", "sci_value", "sci_send", "sci_send_alone", "sci_sample", "refuel_open", "refuel_open_alone", "refuel_done", "refuel_done_alone", "tanks_move", "tanks_move_alone",
+            "probe_land_open", "probe_land_far", "probe_land_done", "probe_land_abort", "probe_land_again", "probe_land_party", "probe_land_leave", "probe_land_body",
+            "probe_land_tipped", "probe_land_late_open", "probe_land_late_now", "probe_land_late_done", "probe_fuel_out", "probe_fuel_out_fall", "probe_fuel_out_last", "probe_stranded_open", "probe_stranded", "probe_stranded_bridge", "probe_engine_wait", "probe_low_climb", "probe_low_fall",
+            "probe_land_fast", "probe_land_legs", "probe_land_slope", "probe_land_slope_done", "probe_land_fuel_ten",
+            "probe_land_fuel_out", "probe_land_contact", "probe_land_engine_off", "probe_land_1202", "probe_dock_open", "probe_dock_fast", "probe_dock_away", "probe_dock_crooked",
+            "probe_dock_left", "probe_dock_right", "probe_dock_up", "probe_dock_down", "probe_dock_forward", "probe_dock_back", "probe_dock_capture", "probe_dock_good", "probe_burn_far", "probe_burn_point", "probe_burn_ignition",
+            "probe_burn_late", "probe_burn_short", "probe_burn_done", "probe_burn_over", "probe_orbit_apoapsis", "probe_orbit_done", "probe_orbit_low", "probe_entry_ease", "probe_entry_shield", "probe_entry_steep",
+            "probe_entry_skip", "probe_entry_chute_safe", "probe_entry_chute_now", "probe_entry_back", "probe_sci_done", "probe_refuel_open", "probe_refuel_done", "probe_tanks_move",
             // game events
             "soi_enter", "science", "part_lost", "power_low", "power_ok", "signal_lost", "signal_back", "crew_lost", "vessel_lost",
-            "crash", "after_wreck", "after_split", "after_loss",
+            "crash", "after_wreck", "after_damage", "after_split", "after_loss",
             // Probe and crew in the cabin (a crewed vessel with a probe core)
             "probe_crew",
             // probe events
             "probe_chat", "probe_sleepy",
             "probe_hail", "probe_stress", "probe_say_again", "probe_milestone", "probe_rover", "probe_data", "probe_blackout",
-            "probe_crash", "probe_wreck", "probe_goodbye",
+            "probe_crash", "probe_wreck", "probe_damage", "probe_goodbye", "probe_landing", "probe_mayday", "probe_mayday_down", "probe_ready", "probe_clear", "probe_checklist", "probe_takeoff", "probe_approach", "probe_go_around", "probe_touch_go", "probe_passing",
         };
         // "" (any), the science topics and home (soi_enter)
         private static readonly string[] TestTopics = PhraseTable.TopicCycle();
@@ -549,10 +567,11 @@ namespace Lonapse
             Header("Cockpit warnings");
             s.cockpitWarnings = Toggle(s.cockpitWarnings, "Cockpit warnings in planes");
             s.heightCallouts = Toggle(s.heightCallouts, "Read out the height while landing");
+            if (s.heightCallouts || s.readNumbers) s.heightsInFeet = Toggle(s.heightsInFeet, "Heights and distances in feet");
             s.warningsIvaOnly = Toggle(s.warningsIvaOnly, "Only in IVA");
             s.warningVolume = Volume("Cockpit warnings", s.warningVolume);
             if (GUILayout.Button("Open the folder for your own warning sounds")) CockpitWarnings.OpenCustomFolder();
-            Hint("Pull up, stall, sinking, wheels, bank angle and traffic. Your own sounds replace ours after a restart of KSP.");
+            Hint("Pull up, stall, terrain, sinking, wheels, bank angle and traffic. Your own sounds replace ours after a restart of KSP.");
 
             Header("Crew voice mixer");
             Tuning tu = s.tuning;
@@ -607,8 +626,21 @@ namespace Lonapse
             Header("Radio");
             s.throttleCallouts = Toggle(s.throttleCallouts, "Throttle callouts");
             s.planChatter = Toggle(s.planChatter, "Maneuver node talk");
+            s.fuelTalk = Toggle(s.fuelTalk, "Talk about refueling and moving fuel");
+            s.groundTalk = Toggle(s.groundTalk, "Talk after landing on and leaving a planet or moon");
             s.towerRadio = Toggle(s.towerRadio, "Airfield towers talk to planes");
             s.takeoffCalls = Toggle(s.takeoffCalls, "Crew calls the takeoff (V1, rotate) and the launch (checklist, Mach 1, max Q)");
+            s.readNumbers = Toggle(s.readNumbers, "Crew callouts");
+            if (s.readNumbers)
+            {
+                s.readLanding = Toggle(s.readLanding, "  Landing (height, speed, fuel)");
+                s.readDocking = Toggle(s.readDocking, "  Docking (distance, speed)");
+                s.readBurns = Toggle(s.readBurns, "  Burns and orbit");
+                s.readEntry = Toggle(s.readEntry, "  Atmospheric entry");
+                s.readEva = Toggle(s.readEva, "  EVA (distance, jetpack)");
+                s.readScience = Toggle(s.readScience, "  Science");
+                Hint("With two kerbals aboard one flies and the other reads. A kerbal alone or a probe hears it from Mission Control. Needs the runtime voice.");
+            }
             s.lightDelay = Toggle(s.lightDelay, "Light delay");
             if (s.lightDelay)
             {
@@ -693,11 +725,13 @@ namespace Lonapse
         private const string TypeLockId = "Lonapse_typing";
         private bool typingLock;
 
-        /// <summary>While a name field has the keyboard, the game gets no keys (no staging on space, no hotkeys).</summary>
+        /// <summary>While a name field has the keyboard or a new hotkey is picked, the game gets no keys (no staging on
+        /// space, no hotkeys).</summary>
         private void UpdateTypingLock()
         {
+            if (tab != TabGeneral) capturing = false;   // the Cancel button is out of sight there
             string f = GUI.GetNameOfFocusedControl();
-            bool typing = visible && (f == NameField || f == NewNameField || (f != null && f.StartsWith(ContractField, StringComparison.Ordinal)));
+            bool typing = visible && (capturing || f == NameField || f == NewNameField || (f != null && f.StartsWith(ContractField, StringComparison.Ordinal)));
             if (typing == typingLock) return;
             try
             {
@@ -1012,9 +1046,9 @@ namespace Lonapse
             tu.tQuiet = Mathf.Round(q / 5f) * 5f;
             Hint("Average time between radio transmissions on a calm flight, before Radio amount. Stress makes it shorter.");
             tu.probeRateFactor = Mathf.Round(Row("Probe talk gap", tu.probeRateFactor, 0.5f, 4f, tu.probeRateFactor, "0.0#'x'") * 20f) / 20f;
+            Hint("The radio gap is this many times longer on a probe. 2x means half as much talk.");
             tu.probeCrewShare = Mathf.Round(Volume("Probe and crew chats", tu.probeCrewShare, 1f) * 20f) / 20f;
             Hint("With 2 or more crew and a probe core: the share of intercom chats where the probe joins in.");
-            Hint("The radio gap is this many times longer on a probe. 2x means half as much talk.");
             GUILayout.Label(d != null ? "Radio gap now: " + Label("radio now", Mathf.Round(d.currentInterval), "0' s'") : "Radio gap now: -");
             if (d != null)
             {

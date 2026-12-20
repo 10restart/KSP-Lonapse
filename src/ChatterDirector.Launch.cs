@@ -14,6 +14,7 @@ namespace Lonapse
         /// <summary>Seconds on the pad before the pad exchange: room for the scene to settle and the player to look
         /// around.</summary>
         const float PadDelayMin = 6f, PadDelayMax = 12f;
+        const float PlaneSooner = 4f;   // s. A plane is gone faster than a rocket, and it needs its clearance
         /// <summary>Seconds after leaving the pad before the liftoff exchange, so it does not land on the staging
         /// callout. After LiftoffMaxWait s without a free radio it is dropped.</summary>
         const float LiftoffDelayMin = 1.5f, LiftoffDelayMax = 3f, LiftoffMaxWait = 15f;
@@ -63,6 +64,7 @@ namespace Lonapse
         public void OnOrbitReached()
         {
             Vessel v = ActiveVessel;
+            if (OrbitSaidNow && v != null && v.id == launchVessel) { if (v.mainBody != null) orbitSaid.Add(v.id + ":" + v.mainBody.bodyName); return; }
             if (v == null || host.probeMode || v.isEVA || v.mainBody == null) return;
             LaunchVesselCheck(v);
             string key = v.id + ":" + v.mainBody.bodyName;
@@ -79,7 +81,7 @@ namespace Lonapse
             liftoffDone = liftoffSaid.Contains(v.id);
             heatDone = false;
             padAt = clock + U(PadDelayMin, PadDelayMax);
-            liftoffAt = orbitAt = fuelAt = -1f;
+            liftoffAt = orbitAt = fuelAt = orbitTalk = -1f;
             ResetRocket();
             heatTimer = heatQuiet = homeRest = 0f;
         }
@@ -105,7 +107,7 @@ namespace Lonapse
             bool onPad = sit == Vessel.Situations.PRELAUNCH;
 
             // on the pad: once, after the scene settled, not while the countdown runs
-            if (!padDone && onPad && clock >= padAt && (host.countdown == null || !host.countdown.Running) && LaunchAirFree)
+            if (!padDone && onPad && clock >= padAt - (host.sample.plane ? PlaneSooner : 0f) && (host.countdown == null || !host.countdown.Running) && LaunchAirFree)
             {
                 padDone = true;
                 padSaid.Add(v.id);
@@ -169,13 +171,19 @@ namespace Lonapse
             if (!stable || !LaunchAirFree) return;
             orbitAt = -1f;
             PlayLaunchScene("orbit_reached", 0f);
+            orbitTalk = clock;
         }
+
+        /// <summary>One orbit gets one talk: the crew's own or the one with Mission Control.</summary>
+        bool OrbitSaidNow { get { return orbitTalk >= 0f && clock - orbitTalk < OrbitTalkRest; } }
+        float orbitTalk = -1f;
+        const float OrbitTalkRest = 60f;   // s
 
         /// <summary>Low fuel in the burning stage when no engine waits in a later stage: once per stage, again after a
         /// refuel above FuelResetPercent.</summary>
         void FuelTick(Vessel v, bool onPad)
         {
-            if (onPad || clock < fuelCheckAt) return;
+            if (onPad || fuelOut.Active || clock < fuelCheckAt) return;
             fuelCheckAt = clock + FuelCheckEvery;
             string key = v.id + ":" + v.currentStage;
             if (fuelAt >= 0f)
@@ -188,32 +196,12 @@ namespace Lonapse
             try { throttle = v.ctrlState != null ? v.ctrlState.mainThrottle : 0f; } catch (Exception) { return; }
             if (throttle <= 0.05) return;   // counting the tanks walks every part: only while an engine may burn
             // every stage runs dry on a normal launch: only the last engine stage gets the call
-            if (LaterEngineStage(v)) return;
+            if (FlightSampler.LaterEngineStage(v)) return;
             double pct = StageFuelPercent(v, false, true);
             if (!double.IsNaN(pct) && pct > FuelResetPercent) { fuelSaid.Remove(key); return; }
             if (!PacingRules.FuelLow(pct, throttle, FuelLowPercent) || !fuelSaid.Add(key)) return;
             fuelAt = clock;
             Log.Info("Low fuel: " + pct.ToString("0.0") + "% in the burning stage " + v.currentStage);
-        }
-
-        /// <summary>An engine waits in a later stage (not ignited, not flamed out): the fuel of this stage is not the
-        /// last.</summary>
-        static bool LaterEngineStage(Vessel v)
-        {
-            try
-            {
-                foreach (Part p in v.parts)
-                {
-                    if (p.inverseStage >= v.currentStage) continue;
-                    foreach (PartModule m in p.Modules)
-                    {
-                        var e = m as ModuleEngines;
-                        if (e != null && !e.EngineIgnited && !e.flameout) return true;
-                    }
-                }
-            }
-            catch (Exception) { }
-            return false;
         }
 
         /// <summary>Welcome home: remembers a trip to space, then waits for the vessel to rest on the home body.</summary>
@@ -232,6 +220,7 @@ namespace Lonapse
             try { speed = v.srfSpeed; } catch (Exception) { speed = double.NaN; }
             if (!PacingRules.HomeRest(spaceSeen.Contains(v.id), atHome, down, speed, HomeRestSpeed)) { homeRest = 0f; return; }
             homeRest += dt;
+            if (tip.Tipped) { homeSaid.Add(v.id); Log.Info("Welcome home dropped: the ship fell over"); return; }
             if (homeRest < HomeRestTime) return;
             if (homeRest > HomeRestTime + HomeMaxWait) { homeSaid.Add(v.id); Log.Info("Welcome home dropped: no free radio"); return; }
             if (!LaunchAirFree) return;
@@ -243,6 +232,7 @@ namespace Lonapse
         {
             PhraseScene sc = PickScene(ev, null, x => !x.IsIntercom);
             bool ok = EnqueueRadioScene(sc, sp, delay);
+            if (ok && (ev == "tower_ready" || ev == "tower_clear")) runwayCleared = true;
             Log.Info("Exchange " + ev + (ok ? ": " + sc.Id + " queued" : ": no fitting scene"));
         }
     }

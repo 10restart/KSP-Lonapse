@@ -1038,7 +1038,7 @@ namespace Lonapse
             }
             VoiceChannel v = crewCh;
             float pitch = ChatterDirector.CrewPlaybackPitch(tu, kv, kv.Pitch, 0f, 0f, false);
-            v.SetPreset(intercom, tu, intercom && settings.intercomRadioFx);
+            v.SetPreset(intercom, tu, intercom && settings.intercomRadioFx, kv != null && kv.isFemale);
             v.Play(clip, DcMath.CrewVolume(0f), pitch, false, 0f);
             v.boost = boost;
             v.compressor = settings.voiceCompressor;

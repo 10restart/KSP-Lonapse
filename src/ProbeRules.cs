@@ -62,6 +62,12 @@ namespace Lonapse
             return "[beeps " + MoodAdverb(mood) + "]";
         }
 
+        /// <summary>The probe reads a step along, for example "[beeps 500]". In feet when the steps are in feet.</summary>
+        public static string NumberSubtitle(int number)
+        {
+            return "[beeps " + number.ToString(System.Globalization.CultureInfo.InvariantCulture) + "]";
+        }
+
         /// <summary>Adverb of a beep mood for the subtitle. Unknown or empty gives the happy one.</summary>
         public static string MoodAdverb(string mood)
         {
@@ -121,7 +127,23 @@ namespace Lonapse
                 // Flight events
                 case Touchdown: return HappyMood;
                 case Splashdown: return "curious";
+                case "probe_mayday": return ScaredMood;
+                case "probe_mayday_down": case "probe_takeoff": case "probe_touch_go": return HappyMood;
+                case "probe_ready": case "probe_checklist": case "probe_clear": case "probe_approach": case "probe_go_around": case "probe_passing": return "curious";
                 case Docked: return HappyMood;
+                // the calls around the numbers
+                case "probe_land_tipped": case "probe_land_late_now": case "probe_fuel_out": case "probe_fuel_out_fall": case "probe_fuel_out_last":
+                case "probe_land_fast": case "probe_land_slope": case "probe_land_fuel_ten": case "probe_land_fuel_out": case "probe_land_1202": case "probe_dock_fast":
+                case "probe_burn_late": case "probe_burn_short": case "probe_orbit_low": case "probe_entry_shield": case "probe_entry_steep":
+                case "probe_entry_chute_now": return ScaredMood;
+                case "probe_low_climb": case "probe_land_contact": case "probe_land_engine_off": case "probe_land_done": case "probe_land_slope_done": case "probe_land_abort": case "probe_land_party": case "probe_land_leave": case "probe_refuel_open": case "probe_refuel_done": case "probe_dock_capture": case "probe_dock_good":
+                case "probe_entry_ease": case "probe_entry_back": case "probe_entry_chute_safe": return HappyMood;
+                case "probe_burn_over": return "offended";
+                case "probe_land_body": case "probe_land_late_done": case "probe_burn_ignition": case "probe_burn_done": case "probe_orbit_done": case "probe_sci_done": return "proud";
+                case "probe_tanks_move": case "probe_land_late_open": case "probe_engine_wait": case "probe_low_fall":
+                case "probe_land_open": case "probe_land_again": case "probe_land_far": case "probe_land_legs": case "probe_dock_open": case "probe_dock_abort":
+                case "probe_dock_away": case "probe_dock_crooked": case "probe_dock_left": case "probe_dock_right": case "probe_dock_up": case "probe_dock_down": case "probe_dock_forward": case "probe_dock_back":
+                case "probe_burn_far": case "probe_burn_point": case "probe_orbit_apoapsis": case "probe_entry_skip": return "curious";
                 case BurnSoon: return "curious";
                 // Docking: the probe notices the target, gets nervous when it closes fast, and counts down the distance
                 case "dock_approach": return "curious";

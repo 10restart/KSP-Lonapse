@@ -63,6 +63,7 @@ namespace Lonapse
             r.Add("sfx/control_room_loop");
             r.Add("sfx/cabin_rattle");
             r.Add("sfx/cabin_separation");
+            r.AddRange(new[] { "sfx/contact_light", "sfx/fuel_light", "sfx/data_saved", "sfx/program_alarm" });
             foreach (string f in ProbeCores.Folders()) if (!r.Contains(f)) r.Add(f);
             r.Add(ProbeCores.DataFolder);
             return r.ToArray();

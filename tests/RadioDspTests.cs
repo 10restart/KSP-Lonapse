@@ -118,6 +118,11 @@ public static class RadioDspTests
             "radio: G-strain low-pass still muffles the headset", null);
         float[] stressed = Tone(48000, 500, 1);
         new RadioDsp().Process(stressed, 1, 48000, RadioVoice.Headset, 0, 3000, true, 1, null, 0, 1);
+        float[] tower = Tone(48000, 1000, 0.15), control = Tone(48000, 1000, 0.15);
+        new RadioDsp().Process(tower, 1, 48000, RadioVoice.Tower, 0, 3000, true, 1, null, 0);
+        new RadioDsp().Process(control, 1, 48000, RadioVoice.Control, 0, 3000, true, 1, null, 0);
+        double louder = 20 * Math.Log10(Rms(tower, 24000) / Rms(control, 24000));
+        check(louder > 1 && louder < 6, "radio: the tower is not softer than Mission Control", louder.ToString("0.0") + " dB");
         double third = Harmonic(stressed, 48000, 1500) / Harmonic(stressed, 48000, 500);
         check(third < 0.03, "radio: loud stressed crew keep a gentle saturation", "third harmonic " + (100 * third).ToString("0.00") + "%");
 

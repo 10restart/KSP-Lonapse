@@ -44,8 +44,8 @@ scream_03	scream_03	scream_03	1	kerbal_a	flight.chatter	radio				0	¡Aaay, aaay!
 chat_tense_s3_1	chat_tense_s3_1	chat_tense_s3	1	mission_control	flight.chatter	radio				0	Vemos vibraciones. ¿Todo bien?	We see vibrations. All good?	tense	chatter	m	any	q	any	any	any	any						
 chat_tense_s3_1__v02	chat_tense_s3_1	chat_tense_s3	1	mission_control	flight.chatter	radio				0	Vemos vibraciones, {vessel}. ¿Todo bien?	We see shaking, {vessel}. All good?	tense	chatter	m	any	q	any	any	any	any						
 chat_tense_s3_2	chat_tense_s3_2	chat_tense_s3	2	kerbal_a	flight.chatter	radio				0	Se mueve un poco. Lo vigilamos.	It's moving a bit. We're watching it.	tense	chatter	both	any	q	any	any	any	any						
-chat_tense_s4_1	chat_tense_s4_1	chat_tense_s4	1	kerbal_a	flight.chatter	radio				0	Control, el combustible baja rápido.	Control, the fuel is dropping fast.	tense	chatter	both	any	fuel	any	any	any	any						
-chat_tense_s4_2	chat_tense_s4_2	chat_tense_s4	2	mission_control	flight.chatter	radio				0	Recibido. Empuje suave para ahorrar.	Copy. Easy on the throttle to save fuel.	tense	chatter	m	any	fuel	any	any	any	any						
+chat_tense_s4_1	chat_tense_s4_1	chat_tense_s4	1	kerbal_a	flight.chatter	radio			fuel>0	0	Control, el combustible baja rápido.	Control, the fuel is dropping fast.	tense	chatter	both	any	fuel	any	any	any	any						
+chat_tense_s4_2	chat_tense_s4_2	chat_tense_s4	2	mission_control	flight.chatter	radio			fuel>0	0	Recibido. Empuje suave para ahorrar.	Copy. Easy on the throttle to save fuel.	tense	chatter	m	any	fuel	any	any	any	any						
 chat_tense_s5_1	chat_tense_s5_1	chat_tense_s5	1	mission_control	flight.chatter	radio				0	Atención, estáis algo rápidos.	Careful, you're a bit fast.	tense	chatter	m	any	ground	any	any	any	any						
 chat_tense_s5_1__v02	chat_tense_s5_1	chat_tense_s5	1	mission_control	flight.chatter	radio				0	Vais algo rápidos, {vessel}.	You're a little fast, {vessel}.	tense	chatter	m	any	ground	any	any	any	any						
 chat_tense_s5_2	chat_tense_s5_2	chat_tense_s5	2	kerbal_a	flight.chatter	radio				0	Recibido. Reduciendo.	Copy. Reducing.	tense	chatter	both	any	ground	any	any	any	any						
@@ -136,10 +136,10 @@ pa_fuel_t05_2	pa_fuel_t05_2	pa_fuel_t05	2	mission_control	flight.chatter	radio		
 pa_fuel_p01	pa_fuel_p01	pa_fuel_p01	1	kerbal_a	flight.chatter	radio				0	¡Los tanques... casi vacíos!	The tanks... nearly empty!	panic	chatter	both	any	fuel	any	any	any	any						
 pa_fuel_p02	pa_fuel_p02	pa_fuel_p02	1	kerbal_a	flight.chatter	radio				0	¡El indicador... casi a cero!	The gauge... almost at zero!	panic	chatter	both	any	fuel	any	any	any	any						
 pa_fuel_p03	pa_fuel_p03	pa_fuel_p03	1	kerbal_a	flight.chatter	radio				0	¿Alguien ha traído... un bidón de repuesto?	Did anyone bring... a spare can?	panic	chatter	both	idle	fuel	any	any	any	any						
-pa_fuel_p04_1	pa_fuel_p04_1	pa_fuel_p04	1	kerbal_a	flight.chatter	radio				0	¡Control, nos quedamos sin combustible!	Control, we're running out of fuel!	panic	chatter	both	any	fuel	any	any	any	any						
-pa_fuel_p04_2	pa_fuel_p04_2	pa_fuel_p04	2	mission_control	flight.chatter	radio				0	Recibido. Usad lo que queda con cuidado.	Copy. Use what's left carefully.	panic	chatter	m	any	fuel	any	any	any	any						
-pa_fuel_p05	pa_fuel_p05	pa_fuel_p05	1	kerbal_a	flight.chatter	radio				0	¡Queda poquísimo... poquísimo!	Hardly any left... hardly any!	panic	chatter	both	any	fuel	any	any	any	any						
-pa_fuel_p06	pa_fuel_p06	pa_fuel_p06	1	mission_control	flight.chatter	radio				0	Calma. Tenemos un plan con lo que queda.	Stay calm. We have a plan for what's left.	panic	chatter	m	any	fuel	any	any	any	any						
+pa_fuel_p04_1	pa_fuel_p04_1	pa_fuel_p04	1	kerbal_a	flight.chatter	radio			fuel>0	0	¡Control, nos quedamos sin combustible!	Control, we're running out of fuel!	panic	chatter	both	any	fuel	any	any	any	any						
+pa_fuel_p04_2	pa_fuel_p04_2	pa_fuel_p04	2	mission_control	flight.chatter	radio			fuel>0	0	Recibido. Usad lo que queda con cuidado.	Copy. Use what's left carefully.	panic	chatter	m	any	fuel	any	any	any	any						
+pa_fuel_p05	pa_fuel_p05	pa_fuel_p05	1	kerbal_a	flight.chatter	radio			fuel>0	0	¡Queda poquísimo... poquísimo!	Hardly any left... hardly any!	panic	chatter	both	any	fuel	any	any	any	any						
+pa_fuel_p06	pa_fuel_p06	pa_fuel_p06	1	mission_control	flight.chatter	radio			fuel>0	0	Calma. Tenemos un plan con lo que queda.	Stay calm. We have a plan for what's left.	panic	chatter	m	any	fuel	any	any	any	any						
 pa_fuel_p07	pa_fuel_p07	pa_fuel_p07	1	kerbal_a	flight.chatter	radio				0	¡Los tanques... suenan a hueco!	The tanks... they sound hollow!	panic	chatter	both	any	fuel	any	any	any	any						
 pa_eng_t01	pa_eng_t01	pa_eng_t01	1	kerbal_a	flight.chatter	radio				0	Control, hemos perdido un motor.	Control, we've lost an engine.	tense	chatter	both	any	engine_out	any	any	any	any						
 pa_eng_t02_1	pa_eng_t02_1	pa_eng_t02	1	kerbal_a	flight.chatter	radio				0	El motor se ha parado.	The engine has stopped.	tense	chatter	both	any	engine_out	any	any	any	any						
@@ -157,7 +157,7 @@ pa_eng_p05_2	pa_eng_p05_2	pa_eng_p05	2	mission_control	flight.chatter	radio				0
 pa_eng_p06_1	pa_eng_p06_1	pa_eng_p06	1	kerbal_a	flight.chatter	radio				0	¡Le doy y no hace nada!	I push it and nothing happens!	panic	chatter	both	any	engine_out	any	any	any	any						
 pa_eng_p06_2	pa_eng_p06_2	pa_eng_p06	2	mission_control	flight.chatter	radio				0	Recibido. Revisad el acelerador y probad otra vez.	Copy. Check the throttle and try again.	panic	chatter	m	any	engine_out	any	any	any	any						
 pa_eng_p07	pa_eng_p07	pa_eng_p07	1	mission_control	flight.chatter	radio				0	Calma. Un motor parado tiene arreglo.	Stay calm. A dead engine can be fixed.	panic	chatter	m	any	engine_out	any	any	any	any						
-pa_eng_p08	pa_eng_p08	pa_eng_p08	1	kerbal_a	flight.chatter	radio				0	¡Hay combustible... pero el motor no quiere!	There's fuel... but the engine won't go!	panic	chatter	both	any	engine_out	any	any	any	any						
+pa_eng_p08	pa_eng_p08	pa_eng_p08	1	kerbal_a	flight.chatter	radio			fuel>=5	0	¡Hay combustible... pero el motor no quiere!	There's fuel... but the engine won't go!	panic	chatter	both	any	engine_out	any	any	any	any						
 pa_eng_p09	pa_eng_p09	pa_eng_p09	1	kerbal_a	flight.chatter	radio				0	¡Motor, por favor... despierta!	Engine, please... wake up!	panic	chatter	both	any	engine_out	any	any	any	any						
 pa_q_p01	pa_q_p01	pa_q_p01	1	kerbal_a	flight.chatter	radio				0	¡Todo tiembla... me castañetean los dientes!	Everything's shaking... my teeth are chattering!	panic	chatter	both	any	q	any	any	any	any						
 pa_q_p02_1	pa_q_p02_1	pa_q_p02	1	kerbal_a	flight.chatter	radio				0	¡Control, el aire nos sacude!	Control, the air is battering us!	panic	chatter	both	any	q	any	any	any	any						
@@ -187,8 +187,8 @@ pa_imp_p03	pa_imp_p03	pa_imp_p03	1	kerbal_a	flight.chatter	radio				0	¡Menudo g
 pa_imp_p04_1	pa_imp_p04_1	pa_imp_p04	1	kerbal_a	flight.chatter	radio				0	¡Control, algo se ha soltado!	Control, something came loose!	panic	chatter	both	any	impulse	any	any	any	any						
 pa_imp_p04_2	pa_imp_p04_2	pa_imp_p04	2	mission_control	flight.chatter	radio				0	Recibido. Calma. Decidnos qué veis.	Copy. Stay calm. Tell us what you see.	panic	chatter	m	any	impulse	any	any	any	any						
 sr_001	sr_001	sr_001	1	mission_control	flight.chatter	radio				0	¡Despegue limpio! Aquí abajo gritan todos.	Clean liftoff! Everyone down here is cheering.	calm	chatter	m	launch	any	any	any	any	any						
-sr_002	sr_002	sr_002	1	mission_control	flight.chatter	radio				0	Torre despejada. Buen viaje.	Tower cleared. Have a good trip.	calm	chatter	m	launch	any	any	any	any	any						
-sr_002__v02	sr_002	sr_002	1	mission_control	flight.chatter	radio				0	Torre despejada. Buen viaje, {vessel}.	Tower clear. Good trip, {vessel}.	calm	chatter	m	launch	any	any	any	any	any						
+sr_002	sr_002	sr_002	1	mission_control	flight.chatter	radio			from_pad=1	0	Torre despejada. Buen viaje.	Tower cleared. Have a good trip.	calm	chatter	m	launch	any	any	any	any	any						
+sr_002__v02	sr_002	sr_002	1	mission_control	flight.chatter	radio			from_pad=1	0	Torre despejada. Buen viaje, {vessel}.	Tower clear. Good trip, {vessel}.	calm	chatter	m	launch	any	any	any	any	any						
 sr_003	sr_003	sr_003	1	kerbal_a	flight.chatter	radio				0	¡Nos vamos! ¡De verdad nos vamos!	We're going! We're really going!	calm	chatter	both	launch	any	any	any	any	any						
 sr_004	sr_004	sr_004	1	kerbal_a	flight.chatter	radio				0	Empuje bueno. Esto empuja mucho.	Good thrust. This pushes a lot.	calm	chatter	both	launch	any	any	any	any	any						
 sr_005_1	sr_005_1	sr_005	1	kerbal_a	flight.chatter	radio			climb_ms>0	0	Control, el cohete va hacia arriba. Como debe.	Control, the rocket is going up. As it should.	calm	chatter	both	launch	any	any	any	any	any						
@@ -374,7 +374,7 @@ tm_093	tm_093	tm_093	1	kerbal_a	flight.chatter	radio				0	La ventana brilla much
 tm_094	tm_094	tm_094	1	mission_control	flight.chatter	radio				0	Vais a perder la radio pronto. Os esperamos al otro lado.	You'll lose the radio soon. We'll wait for you on the other side.	tense	chatter	m	reentry	plasma	any	any	any	any						
 tm_095_1	tm_095_1	tm_095	1	kerbal_a	flight.chatter	radio				0	Control, el indicador de combustible no para de bajar.	Control, the fuel gauge won't stop dropping.	tense	chatter	both	any	fuel	any	any	any	any						
 tm_095_2	tm_095_2	tm_095	2	mission_control	flight.chatter	radio				0	Lo vemos. Nada de gastos extra.	We see it. No extra spending.	tense	chatter	m	any	fuel	any	any	any	any						
-tm_096	tm_096	tm_096	1	kerbal_a	flight.chatter	radio				0	Quedan pocas gotas. Muy pocas.	Only a few drops left. Very few.	tense	chatter	both	any	fuel	any	any	any	any						
+tm_096	tm_096	tm_096	1	kerbal_a	flight.chatter	radio			fuel>0	0	Quedan pocas gotas. Muy pocas.	Only a few drops left. Very few.	tense	chatter	both	any	fuel	any	any	any	any						
 tm_097	tm_097	tm_097	1	mission_control	flight.chatter	radio				0	Combustible justo. Cada gota cuenta.	Fuel is tight. Every drop counts.	tense	chatter	m	any	fuel	any	any	any	any						
 tm_098_1	tm_098_1	tm_098	1	kerbal_a	flight.chatter	radio				0	Control, ¿cuánto se puede andar con un depósito vacío?	Control, how far can you go on an empty tank?	tense	chatter	both	any	fuel	any	any	any	any						
 tm_098_2	tm_098_2	tm_098	2	mission_control	flight.chatter	radio				0	Nada. No lo pruebes.	Nowhere. Don't try it.	tense	chatter	m	any	fuel	any	any	any	any						

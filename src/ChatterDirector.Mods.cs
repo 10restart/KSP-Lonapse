@@ -117,6 +117,7 @@ namespace Lonapse
             Tuning tu = Tu;
             // low and normal only when it is calm enough for chatter, high up to a panic
             int min = s < tu.burstBand ? 0 : s < 0.85f ? 2 : 3;
+            if (burnNear) min = Math.Max(min, 2);   // only what matters during a burn
             double before = modQueue.LastAny;
             ModEventQueue.Entry e = modQueue.Take(clock, min);
             if (e == null) return;

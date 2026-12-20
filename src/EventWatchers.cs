@@ -32,10 +32,20 @@ namespace Lonapse
     public static class EventPriority
     {
         public const int Soi = 1, Science = 2, Signal = 3, Power = 4, PartLost = 5, CrewLost = 6, VesselLost = 6;
+
+        /// <summary>A lost part, a crash or a death. Nothing cuts off the talk about it.</summary>
+        public static bool Alarm(int priority) { return priority >= PartLost; }
     }
 
     public static class EventWatchers
     {
+        /// <summary>A waiting event that still counts after KSP switched to another vessel. sameWreck: the other vessel is a
+        /// piece of the same wreck. evaHop: a kerbal went out or came back in.</summary>
+        public static bool KeptOnSwitch(string ev, bool sameWreck, bool evaHop)
+        {
+            return ev == CrewLost || (sameWreck && (ev == Crash || ev == ProbeCrash)) || (evaHop && ev == Science);
+        }
+
         public const string Any = "any";
         public const string Home = "home";
         public const string Other = "other";

@@ -13,7 +13,7 @@ namespace Lonapse
         public const string CustomFolder = "LonapseCustom/Warnings";
         private const string Speaker = "Cockpit";     // speaker label of the subtitles
         private const string OwnPrefix = ClipLibrary.Prefix + "warnings/";
-        private const int SceneryMask = 1 << 15;      // terrain, KSC buildings and statics, the layer KSP measures height on
+        internal const int SceneryMask = 1 << 15;      // terrain, KSC buildings and statics, the layer KSP measures height on
         private const float HoldAfter = 1.5f;         // s the crew and Mission Control wait after a warning
 
         public readonly VoiceChannel voice, shaker;
@@ -66,13 +66,18 @@ namespace Lonapse
             if (!ReferenceEquals(v, vessel)) { Reset(); vessel = v; }
 
             // the radio of the plane (PlaneTick) uses the same readings, so they go on with the warnings switched off
-            if (host.railsWarp || v == null || !s.valid || !s.plane || !Read(v, ref s, dt)) input = new WarningInput();
+            if (host.railsWarp || v == null || !s.valid || !(s.plane || (s.planeCraft && !(s.atmDepth > 0))) || !Read(v, ref s, dt)) input = new WarningInput();
+            rules.Feet = cfg.heightsInFeet;
             bool on = cfg.cockpitWarnings && host.CanStartAudio && input.plane;
             PlaneWarning say = rules.Update(on ? input : new WarningInput(), dt, realDt, playing);
 
             // the rules run on outside the cockpit too, so nothing old is said on the way back in
             bool heard = on && (inIva || !cfg.warningsIvaOnly);
-            if (!cfg.heightCallouts && say >= PlaneWarning.Height500) say = PlaneWarning.None;
+            // a late burn is planned and gets a countdown, and without fuel pulling up is no help. The crew talks then
+            if (host.director != null && host.director.GroundIsKnown && say != PlaneWarning.None) say = PlaneWarning.None;
+            // without air somebody reads the landing step by step, then the heights are theirs
+            bool read = host.director != null && host.director.LandingRead;
+            if ((!cfg.heightCallouts || read) && say >= PlaneWarning.Height500) say = PlaneWarning.None;
             if (heard && say != PlaneWarning.None) Play(say);
             else if (!heard) voice.FadeOutOnce(0.1f);
 
@@ -94,7 +99,7 @@ namespace Lonapse
             if (c == null) return;
             voice.Play(c, boost, 1f, false, 0f);
             playing = w;
-            Subtitle(PlaneWarnings.Subtitle(w), c.length);
+            Subtitle(PlaneWarnings.Subtitle(w, rules.Feet), c.length);
             holdLeft = c.length + HoldAfter;
             Log.Info("Cockpit warning: " + w + " at " + input.height.ToString("0") + " m, vs " + input.vs.ToString("0.0") + ", speed "
                      + input.speed.ToString("0") + ", alpha " + input.alpha.ToString("0") + ", bank " + input.bank.ToString("0")
@@ -133,7 +138,7 @@ namespace Lonapse
                     names.Add(PlaneWarnings.RattleFile);
                     File.WriteAllText(readme, "Put your own cockpit warning sounds here, as .wav or .ogg. Restart KSP after a change.\n"
                         + "A file replaces the whole sound of Lonapse, the beep and the voice. Leave one out to keep ours.\n\nFile names:\n  "
-                        + string.Join("\n  ", names.ToArray()) + "\n\nstall_rattle plays in a loop. The heights are in meters.\n");
+                        + string.Join("\n  ", names.ToArray()) + "\n\nstall_rattle plays in a loop. The heights are in meters, or in feet when you chose that in the Sound tab.\n");
                 }
                 Application.OpenURL(new Uri(Path.GetFullPath(dir)).AbsoluteUri);
             }
@@ -154,7 +159,7 @@ namespace Lonapse
                 if (v.parts.Count != partCount || scanLeft <= 0f) Scan(v, up);
 
                 // KSP measures from the root part. Standing still on the wheels tells exactly how far that is off the ground.
-                if (ground && s.srfSpeed < 1 && input.gear != GearState.Up) restHeight = v.radarAltitude;
+                if (ground && s.srfSpeed < 1 && input.gear != GearState.Up) restHeight = FlightSampler.Height(v);
 
                 WarningInput i = input;
                 i.plane = true;
@@ -164,7 +169,7 @@ namespace Lonapse
                 i.overWater = v.mainBody.ocean && v.terrainAltitude < 0;
                 i.chute = s.chuteOpen;
                 i.reentry = s.classifiedPhase == FlightPhase.Reentry;
-                i.height = Math.Max(0, v.radarAltitude - (double.IsNaN(restHeight) ? drop : restHeight));
+                i.height = Math.Max(0, FlightSampler.Height(v) - (double.IsNaN(restHeight) ? drop : restHeight));
                 i.vs = s.vs;
                 i.speed = s.srfSpeed;
                 i.mach = s.mach;
@@ -257,7 +262,7 @@ namespace Lonapse
         {
             float speed = vel.magnitude;
             RaycastHit hit;
-            if (speed < 40f || !Physics.Raycast(v.CoM, vel, out hit, Math.Min(5000f, speed * 5f), SceneryMask)) return double.PositiveInfinity;
+            if (speed < 40f || !Physics.Raycast(v.CoM, vel, out hit, Math.Min(8000f, speed * 9f), SceneryMask)) return double.PositiveInfinity;
             return Vector3.Dot(hit.normal, up) > 0.9f ? double.PositiveInfinity : hit.distance / speed;
         }
 

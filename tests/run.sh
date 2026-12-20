@@ -10,7 +10,7 @@ mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/DcTests.exe" \
     "$REPO/src/FlightSample.cs" "$REPO/src/CrewRoster.cs" "$REPO/src/Settings.cs" "$REPO/src/DockingWatcher.cs" "$REPO/src/Callouts.cs" \
     "$REPO/src/StagePoll.cs" "$REPO/src/Pacing.cs" "$REPO/src/MixMath.cs" "$REPO/src/SignalMath.cs" "$REPO/src/RadioProfile.cs" \
     "$REPO/src/DescentSequence.cs" "$REPO/src/ThrottleWatch.cs" "$REPO/src/Audit.cs" \
-    "$REPO/src/PhraseTable.cs" "$REPO/src/Slots.cs" "$REPO/src/SubtitleSlots.cs" "$REPO/src/Countdown.cs" "$REPO/src/FlightPhase.cs" "$REPO/src/PlaneWatch.cs" "$REPO/src/PlaneWarnings.cs" "$REPO/src/PlaneRadio.cs" "$REPO/src/AirFields.cs" "$REPO/src/TakeoffCalls.cs" "$REPO/src/LaunchCalls.cs" "$REPO/src/MouthMath.cs" "$REPO/src/Persona.cs" \
+    "$REPO/src/PhraseTable.cs" "$REPO/src/Slots.cs" "$REPO/src/SubtitleSlots.cs" "$REPO/src/Countdown.cs" "$REPO/src/FlightPhase.cs" "$REPO/src/PlaneWatch.cs" "$REPO/src/PlaneWarnings.cs" "$REPO/src/PlaneRadio.cs" "$REPO/src/PlaneMoments.cs" "$REPO/src/ReadoutRules.cs" "$REPO/src/GroundWatch.cs" "$REPO/src/FlightWatch.cs" "$REPO/src/LateBurn.cs" "$REPO/src/FrameWatch.cs" "$REPO/tests/ReadoutTests.cs" "$REPO/src/AirFields.cs" "$REPO/src/TakeoffCalls.cs" "$REPO/src/LaunchCalls.cs" "$REPO/src/MouthMath.cs" "$REPO/src/Persona.cs" \
     "$REPO/src/EventWatchers.cs" "$REPO/src/Aftermath.cs" "$REPO/src/SubtitleLayout.cs" "$REPO/src/RpmPageText.cs" "$REPO/src/CabinAmbience.cs" "$REPO/src/FaceMath.cs" "$REPO/src/ProbeCore.cs" "$REPO/src/ProbeSynth.cs" "$REPO/src/ProbeVoices.cs" "$REPO/src/SceneMemory.cs" "$REPO/src/RuntimeSpeech.cs" "$REPO/src/DialogueIds.cs" "$REPO/src/RuntimeLines.cs" "$REPO/src/ModEvents.cs" "$REPO/src/ProbeRules.cs" "$REPO/src/ProbeMoments.cs" \
     "$REPO/src/ChinesePronunciation.cs" "$REPO/src/ChinesePronunciation.Data.cs" \
     "$REPO/src/RpmUnicodeText.cs" "$REPO/src/RpmUnicodeFontData.cs" "$REPO/src/RpmShaderLoader.cs" \
@@ -37,3 +37,10 @@ mono "$OUT/CountdownPlayerTests.exe"
 mcs -sdk:4.x -warn:4 -out:"$OUT/SignalProviderTests.exe" \
     "$REPO/src/SignalProvider.cs" "$REPO/src/SignalMath.cs" "$REPO/src/EvaRadioLink.cs" "$REPO/tests/SignalProviderTests.cs"
 mono "$OUT/SignalProviderTests.exe"
+
+# The code that reads a ship: parachutes (also of RealChute and FAR), stages, joints, nodes and docking ports. Against a small
+# stand-in for KSP, so it needs no game. It also checks a few rules in our own source.
+mcs -sdk:4.x -warn:4 -out:"$OUT/ShipTests.exe" \
+    "$REPO/src/Callouts.cs" "$REPO/src/DockingWatcher.cs" "$REPO/src/FlightSampler.Reads.cs" "$REPO/src/PlanWatcher.cs" \
+    "$REPO/src/FlightWatch.cs" "$REPO/src/PumpWatch.cs" "$REPO/src/EventWatchers.cs" "$REPO/src/ReadoutRules.cs" "$REPO/src/Pacing.cs" "$REPO/src/DcMath.cs" "$REPO/tests/ShipTests.cs"
+(cd "$REPO" && mono "$OUT/ShipTests.exe")

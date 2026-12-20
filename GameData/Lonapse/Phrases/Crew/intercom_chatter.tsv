@@ -17,8 +17,8 @@ pair_snack_wrappers_3	pair_snack_wrappers_3	pair_snack_wrappers	3	kerbal_a	fligh
 pair_ship_nickname_1	pair_ship_nickname_1	pair_ship_nickname	1	kerbal_a	flight.chatter	intercom				0	Deberíamos ponerle un apodo a la nave.	We should give the ship a nickname.	calm	chatter	both	idle	any	any	any	any	any						
 pair_ship_nickname_2	pair_ship_nickname_2	pair_ship_nickname	2	kerbal_b	flight.chatter	intercom				0	Ya tiene uno.	It already has one.	calm	chatter	both	idle	any	any	any	any	any						
 pair_ship_nickname_3	pair_ship_nickname_3	pair_ship_nickname	3	kerbal_a	flight.chatter	intercom				0	Por tu cara, prefiero no saberlo.	Judging by your face, I'd rather not know.	calm	chatter	both	idle	any	any	any	any	any						
-chat_fuel_1	chat_fuel_1	chat_fuel	1	kerbal_a	chat	intercom			fuel>=25	0	{other}, nos queda el {fuel} por ciento de combustible.	{other}, we have {fuel} percent fuel left.	calm	chatter	both	any	any	any	any	any	any						
-chat_fuel_1__v02	chat_fuel_1	chat_fuel	1	kerbal_a	chat	intercom			fuel>=25	0	{other}, el combustible está al {fuel} por ciento.	{other}, fuel is at {fuel} percent.	calm	chatter	both	any	any	any	any	any	any						
+chat_fuel_1	chat_fuel_1	chat_fuel	1	kerbal_a	chat	intercom			fuel>=30	0	{other}, nos queda el {fuel} por ciento de combustible.	{other}, we have {fuel} percent fuel left.	calm	chatter	both	any	any	any	any	any	any						
+chat_fuel_1__v02	chat_fuel_1	chat_fuel	1	kerbal_a	chat	intercom			fuel>=30	0	{other}, el combustible está al {fuel} por ciento.	{other}, fuel is at {fuel} percent.	calm	chatter	both	any	any	any	any	any	any						
 chat_fuel_2	chat_fuel_2	chat_fuel	2	kerbal_b	chat	intercom				0	¿Y eso es mucho o poco?	Is that a lot or a little?	calm	chatter	both	any	any	any	any	any	any						
 chat_fuel_2__v02	chat_fuel_2	chat_fuel	2	kerbal_b	chat	intercom				0	¿Eso nos llega para volver?	Is that enough to get back?	calm	chatter	both	any	any	any	any	any	any						
 chat_fuel_3	chat_fuel_3	chat_fuel	3	kerbal_a	chat	intercom				0	Depende de a quién preguntes.	Depends on who you ask.	calm	chatter	both	any	any	any	any	any	any						
@@ -770,9 +770,9 @@ ct_eng_02_3	ct_eng_02_3	ct_eng_02	3	kerbal_a	flight.chatter	intercom				0	Eso no
 ct_eng_05_1	ct_eng_05_1	ct_eng_05	1	kerbal_a	flight.chatter	intercom				0	Este ruido no salía en el manual.	This noise wasn't in the manual.	calm	chatter	both	idle	any	engineer	any	any	any						
 ct_eng_05_2	ct_eng_05_2	ct_eng_05	2	kerbal_b	flight.chatter	intercom				0	¿Lo puedes arreglar?	Can you fix it?	calm	chatter	both	idle	any	engineer	any	any	any						
 ct_eng_05_3	ct_eng_05_3	ct_eng_05	3	kerbal_a	flight.chatter	intercom				0	Claro. Primero le doy un golpecito.	Sure. First I'll give it a little tap.	calm	chatter	both	idle	any	engineer	any	any	any						
-ct_eng_07_1	ct_eng_07_1	ct_eng_07	1	kerbal_a	flight.chatter	intercom				0	Sumando los tanques, nos queda bastante combustible.	Adding up the tanks, we have plenty of fuel left.	calm	chatter	both	orbit	any	engineer	any	any	any						
-ct_eng_07_2	ct_eng_07_2	ct_eng_07	2	kerbal_b	flight.chatter	intercom				0	¿De verdad?	Really?	calm	chatter	both	orbit	any	engineer	any	any	any						
-ct_eng_07_3	ct_eng_07_3	ct_eng_07	3	kerbal_a	flight.chatter	intercom				0	Más o menos. Lo calculé en una servilleta.	More or less. I did the math on a napkin.	calm	chatter	both	orbit	any	engineer	any	any	any						
+ct_eng_07_1	ct_eng_07_1	ct_eng_07	1	kerbal_a	flight.chatter	intercom			fuel>=30	0	Sumando los tanques, nos queda bastante combustible.	Adding up the tanks, we have plenty of fuel left.	calm	chatter	both	orbit	any	engineer	any	any	any						
+ct_eng_07_2	ct_eng_07_2	ct_eng_07	2	kerbal_b	flight.chatter	intercom			fuel>=30	0	¿De verdad?	Really?	calm	chatter	both	orbit	any	engineer	any	any	any						
+ct_eng_07_3	ct_eng_07_3	ct_eng_07	3	kerbal_a	flight.chatter	intercom			fuel>=30	0	Más o menos. Lo calculé en una servilleta.	More or less. I did the math on a napkin.	calm	chatter	both	orbit	any	engineer	any	any	any						
 ct_sci_02_1	ct_sci_02_1	ct_sci_02	1	kerbal_a	flight.chatter	intercom				0	No pises esa roca. Es una muestra.	Don't step on that rock. It's a sample.	calm	chatter	both	landed	any	scientist	any	any	any						
 ct_sci_02_2	ct_sci_02_2	ct_sci_02	2	kerbal_b	flight.chatter	intercom				0	Para ti todas las rocas son muestras.	To you, every rock is a sample.	calm	chatter	both	landed	any	scientist	any	any	any						
 ct_sci_02_3	ct_sci_02_3	ct_sci_02	3	kerbal_a	flight.chatter	intercom				0	Exacto.	Exactly.	calm	chatter	both	landed	any	scientist	any	any	any						

@@ -75,6 +75,18 @@ namespace Lonapse
             return !onGround && now < bestDist + Closer ? current : best;
         }
 
+        public const double StripSize = 2500;   // m, a Kerbal Konstructs runway can be a strip of grass this far around its center
+
+        /// <summary>The plane stands near an airfield but not on it. landedAt is KSP's name of the structure below, empty on
+        /// open ground. terrain: the wheels are on the planet itself and not on something that was built.</summary>
+        public static bool Outside(AirField f, string landedAt, bool terrain, double dist)
+        {
+            if (f == null || double.IsNaN(dist)) return false;
+            if (landedAt != null && (landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0 || landedAt == f.Id)) return false;
+            if (!terrain) return dist > PlaneRadio.FieldRange;   // another base
+            return f.Id == null || !f.Id.StartsWith("kk:", StringComparison.Ordinal) || dist > StripSize;
+        }
+
         static readonly Regex English = new Regex(@"\bTower\b"), Spanish = new Regex(@"\bTorre\b");
 
         public static bool NamesTower(string english, string spanish)

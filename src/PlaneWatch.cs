@@ -14,6 +14,7 @@ namespace Lonapse
         public bool jetThrust;      // a jet gives thrust now
         public bool onGround;       // prelaunch, landed or splashed
         public bool inAir;          // inside an atmosphere
+        public bool airless;        // the body has no atmosphere at all
         public bool noseUp;         // the nose points at the sky, like a rocket on the pad
         public double vs, srfSpeed;
     }
@@ -26,6 +27,7 @@ namespace Lonapse
     /// counts as a rocket whatever its type says, until it flies level in the air after the launch. A gravity turn is
     /// level too, so the launch lasts until the engines stop or the vessel has left the atmosphere. Only a running jet
     /// ends it earlier: that is a plane that took off vertically.
+    /// Over a body without air a vessel that stands on its engines is a lander, also with a plane cockpit.
     /// </summary>
     public sealed class PlaneWatch
     {
@@ -37,14 +39,18 @@ namespace Lonapse
 
         /// <summary>The vessel flies (or stands) as a plane now.</summary>
         public bool Plane { get; private set; }
+        /// <summary>It is built as a plane, also while it comes down on its engines and does not count as one.</summary>
+        public bool Craft { get; private set; }
 
         private bool learned, upright, wasOnGround, haveGround, leftAir;
-        private double levelFor, launchOverFor;
+        public const double LanderTime = 1.0;      // s on the engines with the nose up, over a body without air
+
+        private double levelFor, launchOverFor, landerFor;
 
         public void Reset()
         {
-            Plane = learned = upright = wasOnGround = haveGround = leftAir = false;
-            levelFor = launchOverFor = 0;
+            Plane = Craft = learned = upright = wasOnGround = haveGround = leftAir = false;
+            levelFor = launchOverFor = landerFor = 0;
         }
 
         /// <summary>Leaving the ground along it and not straight up.</summary>
@@ -64,7 +70,7 @@ namespace Lonapse
 
             if (i.onGround)
             {
-                levelFor = launchOverFor = 0;
+                levelFor = launchOverFor = landerFor = 0;
                 leftAir = false;
                 upright = i.noseUp;
                 if (i.wings && i.jets && !i.noseUp) learned = true;
@@ -75,7 +81,8 @@ namespace Lonapse
                 {
                     bool runway = RunwayTakeoff(i.srfSpeed, i.vs);
                     upright = !runway;
-                    if (runway && (i.wings || i.jets)) learned = true;
+                    // without air it is no takeoff: a cheat that puts a rocket from the pad into orbit looks the same
+                    if (runway && i.inAir && (i.wings || i.jets)) learned = true;
                 }
                 else if (first) upright = i.vs > SteepShare * i.srfSpeed;   // loaded in the middle of a launch
                 bool level = i.inAir && i.srfSpeed > TakeoffSpeed && Math.Abs(i.vs) < LevelShare * i.srfSpeed;
@@ -83,10 +90,13 @@ namespace Lonapse
                 if (!i.inAir) leftAir = true;
                 launchOverFor = level && (!i.thrust || i.jetThrust || leftAir) ? launchOverFor + dt : 0;
                 if (launchOverFor >= LevelTime) upright = false;
+                landerFor = i.airless && i.noseUp && i.thrust ? landerFor + dt : 0;
+                if (landerFor >= LanderTime) upright = true;
                 if (levelFor >= LearnTime && i.wings && i.jets) learned = true;
             }
             if (!i.mayBePlane || (!i.wings && !i.jets)) learned = false;
-            Plane = (i.marked || learned) && !upright;
+            Craft = i.marked || learned;
+            Plane = Craft && !upright;
             return Plane;
         }
     }

@@ -48,6 +48,13 @@ namespace Lonapse
             return 1f - (float)Math.Exp(-dt / tau);
         }
 
+        /// <summary>Height above the ground, or above the water on a world with an ocean. radar: KSP's own value. It never goes
+        /// past the altitude, so on a dry world with ground below zero it counts to the zero line.</summary>
+        public static double GroundHeight(double radar, double altitude, double terrain, bool ocean)
+        {
+            return ocean || !(terrain < 0) ? radar : Math.Max(radar, altitude - terrain);
+        }
+
         /// <summary>NaN or Infinity become 0.</summary>
         public static double Finite(double x)
         {
@@ -91,6 +98,13 @@ namespace Lonapse
             double lq = Math.Log(tQuiet), lm = Math.Log(tManic);
             double s = Clamp01(stress);
             return (float)(Math.Exp(lq + (lm - lq) * s) / rateMultiplier);
+        }
+
+        /// <summary>A radio amount above 1 counts less when the crew is scared: they talk a lot by themselves then. From a
+        /// stress of 0.6 only its square root is left.</summary>
+        public static float StressRate(float rate, float stress)
+        {
+            return rate <= 1f ? rate : (float)Math.Pow(rate, 1.0 - 0.5 * Clamp01(stress / 0.6f));
         }
 
         public const float ParkedQuiet = 30f, ParkedFloor = 10f;
@@ -158,7 +172,7 @@ namespace Lonapse
 
         /// <summary>
         /// Lowest playback pitch of a crew voice (about -2.8 semitones). Lower gives the crew more room to differ.
-        /// The clips are already shifted up into the Kerbal register (+5 st male, +4 st female) and a pitch under 1
+        /// The clips are already shifted up into the Kerbal register (+7 st male, +3 st female) and a pitch under 1
         /// slows them down again. A floor of 0.75 undid the whole male shift, so a low kerbal sounded like the plain, slow Piper voice.
         /// </summary>
         public const float CrewPitchMin = 0.85f;
@@ -370,6 +384,15 @@ namespace Lonapse
             if (goUp && up > hi && down >= lo) goUp = false;
             else if (!goUp && down < lo && up <= hi) goUp = true;
             return (goUp ? up : down) / pitchB;
+        }
+
+        /// <summary>The nudge for the second kerbal of a talk. A man and a woman have different voices already, so they keep their
+        /// own pitch. Two women: the second one goes up when there is room, lower a woman sounds deeper than on her own.</summary>
+        public static float CrewPairNudge(float pitchA, bool femaleA, float pitchB, bool femaleB, float minGap, float maxPitch)
+        {
+            if (femaleA != femaleB || pitchB <= 0.01f) return 1f;
+            if (femaleB && Math.Abs(pitchB - pitchA) < minGap && pitchA + minGap <= maxPitch) return (pitchA + minGap) / pitchB;
+            return PairPitchNudge(pitchA, pitchB, minGap, CrewFloor(femaleB), maxPitch);
         }
 
         /// <summary>Warp-end ping only when the previous one is at least cooldown seconds ago.</summary>

@@ -198,6 +198,8 @@ namespace Lonapse
             if (Busy && !stopWhenSilent) FadeOut(seconds);
         }
 
+        /// <summary>Where the clip is now, s. It stands still in a pause.</summary>
+        public float ClipTime { get { return src != null ? src.time : 0f; } }
         /// <summary>True while a clip is playing or paused mid-play.</summary>
         public bool Busy { get { return hasClip && src != null && (src.isPlaying || paused); } }
 
@@ -345,13 +347,13 @@ namespace Lonapse
         /// With <paramref name="radioSound"/> an intercom line still counts as intercom (volume, fades, chat logic),
         /// but it gets the radio filters.
         /// </summary>
-        public void SetPreset(bool useIntercom, Tuning tu, bool radioSound = false)
+        public void SetPreset(bool useIntercom, Tuning tu, bool radioSound = false, bool female = false)
         {
             intercom = useIntercom;
             radioFx = useIntercom && radioSound;
             if (useIntercom && !radioSound)
             {
-                hp.cutoffFrequency = tu.intercomHp;
+                hp.cutoffFrequency = female ? tu.intercomHpFemale : tu.intercomHp;
                 lp.cutoffFrequency = tu.intercomLp;
                 if (echo != null) echo.enabled = false;
                 if (reverb != null)

@@ -94,11 +94,31 @@ namespace Lonapse
             try
             {
                 // what KSP calls the ground of another airfield differs, there being close is enough
-                if (field != null && !field.Home) return TowerWithin(v, 3000);
+                if (field != null && !field.Home) return TowerWithin(v, 3000) && !OutsideField(v);
                 return v.landedAt != null && v.landedAt.IndexOf("runway", StringComparison.OrdinalIgnoreCase) >= 0 && TowerWithin(v, PlaneRadio.FieldRange);
             }
             catch (Exception) { return false; }
         }
+
+        /// <summary>Near the airfield, but in the grass next to it or in a field further away.</summary>
+        bool OutsideField(Vessel v)
+        {
+            try
+            {
+                RaycastHit hit;
+                bool terrain = Physics.Raycast(v.CoM, -(Vector3)v.upAxis, out hit, 100f, CockpitWarnings.SceneryMask)
+                               && hit.collider != null && hit.collider.GetComponentInParent<PQ>() != null;
+                return AirFields.Outside(field, v.landedAt, terrain, TowerDistance(v));
+            }
+            catch (Exception) { return false; }
+        }
+
+        bool offRunway;   // the last landing was near a tower but not on its airfield
+
+        /// <summary>Near an airfield with a tower. For a probe Mission Control then mentions it.</summary>
+        bool NearField { get { return host.settings.towerRadio && field != null && planeRadio.Zone; } }
+
+        void NoteLandingPlace(Vessel v) { offRunway = NearField && OutsideField(v); }
 
         /// <summary>KSP reports a landing at the first touch, and a plane can bounce. PlaneRadio calls its landing once it
         /// stays down, so the normal touchdown exchange is left out.</summary>
@@ -117,21 +137,10 @@ namespace Lonapse
             }
         }
 
-        static bool IsLandedEvent(string ev) { return ev == "tower_landed" || ev == "plane_landed"; }
+        static bool IsLandedEvent(string ev) { return ev == "tower_landed" || ev == "tower_landed_out" || ev == "plane_landed"; }
 
-        /// <summary>Every frame. hold: something else has the air, the call waits.</summary>
-        void PlaneTick(float dt, bool hold)
+        PlaneRadioInput ReadPlane(Vessel v, FlightSample s, WarningInput w)
         {
-            Vessel v = ActiveVessel;
-            bool stays = TowerStays(v);
-            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = transferring = false; field = null; fieldAt = -100f; ResetTakeoff(); RuntimeDelivery.TowerOnAir = stays; }
-            FlightSample s = host.sample;
-            if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
-            {
-                if (v == null || s.eva || host.probeMode) RuntimeDelivery.TowerOnAir = stays;
-                return;
-            }
-            WarningInput w = host.warnings.input;
             var i = new PlaneRadioInput
             {
                 plane = s.plane, ready = w.ready && w.inAir, onGround = w.onGround, gear = w.gear, height = w.height, vs = w.vs, speed = w.speed,
@@ -143,6 +152,32 @@ namespace Lonapse
                 i.field = field == null ? -1 : field.Id.GetHashCode();
             }
             i.runway = s.plane && w.onGround && w.speed < PlaneRadio.StandSpeed && OnTowerRunway(v);
+            return i;
+        }
+
+        /// <summary>Every frame. hold: something else has the air, the call waits.</summary>
+        void PlaneTick(float dt, bool hold)
+        {
+            Vessel v = ActiveVessel;
+            bool stays = TowerStays(v);
+            if (!ReferenceEquals(v, planeVessel)) { planeVessel = v; planeRadio.Reset(); if (v != null && v.id == landedPlane) planeRadio.LandedBefore(); planeEvent = null; handingOver = comingIn = transferring = false; field = null; fieldAt = -100f; ResetTakeoff(); RuntimeDelivery.TowerOnAir = stays; }
+            FlightSample s = host.sample;
+            if (planeEvent != null && planeEvent.StartsWith("probe_", StringComparison.Ordinal) != host.probeMode) planeEvent = null;   // the crew got in or out
+            if (host.probeMode && v != null && host.warnings != null && s.valid && !host.railsWarp)
+            {
+                RuntimeDelivery.TowerOnAir = stays;
+                ProbePlaneTick(v, s, hold);
+                ProbeListTick(v, s, hold);
+                return;
+            }
+            if (v == null || host.warnings == null || !s.valid || s.eva || host.probeMode || host.railsWarp)
+            {
+                if (v == null || s.eva || host.probeMode) RuntimeDelivery.TowerOnAir = stays;
+                return;
+            }
+            WarningInput w = host.warnings.input;
+            PlaneRadioInput i = ReadPlane(v, s, w);
+            planeRadio.CheckingIn = comingIn || transferring || handingOver || IsCheckin(planeEvent);
             PlaneCall call = planeRadio.Update(i, Time.deltaTime);
             if (call == PlaneCall.Handoff && host.settings.towerRadio) handingOver = true;
             else if (call != PlaneCall.None || planeRadio.Zone || !host.settings.towerRadio || !s.plane) handingOver = false;   // another call goes to who has the air by then
@@ -168,13 +203,23 @@ namespace Lonapse
             if (call == PlaneCall.Landed) landedPlane = v.id;
             else if (call == PlaneCall.Ready) landedPlane = Guid.Empty;
             if (call == PlaneCall.Landed && v.situation == Vessel.Situations.SPLASHED) call = PlaneCall.None;   // has its own exchange
+            if (call == PlaneCall.Landed && EmergencyLanding) call = PlaneCall.None;   // mayday_down says it
+            if (MaydayWaits) planeEventAt += Time.deltaTime;                         // the other calls come after it
             if (planeRadio.Settling) holdoff = Math.Max(holdoff, 0.5f);   // no talk about standing on the ground during a bounce
             if (call != PlaneCall.None)
             {
                 planeEvent = PlaneRadio.Event(call, tower);
+                if (call == PlaneCall.Landed) NoteLandingPlace(v);
+                if (planeEvent == "tower_landed" && offRunway) planeEvent = "tower_landed_out";
                 planeEventAt = clock;
                 if (planeEvent != null) Log.Info("Plane radio: " + planeEvent + " at " + i.height.ToString("0") + " m, tower "
                                                  + (double.IsInfinity(i.towerDist) ? "none" : (i.towerDist / 1000).ToString("0.0") + " km, " + (field == null ? "no airfield" : field.Id)));
+            }
+            if (RollsUncleared(v, s, w) && tower && !hold && LaunchAirFree)
+            {
+                planeEvent = null;
+                PlayLaunchScene("tower_clear", 0f);
+                runwayCleared = true;
             }
             if (s.plane) TakeoffTick(v, w, hold);
             if (planeEvent == null) return;

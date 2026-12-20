@@ -171,6 +171,23 @@ public static class Tests
         bool rising = !vtol.Plane;
         run2(vtol, with(fly(marked, 120, 5), true, true, true), 6);
         Check(aborted.Plane && rising && vtol.Plane, "plane: engines off or a running jet end a vertical launch", null);
+        // a cheat puts a rocket with fins from the pad into an orbit, with a lifting capsule it stays no plane
+        PlaneWatch moved = new PlaneWatch();
+        moved.Update(rocket, 0.1);
+        PlaneInput orbit = fly(rocket, 550, 0); orbit.inAir = false; orbit.airless = true; orbit.noseUp = false;
+        run2(moved, orbit, 20);
+        Check(!moved.Plane, "plane: a rocket that jumps from the pad into orbit is none", null);
+        // a lander with a plane cockpit, loaded in orbit
+        PlaneWatch cockpitLander = new PlaneWatch();
+        PlaneInput over = orbit; over.marked = true;
+        run2(cockpitLander, over, 5);
+        bool gliding = cockpitLander.Plane;
+        over.vs = -20; over.srfSpeed = 21; over.noseUp = over.thrust = true;
+        run2(cockpitLander, over, 3);
+        Check(gliding && !cockpitLander.Plane, "plane: on its engines over the Mun it is a lander", null);
+        over.noseUp = false; over.onGround = true; over.srfSpeed = over.vs = 0;
+        run2(cockpitLander, over, 1);
+        Check(cockpitLander.Plane, "plane: on its wheels there it is a plane again", null);
         Check(!PlaneWatch.RunwayTakeoff(5, 0) && !PlaneWatch.RunwayTakeoff(50, 50) && PlaneWatch.RunwayTakeoff(80, 8), "plane: RunwayTakeoff", null);
 
         // phases of a plane
@@ -237,7 +254,7 @@ public static class Tests
                 PlaneWarning w = rules.Update(i, dt, dt, playing);
                 if (rules.Rattle) rattles++;
                 if (w == PlaneWarning.None) continue;
-                said.Add(PlaneWarnings.FileName(w)); playing = w; left = 1.2;
+                said.Add(PlaneWarnings.FileName(w)); playing = w; left = w >= PlaneWarning.Height500 ? 0.66 : 1.2;   // the longest height takes 0.66 s
             }
             return this;
         }
@@ -272,6 +289,107 @@ public static class Tests
             return this;
         }
         public string Said { get { return string.Join(" ", said.ToArray()); } }
+    }
+
+    // Flies legs through PlaneMoments.
+    sealed class MomentFlight
+    {
+        public readonly PlaneMoments m = new PlaneMoments();
+        public readonly List<string> said = new List<string>();
+        public MomentInput i;
+        public MomentFlight(double height) { i.plane = i.ready = i.thrust = true; i.parts = 30; i.height = height; i.onGround = height <= 0; Leg(10, 0); }
+        public MomentFlight Leg(double seconds, double vs)
+        {
+            const double dt = 0.02;
+            for (double t = 0; t < seconds; t += dt)
+            {
+                i.vs = vs;
+                if (!i.onGround) i.height = Math.Max(0, i.height + vs * dt);
+                PlaneMoment x = m.Update(i, dt);
+                i.broke = i.brokeBig = false;
+                if (x != PlaneMoment.None) said.Add(x.ToString());
+            }
+            return this;
+        }
+        public MomentFlight Touch(double sink, double seconds) { i.onGround = false; Leg(1, -sink); i.onGround = true; i.height = 0; return Leg(seconds, 0); }
+        public string Said { get { return string.Join(" ", said.ToArray()); } }
+    }
+
+    static void MomentTests()
+    {
+        MomentFlight f = new MomentFlight(0); f.i.onGround = false; f.Leg(60, 8).Leg(100, -4).Touch(1, 10);
+        Check(f.Said == "Landed" && Math.Abs(f.m.TouchSink - 1) < 0.1 && f.m.Bounces == 0, "moments: a soft landing", f.Said + " " + f.m.TouchSink);
+        f.i.onGround = false; f.Leg(60, 8).Touch(6, 1).Touch(3, 10);
+        Check(f.Said == "Landed Landed" && Math.Abs(f.m.TouchSink - 6) < 0.1 && f.m.Bounces == 1, "moments: the hardest touch and the bounce count, not the last landing", f.m.TouchSink + " " + f.m.Bounces);
+        f = new MomentFlight(500); f.Touch(8, 1); f.i.onGround = false; f.Leg(30, 8).Touch(2, 10);
+        Check(f.Said == "Landed" && f.m.TouchSink < 2.2 && f.m.Bounces == 0, "moments: a touch and go does not count for the next landing", f.m.TouchSink + " " + f.m.Bounces);
+        f = new MomentFlight(0); f.i.onGround = false; f.Leg(1, 1); f.i.onGround = true; f.Leg(10, 0);
+        Check(f.Said == "", "moments: a hop on the runway is no landing", f.Said);
+
+        f = new MomentFlight(0.8); f.Touch(0.8, 10);
+        Check(f.Said == "", "moments: a plane that drops onto the runway when it appears did not land", f.Said);
+        var tower = new PlaneRadio(); string calls = "";
+        var spawn = new PlaneRadioInput { plane = true, ready = true, height = 0.8, vs = -0.8, towerDist = 500, runway = true };
+        for (int n = 0; n < 500; n++) { if (n == 40) { spawn.onGround = true; spawn.height = spawn.vs = 0; } PlaneCall c = tower.Update(spawn, 0.02); if (c != PlaneCall.None) calls += c + " "; }
+        Check(calls == "", "tower: no welcome back for a plane that drops onto the runway when it appears", calls);
+        f = new MomentFlight(300); f.Leg(60, -4).Touch(1, 10);
+        Check(f.Said == "Landed", "moments: a save loaded in the air still lands", f.Said);
+
+        f = new MomentFlight(2000); f.i.engineOut = true; f.i.thrust = false; f.Leg(60, -5);
+        Check(f.Said == "Mayday" && f.m.EngineCause && f.m.Emergency, "moments: one mayday for a dead engine", f.Said);
+        f.Touch(3, 10); Check(f.Said == "Mayday Landed" && f.m.WasEmergency && !f.m.Emergency, "moments: the landing ends the emergency", f.Said);
+        f = new MomentFlight(2000); f.i.thrust = false; f.Leg(60, -5); f.i.engineOut = true; f.Leg(60, -5);
+        Check(f.Said == "", "moments: a plane that glides has no mayday", f.Said);
+        f = new MomentFlight(25000); f.i.engineOut = true; f.i.thrust = false; f.Leg(60, 5);
+        Check(f.Said == "", "moments: running dry on the way to space is normal", f.Said);
+        f = new MomentFlight(2000); f.i.engineOut = true; f.Leg(1, 0); f.i.engineOut = false; f.Leg(10, 0);
+        Check(f.Said == "", "moments: a hiccup of the engine is no emergency", f.Said);
+        f = new MomentFlight(2000); f.i.engineOut = true; f.Leg(10, 0); f.i.engineOut = false; f.Leg(30, 0).Touch(2, 10);
+        Check(f.Said == "Mayday Landed" && !f.m.WasEmergency, "moments: an engine that runs again ends the emergency", f.Said);
+
+        f = new MomentFlight(2000); f.i.broke = f.i.brokeBig = true; f.Leg(0.5, 0); f.i.parts = 29; f.Leg(10, 0);
+        Check(f.Said == "Mayday" && !f.m.EngineCause, "moments: a wing that breaks off", f.Said);
+        f = new MomentFlight(2000); f.i.parts = 10; f.Leg(10, 0); f.i.broke = f.i.brokeBig = true; f.Leg(10, 0);
+        Check(f.Said == "", "moments: no mayday for a decoupler or for a strut", f.Said);
+        f = new MomentFlight(2000); f.i.broke = true; f.i.parts = 29; f.Leg(10, 0); bool one = f.Said == "";
+        for (int n = 0; n < 3; n++) { f.i.broke = true; f.i.parts--; f.Leg(0.2, 0); } f.Leg(5, 0);
+        Check(one && f.Said == "Mayday", "moments: one small part is nothing, three are", f.Said);
+        f = new MomentFlight(2000); f.i.plane = false; f.i.engineOut = true; f.i.broke = f.i.brokeBig = true; f.i.parts = 5; f.Leg(20, -50);
+        Check(f.Said == "", "moments: a rocket has none of this", f.Said);
+
+        // every landing and every emergency has lines: for two kerbals, for one and for a probe
+        var count = new Dictionary<string, int>();
+        foreach (string file in new[] { "Crew/planes.tsv", "Probe/events.tsv" })
+            foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/" + file))
+            {
+                string[] c = row.Split('\t');
+                if (c.Length < 13 || c[3] != "1" || c[0].EndsWith("__v02", StringComparison.Ordinal)) continue;
+                string k = c[5].Replace("flight.", "") + " " + c[6] + " " + c[9]; int n; count.TryGetValue(k, out n); count[k] = n + 1;
+            }
+        string thin = "";
+        var need = new List<string>();
+        foreach (string w in new[] { "touch_ms<1.5 bounces=0", "touch_ms>=1.5 touch_ms<3.5 bounces=0", "touch_ms>=3.5 touch_ms<7 bounces=0", "touch_ms>=7", "bounces>=1 touch_ms<7" })
+            foreach (string e in new[] { "landing_rating intercom ", "landing_rating radio ", "probe_landing radio " }) need.Add(e + w);
+        foreach (string e in new[] { "engine_out=0", "engine_out=1" }) { need.Add("mayday radio " + e + " tower_air=0"); need.Add("mayday radio " + e + " tower_air=1"); need.Add("probe_mayday radio " + e); }
+        need.AddRange(new[] { "probe_ready radio ", "probe_takeoff radio ", "probe_approach radio near_field=1", "probe_approach radio near_field=0", "probe_go_around radio ",
+                              "probe_touch_go radio ", "probe_passing radio ", "probe_landing radio off_runway=1 touch_ms<7" });
+        string silent = "";
+        foreach (PlaneCall call in Enum.GetValues(typeof(PlaneCall)))
+            foreach (bool near in new[] { true, false })
+            {
+                string ev = PlaneRadio.ProbeEvent(call, near);
+                if (ev != null && Array.IndexOf(PhraseTable.ProbeEvents, ev) < 0) silent += ev + " ";
+            }
+        Check(silent == "" && PlaneRadio.ProbeEvent(PlaneCall.Ready, false) == null && PlaneRadio.ProbeEvent(PlaneCall.PassBy, false) == null && PlaneRadio.ProbeEvent(PlaneCall.Inbound, true) == null
+              && PlaneRadio.ProbeEvent(PlaneCall.Approach, false) == "probe_approach", "probe planes: Mission Control has the calls, and no runway to ask for away from an airfield", silent);
+        var home = new AirField { Id = "ksc", Home = true }; var sweet = new AirField { Id = "Desert_Airfield" }; var strip = new AirField { Id = "kk:Grass" };
+        Check(!AirFields.Outside(home, "Runway", false, 900) && !AirFields.Outside(home, "KSC", false, 900) && !AirFields.Outside(sweet, "Desert_Airfield", true, 2200) && !AirFields.Outside(sweet, "", false, 2200)
+              && !AirFields.Outside(strip, "", true, 800) && !AirFields.Outside(null, "", true, 100), "airfields: on the runway, also on a strip of grass", null);
+        Check(AirFields.Outside(home, "", true, 900) && AirFields.Outside(sweet, "", true, 2200) && AirFields.Outside(strip, "", true, 4000) && AirFields.Outside(home, "", false, 12000),
+              "airfields: in the grass, in a field or at another base is outside", null);
+        need.Add("mayday_down radio "); need.Add("probe_mayday_down radio ");
+        foreach (string k in need) if (!count.ContainsKey(k)) thin += k + "; ";
+        Check(thin == "", "moments: lines for every landing and emergency, with a crew, a pilot alone and a probe", thin);
     }
 
     static string TakeoffRun(TakeoffCalls t, double noseAt, double top, double accel)
@@ -322,6 +440,21 @@ public static class Tests
             foreach (PhraseScene sc in table.ScenesFor(p[0], null, null)) if (sc.IsIntercom) cabin++; else radio++;
             if (cabin < int.Parse(p[1]) || radio < int.Parse(p[2])) thin += p[0] + " " + cabin + "/" + radio + " ";
         }
+        // the checklists: enough of them for two kerbals, a kerbal alone and a probe, and of the ones for a longer wait
+        string few = "";
+        foreach (string file in new[] { "Crew/planes.tsv crew_ready", "Crew/planes.tsv crew_ready_alone", "Crew/launch.tsv rocket_ready", "Crew/launch.tsv rocket_ready_alone", "Probe/events.tsv probe_checklist" })
+        {
+            string[] p = file.Split(' '); var now = new HashSet<string>(); var later = new HashSet<string>();
+            foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/" + p[0]))
+            {
+                string[] cell = row.Split('\t');
+                if (cell.Length < 13 || cell[5] != "flight." + p[1]) continue;
+                if (cell[9] != "list_again=1") now.Add(cell[2]);
+                if (cell[9] != "list_again=0") later.Add(cell[2]);
+            }
+            if (now.Count < 30 || later.Count < 12) few += p[1] + " " + now.Count + "/" + later.Count + " ";
+        }
+        Check(few == "", "checklists: 30 for two kerbals, one kerbal and a probe, and 12 to go over it again", few);
         Check(errors.Count == 0 && thin == "", "launch calls: lines for a crew and for one kerbal", thin + string.Join("; ", errors.ToArray()));
     }
 
@@ -410,13 +543,32 @@ public static class Tests
         f = new RadioFlight(60000, false); f.i.height = 3000; f.i.gear = GearState.Up; f.i.speed = 230; double called = 0, approachAt = 0;
         for (int n = 0; n < 250 && f.i.towerDist > 5000; n++)
         {
-            f.Leg(1, n < 180 ? 0 : -5, f.i.towerDist - 230);
+            f.Leg(1, n < 180 ? 0 : -45, f.i.towerDist - 230);
             if (called == 0 && f.said.Contains("control_handoff")) called = f.i.towerDist;
             if (approachAt == 0 && f.said.Contains("tower_approach")) approachAt = f.i.towerDist;
         }
         Check(called > 38000 && called < 43000 && approachAt > 12000 && approachAt < 18500, "plane radio: the first call on the way back leaves minutes, then comes the approach", called + " " + approachAt + " " + f.Said);
         f = new RadioFlight(45000, false); f.i.height = 3000; f.i.gear = GearState.Up; f.i.speed = 200; f.Leg(60, 0, 33000); bool came = f.radio.Zone; f.Leg(25, 0, 38000);
         Check(came && !f.radio.Zone && f.Said == "control_handoff tower_handoff", "plane radio: turning away far out hands the plane back", f.Said);
+
+        // passing a base without landing there
+        f = new RadioFlight(20000, false); f.i.height = 4000; f.i.gear = GearState.Up; f.i.speed = 150; f.Leg(120, -3, 2000).Leg(120, -3, 20000);
+        Check(f.Said == "control_handoff tower_handoff", "plane radio: a shallow descent high over a base asks for no landing", f.Said);
+        f = new RadioFlight(20000, false); f.i.height = 4000; f.i.gear = GearState.Up; f.i.speed = 150; f.Leg(90, -30, 6000); bool asked = f.said.Contains("tower_approach");
+        f.Leg(30, 0, 1500).Leg(36, 0, 6900); bool near = !f.said.Contains("tower_passing"); f.Leg(90, 2, 20000);
+        Check(asked && near && f.Said == "control_handoff tower_approach tower_runway tower_passing tower_handoff", "plane radio: asked to land and flown on, the pilot tells the tower once", asked + " " + near + " " + f.Said);
+        f = new RadioFlight(12000, false); f.i.height = 1500; f.i.speed = 100; f.Leg(60, -15, 6000).Leg(60, 0, 1500).Leg(100, 0, 11000).Leg(90, -5, 1500);
+        Check(f.said.Contains("tower_approach") && !f.said.Contains("tower_passing"), "plane radio: a wide circuit with the wheels down is no passing by", f.Said);
+
+        // down from space onto the dessert airfield: the approach comes while the handoff is still on the radio
+        f = new RadioFlight(double.PositiveInfinity, false); f.i.gear = GearState.Up; f.i.speed = 260; f.i.height = 6000; f.Leg(50, -30, double.PositiveInfinity);
+        f.i.field = 1; f.i.towerDist = 14600; f.Leg(1, -60, 14400);   // low enough for a small field
+        bool handed = f.Said == "control_handoff"; f.radio.CheckingIn = true; f.Leg(20, -60, 10500);
+        bool held = f.Said == "control_handoff"; f.radio.CheckingIn = false; f.Leg(8, -60, 9000);
+        bool spaced = f.Said == "control_handoff"; f.Leg(20, -40, 5500);
+        Check(handed && held && spaced && f.Said == "control_handoff tower_approach tower_runway", "plane radio: the approach waits for the first call to the tower", handed + " " + held + " " + spaced + " " + f.Said);
+        f = new RadioFlight(14000, false); f.i.height = 250; f.radio.CheckingIn = true; f.Leg(20, -2, 12000);
+        Check(f.Said == "tower_approach", "plane radio: close to the ground the approach does not wait", f.Said);
 
         // critical: the takeoff, the last part of a landing and the roll, not the climb, the cruise or a parked plane
         f = new RadioFlight(1000, true); f.i.speed = 0; f.Leg(5, 0, 1000); bool critical = !f.radio.Critical; f.i.speed = 100; f.i.onGround = false; f.Leg(5, 8, 1500); critical &= f.radio.Critical;
@@ -426,6 +578,7 @@ public static class Tests
         Check(critical, "plane radio: no small talk from short final until the plane has slowed down", f.Said + " " + f.i.height);
 
         LaunchTests();
+        MomentTests();
 
         // two airfields, 28 km apart
         f = new RadioFlight(1000, true); takeoff(f); f.Leg(30, 20, 5000).Leg(60, 0, 15500);
@@ -480,7 +633,8 @@ public static class Tests
         var roleErrors = new List<string>();
         PhraseTable planes = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/planes.tsv"), "planes.tsv", roleErrors).SceneRows(), roleErrors);
         string notCabin = "";
-        foreach (PhraseScene sc in planes.Scenes) if (sc.Event.StartsWith("crew_", StringComparison.Ordinal) != sc.IsIntercom && sc.Event != "chatter") notCabin += sc.Id + " ";
+        foreach (PhraseScene sc in planes.Scenes) if (sc.Event.StartsWith("crew_", StringComparison.Ordinal) != sc.IsIntercom && sc.Event != "chatter" && sc.Event != "landing_rating") notCabin   // a pilot alone rates it on the radio
+                += sc.Id + " ";
         Check(notCabin == "", "crew takeoff: every crew event is on the intercom and nothing else", notCabin);
         int pilotFirst = 0, otherFirst = 0, oneSided = 0;
         foreach (PhraseScene sc in planes.ScenesFor("crew_ready", null, null))
@@ -558,7 +712,7 @@ public static class Tests
             int n; lines[ev].TryGetValue(key, out n); lines[ev][key] = n + 1;
         }
         string thin = "";
-        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_touch_go", "tower_landed",
+        foreach (string ev in new[] { "tower_ready", "tower_airborne", "tower_handoff", "tower_approach", "tower_runway", "tower_final", "tower_go_around", "tower_passing", "tower_touch_go", "tower_landed", "tower_landed_out",
                                       "control_handoff", "tower_checkin", "tower_departure", "crew_ready", "crew_plane",
                                       "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed", "cruise_radio", "cruise_intercom" })
         {
@@ -587,7 +741,7 @@ public static class Tests
     static void WarningTests()
     {
         const double Kerbin = 9.81, Duna = 2.94, Eve = 16.7, Mun = 1.63;
-        const string Heights = "height_500 height_100 height_50 height_30 height_20 height_10";
+        const string Heights = "height_500 height_100 height_50 height_40 height_30 height_20 height_10";
         WarningFlight f;
 
         foreach (double g in new[] { Kerbin, Duna, Eve })
@@ -598,6 +752,16 @@ public static class Tests
         }
         f = new WarningFlight(Kerbin, GearState.None); f.DownTo(0, -3);
         Check(f.Said == Heights, "warnings: fixed wheels land without a wheels warning", f.Said);
+
+        // the same numbers in feet
+        f = new WarningFlight(Kerbin, GearState.Down); f.rules.Feet = true; f.DownTo(155, -5);
+        Check(f.Said == "", "warnings: in feet nothing is said above 500 feet", f.Said);
+        f.DownTo(20, -5).DownTo(0, -2);
+        Check(f.Said == Heights && PlaneWarnings.Subtitle(PlaneWarning.Height40, true) == "40 feet.", "warnings: a normal landing in feet", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.rules.Feet = true; f.DownTo(0, -8);
+        Check(f.said.Contains("height_50") && f.said.Contains("height_20") && f.said.Count < 7, "warnings: a fast landing in feet leaves some out, so no word is cut off", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.rules.Feet = true; f.DownTo(200, -5); f.rules.Feet = false; f.DownTo(110, -5);
+        Check(f.Said == "", "warnings: switching to meters in flight says no height that is long past", f.Said);
 
         // sinking and diving
         f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(30, -60);
@@ -612,7 +776,7 @@ public static class Tests
         // the approach of the first flight in the game, with the numbers from its log
         f = new WarningFlight(Kerbin, GearState.Up); f.i.speed = 125; f.DownTo(235, -20); f.i.gear = GearState.Down;
         f.DownTo(100, -8.3).DownTo(58, -10).DownTo(35, -12.3).DownTo(25, -9).DownTo(0, -7.7);
-        Check(f.Said == "height_100 height_50 height_30 height_20 height_10", "warnings: a fast approach is no reason to pull up", f.Said);
+        Check(f.Said == "height_100 height_50 height_40 height_30 height_20 height_10", "warnings: a fast approach is no reason to pull up", f.Said);
         f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(0, -18);
         Check(f.Count("pull_up") >= 1 && f.Count("height_100") == 1, "warnings: far too hard with the wheels down still warns", f.Said);
         f = new WarningFlight(Kerbin, GearState.Down); f.i.height = 2; f.Fly(5, 8).Fly(3, 0).DownTo(0, -3);
@@ -654,9 +818,22 @@ public static class Tests
         f = new WarningFlight(Duna, GearState.Down); f.i.chute = true; f.i.speed = 30; f.i.alpha = 60; f.DownTo(0, -9);
         Check(f.Said == Heights && f.rattles == 0, "warnings: a plane under a parachute only reads the height", f.Said);
         f = new WarningFlight(Mun, GearState.Down); f.i.inAir = false; f.i.mach = 0; f.i.alpha = 60; f.DownTo(0, -8);
-        Check(f.Said == Heights && f.rattles == 0, "warnings: no pull up or stall without air, the height still counts down", f.Said);
+        Check(f.Said == Heights && f.rattles == 0, "warnings: a calm landing without air only reads the height", f.Said);
+
+        f = new WarningFlight(Mun, GearState.Up); f.i.inAir = false; f.i.mach = 0; f.i.speed = 200; f.DownTo(20, -40);
+        Check(f.Count("pull_up") >= 2 && f.said[0] == "sinking", "warnings: falling toward the Mun ends in pull up", f.Said);
+        f = new WarningFlight(Mun, GearState.Down); f.i.inAir = false; f.i.mach = 0; f.i.thrustLift = 2; f.DownTo(100, -40);
+        Check(f.Count("pull_up") == 0 && f.Count("sinking") == 0, "warnings: a braking burn on the Mun is a landing", f.Said);
+        f = new WarningFlight(Mun, GearState.Down); f.i.inAir = false; f.i.mach = 0; f.i.noseUp = true; f.i.speed = 40; f.DownTo(100, -40);
+        Check(f.Said == "", "warnings: coming down on the tail with the legs out is silent", f.Said);
+        f = new WarningFlight(Mun, GearState.Up); f.i.inAir = false; f.i.mach = 0; f.i.speed = 300; f.i.height = 800; f.i.wallTime = 7; f.Fly(2, 0); bool soon = f.Said == "terrain"; f.i.wallTime = 3; f.Fly(1, 0);
+        Check(soon && f.Said == "terrain pull_up", "warnings: a crater wall ahead is terrain first, then pull up", f.Said);
 
         // bases and terrain
+        f = new WarningFlight(Kerbin, GearState.Up); f.i.wallTime = 7; f.Fly(2, 0); f.i.wallTime = double.PositiveInfinity; f.Fly(10, 0);
+        Check(f.Said == "terrain", "warnings: a mountain further ahead, until the plane turns away", f.Said);
+        f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(120, -4); f.said.Clear(); f.i.wallTime = 6; f.Fly(2, -3);
+        Check(f.Count("terrain") == 0, "warnings: hills before the runway on an approach are fine", f.Said);
         f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(120, -4); f.said.Clear(); f.i.height = 24; f.Fly(0.2, -4);
         Check(f.Said == "height_30", "warnings: a raised runway sliding under the plane says one height", f.Said);
         f = new WarningFlight(Kerbin, GearState.Down); f.DownTo(28, -4); f.said.Clear(); f.i.wallTime = 2; f.Fly(1.5, -3);
@@ -1085,6 +1262,15 @@ public static class Tests
                 hw.Update(true, ho, hd, -1f, 1f, 0.1f, ht);
                 Check(fired2 && !hw.HoldsChat(ht), "docking: a skipped approach call holds no chatter", null);
             }
+            {
+                // KSP moves ships in physics steps, so at a high frame rate most frames see the same distance. The measured rate counts
+                DockingWatcher pw = new DockingWatcher(); object po = new object(); float pd = 60f;
+                for (int i = 0; i < 2000; i++) { if (i % 4 == 0) pd -= 2.1f * 0.02f; pw.Update(true, po, pd, -1f, 2.1f, 0.005f, t, -2.1f); }
+                Check(Math.Abs(pw.ClosingSpeed - 2.1f) < 0.01f, "docking: the closing speed is the measured one", pw.ClosingSpeed.ToString("0.00"));
+                pw.Reset(); pw.Resume();
+                for (int i = 0; i < 100; i++) pw.Update(true, new object[] { po }[0], 20f - i * 0.02f, -1f, 0.2f, 0.1f, t, -0.2f);
+                Check(pw.closePhase && pw.HoldsChat(t) && !pw.armed, "docking: the approach goes on after a switch to the other ship", null);
+            }
             // normal approach from far away: closing at 1 m/s
             DockingWatcher dw = new DockingWatcher();
             object tgt = new object();
@@ -1184,6 +1370,9 @@ public static class Tests
         Near(0.99f * DcMath.PairPitchNudge(1.00f, 0.99f, 0.05f), 0.95, 1e-4, "intercom pitch: second voice pushed down to a 0.05 gap");
         Near(1.00f * DcMath.PairPitchNudge(1.00f, 1.00f, 0.05f), 1.05, 1e-4, "intercom pitch: identical pitches get the full gap");
         Near(0.86f * DcMath.PairPitchNudge(0.87f, 0.86f, 0.05f, DcMath.CrewPitchMin, 1.12f), 0.92, 1e-4, "intercom pitch: near the crew floor the second voice goes up, not down");
+        Check(DcMath.CrewPairNudge(1.00f, false, 0.99f, true, 0.05f, 1.12f) == 1f, "intercom pitch: a woman keeps her own pitch next to a man", null);
+        Near(0.99f * DcMath.CrewPairNudge(1.00f, true, 0.99f, true, 0.05f, 1.12f), 1.05, 1e-4, "intercom pitch: of two women the second one goes up");
+        Near(0.99f * DcMath.CrewPairNudge(1.00f, false, 0.99f, false, 0.05f, 1.12f), 0.95, 1e-4, "intercom pitch: men as before");
         Near(1.11f * DcMath.PairPitchNudge(1.10f, 1.11f, 0.05f, DcMath.CrewPitchMin, 1.12f), 1.05, 1e-4, "intercom pitch: near the top the second voice goes down");
         {
             KerbalVoice jeb = KerbalVoice.Create("Jebediah Kerman", 0.5f, 0.5f, true), bob = KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false);
@@ -1325,6 +1514,21 @@ public static class Tests
             Check(g.OnChutes(35f, 0, 2, 5f, 3f, 1.5f) == ChuteCallout.Full, "callout: full deployment later speaks once", null);
             Check(!g.TryShared(35.5f, 1.5f), "callout: staging 0.5 s after a chute callout is suppressed", null);
             Check(g.TryShared(37f, 1.5f), "callout: allowed again after 1.5 s", null);
+            g = new CalloutGate();
+            Check(g.OnChutes(10f, 0, 0, 5f, 3f, 1.5f, 2) == ChuteCallout.Drogue && g.OnChutes(10.5f, 0, 0, 5f, 3f, 1.5f, 1) == ChuteCallout.None
+                  && g.OnChutes(13f, 3, 0, 5f, 3f, 1.5f) == ChuteCallout.Semi && g.OnChutes(20f, 0, 3, 5f, 3f, 1.5f) == ChuteCallout.Full,
+                  "callout: the main chutes speak too when they open right after the drogues", null);
+            Check(new CalloutGate().OnChutes(10f, 1, 0, 5f, 3f, 1.5f, 1) == ChuteCallout.Semi, "callout: main chutes go before drogues that open with them", null);
+            ChuteState packed = ChuteNames.State("STOWED"), half = ChuteNames.State("SEMIDEPLOYED"), open = ChuteNames.State("DEPLOYED");
+            Check(ChuteNames.State("ACTIVE") == packed && ChuteNames.State("PREDEPLOYED") == half && ChuteNames.State("LOWDEPLOYED") == half
+                  && ChuteNames.State("CUT") == ChuteState.Cut && ChuteNames.State("") == ChuteState.None, "chute: the states of KSP, RealChute and FAR", null);
+            Check(ChuteNames.Change(packed, half, false) == ChuteCallout.Semi && ChuteNames.Change(half, open, false) == ChuteCallout.Full
+                  && ChuteNames.Change(packed, open, false) == ChuteCallout.Full && ChuteNames.Change(packed, open, true) == ChuteCallout.Drogue
+                  && ChuteNames.Change(half, open, true) == ChuteCallout.None && ChuteNames.Change(open, ChuteState.Cut, false) == ChuteCallout.None
+                  && ChuteNames.Change(ChuteState.None, open, false) == ChuteCallout.None, "chute: a drogue counts once, also when it opens at once", null);
+            Check(ChuteNames.IsDrogue("RC_cone_double", "RealChute Cone Double Chute", 6, 50) && !ChuteNames.IsDrogue("RC_cone_double", null, 50, 50)
+                  && !ChuteNames.IsDrogue("RC_radial", null, 30, 50) && !ChuteNames.IsDrogue("parachuteSingle", null, 0, 50),
+                  "chute: RealChute drogues by their size", null);
             Check(ChuteNames.IsDrogue("radialDrogue", null) && ChuteNames.IsDrogue("parachuteDrogue", null)
                   && ChuteNames.IsDrogue("modChute", "Mk3 Drogue Chute") && !ChuteNames.IsDrogue("parachuteSingle", "Mk16 Parachute")
                   && !ChuteNames.IsDrogue(null, null),
@@ -1843,6 +2047,10 @@ public static class Tests
                   "station: auto is check-in below burstBand and exchange above", null);
             Check(PacingRules.StationChoice("check", 0.9f, 0.6f) == StationAction.Check && PacingRules.StationChoice("exchange", 0.1f, 0.6f) == StationAction.Exchange,
                   "station: forced styles ignore stress", null);
+            Check(DcMath.GroundHeight(800, 800, -2500, true) == 800 && DcMath.GroundHeight(800, 800, -2500, false) == 3300
+                  && DcMath.GroundHeight(300, 1300, 1000, false) == 300 && DcMath.GroundHeight(40, -2460, -2500, false) == 40, "height: to the water over the sea, to the ground below zero", null);
+            Check(PacingRules.PlanNews(0, 1, false) && PacingRules.PlanNews(1, 1, false) && !PacingRules.PlanNews(2, 1, false)
+                  && PacingRules.PlanNews(2, 1, true) && !PacingRules.PlanNews(1, 0, true), "plan: deleting a flown node is no new plan", null);
             Check(PacingRules.PlanSignature(1, new[] { 100.2 }, new[] { 50.0 }) == PacingRules.PlanSignature(1, new[] { 100.1 }, new[] { 50.02 }),
                   "plan: UT jitter under 0.25 s and tiny dv changes keep the signature", null);
             Check(PacingRules.PlanSignature(1, new[] { 100.0 }, new[] { 50.0 }) != PacingRules.PlanSignature(1, new[] { 130.0 }, new[] { 50.0 })
@@ -1917,6 +2125,7 @@ public static class Tests
         CabinTests();
         RadioDspTests.Run(Check);
         ActionVoicelineTests.Run(Check);
+        ReadoutTests.Run(Check);
         RuntimeSpeechTests();
         UnifiedDialogueTests();
         ProbeCoreTests();
@@ -2471,7 +2680,7 @@ public static class Tests
             double cutRms = cutLine == null ? -240 : RuntimeSpeech.GatedRmsDb(cutLine);
             Check(cutLine != null && Math.Abs(cutRms + 20.0) < 1.0, "runtime voice: a cut line keeps the -20 dB RMS of the others", cutRms.ToString("0.0") + " dB");
             RuntimeDelivery f = RuntimeDelivery.For("f.tense", true), fes = RuntimeDelivery.For("f", false), m = RuntimeDelivery.For("m", true);
-            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 4.0 && fes.HighCutHz == 0 && m.HighCutHz == 0,
+            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 3.0 && fes.HighCutHz == 0 && m.HighCutHz == 0,
                   "runtime voice: only the English woman has the high cut, in every band", null);
         }
         // pitch: count zero crossings, 220 Hz times the ratio
@@ -3849,7 +4058,7 @@ public static class Tests
                 && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
                 && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
                 && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
-                && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 4.0) < 1e-9
+                && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 3.0) < 1e-9
                 && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
@@ -5649,7 +5858,7 @@ public static class Tests
             Check(sc.OnExperiment(461, "mysteryGoo@a", "kerbin", 30, 300, 600, out r), "events: science Reset clears the cooldowns", null);
 
             // aftermath: a wreck or a dead kerbal replaces the normal chatter
-            Check(Aftermath.IsWreck(22, 5, true) && Aftermath.IsWreck(4, 30, true) && !Aftermath.IsWreck(3, 1, true) && Aftermath.IsWreck(10, 8, false) && !Aftermath.IsWreck(6, 40, false),
+            Check(Aftermath.IsWreck(22, 5, true) && Aftermath.IsWreck(4, 30, true) && Aftermath.IsWreck(3, 1, true) && !Aftermath.IsWreck(2, 1, true) && Aftermath.IsWreck(10, 8, false) && !Aftermath.IsWreck(6, 40, false),
                   "aftermath: a wreck is many parts in a crash or half the craft in the air", null);
             var am = new Aftermath();
             Check(!am.Active(0) && !am.Due(0), "aftermath: none at the start", null);

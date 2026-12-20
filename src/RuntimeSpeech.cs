@@ -531,7 +531,7 @@ namespace Lonapse
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
             new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 7.0 },
-            new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 4.0 },
+            new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 3.0 },
             new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
             // the tower is the voice of Mission Control, lower and on an airband radio (RadioVoice.Tower)
             new RuntimeDelivery { Kind = "tower", Voice = "es_MX-ald-medium", PitchSt = 1.5 },
@@ -541,11 +541,11 @@ namespace Lonapse
         /// two speakers of libritts (CC BY 4.0, 904 speakers), the woman is ljspeech (public domain). Both are high
         /// quality and trained from scratch: the medium English voices said words one by one. Only a little stretch
         /// and a lower noise_w, the full stretch and the default rhythm sounded choppy in English. The men are one semitone
-        /// higher than loñapsE, these voices are deeper. The woman stays at 4: ljspeech is a high voice, at 5 semitones and a
+        /// higher than loñapsE, these voices are deeper. The woman is at 3, like in loñapsE: ljspeech is a high voice, at 5 semitones and a
         /// high kerbal pitch on top its s sounds hissed. The cut at 7.5 kHz takes away the rest of that hiss.</summary>
         public static readonly RuntimeDelivery[] AllEnglish = {
             new RuntimeDelivery { Kind = "m", Voice = "en_US-libritts-high", SpeakerId = 410, PitchSt = 8.0, NoiseW = 0.5, SpeedUp = 1.15 },
-            new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15, HighCutHz = 7500 },
+            new RuntimeDelivery { Kind = "f", Voice = "en_US-ljspeech-high", PitchSt = 3.0, NoiseW = 0.5, SpeedUp = 1.15, HighCutHz = 7500 },
             new RuntimeDelivery { Kind = "mc", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 4.0, NoiseW = 0.5, SpeedUp = 1.15 },
             new RuntimeDelivery { Kind = "tower", Voice = "en_US-libritts-high", SpeakerId = 400, PitchSt = 2.5, NoiseW = 0.5, SpeedUp = 1.15 },
         };

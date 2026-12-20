@@ -63,7 +63,21 @@ GAIN_ONLY = {"flag_plant": -16.0, "jetpack_on": -20.0, "jetpack_off": -20.0, "je
 # The soi_change ping is two soft sine notes a fifth apart, like a telemetry handover blip.
 SYNTH = {
     "soi_change": [(880.0, 0.00, 0.22, 0.50), (1318.5, 0.16, 0.45, 0.45)],
+    # two soft, even beeps at the touch of the ground
+    "contact_light": [(f, s, 0.12, a) for s in (0.0, 0.19) for f, a in ((660.0, 0.45), (1320.0, 0.08))],
+    # two hard buzzes when the fuel for hovering or the jetpack runs out. The overtones peak around 950 Hz like the cockpit
+    # warnings, the note is a little higher and longer than the wheels warning
+    "fuel_light": [(330.0 * h, s, 0.15, (1.0 if h == 1 else 0.12) + 0.75 * math.exp(-((330.0 * h - 950.0) / 285.0) ** 2))
+                   for s in (0.0, 0.22) for h in range(1, 11)],
+    # two ticks and a short blip when an experiment is stored
+    "data_saved": [(3100.0, 0.00, 0.015, 0.45), (3100.0, 0.08, 0.015, 0.45), (1480.0, 0.17, 0.10, 0.30)],
+    # three short beeps of the computer, the program alarm
+    "program_alarm": [(f, s, 0.11, a) for s in (0.0, 0.2, 0.4) for f, a in ((1050.0, 0.45), (2100.0, 0.18), (3150.0, 0.10))],
 }
+# These keep their level until the end, the others ring out.
+SYNTH_FLAT = ("contact_light", "fuel_light")
+# Peak in dBFS. Softer than the ping because they play close to a voice, only the fuel light is a warning and may be loud.
+SYNTH_PEAK = {"contact_light": -13.0, "fuel_light": -8.0, "data_saved": -12.0, "program_alarm": -10.0}
 
 
 def build_cabin_rattle(out_dir):
@@ -297,12 +311,12 @@ def build_synth(name, out_dir):
     total = max(s + d for _, s, d, _ in notes) + 0.05
     x = [0.0] * int(round(total * SR))
     for f, start, dur, amp in notes:
-        t = bc.tone(f, dur, attack=0.008, decay=dur / 3.0)
+        t = bc.tone(f, dur, attack=0.008, decay=None if name in SYNTH_FLAT else dur / 3.0)
         i0 = int(round(start * SR))
         for k, v in enumerate(t):
             x[i0 + k] += v * amp
     peak = max(abs(v) for v in x)
-    x = [v * (10 ** (-5.0 / 20.0) / peak) for v in x]      # peak at -5 dBFS, a ping should sit just under the airlock hits
+    x = [v * (10 ** (SYNTH_PEAK.get(name, -5.0) / 20.0) / peak) for v in x]      # peak at -5 dBFS, a ping should sit just under the airlock hits
     x = bc.limit(x)
     path = out_dir / name / ("sfx_%s_000.wav" % name)
     bc.write_wav(path, x)

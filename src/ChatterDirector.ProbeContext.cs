@@ -206,8 +206,10 @@ namespace Lonapse
                     lines.Add(entry);
                 }
                 // Explicit queueing keeps custom beep voices on VoiceClip, including ModuleLonapse overrides.
-                if (cabin) { chatA = crew; chatB = crew; chatForced = false; chatStarted = false; chatLimit = IntercomAbortLimit; lastChatClock = clock; }
-                foreach (PhraseEntry e in lines)
+                bool mic = cabin && SoloOnAir;
+                if (mic) QueueSoloProbeTalk(crew, lines);
+                else if (cabin) { chatA = crew; chatB = crew; chatForced = false; chatStarted = false; chatLimit = IntercomAbortLimit; lastChatClock = clock; }
+                if (!mic) foreach (PhraseEntry e in lines)
                 {
                     if (e.Role == "mc") EnqueueMc(e.Folder, ResponseDelay(host.stress.stress), e);
                     else if (e.Role == "crew")
@@ -217,7 +219,7 @@ namespace Lonapse
                     }
                     else { Utterance u = Enqueue(cabin ? UttKind.CabinBeep : UttKind.ProbeBeep, null, hail ? 0.2f : 0.4f, 0f, null); if (u != null) u.entry = e; }
                 }
-                if (cabin) Enqueue(UttKind.IntercomClick, null, 0.1f, 0f, null);
+                if (cabin && !mic) Enqueue(UttKind.IntercomClick, null, 0.1f, 0f, null);
                 Log.Info("Runtime probe exchange " + topic + " (" + band + ", core " + core + ") queued");
                 probeTopics[topic] = clock; probeContextAt = clock;
                 if (stressTalk) probeRepeat.Stamp(stressId, ProbeRules.StressEvent, stressCause, clock);
@@ -280,7 +282,7 @@ namespace Lonapse
             else if (topic == "power") { es = "{probe}, batería al {ec} por ciento. Ahorra fuerzas."; en = "{probe}, battery at {ec} percent. Save your strength."; }
             else if (topic == "spin") { es = "Vemos el giro, {probe}. Vamos a estabilizarte."; en = "We see the spin, {probe}. Let us get you steady."; }
             else if (topic == "node") { es = "Maniobra de {node_dv} metros por segundo en {node_min} minutos. ¿Listo?"; en = "A {node_dv} meters per second maneuver in {node_min} minutes. Ready?"; }
-            else if (host.settings.probePlanTalk && Known("node-planned") && !Known("node-finished") && !nums.ContainsKey("node_min"))
+            else if (host.settings.probePlanTalk && Known("node-planned") && !Known("node-finished") && !FlightSampler.HasNode(v))
             { topic = "node-finished"; es = "El nodo ya no está en el plan. Revisamos la órbita."; en = "The node is no longer on the plan. Checking the orbit."; }
             else if (topic == "contact") { es = "Ahí estás, {probe}. Volvemos a escucharte."; en = "There you are, {probe}. We can hear you again."; }
             else if (topic == "relief") { es = "Todo más tranquilo, {probe}. Buen trabajo."; en = "Things have settled down, {probe}. Good work."; }
@@ -401,9 +403,10 @@ namespace Lonapse
             if (allPoints && points > 0) nums["sci"] = points;
             string followEs = nums.ContainsKey("sci") ? "Valor científico estimado: {sci} puntos." : null;
             string followEn = nums.ContainsKey("sci") ? "Estimated science value: {sci} points." : null;
-            if (ContextExchange("science-received", "Datos de {exp_list} recibidos. Gracias por cuidarlos.",
+            receivedAt = clock;   // when it can not play yet, the next try is in two seconds
+            ContextExchange("science-received", "Datos de {exp_list} recibidos. Gracias por cuidarlos.",
                 "{exp_list} data received. Thanks for keeping it safe.", "happy", nums, names, true,
-                followEs, followEn, null, null, () => { foreach (string subject in list) { receivedSubjects.Remove(subject); receivedPoints.Remove(subject); } })) receivedAt = clock;
+                followEs, followEn, null, null, () => { foreach (string subject in list) { receivedSubjects.Remove(subject); receivedPoints.Remove(subject); } });
         }
 
         public void ProbeTransmissionAborted(string subject)

@@ -13,6 +13,7 @@ namespace Lonapse
         public double omega;        // rad/s
         public double rollRate;     // rad/s around the nose, never more than omega
         public bool plane;          // flies as a plane (PlaneWatch)
+        public bool planeCraft;     // built as one, also when it stands on its engines
         public double g;            // geeForce_immediate, clamped 0..gClamp
         public double qKPa;
         public double vs;           // vertical speed, m/s, negative = down
@@ -33,12 +34,16 @@ namespace Lonapse
         public bool inPlasmaStock;
         // 1 Hz group
         public double fuelFrac;     // ships: liquid/solid/mono rule (FuelMath). EVA: jetpack propellant fraction
+        public bool thrust;         // an engine gives thrust now
+        public bool planeEngineOut; // an engine ran dry or failed where a plane needs it: a jet, or everything that could push
         public bool engineOut;      // an engine flamed out while it still had propellant (launch cap)
         public double ecFrac;       // power events: connected ElectricCharge amount / max, 1 when max is 0
         public bool hasSolar;       // the vessel has a solar panel (ModuleDeployableSolarPanel, fixed panels too), 1 Hz
         public bool hasShield;      // the vessel has a heat shield (ModuleAblator), 1 Hz
         public bool chuteStowed;    // a parachute is still packed or armed (STOWED or ACTIVE), 1 Hz
         public bool chuteOpen;      // a parachute is open or half open (SEMIDEPLOYED or DEPLOYED), 1 Hz
+        public bool mainStowed, mainOpen, mainSafe;   // the same without the drogues, as long as there is another one. mainSafe: a packed one would hold
+        public bool mainArmed;      // a packed one opens by itself as soon as it can
         public double ecMax;        // connected ElectricCharge capacity (power events need ecMax >= powerMinMax)
         // EVA. Defaults are the neutral values for a ship.
         public bool eva;            // Kerbal on EVA
@@ -134,7 +139,7 @@ namespace Lonapse
     }
 
 #if !DC_OFFLINE_TEST
-    public class FlightSampler
+    public partial class FlightSampler
     {
         private Vessel lastVessel;
         private FlightIntegrator fi;
@@ -153,7 +158,7 @@ namespace Lonapse
         private double heatRatio, shockTemp, extTemp, fuelFrac = 1.0;
         private bool shockValid, inPlasma;
         private int shockNre;
-        private bool engineOut;
+        private bool engineOut, planeEngineOut;
         // engines in flameout with propellant left: real time the flameout was first seen. An engine counts as "out"
         // (engine_out cause, real failure) only for EngineOutHold s, so one failure does not repeat forever.
         private readonly Dictionary<ModuleEngines, float> flameoutSince = new Dictionary<ModuleEngines, float>();
@@ -161,7 +166,8 @@ namespace Lonapse
         public const float EngineOutHold = 20f;
         private double evaPropFrac = 1.0, evaEcFrac = 1.0, crewDist = double.PositiveInfinity;
         private double ecFrac = 1.0, ecMax;
-        private bool hasSolar, hasShield, chuteStowed, chuteOpen;
+        private bool hasSolar, hasShield, chuteStowed, chuteOpen, mainStowed, mainOpen, mainSafe, mainArmed;
+        private readonly List<Chute> chuteList = new List<Chute>();
         private bool hasWings, hasJets, hasThrust, hasJetThrust;
         private readonly PlaneWatch planeWatch = new PlaneWatch();
 
@@ -190,7 +196,7 @@ namespace Lonapse
             flameoutSince.Clear();
             evaPropFrac = 1.0; evaEcFrac = 1.0; crewDist = double.PositiveInfinity;
             ecFrac = 1.0; ecMax = 0;
-            hasSolar = false; hasShield = false; chuteStowed = false; chuteOpen = false;
+            hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false;
             roverAccel = new RollingStat(1f);
             hasLastVs = false;
             airTime = 0f;
@@ -248,12 +254,7 @@ namespace Lonapse
 
             try
             {
-                double hft = DcMath.Finite((double)v.heightFromTerrain);
-                double radar = DcMath.Finite(v.radarAltitude);
-                if (hft >= 0) s.h = hft;
-                else if (radar > 0) s.h = radar;
-                else s.h = DcMath.Finite(v.altitude);
-                if (s.h < 0) s.h = 0;
+                s.h = Math.Max(0, Height(v));
             }
             catch (Exception e) { Log.Exception("FlightSampler.height", e); }
 
@@ -301,11 +302,14 @@ namespace Lonapse
             s.inPlasmaStock = inPlasma;
             s.fuelFrac = fuelFrac;
             s.engineOut = engineOut;
+            s.planeEngineOut = planeEngineOut;
+            s.thrust = hasThrust;
             s.ecFrac = ecFrac;
             s.hasSolar = hasSolar;
             s.hasShield = hasShield;
             s.chuteStowed = chuteStowed;
             s.chuteOpen = chuteOpen;
+            s.mainStowed = mainStowed; s.mainOpen = mainOpen; s.mainSafe = mainSafe; s.mainArmed = mainArmed;
             s.ecMax = ecMax;
             s.eva = false;
             try { s.eva = v.isEVA; } catch (Exception e) { Log.Exception("FlightSampler.eva", e); }
@@ -352,11 +356,13 @@ namespace Lonapse
                 i.jetThrust = hasJetThrust;
                 i.onGround = FlightPhaseClassifier.OnGround((PhaseSituation)s.situation);
                 i.inAir = s.atmDepth > 0 && s.alt < s.atmDepth;
+                i.airless = !(s.atmDepth > 0);
                 i.noseUp = nose != null && Vector3.Dot(nose.up, (Vector3)v.upAxis) > 0.7f;
                 i.vs = s.vs;
                 i.srfSpeed = s.srfSpeed;
                 bool was = s.plane;
                 s.plane = planeWatch.Update(i, dt);
+                s.planeCraft = planeWatch.Craft;
                 if (s.plane != was) Log.Info(s.plane ? "Plane mode on" : "Plane mode off");
             }
             catch (Exception e) { s.plane = false; Log.Exception("FlightSampler.plane", e); }
@@ -519,7 +525,7 @@ namespace Lonapse
         /// <summary>Connected ElectricCharge of the vessel (1 Hz). Fraction 1 when there is no capacity.</summary>
         private void SampleCharge(Vessel v)
         {
-            hasSolar = false; hasShield = false; chuteStowed = false; chuteOpen = false;
+            hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false;
             try
             {
                 List<Part> parts = v.parts;
@@ -529,14 +535,22 @@ namespace Lonapse
                     if (p == null) continue;
                     if (!hasSolar && p.FindModuleImplementing<ModuleDeployableSolarPanel>() != null) hasSolar = true;
                     if (!hasShield && p.FindModuleImplementing<ModuleAblator>() != null) hasShield = true;
-                    ModuleParachute chute = p.FindModuleImplementing<ModuleParachute>();
-                    if (chute == null) continue;
-                    var st = chute.deploymentState;
-                    if (st == ModuleParachute.deploymentStates.STOWED || st == ModuleParachute.deploymentStates.ACTIVE) chuteStowed = true;
-                    else if (st == ModuleParachute.deploymentStates.SEMIDEPLOYED || st == ModuleParachute.deploymentStates.DEPLOYED) chuteOpen = true;
+                }
+                ChuteReader.Read(v, chuteList);
+                bool mains = chuteList.Exists(c => !c.drogue);
+                foreach (Chute c in chuteList)
+                {
+                    bool packed = c.state == ChuteState.Stowed, open = c.state == ChuteState.Half || c.state == ChuteState.Full;
+                    chuteStowed |= packed;
+                    chuteOpen |= open;
+                    if (c.drogue && mains) continue;
+                    mainStowed |= packed;
+                    mainOpen |= open;
+                    mainSafe |= packed && c.safe;
+                    mainArmed |= packed && c.armed;
                 }
             }
-            catch (Exception e) { hasSolar = false; hasShield = false; chuteStowed = false; chuteOpen = false; Log.Exception("FlightSampler.parts", e); }
+            catch (Exception e) { hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false; Log.Exception("FlightSampler.parts", e); }
             ecFrac = 1.0;
             ecMax = 0;
             if (ecResId < 0) return;
@@ -558,7 +572,7 @@ namespace Lonapse
         {
             bool found = false;
             engineOut = false;
-            bool wings = false, jets = false, thrust = false, jetThrust = false;
+            bool wings = false, jets = false, thrust = false, jetThrust = false, jetDry = false, anyDry = false, usable = false;
             float now = Time.unscaledTime;
             flameoutDrop.Clear();
             foreach (ModuleEngines k in flameoutSince.Keys) flameoutDrop.Add(k);
@@ -583,6 +597,13 @@ namespace Lonapse
                         bool jet = e != null && BreathesAir(e);
                         if (jet) jets = true;
                         if (e != null && e.finalThrust > 0f) { thrust = true; if (jet) jetThrust = true; }
+                        if (e != null && !Solid(e))   // a burnt out booster is meant to be
+                        {
+                            // a jet that only lacks air is fine lower down
+                            bool dry = RanDry(p, e);
+                            if (!dry) usable = true;
+                            else if (e.EngineIgnited && e.flameout) { anyDry = true; jetDry |= jet; }
+                        }
                         if (e != null && e.flameout && HasPropellantLeft(p, e))
                         {
                             float since;
@@ -603,6 +624,7 @@ namespace Lonapse
                 }
             }
             catch (Exception ex) { Log.Exception("FlightSampler.engines", ex); return false; }
+            planeEngineOut = engineOut || jetDry || (anyDry && !usable);
             hasWings = wings;
             hasJets = jets;
             hasThrust = thrust;
@@ -610,14 +632,6 @@ namespace Lonapse
             // engines that are no longer in flameout (relit, staged away): a new flameout counts again
             for (int i = 0; i < flameoutDrop.Count; i++) flameoutSince.Remove(flameoutDrop[i]);
             return found;
-        }
-
-        private static bool BreathesAir(ModuleEngines e)
-        {
-            if (e.propellants == null) return false;
-            for (int k = 0; k < e.propellants.Count; k++)
-                if (e.propellants[k] != null && e.propellants[k].name == "IntakeAir") return true;
-            return false;
         }
 
         // True when every propellant of the engine still has some resource available.
@@ -628,17 +642,7 @@ namespace Lonapse
         {
             if (e.propellants == null || e.propellants.Count == 0) return false;
             // a jet with fuel left went out for lack of air: it climbed too high, nothing broke
-            if (BreathesAir(e)) return false;
-            for (int k = 0; k < e.propellants.Count; k++)
-            {
-                Propellant pr = e.propellants[k];
-                if (pr == null) continue;
-                if (pr.ignoreForIsp) continue;
-                double amount, max;
-                p.GetConnectedResourceTotals(pr.id, pr.GetFlowMode(), out amount, out max, true);
-                if (!(DcMath.Finite(amount) > pr.minResToLeave + 0.01)) return false;
-            }
-            return true;
+            return !BreathesAir(e) && !RanDry(p, e);
         }
     }
 #endif

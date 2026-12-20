@@ -5,7 +5,7 @@ using System;
 
 namespace Lonapse
 {
-    public enum PlaneCall { None, Takeoff, Handoff, Inbound, Transfer, Approach, InSight, Final, GoAround, TouchAndGo, Landed, Ready }
+    public enum PlaneCall { None, Takeoff, Handoff, Inbound, Transfer, Approach, InSight, Final, GoAround, PassBy, TouchAndGo, Landed, Ready }
 
     /// <summary>One moment of the flight. Meters, m/s and seconds.</summary>
     public struct PlaneRadioInput
@@ -22,7 +22,7 @@ namespace Lonapse
 
     /// <summary>
     /// Landing anywhere looks the same: wheels down, low and sinking. So it also works for a base or another planet. Only
-    /// near the space center a plane that comes in from far is an approach before its wheels are down.
+    /// near an airfield a plane that comes in from far is an approach before its wheels are down, when its descent ends there.
     /// </summary>
     public sealed class PlaneRadio
     {
@@ -33,6 +33,8 @@ namespace Lonapse
         public const double ZoneOut = 18000;       // a bit wider on the way out, so the edge does not flicker
         public const double FieldRange = 6000;     // the final call
         public const double SightRange = 8000;     // flying toward the runway from here it is in sight
+        public const double ArriveHeight = 500;    // m above the field, a descent that ends lower there is meant to land
+        public const double PassedBy = 5000;       // m further away than the closest point: the plane flew on
         public const double StopTime = 3;          // s on the ground without a break that end a flight, shorter is a bounce
 
         public const double ReadyTime = 20;        // s standing still on the runway after a landing before the next clearance
@@ -53,6 +55,13 @@ namespace Lonapse
         /// <summary>On an approach, until the landing or a go-around.</summary>
         public bool Approaching { get { return approached; } }
 
+        /// <summary>The pilot still has to make the first call after a handoff. The calls of the approach wait for it.</summary>
+        public bool CheckingIn;
+
+        private bool wasCheckingIn;
+        private bool requested;     // asked to land here, and not landed, gone around or flown on yet
+        private double closest, leavingFor;
+        private bool aimed;         // the descent ended at the field, also when it got flatter since
         private bool known, tookOff, approached, final, low;
         private bool sighted;       // the runway was called in sight on this approach
         private bool touched;       // the wheels touched, and the plane has not climbed away or settled since
@@ -65,7 +74,8 @@ namespace Lonapse
 
         public void Reset()
         {
-            Critical = false;
+            Critical = CheckingIn = wasCheckingIn = requested = aimed = false;
+            leavingFor = 0;
             edge = ZoneOut;
             inboundFor = 0;
             Zone = known = tookOff = approached = final = low = touched = rolling = landedOnce = false;
@@ -83,12 +93,15 @@ namespace Lonapse
             if (first)
             {
                 known = true;
-                // loaded in flight: no takeoff to talk about
-                if (!i.onGround) { tookOff = true; airTime = 30; }
+                // loaded in flight: no takeoff to talk about. A plane that appears on the runway hangs a little above it at first
+                if (!i.onGround && i.height > PlaneMoments.FlightHeight) { tookOff = true; airTime = 30; }
             }
             bool moved = !first && i.field != field;
             field = i.field;
             sinceCall += dt;
+            if (wasCheckingIn && !CheckingIn) sinceCall = 0;   // the first call counts as one, the next keeps its distance
+            wasCheckingIn = CheckingIn;
+            bool holdCalls = CheckingIn && i.height > 300;     // lower down the landing matters more
             wait -= dt;
             double away = double.IsInfinity(i.towerDist) ? i.towerDist : Math.Sqrt(i.towerDist * i.towerDist + i.height * i.height);
             bool wasInside = Zone;
@@ -98,7 +111,7 @@ namespace Lonapse
                 lastDist = double.PositiveInfinity;
                 closing = inboundFor = approachFor = 0;
                 edge = ZoneOut;
-                if (!i.onGround) approached = final = low = sighted = false;
+                if (!i.onGround) approached = final = low = sighted = requested = aimed = false;
             }
             double lead = Math.Max(InboundMin, Math.Min(InboundMax, i.speed * InboundLead));
             // flying back: the first call comes minutes before the runway. Right after a handoff it would only be confusing
@@ -124,7 +137,7 @@ namespace Lonapse
                 if (tookOff) touched = true;
                 if (groundFor < StopTime) return PlaneCall.None;
                 bool landed = tookOff;
-                tookOff = approached = final = low = touched = false;
+                tookOff = approached = final = low = touched = requested = false;
                 airTime = wait = 0;
                 if (landed)
                 {
@@ -148,7 +161,7 @@ namespace Lonapse
             lastDist = i.towerDist;
             if (wasInside && !Zone)
             {
-                approached = final = low = touched = rolling = false;
+                approached = final = low = touched = rolling = requested = false;
                 tookOff = true;
                 return Call(PlaneCall.Handoff);
             }
@@ -175,24 +188,48 @@ namespace Lonapse
             climbFor = i.vs > 3 ? climbFor + dt : 0;
             if (touched && climbFor >= 2.5 && i.height > 25)
             {
-                touched = approached = final = low = false;
+                touched = approached = final = low = requested = false;
                 approachFor = 0;
                 wait = 25;
                 return Call(PlaneCall.TouchAndGo);
+            }
+
+            // Asked to land and then flown on. With the wheels down it is a wide circuit, and a short way past the field can be
+            // one too, so this waits until the plane is well past it.
+            if (requested)
+            {
+                closest = Math.Min(closest, i.towerDist);
+                bool leaving = i.gear != GearState.Down && i.height > 100 && closing < -0.5 * i.speed
+                               && i.towerDist > Math.Max(SightRange, closest + PassedBy);
+                leavingFor = leaving ? leavingFor + dt : 0;
+                if (leavingFor >= 5 && sinceCall > 10 && Zone && !CheckingIn)
+                {
+                    requested = approached = final = low = false;
+                    approachFor = 0;
+                    wait = 60;
+                    return Call(PlaneCall.PassBy);
+                }
             }
 
             if (!approached)
             {
                 bool inbound = i.towerDist < Math.Max(TowerRange, Math.Min(TowerRangeMax, i.speed * ApproachLead)) && i.towerDist > 2500 && closing > 0.5 * i.speed && i.speed < 350
                                && i.vs < -1 && i.height < 5000;
+                // a shallow descent that still is high over the field only passes it
+                aimed &= inbound;
+                inbound = inbound && (aimed || i.gear == GearState.Down || i.height + i.vs * i.towerDist / closing < Math.Min(ArriveHeight, i.height / 2));
                 bool landing = i.gear == GearState.Down && i.vs < -1 && i.height < 600;
                 bool fixedGear = i.gear == GearState.None && i.vs < -1.5 && i.height < 200;
                 approachFor = inbound || landing || fixedGear ? approachFor + dt : 0;
-                if (approachFor >= 4 && airTime > 40 && wait <= 0 && sinceCall > 10)
+                aimed |= inbound && approachFor >= 4;   // the call may have to wait, and near the field a pilot levels off
+                if (approachFor >= 4 && airTime > 40 && wait <= 0 && sinceCall > 10 && !holdCalls)
                 {
                     approached = true;
-                    sighted = false;
+                    sighted = aimed = false;
                     lowest = i.height;
+                    requested = !double.IsInfinity(i.towerDist);
+                    closest = i.towerDist;
+                    leavingFor = 0;
                     return Call(PlaneCall.Approach);
                 }
                 return PlaneCall.None;
@@ -202,14 +239,15 @@ namespace Lonapse
             if (i.height < 100 && i.gear != GearState.Up) low = true;
             if (climbFor >= 2.5 && i.height > lowest + (low ? 25 : 300))
             {
-                // high up the plane just flew on, that needs no call
-                bool around = low;
+                // high up it may come back or fly on, requested finds out
+                bool around = low || final;
+                if (around) requested = false;
                 approached = final = low = false;
                 approachFor = 0;
                 wait = around ? 25 : 60;
                 return around ? Call(PlaneCall.GoAround) : PlaneCall.None;
             }
-            if (!final && !sighted && i.towerDist < SightRange && i.towerDist > 3000 && closing > 0.5 * i.speed && sinceCall > 12)
+            if (!final && !sighted && i.towerDist < SightRange && i.towerDist > 3000 && closing > 0.5 * i.speed && sinceCall > 12 && !holdCalls)
             {
                 sighted = true;
                 return Call(PlaneCall.InSight);
@@ -237,9 +275,26 @@ namespace Lonapse
                 case PlaneCall.InSight: return tower ? "tower_runway" : null;
                 case PlaneCall.Final: return tower ? "tower_final" : null;
                 case PlaneCall.GoAround: return tower ? "tower_go_around" : "plane_go_around";
+                case PlaneCall.PassBy: return tower ? "tower_passing" : null;
                 case PlaneCall.TouchAndGo: return tower ? "tower_touch_go" : "plane_touch_go";
                 case PlaneCall.Ready: return tower ? "tower_ready" : null;
                 case PlaneCall.Landed: return tower ? "tower_landed" : "plane_landed";
+                default: return null;
+            }
+        }
+
+        /// <summary>The same for a probe. It has no tower: Mission Control flies it and asks the tower for it. Its landing is
+        /// in probe_landing. atField: near an airfield, only there is a runway to ask for.</summary>
+        public static string ProbeEvent(PlaneCall c, bool atField)
+        {
+            switch (c)
+            {
+                case PlaneCall.Ready: return atField ? "probe_ready" : null;
+                case PlaneCall.Takeoff: return "probe_takeoff";
+                case PlaneCall.Approach: return "probe_approach";
+                case PlaneCall.GoAround: return "probe_go_around";
+                case PlaneCall.TouchAndGo: return "probe_touch_go";
+                case PlaneCall.PassBy: return atField ? "probe_passing" : null;
                 default: return null;
             }
         }

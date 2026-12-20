@@ -64,13 +64,13 @@ static class BuildWarnings {
   }
   static void Main(string[] a) {
     repo = a[0]; dir = a[1]; run = repo + "/audio/build/runtime/Runtime";
-    string[] names = { "pull_up", "wheels", "sinking", "bank_angle", "traffic", "stall", "height_500", "height_100", "height_50", "height_30", "height_20", "height_10" };
+    string[] names = { "pull_up", "wheels", "sinking", "bank_angle", "traffic", "stall", "terrain", "height_500", "height_100", "height_50", "height_40", "height_30", "height_20", "height_10" };
     var text = new[] {
-      new[] { "¡Sube, sube!", "¿Ruedas?", "Caes, caes.", "De lado, de lado.", "¡Nave, nave!", "¡Baja el morro!", "Quinientos.", "Cien.", "Cincuenta.", "Treinta.", "Veinte.", "Diez." },
-      new[] { "Pull up! Pull up!", "Too low. Wheels?", "Sinking. Sinking.", "Bank angle. Bank angle.", "Traffic! Traffic!", "Stall! Nose down!", "Five hundred.", "One hundred.", "Fifty.", "Thirty.", "Twenty.", "Ten." } };
+      new[] { "¡Sube, sube!", "¿Ruedas?", "Caes, caes.", "De lado, de lado.", "¡Nave, nave!", "¡Baja el morro!", "¡Tierra, tierra!", "Quinientos.", "Cien.", "Cincuenta.", "Cuarenta.", "Treinta.", "Veinte.", "Diez." },
+      new[] { "Pull up! Pull up!", "Too low. Wheels?", "Sinking. Sinking.", "Bank angle. Bank angle.", "Traffic! Traffic!", "Stall! Nose down!", "Terrain! Terrain!", "Five hundred.", "One hundred.", "Fifty.", "Forty.", "Thirty.", "Twenty.", "Ten." } };
     float[] buzz = Buzz(300, 300, .11, -18, 950), two = Cat(buzz, Gap(.05), buzz, Gap(.06)), fall = Cat(Buzz(480, 270, .28, -17, 950), Gap(.06));
     float[] q = Buzz(360, 360, .08, -17, 950), four = Cat(q, Gap(.04), q, Gap(.04), q, Gap(.04), q, Gap(.06)), whoop = Cat(Whoop(), Whoop(), Gap(.06)), none = new float[0];
-    float[][] before = { whoop, two, fall, two, none, four, none, none, none, none, none, none };
+    float[][] before = { whoop, two, fall, two, none, four, two, none, none, none, none, none, none, none };
     for (int l = 0; l < 2; l++) {
       bool en = l == 1;
       // the crew man, far lower and flatter than he speaks on the radio

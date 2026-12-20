@@ -32,6 +32,9 @@ synthesized by `build_sfx.py` from filtered noise and sine tones. They contain n
 The sphere of influence ping (`Sounds/sfx/soi_change`) is synthesized by `build_sfx.py` from sine notes. It contains no
 recorded material.
 
+The contact light, the fuel light, the stored data and the program alarm (`contact_light`, `fuel_light`, `data_saved`,
+`program_alarm`) are synthesized the same way and contain no recorded material either.
+
 The cabin sound in IVA (`Sounds/sfx/cabin_loop`) and its power down (`cabin_power_down`) are synthesized by
 `build_sfx.py` from filtered noise and sine tones. They contain no recorded material.
 

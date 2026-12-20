@@ -70,6 +70,13 @@ namespace Lonapse
 
         private void Update()
         {
+            long begin = FrameWatch.Begin();
+            try { FrameTick(); }
+            finally { FrameWatch.End(begin); }
+        }
+
+        private void FrameTick()
+        {
             Log.Flush();
             try { RuntimeVoice.Shared.Tick(); }
             catch (Exception e) { Log.Exception("RuntimeVoiceHost.Tick", e); }

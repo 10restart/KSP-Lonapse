@@ -45,7 +45,7 @@ namespace Lonapse
         {
             for (int i = 0; i < Count; i++) comp[i] = 0f;
             raw = stress = gF = gStrain = plasma = plasmaRaw = impulse = belowTimer = motionQuietLeft = 0f;
-            lossOfControlTime = 0f;
+            lossOfControlTime = fuelFear = 0f;
             evaSettleLeft = 0f;
             steadyEase = 0f;
             qv = 0;
@@ -124,6 +124,25 @@ namespace Lonapse
             double tti = h / Math.Max(-vs, 0.1);
             return DcMath.Ramp(-vs, tu.groundVsLo, tu.groundVsHi) * (float)Math.Sqrt(DcMath.Ramp(tu.groundTti - tti, 0, tu.groundTtiSpan));
         }
+
+        /// <summary>0 when the engines stop the fall with room to spare, 1 when they can not anymore. Without a working engine or
+        /// without the fuel for it the ground stays as scary as it is.</summary>
+        public static float StopDanger(double vs, double h, double accel, double gravity, double deltaV)
+        {
+            double sink = -vs, brake = accel - gravity;
+            if (double.IsNaN(brake) || !(gravity > 0) || brake <= 0.2) return 1f;
+            if (sink <= 0) return 0f;
+            if (!double.IsNaN(deltaV) && deltaV < 1.1 * sink * accel / brake) return 1f;
+            double need = sink * sink / (2 * brake) + sink;   // and a second to react
+            return DcMath.Ramp(need / Math.Max(h, 1), 0.5, 0.95);
+        }
+
+        /// <summary>No fuel left in any stage and falling, 0 to 1 (FuelWatch). The crew is at least this scared. Set by the
+        /// director.</summary>
+        public float fuelFear;
+
+        /// <summary>What full thrust can do for this ship, m/s2, and the speed its fuel can take away, m/s. NaN when unknown.</summary>
+        public double stopAccel = double.NaN, stopSpeed = double.NaN;
 
         /// <summary>Danger from the ground for a plane. A rocket that falls at the ground hits it, a plane can pull up. So
         /// what counts is how much of the height it needs for that, by the same rule as the pull up warning.</summary>
@@ -211,10 +230,11 @@ namespace Lonapse
             comp[Spin] = suppressG ? 0f : DcMath.Smooth(omega, tu.spinLo, tu.spinHi);
             comp[GForce] = suppressG ? 0f : planeAir ? DcMath.Ramp(gF, tu.planeGLo, tu.planeGHi) : DcMath.Ramp(gF, tu.gLo, tu.gHi);
             comp[Q] = DcMath.Ramp(s.qKPa, tu.qLo, tu.qHi);
-            comp[Ground] = planeAir ? PlaneGround(s.vs, s.h, s.gravity) : GroundComponent(s.landed, s.vs, s.h, tu);
+            comp[Ground] = planeAir ? PlaneGround(s.vs, s.h, s.gravity) : GroundComponent(s.landed, s.vs, s.h, tu) * (s.eva ? 1f : StopDanger(s.vs, s.h, stopAccel, s.gravity, stopSpeed));
             comp[Heat] = DcMath.Ramp(s.heatRatio, tu.heatLo, tu.heatHi);
             // On EVA the jetpack propellant is handled by the Eva component, so Fuel stays 0 there (no double count).
             comp[Fuel] = (!s.eva && s.throttle > tu.fuelThrottle && !s.landed) ? DcMath.Ramp(tu.fuelLow - s.fuelFrac, 0, tu.fuelLow) : 0f;
+            if (fuelFear > 0f && !s.eva && !s.landed) { comp[Fuel] = 1f; weight[Fuel] = Math.Max(weight[Fuel], DcMath.Clamp01(fuelFear)); }
             comp[Rover] = (s.rover && !suppressG) ? RoverComponent((float)s.srfSpeed, s.roverRough, s.roverAirTime, s.roverTilt, tu) : 0f;
             comp[Eva] = (s.eva && !s.packed)
                 ? EvaComponent(s.evaPropFrac, s.evaThrusting, s.evaEcFrac, s.crewDist, tu.evaLowProp, tu.evaLowEC, tu.evaFarDist)

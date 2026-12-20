@@ -14,7 +14,9 @@ namespace Lonapse
         private bool pending;
         private float lastBurnWarn = -1e9f;
         private float stableSince;
-        private readonly HashSet<long> warned = new HashSet<long>();
+        // per ship, so switching away and back does not warn for the same burn again
+        private readonly HashSet<string> warned = new HashSet<string>();
+        private string lastWarned;
         public int nodeCount;
         public double nextBurnIn = -1;
 
@@ -25,7 +27,7 @@ namespace Lonapse
         {
             lastSig = null;
             pending = false;
-            warned.Clear();
+            if (burnDue && lastWarned != null) warned.Remove(lastWarned);   // nobody said it yet
             planDue = burnDue = false;
             nodeCount = 0;
             nextBurnIn = -1;
@@ -41,6 +43,7 @@ namespace Lonapse
             try { if (v != null && v.patchedConicSolver != null) nodes = v.patchedConicSolver.maneuverNodes; }
             catch (Exception) { nodes = null; }
             int n = nodes != null ? nodes.Count : 0;
+            int before = nodeCount;
             nodeCount = n;
             double[] uts = new double[n], dvs = new double[n];
             double now = 0;
@@ -54,12 +57,13 @@ namespace Lonapse
                 dvs[i] = m.DeltaV.magnitude;
                 double dtBurn = m.UT - now;
                 if (dtBurn > 0 && (nextBurnIn < 0 || dtBurn < nextBurnIn)) nextBurnIn = dtBurn;
-                long key = (long)Math.Round(m.UT);
+                string key = v.id + ":" + (long)Math.Round(m.UT);
                 // dragging a node inside the window changes its key: the minimum gap stops a repeat
                 if (dtBurn > 0 && dtBurn < tu.burnWarnSec && dvs[i] > 0.5 && !warned.Contains(key)
                     && clock - lastBurnWarn >= tu.burnWarnSec)
                 {
                     warned.Add(key);
+                    lastWarned = key;
                     lastBurnWarn = clock;
                     burnDue = true;
                     Log.Info("Maneuver burn in " + dtBurn.ToString("0") + " s, " + dvs[i].ToString("0.0") + " m/s");
@@ -73,7 +77,7 @@ namespace Lonapse
             {
                 // dragging a node changes the signature every poll: wait until it holds still for 2 s
                 lastSig = sig;
-                pending = n > 0; // deleting the plan is not worth a call
+                pending = PacingRules.PlanNews(before, n, pending);
                 stableSince = clock;
                 return;
             }

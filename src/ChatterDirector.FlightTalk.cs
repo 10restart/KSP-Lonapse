@@ -1,0 +1,440 @@
+// What the crew, or the probe with Mission Control, says about the flight itself: a ship that fell over after the landing,
+// a fall without fuel, an engine nobody lights, and the climb and the fall under 10 km. FlightWatch decides when, this file
+// reads the ship and plays the events land_tipped, fuel_out, fuel_out_fall, engine_wait, low_climb and low_fall from
+// Phrases/Crew/readout.tsv and Phrases/Probe/readout.tsv. While one of them has the flight there is no small talk.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Lonapse
+{
+    public partial class ChatterDirector
+    {
+        const float FlightTalkAir = 3f;        // s of quiet air before the next word about the flight
+        const float LowTalkStress = 0.6f;      // above it the crew has other things to say
+
+        readonly WarpTalk warpTalk = new WarpTalk();
+        readonly TipWatch tip = new TipWatch();
+        readonly FuelWatch fuelOut = new FuelWatch();
+        readonly EngineWatch engineWait = new EngineWatch();
+        readonly SteadyPlane steadyPlane = new SteadyPlane();
+        readonly LowWatch low = new LowWatch();
+        readonly StrandWatch strand = new StrandWatch();
+        bool rcsFuel;
+
+        /// <summary>The crew already talks about the ground that comes closer, the cockpit does not have to.</summary>
+        public bool GroundIsKnown { get { return fuelOut.Active || lateBurn.Waiting; } }
+
+        Vessel talkVessel;
+        float shipScanAt = -1f, chuteSeenAt = -100f;
+        bool enginesAboard, engineUsable, engineOff, engineBurns, wasFlightOnly, wasSteady, fuelAlarm;
+        Guid fuelOutShip;                      // the ship whose first call was made, also after a walk outside
+        int lowTalks, engineTalks, scanParts;
+
+        /// <summary>No small talk: low over the ground, without fuel, or while they wait for an engine. A steady plane, a stable
+        /// orbit and a ship on the ground are not in here.</summary>
+        bool FlightOnly { get { return (strand.Busy && !host.railsWarp) || (!host.evaMode && (low.Low || fuelOut.Active || engineWait.Waiting || lateBurn.Waiting)); } }
+
+        void ResetFlightTalk()
+        {
+            tip.Reset(); fuelOut.Reset(); engineWait.Reset(); steadyPlane.Reset(); low.Reset();
+            host.stress.fuelFear = 0f;
+            shipScanAt = -1f;
+            chuteSeenAt = -100f;
+            enginesAboard = engineUsable = engineOff = engineBurns = wasFlightOnly = wasSteady = fuelAlarm = false;
+            lowTalks = engineTalks = 0;
+        }
+
+        /// <summary>An orbit that does not come down by itself, or a path that leaves the body.</summary>
+        static bool OrbitHolds(Vessel v)
+        {
+            Orbit o = v.orbit;
+            CelestialBody b = v.mainBody;
+            if (o == null || b == null || v.LandedOrSplashed) return false;
+            // KSP wants a lot of room over the mountains. A low orbit of a moon is no fall either
+            double lowest = b.atmosphere ? b.atmosphereDepth : Math.Min(5000, Math.Max(1000, b.minOrbitalDistance - b.Radius));
+            return o.PeA > lowest || (o.eccentricity >= 1 && v.verticalSpeed > 0 && !(b.atmosphere && v.altitude < b.atmosphereDepth));
+        }
+
+        /// <summary>Every frame, after ReadoutTick and GroundTick.</summary>
+        void FlightTalkTick(float dt, bool hold)
+        {
+            warpTalk.Update(host.warpChatter, dt);
+            Vessel v = ActiveVessel;
+            FlightSample s = host.sample;
+            if (!ReferenceEquals(v, talkVessel)) { talkVessel = v; ResetFlightTalk(); }
+            StrandTick(v, s, dt, hold);
+            if (v == null || !s.valid || s.eva || host.evaMode || AftermathOn || InWreck(v) || v.vesselType == VesselType.Debris) { ResetFlightTalk(); return; }
+            if (host.railsWarp || s.packed) return;
+            // also right at a separation, the engine that just left still counted as running
+            if (clock - shipScanAt > 1f || v.parts.Count != scanParts)
+            {
+                shipScanAt = clock;
+                scanParts = v.parts.Count;
+                try { ScanShip(v); }
+                catch (Exception e) { engineUsable = true; engineOff = false; Log.Exception("ScanShip", e); }
+            }
+            float game = Time.deltaTime;
+            bool air = s.atmDepth > 0, inAir = air && s.alt < s.atmDepth, flies = s.plane && inAir;
+            bool down = s.landed || v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH;
+            bool holds = OrbitHolds(v);
+            if (s.chuteOpen) chuteSeenAt = clock;
+
+            bool free = !hold && TakeoffAirFree && !RadioAudible && airEventPrio == 0 && pendingEvents.Count == 0
+                        && readTalk == null && readUrgent == null && readRendering == 0;
+            bool quiet = free && clock - Math.Max(lastRadioClock, lastChatClock) > FlightTalkAir;
+
+            TipTick(v, s, down, flies, game, hold, free);
+            FuelOutTick(v, s, down || holds || (s.plane && air) || s.rover || (air && (s.chuteStowed || s.chuteOpen)), inAir, game, hold, quiet);
+
+            var lit = new EngineInput
+            {
+                ready = !down && !holds && !flies && !s.rover, stage = v.currentStage, parts = v.parts.Count,
+                running = engineBurns, canLight = engineOff, wanted = s.throttle > 0.05 || s.vs < -5,
+            };
+            bool waits = engineWait.Update(lit, game);
+            if (waits && free && !fuelOut.Active && !lateBurn.Open && !launchCalls.Leaving && !(readLive && landing.Busy && s.h < 500))
+            {
+                engineWait.Spoke();
+                SayFlight("engine_wait", engineTalks++);
+            }
+
+            bool steady = SteadyTick(s, flies, down, game);
+            LowCall call = low.Update(!down && !holds && !s.rover && !steady, s.h, s.vs, game);
+            if (call != LowCall.None && quiet && LowTalkFits(s)) SayLow(call);
+
+            bool only = FlightOnly;
+            if (only && !wasFlightOnly && HasChatItems() && !chatForced) DropChat("talk about the flight");
+            if (only != wasFlightOnly) Log.Info("Small talk " + (only ? "stops: " + (fuelOut.Active ? "no fuel" : engineWait.Waiting ? "no engine is on" : lateBurn.Waiting ? "a late burn" : strand.Busy ? "no way to come back" : "low flight") : "may go on"));
+            wasFlightOnly = only;
+        }
+
+        /// <summary>Engines in every stage: is there one, does one still have something to burn, and does one wait to be lit.</summary>
+        void ScanShip(Vessel v)
+        {
+            bool aboard = false, usable = false, off = false, burns = false, litUsable = false, oxygen = v.mainBody != null && v.mainBody.atmosphereContainsOxygen;
+            double solidNow = 0, solidMax = 0, solidLit = 0, solidIsp = 0;
+            foreach (Part p in v.parts)
+            {
+                if (p == null) continue;
+                foreach (PartModule m in p.Modules)
+                {
+                    var e = m as ModuleEngines;
+                    if (e == null || !(e.maxThrust > 0)) continue;
+                    if (FlightSampler.Solid(e))
+                    {
+                        foreach (PartResource r in p.Resources)
+                        {
+                            if (r.resourceName != "SolidFuel") continue;
+                            solidMax += r.maxAmount * r.info.density;
+                            if (e.finalThrust > 0f) solidLit += r.maxAmount * r.info.density;
+                            else if (!e.EngineIgnited) solidNow += r.amount * r.info.density;
+                        }
+                        if (e.atmosphereCurve != null) solidIsp = Math.Max(solidIsp, e.atmosphereCurve.Evaluate(0f));
+                        continue;
+                    }
+                    // a jet is no engine where there is no oxygen
+                    if (FlightSampler.BreathesAir(e) && !oxygen) continue;
+                    aboard = true;
+                    if (e.finalThrust > 0f) { burns = usable = litUsable = true; continue; }
+                    if (FlightSampler.RanDry(p, e)) continue;
+                    usable = true;
+                    if (e.EngineIgnited) litUsable = true; else off = true;
+                }
+            }
+            double mass = v.totalMass;
+            if (FlightSampler.Push(mass, solidMax, solidIsp) >= FlightSampler.SmallSolid) aboard = true;
+            if (FlightSampler.Push(mass, solidLit, solidIsp) >= FlightSampler.SmallSolid) burns = usable = litUsable = true;
+            if (FlightSampler.Push(mass, solidNow, solidIsp) >= FlightSampler.SmallSolid) usable = off = true;
+            rcsFuel = false;
+            if (!usable) RcsLands(v, mass, ref aboard, ref usable);
+            enginesAboard = aboard;
+            engineUsable = usable;
+            engineBurns = burns;
+            engineOff = off && !litUsable;
+        }
+
+        /// <summary>A small lander can come down on its RCS. One nozzle of every block counts, the others point elsewhere.</summary>
+        void RcsLands(Vessel v, double mass, ref bool aboard, ref bool usable)
+        {
+            double all = 0, fed = 0;
+            foreach (ModuleRCS r in v.FindPartModulesImplementing<ModuleRCS>())
+            {
+                if (r == null || !r.moduleIsEnabled || !(r.thrusterPower > 0)) continue;
+                all += r.thrusterPower;
+                bool dry = false;
+                foreach (Propellant pr in r.propellants)
+                {
+                    double amount, max;
+                    r.part.GetConnectedResourceTotals(pr.id, pr.GetFlowMode(), out amount, out max, true);
+                    dry |= !(amount > 0.01);
+                }
+                if (!dry) fed += r.thrusterPower;
+            }
+            double need = mass * host.sample.gravity * 1.1;
+            if (all > need) aboard = true;
+            if (fed > need) usable = true;
+            rcsFuel = fed > 0;
+        }
+
+        // ---------------- it fell over ----------------
+
+        void TipTick(Vessel v, FlightSample s, bool down, bool flies, float dt, bool hold, bool free)
+        {
+            Transform t = v.rootPart != null ? v.rootPart.transform : null;
+            if (t == null) return;
+            Vector3 up = t.InverseTransformDirection((Vector3)v.upAxis);
+            bool due = tip.Update(new TipInput
+            {
+                onGround = down, height = s.h, x = up.x, y = up.y, z = up.z,
+                // a capsule under a parachute lies down however it likes
+                counts = !s.rover && !flies && clock - chuteSeenAt > 5f && v.situation != Vessel.Situations.SPLASHED,
+            }, dt);
+            if (tip.Tipped) party.Stop();
+            if (!due || hold) return;
+            if (tip.Said == 0)
+            {
+                // nobody finishes a nice word about the landing while the ship falls over
+                if (airEventPrio > 0) return;
+                readTalk = null;
+                PreemptChatter(false);
+                Log.Info("The ship fell over after the landing");
+            }
+            else if (!free) return;
+            rtNumbersAt = -100f;
+            SayFlight("land_tipped", 0);
+            tip.Spoke();
+            rtNumbersAt = -100f;
+            holdoff = Math.Max(holdoff, 6f);
+        }
+
+        // ---------------- no fuel ----------------
+
+        void FuelOutTick(Vessel v, FlightSample s, bool safe, bool inAir, float dt, bool hold, bool quiet)
+        {
+            var i = new FuelInput
+            {
+                ready = true, engines = enginesAboard, usable = engineUsable, safe = safe, height = s.h, vs = s.vs, gravity = s.gravity,
+                airHeight = s.atmDepth > 0 && !inAir ? s.alt - s.atmDepth : 0,
+            };
+            if (engineUsable && v.id == fuelOutShip) fuelOutShip = Guid.Empty;
+            bool was = fuelOut.Active, due = fuelOut.Update(i, dt);
+            host.stress.fuelFear = fuelOut.Active ? (float)fuelOut.Fear : 0f;
+            if (!fuelOut.Active) { if (was) Log.Info("Out of fuel: it is over"); fuelAlarm = false; return; }
+            double left = FuelWatch.TimeLeft(i);
+            if (!fuelAlarm)
+            {
+                fuelAlarm = true;
+                fuelAt = -1f;   // "low on fuel" is old news
+                rtNumbersAt = -100f;
+                Log.Info((enginesAboard ? "Out of fuel: no engine can help anymore, " : "No way to stop: no engine aboard, ") + s.h.ToString("0") + " m up, about " + left.ToString("0") + " s left");
+                if (v.id == fuelOutShip) fuelOut.Known();
+                else if (fuelOut.First) host.PlayReadSfx("sfx/fuel_light");
+                return;
+            }
+            if (!due || hold) return;
+            ReadWay way = TalkWay();
+            if (way == ReadWay.None) return;
+            if (fuelOut.First)
+            {
+                if (airEventPrio > 0) return;
+                PreemptChatter(false);
+                readTalk = null;
+                SayEvent("fuel_out", way);
+                fuelOutShip = v.id;
+            }
+            else
+            {
+                // the last numbers before the ground are worth more
+                bool last = left < FuelWatch.LastPart;
+                // no numbers anymore near the ground, they scream, and Mission Control does most of it
+                if (last)
+                {
+                    if (!TakeoffAirFree || RadioAudible || airEventPrio > 0 || readRendering > 0) return;
+                    if (way != ReadWay.Pair || !ReadSignal || fuelOut.Follow % 3 == 2 || !SayEvent("fuel_out_last", ReadWay.Control)) SayEvent("fuel_out_last", way);
+                }
+                else
+                {
+                    if (!quiet) return;
+                    SayFlight("fuel_out_fall", fuelOut.Follow);
+                }
+            }
+            fuelOut.Spoke(left, rng.NextDouble());
+        }
+
+        // ---------------- no way to come back ----------------
+
+        float strandScanAt = -100f;
+        bool strandCanMove;
+        Vessel strandVessel;
+        readonly HashSet<string> strandDone = new HashSet<string>();   // ships that had the whole talk
+
+        /// <summary>No engine and no RCS can bring the ship home: in space, or on another world, also as a wreck. Or a kerbal
+        /// is outside there without a ship. Only an empty ship counts. A ship with a little fuel left may still make it, that
+        /// is not worked out.</summary>
+        void StrandTick(Vessel v, FlightSample s, float dt, bool hold)
+        {
+            if (!ReferenceEquals(v, strandVessel)) { strandVessel = v; strand.NewShip(); strandScanAt = -100f; }
+            if (v == null || !s.valid || v.vesselType == VesselType.Debris) { strand.Reset(); return; }
+            if (host.railsWarp || s.packed || v.mainBody == null) return;
+            if (!s.eva && (clock - strandScanAt > 2f || clock < strandScanAt))
+            {
+                strandScanAt = clock;
+                try { ScanShip(v); strandCanMove = engineUsable || rcsFuel; strand.HadEngines |= enginesAboard; }
+                catch (Exception e) { strandCanMove = true; Log.Exception("StrandTick", e); }
+            }
+            bool wreck = InWreck(v), down = s.landed || v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH;
+            double far;
+            Vessel ship = ShipNear(v, out far);
+            // the rest of the wreck is no help
+            if (ship != null && InWreck(ship)) ship = null;
+            var i = new StrandInput { ready = down ? !v.mainBody.isHomeWorld : OrbitHolds(v), after = down && !wreck ? 75 : 20 };
+            if (s.eva)
+            {
+                i.counts = true;
+                i.canMove = v.evaController != null && v.evaController.OnALadder;
+                i.helpNear = ship != null && (down || s.evaPropFrac > 0.02 || far < 30);
+            }
+            else
+            {
+                i.canMove = strandCanMove;
+                i.helpNear = ship != null;
+                bool stays = v.vesselType == VesselType.Station || v.vesselType == VesselType.Base || v.vesselType == VesselType.Relay || host.stationMode;
+                i.counts = strand.Counts(stays, s.rover, wreck, host.probeMode, down);
+            }
+            string key = wreck ? "wreck " + wreckCraft : v.id.ToString();
+            bool was = strand.Stranded;
+            StrandCall call = strand.Update(i, AftermathOn || Somber || TimeWarp.CurrentRate > 1.01f, dt);
+            if (i.canMove || i.helpNear) strandDone.Remove(key);
+            else if (strand.Stranded && strandDone.Contains(key)) { strand.Known(); call = StrandCall.None; }
+            if (strand.Stranded != was)
+            {
+                rtNumbersAt = -100f;
+                Log.Info(strand.Stranded ? "Stranded: no way to come back from " + v.mainBody.bodyName + (wreck ? ", in a wreck" : s.eva ? ", outside" : "") : "Not stranded anymore");
+            }
+            if (strand.Done) strandDone.Add(key);
+            if (call == StrandCall.None || hold) return;
+            if (!TakeoffAirFree || RadioAudible || airEventPrio > 0 || pendingEvents.Count > 0 || readTalk != null || readUrgent != null || readRendering > 0
+                || clock - Math.Max(lastRadioClock, lastChatClock) < FlightTalkAir) return;
+            ReadWay way = TalkWay(true);
+            if (way == ReadWay.None) return;
+            // outside there is nobody next to you
+            if (s.eva && way == ReadWay.Pair) way = ReadSignal ? ReadWay.Control : ReadWay.Alone;
+            else if (way == ReadWay.Pair && ReadSignal && strand.Said % 2 == 0) way = ReadWay.Control;
+            party.Stop();
+            SayEvent(call == StrandCall.Open ? "stranded_open" : call == StrandCall.Talk ? "stranded" : "stranded_bridge", way);
+            strand.Spoke(call, rng.NextDouble());
+            if (strand.Done) { strandDone.Add(key); Log.Info("Stranded: back to the normal talk"); }
+        }
+
+        const double FuelFinePercent = 25;     // less than this is not "fuel is fine"
+        readonly Dictionary<PhraseScene, bool> praisesFuel = new Dictionary<PhraseScene, bool>();
+        float fuelNowAt = -100f;
+        double fuelNow = double.NaN;
+        Vessel fuelNowShip;
+
+        /// <summary>Percent in the stage that burns, 0 when it is empty, NaN when unknown.</summary>
+        double FuelNow
+        {
+            get
+            {
+                Vessel v = ActiveVessel;
+                if (v == null) return double.NaN;
+                if (fuelOut.Active) return 0;
+                if (ReferenceEquals(v, fuelNowShip) && clock - fuelNowAt < 1f && clock >= fuelNowAt) return fuelNow;
+                fuelNowShip = v;
+                fuelNowAt = clock;
+                return fuelNow = StageFuelPercent(v, false);
+            }
+        }
+
+        // ---------------- low flight ----------------
+
+        /// <summary>A plane in steady cruise keeps its small talk, also under 10 km.</summary>
+        bool SteadyTick(FlightSample s, bool flies, bool down, float dt)
+        {
+            WarningInput w = host.warnings != null ? host.warnings.input : new WarningInput();
+            bool steady = steadyPlane.Update(new SteadyInput
+            {
+                plane = flies && w.ready, onGround = down, engineOut = s.planeEngineOut || s.engineOut, thrust = s.thrust,
+                warning = host.warnings != null && (host.warnings.rules.Active != PlaneWarning.None || host.warnings.rules.Rattle),
+                approach = planeRadio.Approaching || planeRadio.Critical || moments.Emergency,
+                height = w.height, vs = w.vs, speed = w.speed, bank = Math.Abs(w.bank), load = w.load, fuel = s.fuelFrac,
+            }, dt);
+            if (steady != wasSteady) { wasSteady = steady; Log.Info(steady ? "The plane flies steady, small talk is fine" : "The plane is not steady anymore"); }
+            return steady;
+        }
+
+        bool LowTalkFits(FlightSample s)
+        {
+            return !fuelOut.Active && !engineWait.Waiting && !lateBurn.Open && !ReadoutHold && !CriticalNow && !launchCalls.Leaving
+                   && waitingLaunch == LaunchCall.None && !(liftoffAt >= 0f && !liftoffDone) && planeEvent == null && momentEvent == null && clock >= quietUntil
+                   && !planeRadio.Approaching && (climbTalkAt < 0f || climbTalkAt - clock > 10f)
+                   && (host.countdown == null || !host.countdown.Running) && host.stress.stress < LowTalkStress;
+        }
+
+        void SayLow(LowCall call)
+        {
+            bool ok = SayFlight(call == LowCall.Climb ? "low_climb" : "low_fall", lowTalks++);
+            low.Spoke(ok ? RadioRate : 0.25, rng.NextDouble());
+        }
+
+        // ---------------- who says it ----------------
+
+        /// <summary>With two aboard and a signal every third one is for Mission Control.</summary>
+        bool SayFlight(string ev, int turn)
+        {
+            ReadWay way = TalkWay();
+            if (way == ReadWay.None) return false;
+            if (way == ReadWay.Pair && turn % 3 == 2 && ReadSignal && SayEvent(ev, ReadWay.Control)) return true;
+            return SayEvent(ev, way);
+        }
+
+        /// <summary>One kerbal aboard has nobody on the intercom, so everything it says goes out with an open microphone, also
+        /// when nobody can hear it. With the radio off in the settings the cabin voice stays.</summary>
+        bool SoloOnAir
+        {
+            get { return !host.evaMode && host.roster.voices.Count == 1 && host.settings.radioEnabled && !radioSilent; }
+        }
+
+        bool QueueSoloMic(KerbalVoice k, List<PhraseEntry> lines, float delay)
+        {
+            int start = count;
+            if (!QueueOpenMic(k, null, lines)) return false;
+            queue[(head + start) % Capacity].startDelay = delay;
+            return true;
+        }
+
+        // ---------------- a kerbal on top of a ship ----------------
+
+        static readonly RaycastHit[] standHits = new RaycastHit[16];
+        static Vessel standVessel;
+        static float standAt = -1f;
+        static bool standOnShip;
+
+        /// <summary>The kerbal outside stands on a part of a vessel. KSP calls that landed, but it is not the ground.</summary>
+        static bool OnShip(Vessel v)
+        {
+            if (v == null || !v.isEVA) return false;
+            float now = Time.unscaledTime;
+            if (ReferenceEquals(v, standVessel) && now - standAt < 0.2f && now >= standAt) return standOnShip;
+            standVessel = v;
+            standAt = now;
+            standOnShip = false;
+            try
+            {
+                int n = Physics.RaycastNonAlloc(v.CoM, -(Vector3)v.upAxis, standHits, 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                float best = float.MaxValue;
+                for (int i = 0; i < n; i++)
+                {
+                    Part p = standHits[i].collider != null ? standHits[i].collider.GetComponentInParent<Part>() : null;
+                    if ((p != null && ReferenceEquals(p.vessel, v)) || standHits[i].distance >= best) continue;
+                    best = standHits[i].distance;
+                    standOnShip = p != null;
+                }
+            }
+            catch (Exception e) { Log.Exception("OnShip", e); }
+            return standOnShip;
+        }
+    }
+}

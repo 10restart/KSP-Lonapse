@@ -266,7 +266,7 @@ drogue_chs_06	drogue_chs_06	drogue_chs_06	1	kerbal_a	flight.chute_drogue	radio		
 drogue_chs_07	drogue_chs_07	drogue_chs_07	1	kerbal_a	flight.chute_drogue	radio				0	Se abrieron los paracaídas de frenado.	The drogue chutes opened.	none	callout	both	descent	any	any	any	any	any						
 drogue_chs_08	drogue_chs_08	drogue_chs_08	1	kerbal_a	flight.chute_drogue	radio				0	Paracaídas de frenado desplegados. Seguimos bajando.	Drogues deployed. Still coming down.	none	callout	both	descent	any	any	any	any	any						
 drogue_chs_09	drogue_chs_09	drogue_chs_09	1	kerbal_a	flight.chute_drogue	radio				0	Buena apertura de los paracaídas de frenado.	Good opening on the drogue chutes.	none	callout	both	descent	any	any	any	any	any						
-drogue_chs_10	drogue_chs_10	drogue_chs_10	1	kerbal_a	flight.chute_drogue	radio				0	Paracaídas de frenado abiertos. Próxima parada, los principales.	Drogues open. Mains are next.	none	callout	both	descent	any	any	any	any	any						
+drogue_chs_10	drogue_chs_10	drogue_chs_10	1	kerbal_a	flight.chute_drogue	radio			main_chute=1	0	Paracaídas de frenado abiertos. Próxima parada, los principales.	Drogues open. Mains are next.	none	callout	both	descent	any	any	any	any	any						
 re_chs_s2_1	re_chs_s2_1	re_chs_s2	1	kerbal_a	flight.chute_semi	radio				0	Paracaídas abiertos.	Chutes open.	none	callout	both	descent	any	any	any	any	any						
 re_chs_s2_2	re_chs_s2_2	re_chs_s2	2	mission_control	flight.chute_semi	radio				0	Recibido, buen despliegue.	Copy, good deployment.	none	callout	m	descent	any	any	any	any	any						
 re_chs_3	re_chs_3	re_chs_3	1	kerbal_a	flight.chute_semi	radio				0	Despliegue parcial.	Partial deployment.	none	callout	both	descent	any	any	any	any	any						

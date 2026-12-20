@@ -24,7 +24,7 @@ fi
 grep -q "^## $VERSION" CHANGELOG.md || { echo "ERROR: CHANGELOG.md has no entry for $VERSION" >&2; exit 1; }
 
 SOUNDS="$REPO/audio/build/Sounds"
-for d in beeps sfx sfx/airlock_dock sfx/airlock_undock sfx/soi_change sfx/hatch_open sfx/hatch_close sfx/flag_plant sfx/jetpack_on sfx/jetpack_off sfx/jetpack_loop sfx/thud_heavy sfx/thud_light sfx/footstep sfx/cabin_loop sfx/cabin_power_down sfx/control_room_loop sfx/cabin_rattle sfx/cabin_separation; do
+for d in beeps sfx sfx/airlock_dock sfx/airlock_undock sfx/soi_change sfx/hatch_open sfx/hatch_close sfx/flag_plant sfx/jetpack_on sfx/jetpack_off sfx/jetpack_loop sfx/thud_heavy sfx/thud_light sfx/footstep sfx/cabin_loop sfx/cabin_power_down sfx/control_room_loop sfx/cabin_rattle sfx/cabin_separation sfx/contact_light sfx/fuel_light sfx/data_saved sfx/program_alarm; do
   [[ -d "$SOUNDS/$d" ]] || { echo "ERROR: $SOUNDS/$d is missing, build the audio first" >&2; exit 1; }
 done
 

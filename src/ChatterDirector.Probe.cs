@@ -66,6 +66,7 @@ namespace Lonapse
         private PhraseScene PickProbe(string ev, Predicate<PhraseScene> filter, string topic = null)
         {
             if (!PhraseClips.Loaded) return null;
+            FreshValues();
             List<PhraseScene> list = PhraseClips.table.ProbeScenesFor(ev, Core, CurrentPhase, false,
                 sc => PhraseClips.Playable(sc) && (filter == null || filter(sc)) && SlotsOk(sc)
                     && probeRepeat.Allowed(sc.Id, sc.Event, sc.Cause, clock, Tu.causeRepeatGap, Tu.calmRepeatGap));
@@ -187,7 +188,7 @@ namespace Lonapse
                     bool data = u.folder == ProbeCores.DataFolder || (e != null && e.Event == ProbeRules.DataEvent);
                     string rowMood = (u.folder != null && !data) ? u.folder : (e != null ? e.Beep : null);
                     string mood = data ? "happy" : ProbeRules.BeepMood(rowMood, ProbeTense);
-                    string text = data ? (e != null ? PhraseClips.Subtitle(e) : ProbeRules.DataSubtitle)
+                    string text = u.text != null ? u.text : data ? (e != null ? PhraseClips.Subtitle(e) : ProbeRules.DataSubtitle)
                                 : (e != null && (mood == rowMood || IsActionBeep(e))) ? PhraseClips.Subtitle(e) : ProbeRules.BeepSubtitle(mood);
                     string who = host.ProbeDisplayName;
                     AudioClip clip = null;
@@ -362,7 +363,8 @@ namespace Lonapse
         /// now and then the MC answer of the scene (ProbeRules.CalloutMcAllowed). topic: separation or ignition for
         /// staging, null otherwise. Null when played, else the reason (staging then plays the stage tone).
         /// </summary>
-        public string PlayProbeCallout(string ev, string topic, string what)
+        /// <param name="number">The step of a distance callout, its first beep shows it. 0 for a callout without one.</param>
+        public string PlayProbeCallout(string ev, string topic, string what, int number = 0)
         {
             if (!host.CanStartAudio) return "gate " + host.gateReason;
             if (radioSilent) return "radio blackout";
@@ -384,8 +386,16 @@ namespace Lonapse
             {
                 bool mc = sc.McLines > 0 && ProbeRules.CalloutMcAllowed(rng.NextDouble(), tu.probeCalloutMcChance,
                                                                          clock - lastProbeCalloutMc, tu.probeCalloutMcGap);
+                int start = count;
                 if (EnqueueProbeScene(sc, 0f, false, !mc))
                 {
+                    for (int i = start; i < count && number > 0; i++)
+                    {
+                        Utterance u = queue[(head + i) % Capacity];
+                        if (u.who != UttKind.ProbeBeep) continue;
+                        u.text = ProbeRules.NumberSubtitle(number);
+                        break;
+                    }
                     if (mc) lastProbeCalloutMc = clock;
                     Log.Info("Probe callout (" + what + "): " + sc.Id + (mc ? " with MC" : ""));
                     return null;
@@ -393,7 +403,8 @@ namespace Lonapse
             }
             string mood = ProbeRules.FallbackMood(ev);
             if (mood == null) return "no probe scene";
-            Enqueue(UttKind.ProbeBeep, mood, 0f, 0f, null);
+            Utterance only = Enqueue(UttKind.ProbeBeep, mood, 0f, 0f, null);
+            if (only != null && number > 0) only.text = ProbeRules.NumberSubtitle(number);
             Log.Info("Probe callout (" + what + "): " + mood + " beeps only");
             return null;
         }
@@ -437,7 +448,7 @@ namespace Lonapse
         {
             if (host.stationMode) return;
             if (!host.settings.probeHail) return;
-            if (holdoff > 0f) return;
+            if (holdoff > 0f || FlightOnly) return;
             if (hailLeft > 0f) { hailLeft -= dt * RadioRate; return; }
             if (!AirFree || clock - lastRadioClock < AirRules.IntercomStartGap) { hailLeft = 1f; return; }
             if (!ProbeRules.HailMayStart(CurrentPhase, ProbeLink, ProbeAsleep, host.stationMode) || Somber || AftermathOn) { hailLeft = 5f; return; }
@@ -674,7 +685,13 @@ namespace Lonapse
         private bool QueueProbeCrew(KerbalVoice a, PhraseScene sc, bool forced)
         {
             List<PhraseEntry> lines = PlayLines(sc);
-            if (lines.Count == 0 || count + 2 * lines.Count + 1 > Capacity) return false;
+            if (lines.Count == 0 || count + 2 * lines.Count + 2 > Capacity) return false;
+            if (SoloOnAir)
+            {
+                QueueSoloProbeTalk(a, lines);
+                probeRepeat.Stamp(sc.Id, sc.Event, sc.Cause, clock);
+                return true;
+            }
             chatA = a;
             chatB = a;
             chatForced = forced;
@@ -708,6 +725,23 @@ namespace Lonapse
             return true;
         }
 
+        /// <summary>A kerbal alone with a probe: the microphone stays open, so the beeps of the cabin are heard on the radio.</summary>
+        private void QueueSoloProbeTalk(KerbalVoice a, List<PhraseEntry> lines)
+        {
+            Tuning tu = Tu;
+            Enqueue(UttKind.RadioOpen, null, U(0f, 0.3f), 0f, null);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                bool beep = lines[i].Role == PhraseTable.RoleProbe;
+                Utterance u = Enqueue(beep ? UttKind.OpenMicBeep : UttKind.CrewLine, null, i == 0 ? 0.04f : U(tu.intercomGapMin, tu.intercomGapMax), 0f, beep ? null : a);
+                if (u == null) continue;
+                u.entry = lines[i];
+                u.openMic = true;
+            }
+            Enqueue(UttKind.RadioClose, null, 0.02f, 0f, null);
+            Log.Debug("Probe and one kerbal talk on an open microphone: " + a.displayName);
+        }
+
         /// <summary>Debug tab, event probe_crew on a crewed vessel: a probe and crew chat now.</summary>
         private string DebugPlayProbeCrew()
         {
@@ -731,10 +765,11 @@ namespace Lonapse
             Settings cfg = host.settings;
             PhraseEntry e = u.entry;
             // the same abort rules as an intercom line, and the probe must still be there and awake
-            if ((!chatForced && host.stress.stress > chatLimit) || !CanChat(chatA) || (host.probeMode && !host.touristCabin)
+            bool mic = u.who == UttKind.OpenMicBeep;
+            if ((!mic && ((!chatForced && host.stress.stress > chatLimit) || !CanChat(chatA))) || (host.probeMode && !host.touristCabin)
                 || host.probeCoreKey == null || ProbeAsleep)
             {
-                abortChat = true;
+                abortChat = !mic;
                 return StartResult.Skip;
             }
             VoiceChannel b = host.beep[1];
@@ -749,7 +784,7 @@ namespace Lonapse
                 ShowProbeSubtitle(who, text, 2.5f);
                 return StartResult.Instant;
             }
-            if (cfg.intercomRadioFx)
+            if (cfg.intercomRadioFx || mic)
             {
                 RadioProfile p = Profile;
                 b.SetBand(p.HighPassHz, p.LowPassHz);

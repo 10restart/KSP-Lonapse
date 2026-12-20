@@ -40,10 +40,15 @@ for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.
          Phrases/action_groups.tsv Phrases/english_spanish.tsv Patches/Lonapse_Voicelines.cfg \
          Sounds/sfx/control_room_loop/sfx_control_room_loop_000.wav \
          Sounds/sfx/cabin_rattle/sfx_cabin_rattle_000.wav \
-         Sounds/sfx/cabin_separation/sfx_cabin_separation_000.wav; do
+         Sounds/sfx/cabin_separation/sfx_cabin_separation_000.wav \
+         Sounds/sfx/contact_light/sfx_contact_light_000.wav \
+         Sounds/sfx/fuel_light/sfx_fuel_light_000.wav \
+         Sounds/sfx/data_saved/sfx_data_saved_000.wav \
+         Sounds/sfx/program_alarm/sfx_program_alarm_000.wav \
+         Phrases/Crew/readout.tsv Phrases/Probe/readout.tsv; do
   grep -qx "GameData/Lonapse/$f" <<<"$LIST" || { echo "ERROR: $f is missing from the zip" >&2; exit 1; }
 done
-for key in pull_up stall sinking wheels bank_angle traffic height_500 height_100 height_50 height_30 height_20 height_10; do
+for key in pull_up stall terrain sinking wheels bank_angle traffic height_500 height_100 height_50 height_40 height_30 height_20 height_10; do
   for lang in lo en; do
     grep -qx "GameData/Lonapse/Sounds/warnings/${key}_${lang}.ogg" <<<"$LIST" || { echo "ERROR: cockpit warning $key ($lang) missing from the zip" >&2; exit 1; }
   done

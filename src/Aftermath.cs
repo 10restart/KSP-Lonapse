@@ -5,15 +5,15 @@ using System;
 
 namespace Lonapse
 {
-    public enum AftermathKind { None, Probe, Wreck, Loss }
+    public enum AftermathKind { None, Probe, Damage, Wreck, Loss }
 
     public sealed class Aftermath
     {
-        public const int WreckParts = 4;          // fewer is a damaged craft, part_lost has lines for that
+        public const int WreckParts = 3;          // fewer on the ground is a damaged craft (Damage)
         public const int ProbeWreckParts = 3;     // a probe has fewer parts to lose
         public const double ProbeTime = 120;      // and less to say
         public const double MinGap = 6;           // s, an exchange needs about that long itself
-        public const double WreckTime = 240, FlyingWreckTime = 75;
+        public const double WreckTime = 240, FlyingWreckTime = 75, DamageTime = 90;
 
         public AftermathKind Kind { get; private set; }
         public int Said { get; private set; }
@@ -29,11 +29,11 @@ namespace Lonapse
         }
 
         /// <summary>A dead kerbal outweighs the wreck, and a wreck never ends the mourning.</summary>
-        public void Start(AftermathKind kind, double now, double seconds, double firstIn)
+        public void Start(AftermathKind kind, double now, double seconds, double firstIn, bool again = false)
         {
             if (kind == AftermathKind.None || !(seconds > 0)) return;
             if (Active(now) && kind < Kind) return;
-            if (!Active(now) || kind != Kind) { Said = 0; next = now + firstIn; }
+            if (!Active(now) || kind != Kind || again) { Said = 0; next = now + firstIn; }
             until = Math.Max(Active(now) ? until : now, now + seconds);
             Kind = kind;
         }

@@ -51,9 +51,11 @@ namespace Lonapse
             if (SciencePoints(subjectId, dataAmount, out pts, out left, out first, out fresh))
             {
                 sciFlight += pts;
+                NoteScienceRead(subjectId, true, pts, fresh);
                 if (subjectId != null && (sciSnaps.Count < 256 || sciSnaps.ContainsKey(subjectId)))
                     sciSnaps[subjectId] = new SciSnap { pts = pts, left = left, first = first, fresh = fresh };
             }
+            else NoteScienceRead(subjectId, false, 0, true);   // sandbox
             SnapshotProbeScience(subjectId, dataAmount);
         }
 
@@ -447,6 +449,7 @@ namespace Lonapse
 
         void CloseBatch(SciBatch b)
         {
+            if (AftermathOn && !OnlyDamaged) { Log.Info("Science talk dropped, the ship broke up"); return; }
             if (host.probeMode)
             {
                 if (!ProbeScience(b.subjects[0], b.amounts[0], b.body, b)) Log.Info("Probe science " + b.subjects[0] + ": no talk");
@@ -519,6 +522,7 @@ namespace Lonapse
             string why = null;
             if (!CanChat(s.k)) why = "the kerbal cannot talk";
             else if (Somber) why = "the crew mourns";
+            else if (AftermathOn && !OnlyDamaged) why = "the ship broke up";
             else if (!host.settings.radioEnabled || radioSilent) why = "the radio is off";
             else if (McUnreachable) why = "no link";
             int need = 0;

@@ -12,6 +12,7 @@ namespace Lonapse
         readonly HashSet<string> aftermathCrew = new HashSet<string>();   // everyone of this flight, in any piece
         uint aftermathCraft;   // the craft that broke, every piece of it has the same number
         bool splitTurn;
+        const int StrandCrashTalk = 6;   // exchanges about a crash when there is no way home
         AirField wreckField;
         bool towerWreck;        // the tower had the air at the crash and stays with the crew
         float towerAt = -100f;  // when the tower last had the air of a flying plane
@@ -38,7 +39,7 @@ namespace Lonapse
         {
             if (wreckCraft == 0) return;
             Vessel v = ActiveVessel;
-            if (v == null || v.isEVA || v.LandedOrSplashed || v.radarAltitude < 100 || !InWreck(v)) return;
+            if (v == null || v.isEVA || v.LandedOrSplashed || FlightSampler.Height(v) < 100 || !InWreck(v)) return;
             wreckCraft = 0;
             Log.Info("Aftermath: the wreck flies again");
         }
@@ -74,11 +75,24 @@ namespace Lonapse
             if (down) somberUntil = Math.Max(somberUntil, clock + (float)Aftermath.WreckTime);
         }
 
-        void StartAftermath(AftermathKind kind, float seconds)
+        bool probeDamage;
+
+        /// <summary>One or two parts broke off on the ground. They talk about that and not about their socks.</summary>
+        public bool OnlyDamaged { get { return AftermathOn && (aftermath.Kind == AftermathKind.Damage || (aftermath.Kind == AftermathKind.Probe && probeDamage)); } }
+
+        public void StartDamage()
+        {
+            if (AftermathOn) return;
+            StartAftermath(host.probeMode ? AftermathKind.Probe : AftermathKind.Damage, (float)Aftermath.DamageTime, true);
+        }
+
+        void StartAftermath(AftermathKind kind, float seconds, bool damage = false)
         {
             if (host.probeMode != (kind == AftermathKind.Probe)) return;
-            if (!AftermathOn || aftermath.Kind != kind) aftermathSaid.Clear();
-            aftermath.Start(kind, clock, seconds, kind == AftermathKind.Wreck ? U(4f, 6f) : U(7f, 10f));
+            bool worse = probeDamage && !damage;
+            probeDamage = damage && kind == AftermathKind.Probe;
+            if (!AftermathOn || aftermath.Kind != kind || worse) aftermathSaid.Clear();
+            aftermath.Start(kind, clock, seconds, kind == AftermathKind.Wreck ? U(4f, 6f) : U(7f, 10f), worse);
             // the plane can lose its wings, and with them the tower, a moment before this
             if (!towerWreck) wreckField = talkField;
             towerWreck |= kind != AftermathKind.Probe && (RuntimeDelivery.TowerOnAir || clock - towerAt < 10f);
@@ -119,6 +133,13 @@ namespace Lonapse
         void AftermathTick(bool hold)
         {
             ForgetWreck();
+            // nobody can fetch them: enough about the crash, now about the rescue. After a death the mourning keeps its time
+            if (strand.Busy && AftermathOn && aftermath.Kind != AftermathKind.Loss && aftermath.Said >= StrandCrashTalk && TakeoffAirFree)
+            {
+                aftermath.Stop();
+                somberUntil = -1f;
+                Log.Info("Aftermath: on to the rescue");
+            }
             if (hold || !AftermathOn || !aftermath.Due(clock)) return;
             if (!host.CanStartAudio || radioSilent || !TakeoffAirFree || airEventPrio > 0 || pendingEvents.Count > 0) return;
             if (AftermathLine()) aftermath.Spoke(clock, rng.NextDouble(), RadioRate);
@@ -138,7 +159,7 @@ namespace Lonapse
             }
             KerbalVoice pilot, other;
             bool cabin = CockpitPair(out pilot, out other) && host.settings.intercomEnabled && !host.evaMode;
-            PhraseScene sc = PickAftermath(wreck ? "after_wreck" : "after_loss",
+            PhraseScene sc = PickAftermath(wreck ? "after_wreck" : aftermath.Kind == AftermathKind.Damage ? "after_damage" : "after_loss",
                                            x => x.IsIntercom ? cabin : host.settings.radioEnabled);
             if (sc == null) return false;
             bool ok;
@@ -158,7 +179,7 @@ namespace Lonapse
         {
             if (!host.settings.radioEnabled || !ProbeLink) return false;
             bool asleep = ProbeAsleep;
-            PhraseScene sc = PickProbe("probe_wreck", x => !aftermathSaid.Contains(x.Id) && (ProbeRules.ShapeOf(x).probe == 0) == asleep);
+            PhraseScene sc = PickProbe(probeDamage ? "probe_damage" : "probe_wreck", x => !aftermathSaid.Contains(x.Id) && (ProbeRules.ShapeOf(x).probe == 0) == asleep);
             return sc != null && AftermathQueued(sc, EnqueueProbeScene(sc, 0.2f, asleep));
         }
 
