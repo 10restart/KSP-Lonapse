@@ -2,19 +2,19 @@
 
 ## 1.2.0
 
-Planes get a cockpit and a tower that talk to you, your crew reads the numbers on the way down, and when it goes wrong they really scream. Probes get their own version of nearly all of this. Most of it can be turned off in the Crew and Sound tabs.
+Many new features, changes and fixes with this update! The spaceplane experience of Lonapse has been overhauled with new chatter and a new Tower controller, your crew calls out many different numbers during critical phases of flight, and when it goes wrong they now really scream! Probes get their own version of nearly all of this.
 
 ### New
 
-- **Planes.** Lonapse now knows when you fly a plane. The crew stays calm in normal flight and hard turns, and has its own talk for the takeoff, the climb, the cruise and the landing. Most planes are recognised by themselves, or set the vessel type to Plane.
+- **Planes.** Lonapse now knows when you fly a plane. The crew stays calm in normal flight and hard turns, and has its own talk for the takeoff, the climb, the cruise and the landing. Most planes are recognised by themselves (crafts with cockpits/wings/jet engines), or set the vessel type to Plane.
+- **Real screams.** The crew screams, gasps and whimpers with recorded voices using free samples, with scared faces and waving arms for animation. When a crash is certain they all scream until the end, while Mission Control keeps calling them.
 - **Cockpit warnings.** Planes warn you with their own voice, like "pull up", "stall", "terrain" and "bank angle", and read out the height on landing. You can replace every sound with your own.
 - **Airfield towers.** The space center, the other airfields on Kerbin and Kerbal Konstructs runways on the home world have a tower that clears you for takeoff and landing. Mission Control takes over when you fly away. I haven't tested it with Kerbal Konstructs installed yet.
 - **Landing ratings and maydays.** The crew rates every plane landing, from barely noticing it to losing a tooth. When an engine quits or a wing breaks off in the air, the pilot calls a mayday.
-- **Launch checklists.** Planes and rockets go through a checklist before they leave. Rockets also get a go or no go round, and calls for Mach 1, max Q and space.
-- **The crew reads the numbers.** One kerbal flies and the other reads the height and speed out loud, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for a kerbal who flies alone, and for probes.
+- **Launch checklists.** Planes and rockets have a chance to go through a short checklist before they leave. Rockets also get a go or no go round, and calls for Mach 1, max Q and space.
+- **The crew calls out more things.** One kerbal flies and the other reads the height and speed out loud, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for a kerbal who flies alone, and for probes.
 - **Trouble in flight.** The crew notices when the fuel is gone or not enough to stop, when nobody lit the next engine, when the lander tips over and when there is no way home.
-- **Real screams.** The crew screams, gasps and whimpers with recorded voices, with scared faces and waving arms. When a crash is certain they all scream until the end, while Mission Control keeps calling them.
-- **After a crash.** The survivors and Mission Control talk about the wreck or the kerbals they lost, instead of going on with their jokes.
+- **After a crash.** The survivors and Mission Control talk about the wreck or the kerbals they lost, instead of going on with their jokes. After a while it will return to regular chatter though.
 - **Celebrations.** The crew celebrates a good landing on another planet or moon, and says goodbye when you leave again.
 - **Fuel transfers.** The crew talks about it when you pump fuel to another ship or between your own tanks.
 
@@ -42,13 +42,23 @@ Planes get a cockpit and a tower that talk to you, your crew reads the numbers o
 - Over the sea the height was counted to the bottom instead of the water.
 - "Fuel is fine" could play with an empty stage, and the low fuel call could stay away when small separation motors were still aboard.
 - The pilot could brag about a maneuver that never happened.
-- The same burn was announced again after switching to another ship and back.
 - A maneuver node you flew past could hide the next one, and probes were told that their node was gone.
 - Deleting one of several nodes started a talk about a new plan.
 - The crew could say that the power was back when nobody had said it was low.
 - A kerbal on EVA who stood on top of a ship got lines about being on the ground.
 - Picking a new countdown key also pressed that key in the game, so space staged the ship.
-- A small hitch could happen right before a conversation.
+- A small game stutter could happen right before a conversation.
+- Brought indexing lines through the script down to 1ms from 30ms.
+
+### For modders
+
+- There are 283 flight triggers now, up from 46. The new ones cover planes, towers, checklists, crew callouts, trouble in flight, crashes, screams and fuel transfers. Probes have their own version of many of them. No trigger was removed. See `docs/API.md`.
+- New phase `cruise` for a plane in the air. It is part of the `idle` group, so your `idle` lines can play there too.
+- Many new `when` conditions, like `plane`, `has_air`, `has_chute`, `no_engine`, `engine_on`, `slope`, `wreck`, `screamed` and `home_tower`. Use `wreck=0` for a line that praises a landing.
+- New slots `{height_m}` and `{vspeed_ms}`. `{vspeed_ms}` only has a value while the ship comes down.
+- `eva_grounded=1` no longer holds for a kerbal who stands on top of a ship.
+- `fuel` is 0 as soon as the burning stage is empty, also with fuel in a later stage.
+- Your own cockpit warnings go in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`. An update of Lonapse doesn't delete them.
 
 ## 1.1.0
 

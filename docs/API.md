@@ -269,7 +269,7 @@ name starts with `orbit`. The asterisk is a match rule and is never spoken.
 
 ### All flight triggers
 
-These are all 46 accepted `flight.*` triggers. The list comes from `PhraseTable.Events` in
+There are 283 accepted `flight.*` triggers. The full list is `PhraseTable.Events` in
 [PhraseTable.cs](../src/PhraseTable.cs). Write the full value, including `flight.`, in the `trigger` column.
 The related setting, flight conditions and available speakers still decide whether a line can play.
 
