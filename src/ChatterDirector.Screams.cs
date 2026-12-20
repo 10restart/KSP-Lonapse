@@ -381,6 +381,13 @@ namespace Lonapse
             Log.Info("Scream from the probe: " + kind + ", " + b.clipName);
         }
 
+        /// <summary>The trills follow each other several times a second. They share one subtitle, or they push the lines of
+        /// Mission Control off the screen.</summary>
+        void ShowPanic(string who, float seconds)
+        {
+            if (host.settings.subtitles && host.subtitles != null) host.subtitles.ShowCount(who, "[beeps in panic]", seconds, true);
+        }
+
         /// <summary>The scared trill of the probe, higher and broken up. The closer to the ground the worse.</summary>
         void ProbeScream(Scream kind)
         {
@@ -397,7 +404,7 @@ namespace Lonapse
             probeScreamAt = clock + 2.5f;
             string who = host.ProbeDisplayName;
             AudioClip clip = host.settings.beepsEnabled ? VoiceClip(host.probeVoice, ProbeRules.ScaredMood) : null;
-            if (clip == null) { ShowProbeSubtitle(who, "[beeps in panic]", 2.5f); return; }
+            if (clip == null) { ShowPanic(who, 2.5f); return; }
             RadioProfile p = Profile;
             b.SetBand(p.HighPassHz, p.LowPassHz);
             b.Play(clip, 0.8f, kind == Scream.Impact ? 1.5f : kind == Scream.Fall ? 1.35f : 1.25f, false, 0f);
@@ -408,7 +415,7 @@ namespace Lonapse
             b.dropout = Math.Max(host.Dropout, kind == Scream.Impact ? 0.6f : 0.25f);
             StartProbeCarrier();
             holdUntil = Math.Max(holdUntil, clock + b.duration + 0.5f);
-            ShowProbeSubtitle(who, "[beeps in panic]", b.duration + 1f);
+            ShowPanic(who, b.duration + 1f);
             Log.Info("Scream from the probe: " + b.clipName);
         }
     }

@@ -45,12 +45,13 @@ grep "Readout:" KSP.log
 - [x] The same with armed parachutes on the Mun. They still scream.
 - [x] Fall with engines that work and a low throttle. No "Brake now" cuts the screams off, and no ping or blip plays through them.
 - [x] Mission Control keeps calling while they scream, and can be heard over it. Without a signal it is silent. The same with a probe.
-- [ ] Fall from high up with a little fuel left and no parachute. They say high up that it is not enough, keep talking about it, and scream in the last seconds. The same with a probe. With enough fuel they do not say it.
+- [x] Fall from high up with a little fuel left and no parachute. They say high up that it is not enough, keep talking about it, and scream in the last seconds. The same with a probe. With enough fuel they do not say it.
 - [x] Hang a heavy ship under one small parachute. They scream before it hits the ground. Under enough parachutes they stay quiet.
 - [x] Fall at Kerbin with an engine that is too weak to stop and no parachute. They scream.
 - [x] Let a ship tumble out of control for a few seconds. One shaky scream.
 - [x] Break off a part in flight. One yelp, and the mayday or the talk about the part still comes.
 - [x] The same fall with only Jeb aboard. He stays cool and only screams in the last second.
+- [ ] Let a probe fall to its crash. One "[beeps in panic]" subtitle that stays, and the lines of Mission Control can be read next to it.
 - [x] Crash a probe. It shrieks with its own beeps.
 - [x] Let them scream and then save the ship, for example with the parachute at the last moment. After a few calm seconds somebody says that it was scary. After a real crash nobody does.
 - [x] The same with a probe.
@@ -71,12 +72,12 @@ grep "Readout:" KSP.log
 ## Flight 1. To orbit, with two kerbals
 
 - [x] Run one experiment, then the same one again, then ten at once. Each time there is one talk, and the second time they know they have it. (they mention it twice now)
-- [ ] Plan a burn. The countdown fits the start time on the navball, also with the navball folded in. No jokes from about 75 s before it until it is over.
-- [ ] In the count to the burn the subtitle shows one number at a time, together with the voice. Once with the subtitle time set to 10 s. The numbers don't pile up and the last one stays.
-- [ ] Run the goo, the barometer and a crew report a few times each. The talk is always a real science talk, never a short line like "Data stored." with a beep. With a probe Mission Control always talks about the experiment too.
-- [ ] Change the node close to the burn and run an experiment. Both still get their talk.
-- [ ] Time warp in the middle of the count of five. It stops, and nothing old is said after the warp.
-- [ ] Warp through a burn and leave the node there. The small talk comes back within a minute.
+- [x] Plan a burn. The countdown fits the start time on the navball, also with the navball folded in. No jokes from about 75 s before it until it is over.
+- [x] In the count to the burn the subtitle shows one number at a time, together with the voice. Once with the subtitle time set to 10 s. The numbers don't pile up and the last one stays.
+- [x] Run the goo, the barometer and a crew report a few times each. The talk is always a real science talk, never a short line like "Data stored." with a beep. With a probe Mission Control always talks about the experiment too.
+- [x] Change the node close to the burn and run an experiment. Both still get their talk.
+- [x] Time warp in the middle of the count of five. It stops, and nothing old is said after the warp.
+- [x] Warp through a burn and leave the node there. The small talk comes back within a minute.
 - [x] Listen to a woman on the intercom and on the radio. She sounds equally high.
 
 ## Flight 2. Docking
