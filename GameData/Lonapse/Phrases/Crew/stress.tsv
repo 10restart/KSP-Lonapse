@@ -38,9 +38,6 @@ chat_panic_s2_1	chat_panic_s2_1	chat_panic_s2	1	kerbal_a	flight.chatter	radio			
 chat_panic_s2_2	chat_panic_s2_2	chat_panic_s2	2	mission_control	flight.chatter	radio				0	Recibido. Despacio. Control de actitud.	Copy. Slowly. Attitude control.	panic	chatter	m	any	spin	any	any	any	any						
 chat_panic_s3_1	chat_panic_s3_1	chat_panic_s3	1	kerbal_a	flight.chatter	radio				0	¡Alarma! ¡Demasiadas G!	Alarm! Too many g's!	panic	chatter	both	any	gforce	any	any	any	any						
 chat_panic_s3_2	chat_panic_s3_2	chat_panic_s3	2	mission_control	flight.chatter	radio				0	Lo vemos. Calma. Menos empuje.	We see it. Stay calm. Less thrust.	panic	chatter	m	any	gforce	any	any	any	any						
-scream_01	scream_01	scream_01	1	kerbal_a	flight.chatter	radio				0	¡Aaaaah!	Aaaaah!	panic	chatter	both	any	any	any	any	any	any						
-scream_02	scream_02	scream_02	1	kerbal_a	flight.chatter	radio				0	¡Noooo!	Noooo!	panic	chatter	both	any	any	any	any	any	any						
-scream_03	scream_03	scream_03	1	kerbal_a	flight.chatter	radio				0	¡Aaay, aaay!	Aaay, aaay!	panic	chatter	both	any	any	any	any	any	any						
 chat_tense_s3_1	chat_tense_s3_1	chat_tense_s3	1	mission_control	flight.chatter	radio				0	Vemos vibraciones. ¿Todo bien?	We see vibrations. All good?	tense	chatter	m	any	q	any	any	any	any						
 chat_tense_s3_1__v02	chat_tense_s3_1	chat_tense_s3	1	mission_control	flight.chatter	radio				0	Vemos vibraciones, {vessel}. ¿Todo bien?	We see shaking, {vessel}. All good?	tense	chatter	m	any	q	any	any	any	any						
 chat_tense_s3_2	chat_tense_s3_2	chat_tense_s3	2	kerbal_a	flight.chatter	radio				0	Se mueve un poco. Lo vigilamos.	It's moving a bit. We're watching it.	tense	chatter	both	any	q	any	any	any	any						

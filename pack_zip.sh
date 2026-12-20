@@ -48,6 +48,11 @@ for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.
          Phrases/Crew/readout.tsv Phrases/Probe/readout.tsv; do
   grep -qx "GameData/Lonapse/$f" <<<"$LIST" || { echo "ERROR: $f is missing from the zip" >&2; exit 1; }
 done
+for kind in yelp spin fall impact gasp whimper; do
+  for g in m f; do
+    grep -qx "GameData/Lonapse/Sounds/screams/${kind}_$g/screams_${kind}_${g}_000.ogg" <<<"$LIST" || { echo "ERROR: scream $kind ($g) missing from the zip" >&2; exit 1; }
+  done
+done
 for key in pull_up stall terrain sinking wheels bank_angle traffic height_500 height_100 height_50 height_40 height_30 height_20 height_10; do
   for lang in lo en; do
     grep -qx "GameData/Lonapse/Sounds/warnings/${key}_${lang}.ogg" <<<"$LIST" || { echo "ERROR: cockpit warning $key ($lang) missing from the zip" >&2; exit 1; }

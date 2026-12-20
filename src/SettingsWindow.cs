@@ -558,6 +558,7 @@ namespace Lonapse
             s.crewVolume = Volume("Crew", s.crewVolume);
             s.intercomVolume = Volume("Intercom", s.intercomVolume);
             s.calloutVolume = Volume("Callouts", s.calloutVolume, 2f);
+            s.screamVolume = Volume("Screams and gasps", s.screamVolume, 2f);
             s.beepVolume = Volume("Probe beeps", s.beepVolume, 2f);
             s.sfxVolume = Volume("Sound effects", s.sfxVolume);
             s.blackoutStaticVolume = Volume("Blackout static", s.blackoutStaticVolume, 1f);
@@ -680,6 +681,7 @@ namespace Lonapse
 
             Header("Kerbals");
             s.personalityEffects = Toggle(s.personalityEffects, "Personality");
+            s.screams = Toggle(s.screams, "Screams and gasps");
             s.faceExpressions = Toggle(s.faceExpressions, "Facial expressions");
             s.headTurn = Toggle(s.headTurn, "Turn to the speaker");
 

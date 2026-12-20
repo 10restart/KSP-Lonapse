@@ -28,25 +28,19 @@ namespace Lonapse
             return Effects && k != null && k.persona.Matches(sc.Persona);
         }
 
-        /// <summary>A badass kerbal never plays a scream scene (only with personalityEffects on).</summary>
-        private bool BadassNoScream(PhraseScene sc, KerbalVoice k)
-        {
-            return k != null && Effects && k.persona.badass && PacingRules.IsScream(sc.Id);
-        }
-
-        /// <summary>The scene fits this crew speaker: trait, persona and the badass scream rule. Null speaker: true.</summary>
+        /// <summary>The scene fits this crew speaker: trait and persona. Null speaker: true.</summary>
         private bool FitsSpeaker(PhraseScene sc, KerbalVoice k)
         {
             if (sc == null) return false;
             if (k == null) return true;
-            return k.persona.TraitMatches(sc.Trait) && PersonaOk(sc, k) && !BadassNoScream(sc, k) && TouristOk(sc, k);
+            return k.persona.TraitMatches(sc.Trait) && PersonaOk(sc, k) && TouristOk(sc, k);
         }
 
         /// <summary>The tourist rules (Persona.RadioFits): a radio scene or callout only when it suits a tourist, and
         /// a non-tourist never takes a pair scene. An intercom scene is checked for the pair (Persona.PairFits).</summary>
         private static bool TouristOk(PhraseScene sc, KerbalVoice k)
         {
-            return sc.IsIntercom || Persona.RadioFits(sc.Trait, sc.Event, sc.Band, k.persona.IsTourist, PacingRules.IsScream(sc.Id));
+            return sc.IsIntercom || Persona.RadioFits(sc.Trait, sc.Event, sc.Band, k.persona.IsTourist);
         }
 
         /// <summary>Somebody conscious aboard can voice the scene's trait and persona. Scenes nobody fits are skipped.</summary>
@@ -63,7 +57,7 @@ namespace Lonapse
         /// staging and not one of two scientists at random.</summary>
         private KerbalVoice PickFitting(PhraseScene sc)
         {
-            Predicate<KerbalVoice> ok = k => PersonaOk(sc, k) && !BadassNoScream(sc, k) && TouristOk(sc, k);
+            Predicate<KerbalVoice> ok = k => PersonaOk(sc, k) && TouristOk(sc, k);
             string job = IsAnyKey(sc.Trait) ? Persona.JobFor(sc.Event) : null;
             if (job != null && rng.NextDouble() < Persona.JobShare && host.roster.AnyWithTrait(job, ok))
                 return host.roster.PickWithTrait(job, rng, ok);
@@ -780,7 +774,7 @@ namespace Lonapse
                 PreemptChatter();
                 if (HasChatItems()) DropChat(ev);
             }
-            if (!EnqueueRadioScene(sc, null, preempt ? 0.25f : delay)) return "scene " + sc.Id + " not queued (scream cooldown or nobody fits)";
+            if (!EnqueueRadioScene(sc, null, preempt ? 0.25f : delay)) return "scene " + sc.Id + " not queued (nobody fits)";
             if (sc.McLines == 0)
             {
                 // crew-only line: Mission Control answers (always for part loss and signal back)

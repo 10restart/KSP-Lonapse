@@ -133,6 +133,7 @@ clips each folder has against its target, in red when it has too few.
 | `sfx/footstep`, `sfx/thud_heavy`, `sfx/thud_light`, `sfx/flag_plant` | 1 each | EVA steps, falls and planting a flag |
 | `sfx/soi_change` | 1 | entering another sphere of influence |
 | `sfx/contact_light`, `sfx/fuel_light`, `sfx/program_alarm` | 1 each | a landing that is read aloud: contact, low fuel (also the jetpack) and the 1202 alarm |
+| `screams/<kind>_<m\|f>` | 1 each | recorded screams of the crew: `yelp`, `spin`, `fall` and `impact`, and also `gasp` and `whimper`, men and women |
 | `sfx/data_saved` | 1 | the crew or a probe stores an experiment |
 
 Speech is generated in game from the alternative-row category tables and optional structural columns in `Phrases/Crew` and `Phrases/Probe`.
@@ -249,6 +250,8 @@ These keys are not all in the window, but you can edit them in the file:
 | `maxCrewVoices` | `2` | Maximum overlapping crew voices (1 to 3) |
 | `verboseLog` | `False` | Log every line that plays |
 | `calloutVolume` | `1.0` | Extra gain on callouts, 0 to 2 |
+| `screams` | `True` | Recorded screams, gasps and whimpers of the crew |
+| `screamVolume` | `1.0` | Extra gain on the screams, gasps and whimpers, 0 to 2 |
 | `voiceBoostDb` | `6` | Gain on every voice after the compressor, 0 to 12 dB |
 | `voiceCompressor` | `True` | Compressor on crew and MC voices |
 | `throttleCallouts` | `True` | Full throttle and throttle cutoff callouts |
@@ -302,7 +305,16 @@ Nearby suit-to-suit and ship-to-ship conversations use only the normal conversat
 - **The radio clicks.** A desk click on stations and bases, a short headset squelch in ships and on EVA.
 - **Static follows your signal.** With CommNet on and no link, Mission Control can't hear you and stays silent.
 - **Panic sounds like panic.** The crew shouts in broken pieces with ragged pauses in between. Mission Control answers slowly
-  and calmly. Now and then someone screams, at most once a minute per kerbal (`screamCooldown`).
+  and calmly.
+- **Screams have a reason.** They are recordings, and `ScreamRules` decides when one plays: a part that breaks off, 2 s out
+  of control, a fall that nothing can stop anymore, and the last 1.2 s before the crash. Static cuts that last one off. A
+  kerbal screams about a spin or a broken part at most once a minute (`screamCooldown`), and a badass never does.
+  When the crash is certain the talk stops and everybody aboard screams, up to six at once. A badass waits for the last
+  second. A
+  probe shrieks with its own beeps.
+- **Gasps and whimpers are for the cabin.** `GaspRules` picks the moments: a dead engine, a close call, a hard landing or a
+  hard dock gives a gasp. After a lost part, a spin or a crash, or in long stress without talk, someone whimpers once it is
+  quiet. Only the survivors of a crash do that on the radio. A badass never whimpers.
 - **The master alarm is for real trouble.** A soft alarm plays far in the background only when the stress of the
   vessel reaches 0.9 (`alarmStress`). A nervous kerbal panicking at low stress doesn't set it off.
 - **The staging callout knows what you staged.** A decoupler or fairing gives a separation line, an engine an

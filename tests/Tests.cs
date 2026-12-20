@@ -1878,8 +1878,7 @@ public static class Tests
             Check(PacingRules.StagingSceneKind("staging_ign_s1") == StageKind.Ignition && PacingRules.StagingSceneKind("staging_any_01") == StageKind.Any
                   && PacingRules.StagingSceneKind("staging_s1") == StageKind.Separation && PacingRules.StagingSceneKind("staging_01") == StageKind.Separation,
                   "staging: scene ids map to separation, ignition and neutral", null);
-            Check(PacingRules.IsScream("scream_02") && !PacingRules.IsScream("chat_panic_s1") && !PacingRules.IsScream(null),
-                  "scream: scene ids scream_* get the scream cooldown", null);
+            ScreamTests.Run((ok, name, detail) => Check(ok, name, detail));
 
             // generated file: lonapse_text column is read as written
             List<string> gen = new List<string> {
@@ -5048,7 +5047,7 @@ public static class Tests
             var volumes = new Settings();
             string[] volumeFields = { "crewVolume", "controlVolume", "beepVolume", "sfxVolume",
                 "warningVolume", "thudVolume", "footstepVolume", "hatchVolume", "dockingVolume", "jetpackVolume", "breathVolume",
-                "cabinVolume", "cabinThrustVolume", "cabinSeparationVolume", "weakSignalVolume", "intercomVolume", "calloutVolume", "evaRadioVolume", "radioStatic" };
+                "cabinVolume", "cabinThrustVolume", "cabinSeparationVolume", "weakSignalVolume", "intercomVolume", "calloutVolume", "screamVolume", "evaRadioVolume", "radioStatic" };
             foreach (string field in volumeFields) typeof(Settings).GetField(field).SetValue(volumes, 2f);
             volumes.Clamp();
             Check(Array.TrueForAll(volumeFields, field => (float)typeof(Settings).GetField(field).GetValue(volumes) == 2f),
@@ -6399,12 +6398,11 @@ public static class Tests
             @"(explot\w*|explosi\w*|estall\w*)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         static readonly string[] FireOkEvents = { "staging", "throttle_full", "throttle_cut", "burn_soon", "countdown" };
 
-        // Non-verbal panic lines (no cause needed): screams, or every word is an interjection or a stretched vowel.
+        // Non-verbal panic lines (no cause needed): every word is an interjection or a stretched vowel.
         static readonly string[] Interjections = { "no", "ay", "ah", "oh", "uf", "uy", "eh", "mayday", "socorro", "ayuda",
                                                     "agarraos", "madre", "mía", "mia", "dios", "control", "vamos", "a", "ya", "sí", "si" };
         static bool NonVerbal(SrcRow r)
         {
-            if (PacingRules.IsScream(r["scene"])) return true;
             string[] words = System.Text.RegularExpressions.Regex.Split(r["spanish"].ToLowerInvariant(), @"[^\p{L}]+");
             int n = 0;
             foreach (string w in words)
@@ -6534,7 +6532,7 @@ public static class Tests
                 if (r["role"] == "crew" && r["event"] == "chatter" && r["band"] == "panic"
                     && r["cause"] == "any" && !NonVerbal(r))
                     noCause.Add(r["clip_key"]);
-            Check(noCause.Count == 0, "v3 tables: crew panic chatter has a cause (screams and interjections excepted)", Short(noCause, 8));
+            Check(noCause.Count == 0, "v3 tables: crew panic chatter has a cause (interjections excepted)", Short(noCause, 8));
             // probe_crew scenes: a probe row and a crew row, no MC, never in a serious phase
             var pcScenes = new Dictionary<string, List<SrcRow>>();
             foreach (SrcRow r in rows)
@@ -6599,14 +6597,13 @@ public static class Tests
             Check(body.Count == 0, "v3 tables: {body} in both spanish and english or in neither (" + bodyRows + " rows with {body})", Short(body, 6));
 
             // kept from the first source table test
-            int screams = 0, mcPanic = 0, badScream = 0;
+            int mcPanic = 0;
             foreach (PhraseEntry e in t.Entries)
             {
-                if (PacingRules.IsScream(e.Scene)) { screams++; if (e.Role != "crew" || e.Band != "panic") badScream++; }
                 if (e.Role == "mc" && e.Band == "panic") mcPanic++;
             }
-            Check(screams >= 3 && badScream == 0 && mcPanic >= 3, "v3 tables: screams are crew panic lines, calm MC panic answers exist",
-                  screams + " screams (" + badScream + " bad), " + mcPanic + " MC panic lines");
+            Check(mcPanic >= 3, "v3 tables: calm MC panic answers exist",
+                  mcPanic + " MC panic lines");
             int sep = 0, ign = 0, anyKind = 0;
             foreach (PhraseScene psc in t.ScenesFor("staging", null, null))
             {
@@ -7051,11 +7048,11 @@ public static class Tests
                 Check(!Persona.RadioFits("any", "staging", "none", true) && Persona.RadioFits("tourist", "staging", "none", true)
                       && Persona.RadioFits("any", "staging", "none", false) && !Persona.RadioFits("any", "chatter", "calm", true)
                       && Persona.RadioFits("tourist", "chatter", "calm", true) && !Persona.RadioFits("any", "chatter", "panic", true)
-                      && !Persona.RadioFits("any", "chatter", "tense", true) && Persona.RadioFits("any", "chatter", "panic", true, true)
+                      && !Persona.RadioFits("any", "chatter", "tense", true) && !Persona.RadioFits("any", "chatter", "panic", true)
                       && Persona.RadioFits("tourist", "chatter", "tense", true)
                       && !Persona.RadioFits("any", "power_low", "tense", true) && !Persona.RadioFits("to_tourist", "chatter", "calm", false)
                       && !Persona.RadioFits("tourist_pair", "chatter", "calm", true),
-                      "tourist: on the radio a tourist only says tourist scenes (calm and stressed) and screams, pair scenes never on the radio", "");
+                      "tourist: on the radio a tourist only says tourist scenes (calm and stressed), pair scenes never on the radio", "");
                 Check(Persona.ChatSideFits(null, "pilot brave") && !Persona.ChatSideFits(null, "tourist") && !Persona.ChatSideFits("pilot", "tourist")
                       && Persona.ChatSideFits("tourist", "tourist dim") && RuntimeLines.JobOk("tourist", "tourist dim"),
                       "tourist: a runtime chat side only takes a tourist when it asks for one", "");

@@ -32,6 +32,24 @@ After each flight, this shows what was said and what was skipped:
 grep "Readout:" KSP.log
 ```
 
+## Screams
+
+`grep "Scream" KSP.log` shows every scream, how high it was and who did it.
+
+- [ ] Drop a capsule without a parachute. Everybody aboard screams on the way down, nobody says a normal line anymore, and static cuts the last one off.
+- [ ] The same with a parachute that opens in time. Nobody screams.
+- [ ] Land with a late burn that works. Nobody screams.
+- [ ] Let a ship tumble out of control for a few seconds. One shaky scream.
+- [ ] Break off a part in flight. One yelp, and the mayday or the talk about the part still comes.
+- [ ] The same fall with only Jeb aboard. He stays cool and only screams in the last second.
+- [ ] Crash a probe. It shrieks with its own beeps.
+- [ ] Stop a landing burn at the last moment. Somebody gasps in the cabin.
+- [ ] Land hard without breaking anything. A gasp. A normal parachute landing gives none.
+- [ ] Break off a part and fly on. After a few quiet seconds somebody whimpers.
+- [ ] Crash with survivors. A whimper on the radio, before they talk about it.
+- [ ] Do the hard landing with a probe. One startled chirp.
+- [ ] The men, the women and different kerbals sound like themselves, and not too loud next to the normal voices.
+
 ## Flight 1. To orbit, with two kerbals
 
 - [x] Run one experiment, then the same one again, then ten at once. Each time there is one talk, and the second time they know they have it. (they mention it twice now)

@@ -1040,6 +1040,7 @@ namespace Lonapse
             if (host.stationMode && u.entry != null && u.entry.Event == ProbeRules.HailEvent) return StartResult.Skip;
             // Absolute rule: the director never starts audio while the gate is closed.
             if (!host.CanStartAudio) return StartResult.Wait;
+            if (CrashCertain && (IsRadioItem(u.who) || IsIntercomItem(u.who))) return StartResult.Wait;   // nobody talks through the screams
             float s = host.stress.stress;
             Tuning tu = Tu;
             Settings cfg = host.settings;
@@ -1494,23 +1495,6 @@ namespace Lonapse
 
         // ---------------- scenes ----------------
 
-        /// <summary>Screams (scenes scream_*) are rare: at most one per kerbal per screamCooldown seconds, never without a speaker.</summary>
-        private bool ScreamOk(PhraseScene x, KerbalVoice k)
-        {
-            if (!PacingRules.IsScream(x.Id)) return true;
-            if (BadassNoScream(x, k)) return false; // a badass never screams
-            return k != null && cool.Ready("scream:" + k.CooldownKey, clock, Tu.screamCooldown);
-        }
-
-        private void StampScream(PhraseScene x, KerbalVoice k)
-        {
-            if (x != null && k != null && PacingRules.IsScream(x.Id))
-            {
-                cool.Stamp("scream:" + k.CooldownKey, clock);
-                Log.Info("Scream from " + k.displayName);
-            }
-        }
-
         // ---- context ----
 
         /// <summary>Radio rule: FlightPhase.Matches. Serious phases get serious, that-phase and any rows, idle phases
@@ -1725,8 +1709,6 @@ namespace Lonapse
                 if (sp == null) { Log.Debug("Scene " + sc.Id + " skipped: nobody aboard fits trait " + sc.Trait + " / persona " + sc.Persona); return false; }
             }
             else if (sp == null) sp = host.roster.PickSpeaker(rng);
-            if (PacingRules.IsScream(sc.Id) && !ScreamOk(sc, sp)) return false;
-            StampScream(sc, sp);
             float s = host.stress.stress;
             for (int i = 0; i < lines.Count; i++)
             {
@@ -1823,13 +1805,13 @@ namespace Lonapse
                     // with the table only a real line: a folder clip would have no subtitle
                     if (extra == null) return true;
                     one = PickSceneFor("chatter", BandOf(extra, s), extra, sc => sc.Lines.Count == 1 && sc.CrewLines == 1
-                                                                     && sc.GenderOk(extra.isFemale) && ScreamOk(sc, extra));
+                                                                     && sc.GenderOk(extra.isFemale));
                     e1 = FirstLine(one);
                     if (e1 == null) return true;
                 }
                 Utterance u = Enqueue(UttKind.CrewLine, null, DcMath.Lerp(0.6f, 0.05f, s),
                                       rng.NextDouble() < tu.overlapMax * DcMath.Smooth(s, 0.6, 1.0) ? U(0.5f, 0.8f) : 0f, extra);
-                if (u != null && e1 != null) { u.entry = e1; StampScream(one, extra); }
+                if (u != null && e1 != null) u.entry = e1;
                 return true;
             }
 
@@ -1856,9 +1838,9 @@ namespace Lonapse
                 if (only && band == KerbalVoice.BandNames[0]) return true;   // a calm kerbal would still make small talk
                 double mcP = McP(1.0);
                 // Persona and trait scenes for this speaker are preferred (PickSceneFor), never a misfit
-                PhraseScene sc = PickSceneFor("chatter", band, sp, x => !x.IsIntercom && x.GenderOk(sp.isFemale) && ScreamOk(x, sp)
+                PhraseScene sc = PickSceneFor("chatter", band, sp, x => !x.IsIntercom && x.GenderOk(sp.isFemale)
                                                                  && (x.McLines == 0 || rng.NextDouble() < mcP));
-                if (sc == null) sc = PickSceneFor("chatter", band, sp, x => !x.IsIntercom && ScreamOk(x, sp));
+                if (sc == null) sc = PickSceneFor("chatter", band, sp, x => !x.IsIntercom);
                 if (EnqueueRadioScene(sc, sp, U(0f, 0.3f)))
                 {
                     // a single crew line sometimes gets a short MC acknowledgement
@@ -2163,6 +2145,7 @@ namespace Lonapse
             // No crew in probe mode, the probe beeps its own callout (staging calls PlayProbeCallout itself)
             if (host.probeMode) return PlayProbeCallout(ev, null, what);
             if (!host.CanStartAudio) return "gate " + host.gateReason;
+            if (CrashCertain) return "a crash is certain, they scream";
             if (radioSilent) return "radio blackout";
             if (!host.settings.radioEnabled) return "radio disabled";
             if (IntercomTurnOpen)
@@ -2443,8 +2426,8 @@ namespace Lonapse
             // a DeepFreeze group is busy: no new event call, chatter, report or chat starts until its line played.
             // Events wait in their list (with their max age), the group takes seconds.
             if (!ScienceReadFirst()) ScienceTick();
-            bool modHold = host.ModHoldsAir || DockHoldNow || ScienceHoldNow;
-            ReadoutTick(dt, host.ModHoldsAir || sciPhase != SciPhase.None);
+            bool modHold = host.ModHoldsAir || DockHoldNow || ScienceHoldNow || CrashCertain;
+            ReadoutTick(dt, host.ModHoldsAir || CrashCertain || sciPhase != SciPhase.None);
             GroundTick(dt, modHold || MaydayWaits);
             FlightTalkTick(dt, modHold || MaydayWaits);
             FuelTick(modHold || MaydayWaits);
@@ -2452,6 +2435,7 @@ namespace Lonapse
             if (!host.ModHoldsAir) UpdateEvents(modHold);
             if (!modHold) RuntimeTick();
             MomentTick(modHold);
+            ScreamTick(dt);
             PlaneTick(dt, modHold || MaydayWaits);
             AftermathTick(modHold);
             CriticalTick();
@@ -2699,7 +2683,7 @@ namespace Lonapse
                 // EnqueueRadioScene re-picks the speaker when the rested one lacks the scene's trait or persona
                 try { ok = EnqueueRadioScene(pick, PickRested(), 0.2f); }
                 finally { bodyOverride = saved; }
-                if (!ok) return "not played: scream cooldown, queue full or nobody with trait " + pick.Trait + " / persona " + pick.Persona + ", " + tag;
+                if (!ok) return "not played: queue full or nobody with trait " + pick.Trait + " / persona " + pick.Persona + ", " + tag;
                 if (pick.Event == EventWatchers.CrewLost) StartSomber("debug " + pick.Id);
             }
             Log.Info("Debug play " + tag + " for " + want);

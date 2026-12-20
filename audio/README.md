@@ -10,6 +10,7 @@ These scripts build the audio assets.
 |---|---|
 | `Sounds/beeps/`, `Sounds/sfx/burst`, `loop`, `squelch`, `breath_loop` | `build_clips.py` (WAV, synthesized, no recordings) |
 | `Sounds/sfx/airlock_dock`, `airlock_undock`, `hatch_open`, `hatch_close`, `flag_plant` | `build_sfx.py` (WAV, made from the recordings in `audio/sfx_sources/`. `flag_plant` only gets a plain gain up to -1.3 dBFS) |
+| `Sounds/screams/` | `build_screams.py` (OGG, made from the recordings in `audio/sfx_sources/screams/`) |
 | `Sounds/sfx/soi_change`, `cabin_loop`, `cabin_power_down` | `build_sfx.py` (WAV, synthesized, no recordings) |
 | `Sounds/countdown/` | Twelve fixed Piper clips from the legacy `build_lonapse.py` output, committed under `GameData/Lonapse/Sounds/countdown/` |
 

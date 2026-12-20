@@ -235,12 +235,6 @@ namespace Lonapse
             return StageKind.Separation;
         }
 
-        /// <summary>Scream scenes (scene id scream_*) get their own per-kerbal cooldown and never go on the intercom.</summary>
-        public static bool IsScream(string sceneId)
-        {
-            return sceneId != null && sceneId.StartsWith("scream", StringComparison.Ordinal);
-        }
-
         // Req 9: stations and bases use one mechanism. "check": MC check-ins only. "exchange": regular exchanges only.
         // "auto": check-ins below burstBand, regular exchanges at or above it.
         public static StationAction StationChoice(string style, float stress, float burstBand)

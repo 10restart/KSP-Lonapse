@@ -155,12 +155,11 @@ namespace Lonapse
 
         /// <summary>A radio scene (or a single line, a callout) fits this speaker. Never a pair trait. A tourist only
         /// says the scenes written for tourists, in every band: the crew's stress lines sound trained ("Small
-        /// rotation. Correcting."). A scream is the one exception, fear needs no training.</summary>
-        public static bool RadioFits(string sceneTrait, string ev, string band, bool tourist, bool scream = false)
+        /// rotation. Correcting.").</summary>
+        public static bool RadioFits(string sceneTrait, string ev, string band, bool tourist)
         {
             if (IsPairTrait(sceneTrait)) return false;
-            if (!tourist || sceneTrait == Tourist) return true;
-            return scream && JobFor(ev) == null;
+            return !tourist || sceneTrait == Tourist;
         }
 
         /// <summary>A runtime chat side fits: a tourist only takes a side that asks for a tourist (a=tourist).</summary>

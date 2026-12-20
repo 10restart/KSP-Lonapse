@@ -364,8 +364,8 @@ namespace Lonapse
         {
             Tuning tu = settings.tuning;
             Transform t = transform;
-            crew = new VoiceChannel[3];
-            for (int i = 0; i < 3; i++)
+            crew = new VoiceChannel[6];   // talk uses three at most (maxCrewVoices), in a crash a whole crew screams
+            for (int i = 0; i < crew.Length; i++)
                 crew[i] = new VoiceChannel(t, "crew" + i, ChannelKind.Crew, 64, tu.crewHp, tu.crewLpCalm, 0f, true);
             control = new VoiceChannel(t, "control", ChannelKind.Control, 80, tu.controlHp, tu.controlLp, tu.controlDistortion, false);
             controlBed = new VoiceChannel(t, "controlBed", ChannelKind.ControlBed, 100, 300f, 3500f, 0.2f, false);
@@ -901,6 +901,7 @@ namespace Lonapse
                 float imp = StressModel.DockImpulse(lastDockSpeed, tu.dockSoftSpeed, tu.dockHardSpeed, tu.impulseDockHard);
                 stress.QuietMotion(tu.dockQuietTime);
                 hardDockPending = lastDockSpeed >= tu.dockHardSpeed;
+                if (hardDockPending && director != null) director.GaspHardDock();
                 if (imp > 0f)
                 {
                     stress.AddImpulse(imp, true); // critical: passes the docking quiet window
@@ -940,7 +941,7 @@ namespace Lonapse
                     destroyedVessel = v;
                     gateOpen = false;
                     gateReason = RDestroyed;
-                    HardSilence(RDestroyed);
+                    SilenceAfterCrash(RDestroyed);
                     if (crashed && director != null) director.OnVesselLost(v.mainBody != null && !ReferenceEquals(v.mainBody, FlightGlobals.GetHomeBody()));
                 }
             }
@@ -1064,6 +1065,7 @@ namespace Lonapse
                     // part deaths always count, also inside the docking quiet window
                     bool inDocking = stress.motionQuietLeft > 0f || docking.InGuard(settings.tuning);
                     stress.AddImpulse(settings.tuning.impulsePartDie, true);
+                    if (director != null) director.ScreamPartLost();
                     if (inDocking)
                     {
                         // a couple that breaks parts is not gentle: stop hiding motion right away
@@ -1254,6 +1256,7 @@ namespace Lonapse
                         beeps.OnGateOpened(sample.situation);
                     }
                 }
+                if (gateOpen && !open && FinalCallAllowed(reason) && director.ScreamOnAir) SilenceAfterCrash(reason);
                 gateOpen = open;
 
                 float fade = Math.Max(0.01f, settings.tuning.gateFadeTime);
@@ -1342,6 +1345,7 @@ namespace Lonapse
                 c.pickupGain = c.kind == ChannelKind.Crew && !cabin.Powered ? 0f : 1f;
                 if (c.kind == ChannelKind.Beep) c.userGain = c.probeBeep ? Math.Max(1f, settings.beepVolume) : 1f;   // the slider above 100% is linear gain
                 float mul = finalCall && ReferenceEquals(c, control) ? settings.masterVolume * gameGain : globalMul;
+                if (ReferenceEquals(c, staticCh) && Time.unscaledTime < crashStaticUntil) mul = settings.masterVolume * gameGain;
                 if (c.kind == ChannelKind.Sfx) mul = sfxMul;   // sfxCh, airlockCh, thrustCh, groundCh and stepCh
                 c.Update(dt, CategoryVolume(c), mul);
             }
@@ -1989,6 +1993,23 @@ namespace Lonapse
             if (!silenced) Log.Info("All audio stopped (" + why + ")");
             silenced = true;
             silenceReason = why;
+        }
+
+        private const float CrashStatic = 0.45f;   // s
+        private float crashStaticUntil = -1f;
+
+        /// <summary>The crew or the ship is gone. A scream that still sounded ends in a short burst of static.</summary>
+        private void SilenceAfterCrash(string why)
+        {
+            bool cut = director != null && director.ScreamOnAir && settings.enabled && !settings.muted && settings.radioEnabled
+                       && Time.unscaledTime - activePartDiedAt < CrashPartWindow;
+            HardSilence(why);
+            AudioClip c = cut ? ClipLibrary.Next("sfx/burst", new System.Random()) : null;
+            if (c == null) return;
+            staticCh.Play(c, 1f, 1f, false, 0f);
+            staticCh.FadeOut(CrashStatic);
+            crashStaticUntil = Time.unscaledTime + CrashStatic;
+            Log.Info("Scream cut off by static");
         }
 
         private void UpdateStationMode(Vessel v)

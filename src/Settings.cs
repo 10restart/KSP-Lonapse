@@ -524,6 +524,8 @@ namespace Lonapse
         public bool mouthDebug = false;             // log and show mouth driver details
         // --- Personality, faces, events and subtitles ---
         public bool personalityEffects = true;      // courage, stupidity, badass and veteran shape lines and panic
+        public bool screams = true;                 // recorded screams, gasps and whimpers of the crew
+        public float screamVolume = 1.0f;           // 0..2
         public bool faceExpressions = true;         // faces match the line
         public bool headTurn = true;                // listeners turn their head to the speaker
         public bool subtitleSpeaker = true;         // speaker name above the subtitle
@@ -765,6 +767,7 @@ namespace Lonapse
             if (string.IsNullOrEmpty(countdownKey)) countdownKey = "None";
             if (string.IsNullOrEmpty(countdownModifier)) countdownModifier = "None";
             calloutVolume = MixMath.ClampVolume(calloutVolume);
+            screamVolume = MixMath.ClampVolume(screamVolume);
             voiceBoostDb = DcMath.Clamp(DcMath.Finite(voiceBoostDb), 0f, 12f);
             evaRadioVolume = MixMath.ClampVolume(evaRadioVolume);
             signalFixed = DcMath.Clamp(DcMath.Finite(signalFixed), 0f, 1f);
@@ -994,6 +997,8 @@ namespace Lonapse
                 n.TryGetValue("mouthAnimation", ref s.mouthAnimation);
                 n.TryGetValue("mouthDebug", ref s.mouthDebug);
                 n.TryGetValue("personalityEffects", ref s.personalityEffects);
+                n.TryGetValue("screams", ref s.screams);
+                n.TryGetValue("screamVolume", ref s.screamVolume);
                 n.TryGetValue("faceExpressions", ref s.faceExpressions);
                 n.TryGetValue("headTurn", ref s.headTurn);
                 n.TryGetValue("subtitleSpeaker", ref s.subtitleSpeaker);
@@ -1185,6 +1190,8 @@ namespace Lonapse
                 n.AddValue("mouthAnimation", mouthAnimation);
                 n.AddValue("mouthDebug", mouthDebug);
                 n.AddValue("personalityEffects", personalityEffects);
+                n.AddValue("screams", screams);
+                n.AddValue("screamVolume", F(screamVolume));
                 n.AddValue("faceExpressions", faceExpressions);
                 n.AddValue("headTurn", headTurn);
                 n.AddValue("subtitleSpeaker", subtitleSpeaker);
