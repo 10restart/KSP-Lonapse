@@ -54,6 +54,8 @@ bigger than the rest of Lonapse.
 - **Planes.** Mark a vessel as a Plane and the crew stays relaxed in normal flight, without the rocket talk. Most planes are recognised by themselves.
 - **A tower for planes.** It clears you for takeoff and landing, and takes a go-around calmly. The airfields on Kerbin and the runways of Kerbal Konstructs have their own.
 - **Cockpit warnings.** Planes call pull up, stall, wheels and more, and read out the height on landing. You can use your own sounds.
+- **The crew reads the numbers.** One kerbal flies and the other reads the height and speed, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for a kerbal alone and for probes.
+- **Real screams.** The crew screams, gasps and whimpers with recorded voices when it goes wrong, and you see it on their faces. After a crash the survivors and Mission Control talk about what happened.
 - **Stations and bases.** These get regular check-ins from mission control on a larger interval. The crew will still joke on the intercom though.
 - **Runtime dialogue.** Piper speaks crew and Mission Control dialogue while you play, including names and live values. Category tables in `Phrases/Crew` and `Phrases/Probe` contain the dialogue. The launch countdown uses twelve pre-generated clips so it can start immediately and keep its timing. Runtime speech runs on Windows and Linux.
   - **Names.** Mission Control ends a line with the name of the kerbal who just spoke or with your vessel's name, and kerbals on the intercom call each other by name. A planet from a mod is called by its real name.
