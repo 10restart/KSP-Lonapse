@@ -55,7 +55,7 @@ Many new features, changes and fixes with this update! The spaceplane experience
 - There are 283 flight triggers now, up from 46. The new ones cover planes, towers, checklists, crew callouts, trouble in flight, crashes, screams and fuel transfers. Probes have their own version of many of them. No trigger was removed. See `docs/API.md`.
 - New phase `cruise` for a plane in the air. It is part of the `idle` group, so your `idle` lines can play there too.
 - Many new `when` conditions, like `plane`, `has_air`, `has_chute`, `no_engine`, `engine_on`, `slope`, `wreck`, `screamed` and `home_tower`. Use `wreck=0` for a line that praises a landing.
-- New slots `{height_m}` and `{vspeed_ms}`. `{vspeed_ms}` only has a value while the ship comes down.
+- The slots `{height_m}` and `{vspeed_ms}` now work in every line, not only in the landing report. `{vspeed_ms}` only has a value while the ship comes down.
 - `eva_grounded=1` no longer holds for a kerbal who stands on top of a ship.
 - `fuel` is 0 as soon as the burning stage is empty, also with fuel in a later stage.
 - Your own cockpit warnings go in `GameData/LonapseCustom/Warnings` as `<name>.wav` or `.ogg`. An update of Lonapse doesn't delete them.
