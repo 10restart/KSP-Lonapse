@@ -32,6 +32,9 @@ synthesized by `build_sfx.py` from filtered noise and sine tones. They contain n
 The sphere of influence ping (`Sounds/sfx/soi_change`) is synthesized by `build_sfx.py` from sine notes. It contains no
 recorded material.
 
+The contact light, the fuel light, the stored data and the program alarm (`contact_light`, `fuel_light`, `data_saved`,
+`program_alarm`) are synthesized the same way and contain no recorded material either.
+
 The cabin sound in IVA (`Sounds/sfx/cabin_loop`) and its power down (`cabin_power_down`) are synthesized by
 `build_sfx.py` from filtered noise and sine tones. They contain no recorded material.
 
@@ -42,7 +45,31 @@ uses synthesized panel vibration and metallic taps.
 The IVA separation clunk (`cabin_separation`) uses the owner-provided metal clunk recording in
 `audio/sfx_sources/cabin_separation.wav`.
 
+The screams of the crew (`Sounds/screams/`) are made by `build_screams.py` from two recordings on Freesound, both under
+[CC0](https://creativecommons.org/publicdomain/zero/1.0/):
+
+| Recording | Author |
+|---|---|
+| ["Male_Scream_2.wav"](https://freesound.org/people/tonsil5/sounds/416536/) | tonsil5 |
+| ["Male_Fall_Death_01"](https://freesound.org/people/Artmasterrich/sounds/345455/) | Artmasterrich |
+
+Their pitch, length and loudness are changed, and each one is made into nine versions for the men and nine for the women.
+
+The gasps and whimpers in the same folder are made by the same script, also from CC0 recordings on Freesound. Their pitch,
+length and loudness are changed.
+
+| Recording | Author |
+|---|---|
+| ["women gasping"](https://freesound.org/people/floydp/sounds/346213/) | floydp |
+| ["whimper gasp 1 male"](https://freesound.org/people/drkvixn91/sounds/318077/) | drkvixn91 |
+| ["whimper gasp 1 female"](https://freesound.org/people/drkvixn91/sounds/318078/) | drkvixn91 |
+
 No audio from the Chatterer mod or any other mod was used.
+
+The cockpit warnings in `Sounds/warnings/` are made by `audio/build_warnings.sh`. The loñapsE voice is `es_ES-davefx-medium`
+(CC0), the English one is `en_US-libritts-high`, speaker 410 (CC BY 4.0, changed in pitch, speed and tone). The tones and the
+stall rattle are synthesized. Their pitch, rhythm and overtones follow measurements of real cockpit sounds, no recording is
+used.
 
 ## Runtime voice
 

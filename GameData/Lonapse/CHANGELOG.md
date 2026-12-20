@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.2.0
+
+Planes get a cockpit and a tower that talk to you, your crew reads the numbers on the way down, and when it goes wrong they really scream. Probes get their own version of nearly all of this. Most of it can be turned off in the Crew and Sound tabs.
+
+### New
+
+- **Planes.** Lonapse now knows when you fly a plane. The crew stays calm in normal flight and hard turns, and has its own talk for the takeoff, the climb, the cruise and the landing. Most planes are recognised by themselves, or set the vessel type to Plane.
+- **Cockpit warnings.** Planes warn you with their own voice, like "pull up", "stall", "terrain" and "bank angle", and read out the height on landing. You can replace every sound with your own.
+- **Airfield towers.** The space center, the other airfields on Kerbin and Kerbal Konstructs runways on the home world have a tower that clears you for takeoff and landing. Mission Control takes over when you fly away. I haven't tested it with Kerbal Konstructs installed yet.
+- **Landing ratings and maydays.** The crew rates every plane landing, from barely noticing it to losing a tooth. When an engine quits or a wing breaks off in the air, the pilot calls a mayday.
+- **Launch checklists.** Planes and rockets go through a checklist before they leave. Rockets also get a go or no go round, and calls for Mach 1, max Q and space.
+- **The crew reads the numbers.** One kerbal flies and the other reads the height and speed out loud, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for a kerbal who flies alone, and for probes.
+- **Trouble in flight.** The crew notices when the fuel is gone or not enough to stop, when nobody lit the next engine, when the lander tips over and when there is no way home.
+- **Real screams.** The crew screams, gasps and whimpers with recorded voices, with scared faces and waving arms. When a crash is certain they all scream until the end, while Mission Control keeps calling them.
+- **After a crash.** The survivors and Mission Control talk about the wreck or the kerbals they lost, instead of going on with their jokes.
+- **Celebrations.** The crew celebrates a good landing on another planet or moon, and says goodbye when you leave again.
+- **Fuel transfers.** The crew talks about it when you pump fuel to another ship or between your own tanks.
+
+### Changed
+
+- With two or more kerbals aboard, the crew reads the docking distance and announces burns. Mission Control used to do that.
+- A kerbal who flies alone says everything over the radio instead of the intercom.
+- There is less small talk when it matters. The crew skips it during a takeoff or landing, around a maneuver burn and below 10 km, except in a plane that cruises.
+- The crew of a rocket stays calm on the way down as long as the engines can still stop it.
+- With a high radio amount, a scared crew no longer talks nonstop.
+- The crew waits about 25 seconds before talking about time warp, and does it less often.
+- Action group voicelines play right away. Other talk makes room for them.
+- The women sound one semitone lower, and the lowest male voices can go lower.
+
+### Fixed
+
+- The crew could panic right after a runway takeoff, and the liftoff lines never played there.
+- Rockets on KSP Retooled could miss the liftoff lines.
+- A jet that ran out of air high up was called an engine failure.
+- Kerbals in external command seats didn't move their mouths and faces. Thanks to R-T-B (#23).
+- About three in ten women had exactly the same pitch, and women sounded deeper on the intercom than on the radio.
+- Parachutes of RealChute, also the version inside FAR, got no callouts.
+- The main parachutes got no callout when they opened right after the drogues.
+- The docking speed read too low, most of all at a high frame rate.
+- Over the sea the height was counted to the bottom instead of the water.
+- "Fuel is fine" could play with an empty stage, and the low fuel call could stay away when small separation motors were still aboard.
+- The pilot could brag about a maneuver that never happened.
+- The same burn was announced again after switching to another ship and back.
+- A maneuver node you flew past could hide the next one, and probes were told that their node was gone.
+- Deleting one of several nodes started a talk about a new plan.
+- The crew could say that the power was back when nobody had said it was low.
+- A kerbal on EVA who stood on top of a ship got lines about being on the ground.
+- Picking a new countdown key also pressed that key in the game, so space staged the ship.
+- A small hitch could happen right before a conversation.
+
 ## 1.1.0
 
 Your kerbals can now speak English! Install the new [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) pack and the crew and Mission Control say their lines in English, countdown included. The voices also got some work in both languages to make them sound a bit livelier. Additionally, you can now enter your own custom lines for any contract!
