@@ -3245,3 +3245,21 @@ rd_land_body_b29_2	rd_land_body_b29_2	rd_land_body_b29	2	probe	flight.probe_land
 rd_land_body_b30_1	rd_land_body_b30_1	rd_land_body_b30	1	mission_control	flight.probe_land_body	radio				0	Control llamando a {body}. Hola, sonda.	Control calling {body}. Hello, probe.	none	chatter	m	any	any	any	any	any	any						
 rd_land_body_b30_1__v02	rd_land_body_b30_1	rd_land_body_b30	1	mission_control	flight.probe_land_body	radio				0	Hola, sonda en {body}. Te queríamos llamar así.	Hello, probe on {body}. We've wanted to call you that.	none	chatter	m	any	any	any	any	any	any						
 rd_land_body_b30_2	rd_land_body_b30_2	rd_land_body_b30	2	probe	flight.probe_land_body	radio				0		[beeps softly]	none	chatter	both	any	any	any	any	any	any	happy					
+																											
+# probe_fuel_short, there is fuel but not enough to stop																											
+rd_fuel_short_b01_1	rd_fuel_short_b01_1	rd_fuel_short_b01	1	mission_control	flight.probe_fuel_short	radio				0	Sonda, no te llega para frenar.	Probe, you don't have enough to stop.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b01_2	rd_fuel_short_b01_2	rd_fuel_short_b01	2	probe	flight.probe_fuel_short	radio				0		[beeps in shock]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b02_1	rd_fuel_short_b02_1	rd_fuel_short_b02	1	mission_control	flight.probe_fuel_short	radio				0	Vas demasiado rápido, sonda.	You're going too fast, probe.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b02_2	rd_fuel_short_b02_2	rd_fuel_short_b02	2	probe	flight.probe_fuel_short	radio				0		[beeps nervously]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b03_1	rd_fuel_short_b03_1	rd_fuel_short_b03	1	mission_control	flight.probe_fuel_short	radio				0	Sonda, los números no salen.	Probe, the numbers don't work out.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b03_2	rd_fuel_short_b03_2	rd_fuel_short_b03	2	probe	flight.probe_fuel_short	radio				0		[beeps the numbers again]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b04_1	rd_fuel_short_b04_1	rd_fuel_short_b04	1	mission_control	flight.probe_fuel_short	radio				0	Guarda lo que queda para el final, sonda.	Save what's left for the end, probe.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b04_2	rd_fuel_short_b04_2	rd_fuel_short_b04	2	probe	flight.probe_fuel_short	radio				0		[beeps quickly]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b05_1	rd_fuel_short_b05_1	rd_fuel_short_b05	1	mission_control	flight.probe_fuel_short	radio				0	Esto no va a frenarte, sonda.	This is not going to stop you, probe.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b05_2	rd_fuel_short_b05_2	rd_fuel_short_b05	2	probe	flight.probe_fuel_short	radio				0		[beeps in panic]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b06_1	rd_fuel_short_b06_1	rd_fuel_short_b06	1	mission_control	flight.probe_fuel_short	radio				0	Sonda, hemos hecho la cuenta. Es mala.	Probe, we did the math. It's bad.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b06_2	rd_fuel_short_b06_2	rd_fuel_short_b06	2	probe	flight.probe_fuel_short	radio				0		[beeps very softly]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b07_1	rd_fuel_short_b07_1	rd_fuel_short_b07	1	mission_control	flight.probe_fuel_short	radio				0	Necesitas más combustible, sonda.	You need more fuel, probe.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b07_2	rd_fuel_short_b07_2	rd_fuel_short_b07	2	probe	flight.probe_fuel_short	radio				0		[beeps about the tank]	none	warning	both	any	any	any	any	any	any	scared					
+rd_fuel_short_b08_1	rd_fuel_short_b08_1	rd_fuel_short_b08	1	mission_control	flight.probe_fuel_short	radio				0	Sonda, intenta caer más despacio.	Probe, try to fall slower.	none	warning	m	any	any	any	any	any	any						
+rd_fuel_short_b08_2	rd_fuel_short_b08_2	rd_fuel_short_b08	2	probe	flight.probe_fuel_short	radio				0		[beeps at gravity]	none	warning	both	any	any	any	any	any	any	scared					

@@ -5863,25 +5863,31 @@ public static class Tests
             Check(!am.Active(0) && !am.Due(0), "aftermath: none at the start", null);
             am.Start(AftermathKind.Wreck, 100, 240, 8);
             bool amOk = am.Active(100) && !am.Due(107) && am.Due(108); am.Spoke(108, 0); amOk &= !am.Due(113.9) && am.Due(114.1);
-            for (int n = 0; n < 10; n++) am.Spoke(120, 1); amOk &= !am.Due(150) && am.Due(160);
+            am.Spoke(114, 1); am.Spoke(120, 1); amOk &= !am.Due(140) && am.Due(144);
             Check(amOk, "aftermath: the first lines are close together, later ones further apart", null);
-            var pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); int early = 0, late = 0;
-            for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5); if (t < 60) early++; else if (t >= 180) late++; }
-            Check(early >= 6 && late <= 2 && late >= 1, "aftermath: much talk in the first minute, little in the last", early + " and " + late);
-            string paces = ""; bool slows = true; int before = 0;
+            string paces = ""; bool slows = true; double before = 1e9;
             foreach (double rate in new[] { 0.25, 1, 4 })
             {
-                pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); early = late = 0;
-                for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5, rate); if (t < 120) early++; else late++; }
-                paces += early + "/" + late + " ";
-                slows &= late > 0 && early >= 2 * late && early + late > before; before = early + late;
+                var pace = new Aftermath(); pace.Start(AftermathKind.Wreck, 0, 240, 5); int said = 0; double end = 0;
+                for (double t = 0; t < 240; t += 0.5) if (pace.Due(t)) { pace.Spoke(t, 0.5, rate); said++; end = t; }
+                paces += said + " in " + end + " s, ";
+                slows &= said <= 6 && said >= 5 && end < before; before = end;
             }
-            Check(slows, "aftermath: the radio amount changes the pace, and it slows down at every amount", paces);
+            Check(slows, "aftermath: never more than six exchanges, the radio amount only changes the pace", paces);
+            var worse = new Aftermath(); worse.Start(AftermathKind.Damage, 0, 90, 1);
+            int all = 0;
+            for (double t = 0; t < 600; t += 0.5)
+            {
+                if (t == 40) worse.Start(AftermathKind.Wreck, t, 240, 5);
+                if (t == 200) worse.Start(AftermathKind.Loss, t, 180, 5);
+                if (worse.Due(t)) { worse.Spoke(t, 0.5, 4); all++; }
+            }
+            Check(all == 3 + 3 + 3, "aftermath: a few more when it gets worse, not everything again", all + "");
             var praise = new List<string>(); var rep = DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/reports.tsv"), "reports.tsv", praise);
             int gated = 0; foreach (DialogueLine dl in rep.Lines) if (dl.Id == "landed" || dl.Id == "landed_home" || dl.Id == "landed_far") if (new List<string>(dl.Common).Contains("wreck=0")) gated++;
             Check(gated == 3 && Slots.IsNumber("wreck"), "aftermath: no welcome to the surface for a wreck", gated + string.Join(";", praise.ToArray()));
             am.Start(AftermathKind.Loss, 170, 180, 8); am.Start(AftermathKind.Wreck, 175, 240, 8);
-            Check(am.Kind == AftermathKind.Loss && am.Said == 0 && am.Active(349) && !am.Active(351), "aftermath: a death outweighs the wreck and ends on its own time", am.Kind.ToString());
+            Check(am.Kind == AftermathKind.Loss && Aftermath.Most(am.Kind) - am.Said == 3 && am.Active(349) && !am.Active(351), "aftermath: a death outweighs the wreck and ends on its own time", am.Kind.ToString());
             am.Start(AftermathKind.Wreck, 400, 75, 8);
             Check(am.Kind == AftermathKind.Wreck && am.Active(474) && !am.Active(476), "aftermath: a later wreck starts again", null);
             am = new Aftermath(); am.Start(AftermathKind.Loss, 0, 0, 8);

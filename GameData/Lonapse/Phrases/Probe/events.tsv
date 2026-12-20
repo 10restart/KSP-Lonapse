@@ -1104,3 +1104,15 @@ probe_scare_over_07_1	probe_scare_over_07_1	probe_scare_over_07	1	probe	flight.p
 probe_scare_over_07_2	probe_scare_over_07_2	probe_scare_over_07	2	mission_control	flight.probe_scare_over	radio				0	No lo vuelvas a hacer.	Do not do that again.	none	chatter	m	any	any	any	any	any	any						
 probe_scare_over_08_1	probe_scare_over_08_1	probe_scare_over_08	1	mission_control	flight.probe_scare_over	radio				0	Eso ha estado muy cerca, sonda.	That was very close, probe.	none	chatter	m	any	any	any	any	any	any						
 probe_scare_over_08_2	probe_scare_over_08_2	probe_scare_over_08	2	probe	flight.probe_scare_over	radio				0		[beeps too close]	none	chatter	both	any	any	any	any	any	any	offended					
+																											
+# probe_scream_mc, what Mission Control calls while the probe shrieks																											
+probe_scream_mc_01	probe_scream_mc_01	probe_scream_mc_01	1	mission_control	flight.probe_scream_mc	radio				0	Te oímos, sonda. Te oímos.	We hear you, probe. We hear you.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_02	probe_scream_mc_02	probe_scream_mc_02	1	mission_control	flight.probe_scream_mc	radio				0	Sonda, ¿eso es un dato o un grito?	Probe, is that data or a scream?	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_03	probe_scream_mc_03	probe_scream_mc_03	1	mission_control	flight.probe_scream_mc	radio				0	¡Sonda, frena! ¡Con lo que sea!	Probe, brake! With anything!	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_04	probe_scream_mc_04	probe_scream_mc_04	1	mission_control	flight.probe_scream_mc	radio				0	Sonda, tu altura baja muy deprisa.	Probe, your height is going down very fast.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_05	probe_scream_mc_05	probe_scream_mc_05	1	mission_control	flight.probe_scream_mc	radio				0	Envía todo lo que tengas, sonda.	Send everything you have, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_06	probe_scream_mc_06	probe_scream_mc_06	1	mission_control	flight.probe_scream_mc	radio				0	Has sido una buena sonda.	You have been a good probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_07	probe_scream_mc_07	probe_scream_mc_07	1	mission_control	flight.probe_scream_mc	radio				0	Nadie ha traducido ese pitido.	Nobody has a translation for that beep.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_08	probe_scream_mc_08	probe_scream_mc_08	1	mission_control	flight.probe_scream_mc	radio				0	Estamos contigo, sonda.	We are with you, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_09	probe_scream_mc_09	probe_scream_mc_09	1	mission_control	flight.probe_scream_mc	radio				0	No apuntes la cámara al suelo, sonda.	Do not point the camera at the ground, probe.	none	chatter	m	any	any	any	any	any	any						
+probe_scream_mc_10	probe_scream_mc_10	probe_scream_mc_10	1	mission_control	flight.probe_scream_mc	radio				0	¡Sonda, hacia arriba! ¡Arriba!	Probe, go up! Up!	none	chatter	m	any	any	any	any	any	any						

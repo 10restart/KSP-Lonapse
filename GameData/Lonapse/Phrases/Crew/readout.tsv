@@ -10002,3 +10002,39 @@ rd_land_body_c30_1	rd_land_body_c30_1	rd_land_body_c30	1	mission_control	flight.
 rd_land_body_c30_1__v02	rd_land_body_c30_1	rd_land_body_c30	1	mission_control	flight.land_body	radio				0	Llamando a {body}. Enhorabuena por el aterrizaje.	Calling {body}. Congratulations on the landing.	calm	chatter	m	any	any	any	any	any	any						
 rd_land_body_c30_2	rd_land_body_c30_2	rd_land_body_c30	2	kerbal_a	flight.land_body	radio				0	Aquí la nave, Control. Suena genial.	Ship here, Control. Sounds great.	calm	chatter	both	any	any	any	any	any	any						
 rd_land_body_c30_2__v02	rd_land_body_c30_2	rd_land_body_c30	2	kerbal_a	flight.land_body	radio				0	Os recibimos, Control. Gracias.	We read you, Control. Thanks.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# fuel_short, there is fuel but not enough to stop																											
+rd_fuel_short_p01_1	rd_fuel_short_p01_1	rd_fuel_short_p01	1	kerbal_b	flight.fuel_short	intercom				0	¡Esto no nos va a frenar!	This is not going to stop us!	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p02_1	rd_fuel_short_p02_1	rd_fuel_short_p02	1	kerbal_a	flight.fuel_short	intercom				0	He hecho la cuenta. No llega.	I did the math. It's not enough.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p02_2	rd_fuel_short_p02_2	rd_fuel_short_p02	2	kerbal_b	flight.fuel_short	intercom				0	¡Pues hazla otra vez!	Then do it again!	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p03_1	rd_fuel_short_p03_1	rd_fuel_short_p03	1	kerbal_b	flight.fuel_short	intercom				0	¿Eso es todo el combustible?	Is that all the fuel?	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p03_2	rd_fuel_short_p03_2	rd_fuel_short_p03	2	kerbal_a	flight.fuel_short	intercom				0	Eso es todo.	That's all of it.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p04_1	rd_fuel_short_p04_1	rd_fuel_short_p04	1	kerbal_a	flight.fuel_short	intercom				0	Vamos demasiado rápido para lo que queda.	We're too fast for what's left.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p05_1	rd_fuel_short_p05_1	rd_fuel_short_p05	1	kerbal_b	flight.fuel_short	intercom				0	Necesitamos más de eso. Mucho más.	We need more of that. A lot more.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p05_2	rd_fuel_short_p05_2	rd_fuel_short_p05	2	kerbal_a	flight.fuel_short	intercom				0	No hay más.	There is no more.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p06_1	rd_fuel_short_p06_1	rd_fuel_short_p06	1	kerbal_a	flight.fuel_short	intercom				0	Esto va a acabar mal.	This is going to end badly.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p06_2	rd_fuel_short_p06_2	rd_fuel_short_p06	2	kerbal_b	flight.fuel_short	intercom				0	¿Cómo de mal?	How badly?	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p07_1	rd_fuel_short_p07_1	rd_fuel_short_p07	1	kerbal_b	flight.fuel_short	intercom				0	¿Podemos frenar con esto?	Can we stop with this?	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p07_2	rd_fuel_short_p07_2	rd_fuel_short_p07	2	kerbal_a	flight.fuel_short	intercom				0	Un poquito.	A little bit.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_p08_1	rd_fuel_short_p08_1	rd_fuel_short_p08	1	kerbal_a	flight.fuel_short	intercom				0	No nos queda bastante para frenar.	We don't have enough left to stop.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_c01_1	rd_fuel_short_c01_1	rd_fuel_short_c01	1	kerbal_a	flight.fuel_short	radio				0	Control, esto no llega para frenar.	Control, this is not enough to stop.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_c01_2	rd_fuel_short_c01_2	rd_fuel_short_c01	2	mission_control	flight.fuel_short	radio				0	Lo vemos. Guardadlo para el final.	We see it. Save it for the end.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c02_1	rd_fuel_short_c02_1	rd_fuel_short_c02	1	mission_control	flight.fuel_short	radio				0	{vessel}, no os llega para frenar.	{vessel}, you don't have enough to stop.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c02_2	rd_fuel_short_c02_2	rd_fuel_short_c02	2	kerbal_a	flight.fuel_short	radio				0	¡Eso no ayuda, Control!	That's not helping, Control!	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_c03_1	rd_fuel_short_c03_1	rd_fuel_short_c03	1	kerbal_a	flight.fuel_short	radio				0	Control, ¿podéis mirar nuestras cuentas?	Control, can you check our math?	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_c03_2	rd_fuel_short_c03_2	rd_fuel_short_c03	2	mission_control	flight.fuel_short	radio				0	Las hemos mirado. Lo sentimos.	We checked it. We're sorry.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c04_1	rd_fuel_short_c04_1	rd_fuel_short_c04	1	mission_control	flight.fuel_short	radio				0	{vessel}, vais muy rápido para lo que os queda.	{vessel}, you're very fast for what you have left.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c05_1	rd_fuel_short_c05_1	rd_fuel_short_c05	1	kerbal_a	flight.fuel_short	radio				0	Control, vamos a chocar.	Control, we're going to crash.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_c05_2	rd_fuel_short_c05_2	rd_fuel_short_c05	2	mission_control	flight.fuel_short	radio				0	Estamos buscando una solución.	We're looking for a solution.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c06_1	rd_fuel_short_c06_1	rd_fuel_short_c06	1	mission_control	flight.fuel_short	radio				0	{vessel}, los números no nos gustan.	{vessel}, we don't like the numbers.	tense	warning	m	any	any	any	any	any	any						
+rd_fuel_short_c06_2	rd_fuel_short_c06_2	rd_fuel_short_c06	2	kerbal_a	flight.fuel_short	radio				0	A mí tampoco.	Neither do I.	tense	warning	both	any	any	any	any	any	any						
+																											
+# fuel_short_alone																											
+rd_fuel_short_alone_s01_1	rd_fuel_short_alone_s01_1	rd_fuel_short_alone_s01	1	kerbal_a	flight.fuel_short_alone	intercom				0	No me llega para frenar.	I don't have enough to stop.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s02_1	rd_fuel_short_alone_s02_1	rd_fuel_short_alone_s02	1	kerbal_a	flight.fuel_short_alone	intercom				0	He hecho la cuenta. Mala cuenta.	I did the math. Bad math.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s03_1	rd_fuel_short_alone_s03_1	rd_fuel_short_alone_s03	1	kerbal_a	flight.fuel_short_alone	intercom				0	Voy demasiado rápido para esto.	I'm too fast for this.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s04_1	rd_fuel_short_alone_s04_1	rd_fuel_short_alone_s04	1	kerbal_a	flight.fuel_short_alone	intercom				0	Control, esto va a doler.	Control, this is going to hurt.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s05_1	rd_fuel_short_alone_s05_1	rd_fuel_short_alone_s05	1	kerbal_a	flight.fuel_short_alone	intercom				0	¿Eso es todo lo que queda? ¡No!	Is that all that's left? No!	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s06_1	rd_fuel_short_alone_s06_1	rd_fuel_short_alone_s06	1	kerbal_a	flight.fuel_short_alone	intercom				0	Esto no me va a frenar.	This is not going to stop me.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s07_1	rd_fuel_short_alone_s07_1	rd_fuel_short_alone_s07	1	kerbal_a	flight.fuel_short_alone	intercom				0	Necesito más. Mucho más.	I need more. A lot more.	tense	warning	both	any	any	any	any	any	any						
+rd_fuel_short_alone_s08_1	rd_fuel_short_alone_s08_1	rd_fuel_short_alone_s08	1	kerbal_a	flight.fuel_short_alone	intercom				0	Vale. No llega. No llega.	Okay. It's not enough. It's not enough.	tense	warning	both	any	any	any	any	any	any						

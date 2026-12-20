@@ -13,18 +13,119 @@ namespace Lonapse
         public bool partLost;        // a part of the ship was destroyed since the last tick
         public bool plane;           // flies as a plane, so it can pull up
         public bool air;
-        public bool chuteOpen;       // a parachute is open, or opens by itself
+        public bool chuteOpen;       // a parachute opens, opens further or opens by itself, so it can still get better (ChuteWatch)
+        public bool chuteFull;       // the open ones do all they can
+        public double slows;         // m/s2 that it brakes now, measured, below 0 when it gets faster. Only used with a parachute
         public bool chutePacked;     // somebody can still open one
         public double height, vs, gravity;
+        public double side;          // m/s along the ground
         public double stopAccel;     // m/s2 at full thrust, NaN or 0 when nothing can brake
         public double stopSpeed;     // m/s the fuel can still take away, NaN when unknown
         public double wallTime;      // s until a plane flies into a slope or a building, 0 for none. Measured a few times a second
         public double spinTime;      // s that the ship is out of control (StressModel.lossOfControlTime)
     }
 
+    /// <summary>Knows when a parachute can still get better and how much the ship brakes, so one that is too small does not
+    /// keep the crew calm.</summary>
+    public sealed class ChuteWatch
+    {
+        public const double Opening = 3;   // s until an open one pulls with all it has
+
+        double fullFor, last;
+        bool known;
+
+        public bool Hope { get; private set; }
+        public bool Full { get; private set; }
+        public double Slows { get; private set; }   // m/s2
+
+        public void Reset() { fullFor = Slows = 0; known = Hope = Full = false; }
+
+        public void Update(bool armed, bool half, bool full, double vs, double dt)
+        {
+            if (!(dt > 0)) return;
+            if (known) Slows += ((vs - last) / dt - Slows) * Math.Min(1, dt / 0.5);
+            last = vs;
+            known = true;
+            fullFor = full && !half ? fullFor + dt : 0;
+            Hope = armed || half || (full && fullFor < Opening);
+            Full = full && !Hope;
+        }
+    }
+
+    public struct FallInput
+    {
+        public bool counts;          // it falls, with an engine that has fuel and no other one or parachute left for later
+        public bool thrust;          // an engine burns, so the drag can not be measured
+        public bool air;             // the world has air
+        public double height, vs, side, gravity;
+        public double drag;          // m/s2 that everything but gravity pulls, 0 without air
+        public double density, groundDensity;   // of the air here and at the ground
+        public double stopAccel, stopSpeed;     // the same as in ScreamInput
+    }
+
+    /// <summary>Knows long before the ground that the fuel is not enough. High up the ship is still slow or the air is thin, so
+    /// this works out how fast it will be down there.</summary>
+    public sealed class FallWatch
+    {
+        public const double After = 2, Until = 3;   // s before they believe it, and before they believe it is fine again
+        public const double Margin = 0.95;          // of the speed at the ground. The drag changes near the speed of sound
+        public const double Longest = 300;          // s, a fall that takes longer is not worked out
+
+        double dragOf, shortFor, fineFor;           // dragOf: m/s2 for every (m/s)2 and kg/m3
+
+        public bool Short { get; private set; }
+        public double Ground { get; private set; }  // m/s down at the ground, NaN when unknown
+
+        public FallWatch() { Reset(); }
+
+        public void Reset() { dragOf = shortFor = fineFor = 0; Short = false; Ground = double.NaN; }
+
+        public void Update(FallInput i, double dt)
+        {
+            if (!(dt > 0)) return;
+            if (!i.counts) { Reset(); return; }
+            double v2 = i.vs * i.vs + i.side * i.side;
+            if (i.air && !i.thrust && v2 > 2500 && i.drag > 0.3 && i.density > 0)
+            {
+                double now = i.drag / (v2 * i.density);
+                dragOf = dragOf > 0 ? dragOf + (now - dragOf) * Math.Min(1, dt) : now;
+            }
+            Ground = Fall(i, dragOf);
+            bool bad = false;
+            if (!double.IsNaN(Ground))
+                bad = !ScreamRules.CanStop(new ScreamInput { air = i.air, height = i.height, vs = i.air ? -Ground * Margin : i.vs, side = i.side,
+                                                             gravity = i.gravity, stopAccel = i.stopAccel, stopSpeed = i.stopSpeed });
+            shortFor = bad ? shortFor + dt : 0;
+            fineFor = bad ? 0 : fineFor + dt;
+            if (shortFor >= After) Short = true;
+            else if (fineFor >= Until) Short = false;
+        }
+
+        /// <summary>The speed at the ground when nobody brakes. NaN when the drag is not known yet or the fall takes too long.</summary>
+        public static double Fall(FallInput i, double dragOf)
+        {
+            double down = -i.vs, side = i.side, h = Math.Max(0, i.height), g = i.gravity;
+            if (!(g > 0) || (i.air && !(dragOf > 0 && i.density > 0))) return double.NaN;
+            double grows = i.air && h > 1 && i.groundDensity > i.density ? Math.Log(i.groundDensity / i.density) / h : 0;
+            double start = h;
+            for (double t = 0; t < Longest; t += 0.1)
+            {
+                if (h <= 0) return down;
+                double k = i.air ? dragOf * i.density * Math.Exp(grows * (start - h)) * Math.Sqrt(down * down + side * side) : 0;
+                // divided, so a strong drag can not turn the ship around
+                down = (down + g * 0.1) / (1 + k * 0.1);
+                side /= 1 + k * 0.1;
+                h -= down * 0.1;
+            }
+            return double.NaN;
+        }
+    }
+
     public sealed class ScreamRules
     {
         public const double CrashSpeed = 20;       // m/s at the ground that is worth a scream
+        public const double SideSpeed = 50;        // m/s along the ground that a ship without air does not survive, picked by feel
+        public const double ChuteTime = 1;        // s before the ground that a parachute has to be open
         public const double ImpactLead = 0.9;      // s before the ground. The recordings are longer, so the crash cuts them off
         public const double WallLead = 1.1, WallSure = 0.3;   // s, a slope that close can not be missed anymore
         public const double FallLead = 8, PackedLead = 4;   // s before the ground, later while there is still a parachute to open
@@ -87,10 +188,51 @@ namespace Lonapse
         /// <summary>Nothing can prevent a hard crash anymore, not even full thrust or pulling up. An open parachute can.</summary>
         public static bool Doomed(ScreamInput i)
         {
-            if (i.down || i.chuteOpen || !(i.vs < -5)) return false;
+            if (i.down || !(i.vs < -5)) return false;
+            if (i.chuteOpen && TimeLeft(i) > ChuteTime) return false;
+            if (i.chuteOpen || i.chuteFull) i.vs = -ChuteSpeed(i);
             if (i.plane && i.air) return StressModel.PlaneGround(i.vs, i.height, i.gravity) >= 0.95f;
-            double accel = i.stopAccel > 0 && !(i.stopSpeed < -i.vs) ? i.stopAccel : 0;
-            return LandingReader.ImpactSpeed(-i.vs, Math.Max(0, i.height), accel, i.air ? 0 : i.gravity) > CrashSpeed;
+            return !CanStop(i);
+        }
+
+        /// <summary>The speed at the ground under parachutes that stay as they are, from how much they brake now. With drag the
+        /// speed goes to the one where drag and gravity are equal.</summary>
+        public static double ChuteSpeed(ScreamInput i)
+        {
+            double sink = -i.vs, drag = (i.gravity + i.slows) / (sink * sink);
+            if (!(drag > 1e-9)) return sink;
+            double end = i.gravity / drag;
+            return Math.Sqrt(end + (sink * sink - end) * Math.Exp(-2 * drag * Math.Max(0, i.height)));
+        }
+
+        /// <summary>
+        /// Is there a burn that still ends in a soft enough landing? The latest burn costs the least fuel, so this goes back
+        /// up from the ground until it meets the fall of the ship. It must be sure, so the engine gets a tenth extra, because
+        /// a ship gets lighter, and the fuel a twentieth.
+        /// </summary>
+        public static bool CanStop(ScreamInput i)
+        {
+            double sink = -i.vs, h = Math.Max(0, i.height), g = Math.Max(0, i.gravity);
+            double accel = i.stopAccel > 0 ? i.stopAccel * 1.1 : 0;
+            double fuel = double.IsNaN(i.stopSpeed) ? double.PositiveInfinity : i.stopSpeed * 1.05;
+            // without air nothing slows it down along the ground either
+            double side = i.air || !(i.side > SideSpeed) ? 0 : i.side - SideSpeed;
+            // in air the drag already holds the ship at about this speed, without air it gets faster all the way down
+            double fastest = i.air ? sink : Math.Sqrt(sink * sink + 2 * g * h);
+            if (side > 0 && (accel <= 0 || fuel < side)) return false;
+            if (fastest <= CrashSpeed) return true;
+            double step = (fastest - CrashSpeed) / 60, up = 0, used = 0;
+            for (int n = 0; n < 60; n++)
+            {
+                double v = CrashSpeed + (n + 0.5) * step;
+                if (!i.air && v * v >= sink * sink + 2 * g * (h - up)) break;   // from here up it just falls
+                double brake = accel - g + (i.air ? g * (v / sink) * (v / sink) : 0);
+                if (brake <= 0.01) return false;
+                up += v * step / brake;
+                used += accel * step / brake;
+                if (up > h || Math.Sqrt(used * used + side * side) > fuel) return false;
+            }
+            return true;
         }
 
         public Scream Update(ScreamInput i, double dt)

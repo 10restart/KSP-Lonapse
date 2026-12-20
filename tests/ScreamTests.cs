@@ -118,6 +118,155 @@ static class ScreamTests
         }
     }
 
+    /// <summary>Lands with the latest possible burn in small steps. brakes and fuel are what the ship really has. Gives the
+    /// speed at the ground, or the moment it counted as doomed.</summary>
+    static string Land(ScreamInput i, double brakes, double fuel)
+    {
+        double terminal = -i.vs, net = brakes - i.gravity;
+        for (double t = 0; t < 600 && i.height > 0; t += 0.01)
+        {
+            // the height it takes to stop from this speed, with the drag, and a little to spare
+            double need = i.air ? terminal * terminal / (2 * i.gravity) * Math.Log(1 + i.gravity * i.vs * i.vs / (terminal * terminal * net))
+                                : i.vs * i.vs / (2 * net);
+            bool burn = need * 1.03 + 1 > i.height && fuel > 0 && i.vs < -2;
+            i.stopAccel = brakes; i.stopSpeed = fuel;
+            if (ScreamRules.Doomed(i)) return "doomed at " + i.height.ToString("0");
+            double a = -i.gravity + (i.air ? i.gravity * i.vs * i.vs / (terminal * terminal) : 0);
+            if (burn) { a += brakes; fuel -= brakes * 0.01; }
+            i.vs = Math.Min(-0.5, i.vs + a * 0.01);
+            i.height += i.vs * 0.01;
+        }
+        return -i.vs < 5 ? "safe" : "hits at " + (-i.vs).ToString("0");
+    }
+
+    /// <summary>Not enough thrust, fuel or air means a scream, and a burn that can work never does.</summary>
+    static void Stop(Action<bool, string, string> check)
+    {
+        // it will be 137 m/s at the ground, so fuel for 100 is not enough although it only falls at 50 now
+        var mun = new ScreamInput { height = 5000, vs = -50, gravity = 1.63, stopAccel = 8, stopSpeed = 100 };
+        check(ScreamRules.Doomed(mun), "stop: the speed it still gets on the way down counts for the fuel", null);
+        mun.stopSpeed = 400;
+        check(!ScreamRules.Doomed(mun), "stop: with enough fuel there is nothing to fear", null);
+        mun.stopAccel = 1.2;
+        check(ScreamRules.Doomed(mun), "stop: an engine that can not carry the ship is no help", null);
+        var kerbin = new ScreamInput { height = 1500, vs = -180, gravity = 9.81, air = true, stopAccel = 7, stopSpeed = 900 };
+        check(ScreamRules.Doomed(kerbin), "stop: also not in air", null);
+        kerbin.stopAccel = 25;
+        check(!ScreamRules.Doomed(kerbin), "stop: a strong one is", null);
+        kerbin.stopSpeed = 120;
+        check(ScreamRules.Doomed(kerbin), "stop: not without the fuel", null);
+        var low = new ScreamInput { height = 200, vs = -8, gravity = 0.05, side = 400, stopAccel = 8, stopSpeed = 100 };
+        check(ScreamRules.Doomed(low), "stop: too fast along the ground without air", null);
+        low.stopSpeed = 900;
+        check(!ScreamRules.Doomed(low), "stop: and with the fuel for it there is hope", null);
+
+        // burns that work, started as late as they can with a little to spare. Nobody may scream
+        string bad = "";
+        int flown = 0;
+        foreach (bool air in new[] { false, true })
+            foreach (double g in new[] { 0.5, 1.63, 3, 9.81 })
+                foreach (double twr in new[] { 1.4, 2.0, 4.0 })
+                    foreach (double v in new[] { 30.0, 90, 200 })
+                    {
+                        var i = new ScreamInput { height = 6000, vs = -v, gravity = g, air = air };
+                        double a = g * twr, fastest = air ? v : Math.Sqrt(v * v + 2 * g * 6000);
+                        if (fastest * fastest / (2 * (a - g)) > 5500) continue;
+                        flown++;
+                        string r = Land(i, a, fastest * a / (a - g) * 1.1 + 10);
+                        if (r != "safe") bad += (air ? "air " : "") + "g " + g + " twr " + twr + " v " + v + " " + r + ", ";
+                    }
+        check(bad == "" && flown > 20, "stop: nobody screams in a landing burn that works", flown + " landings " + bad);
+    }
+
+    /// <summary>Falls with a parachute. small and big are the speeds it ends at half and all the way open. Gives the first scream.</summary>
+    static string Chute(double height, double speed, double half, double small, double full, double big)
+    {
+        var r = new ScreamRules();
+        var w = new ChuteWatch();
+        double h = height, vs = -speed, drag = 9.81 / (speed * speed);
+        for (double t = 0; t < 600 && h > 0; t += 0.02)
+        {
+            bool isFull = h < full, isHalf = h < half && !isFull;
+            double to = 9.81 / Math.Pow(isFull ? big : isHalf ? small : speed, 2);
+            drag += (to - drag) * 0.02;   // it takes about a second to fill
+            vs += (drag * vs * vs - 9.81) * 0.02;
+            h += vs * 0.02;
+            w.Update(h >= half, isHalf, isFull, vs, 0.02);
+            var i = new ScreamInput { ready = true, air = true, height = h, vs = vs, gravity = 9.81, stopAccel = double.NaN, stopSpeed = double.NaN,
+                                      chuteOpen = w.Hope, chuteFull = w.Full, slows = w.Slows };
+            Scream s = r.Update(i, 0.02);
+            if (s != Scream.None) return s + " at " + ScreamRules.TimeLeft(i).ToString("0") + " s, lands at " + ScreamRules.ChuteSpeed(i).ToString("0");
+        }
+        return "silence, lands at " + (-vs).ToString("0");
+    }
+
+    static void Chutes(Action<bool, string, string> check)
+    {
+        string t = Chute(5000, 220, 3000, 80, 1000, 7);
+        check(t.StartsWith("silence", StringComparison.Ordinal), "chute: a good one keeps everybody quiet", t);
+        t = Chute(5000, 220, 1500, 60, 300, 7);
+        check(t.StartsWith("silence", StringComparison.Ordinal), "chute: also one that opens late", t);
+        t = Chute(5000, 220, 3000, 90, 1000, 35);
+        check(t.StartsWith("Fall", StringComparison.Ordinal), "chute: one that is too small does not", t);
+        t = Chute(5000, 220, 3000, 90, 1000, 17);
+        check(t.StartsWith("silence", StringComparison.Ordinal), "chute: a rough landing is no crash", t);
+        t = Chute(5000, 220, -1, 90, -1, 7);
+        check(t.StartsWith("Impact", StringComparison.Ordinal), "chute: armed, but it never opens", t);
+        foreach (string f in new[] { "Crew", "Probe" })
+        {
+            int n = 0;
+            foreach (string row in System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/" + f + "/events.tsv"))
+            {
+                string[] c = row.Split('\t');
+                if (c.Length > 6 && c[5].EndsWith("scream_mc", StringComparison.Ordinal) && c[4] == "mission_control") n++;
+            }
+            check(n >= 8, "scream: Mission Control has enough to call, " + f, n + "");
+        }
+    }
+
+    /// <summary>Falls from rest through air like that of Kerbin, or without air. Gives the seconds before the ground of the first worry.</summary>
+    static string Worry(double height, double side, double terminal, double accel, double fuel, double g, bool air)
+    {
+        var w = new FallWatch();
+        double h = height, vs = 0, k = g / (terminal * terminal), first = -1, worst = 0, t = 0;
+        for (; t < 900 && h > 0; t += 0.02)
+        {
+            double rho = air ? 1.2 * Math.Exp(-h / 5600) : 0, v = Math.Sqrt(vs * vs + side * side), d = k * rho / 1.2 * v;
+            vs += (-g - d * vs) * 0.02;
+            side -= d * side * 0.02;
+            h += vs * 0.02;
+            w.Update(new FallInput { counts = vs < -5, air = air, height = h, vs = vs, side = side, gravity = g, drag = d * v, density = rho, groundDensity = air ? 1.2 : 0,
+                                     stopAccel = accel, stopSpeed = fuel }, 0.02);
+            if (w.Short && first < 0) { first = t; worst = w.Ground; }
+        }
+        return first < 0 ? "calm" : "worried " + (t - first).ToString("0") + " s before, " + worst.ToString("0") + " m/s";
+    }
+
+    static void Short(Action<bool, string, string> check)
+    {
+        Func<string, int> when = s => s.StartsWith("worried", StringComparison.Ordinal) ? int.Parse(s.Split(' ')[1]) : 0;
+        // like a real one: a capsule and a tank, 265 m/s of fuel left, and about 300 m/s at the ground
+        string t = Worry(12000, 0, 300, 64.7, 265, 9.81, true);
+        check(when(t) > 30, "short: too little fuel, long before the ground", t);
+        t = Worry(12000, 200, 300, 64.7, 265, 9.81, true);
+        check(when(t) > 30, "short: also when it flies sideways at first", t);
+        t = Worry(12000, 0, 300, 64.7, 450, 9.81, true);
+        // nobody brakes here, so in the last seconds it is too late after all
+        check(when(t) < 5, "short: enough fuel", t);
+        t = Worry(12000, 0, 120, 64.7, 265, 9.81, true);
+        check(t == "calm", "short: the air does most of it", t);
+        t = Worry(12000, 0, 300, 11, 3000, 9.81, true);
+        check(when(t) > 20, "short: an engine that is too weak", t);
+        t = Worry(20000, 0, 1e9, 10, 150, 1.63, false);
+        check(when(t) > 60, "short: a moon without air", t);
+        t = Worry(20000, 0, 1e9, 10, 400, 1.63, false);
+        check(when(t) < 15, "short: a moon and enough fuel", t);
+        t = Worry(20000, 540, 1e9, 10, 400, 1.63, false);
+        check(when(t) > 60, "short: a moon, but the fuel can not take the speed along the ground away", t);
+        double blind = FallWatch.Fall(new FallInput { air = true, height = 50000, vs = -200, gravity = 9 }, 0);
+        check(double.IsNaN(blind), "short: no guess before there is air to feel", blind + "");
+    }
+
     static void Relief(Action<bool, string, string> check)
     {
         // screams at 5 s, the danger ends at 8 s
@@ -247,7 +396,7 @@ static class ScreamTests
         var packed = kerbin; packed.chutePacked = true;
         l = Fall(packed, double.NaN, false);
         check(l.Count == 2 && l[0].Key <= ScreamRules.PackedLead, "scream: they wait longer while a parachute can still open", Text(l));
-        var open = kerbin; open.chuteOpen = true;
+        var open = kerbin; open.chuteOpen = true; open.vs = -15; open.height = 900;
         check(Fall(open, double.NaN, false).Count == 0, "scream: an open parachute keeps everybody quiet", null);
         var sure = new ScreamRules();
         var near = kerbin; near.ready = true; near.height = 600;
@@ -304,6 +453,9 @@ static class ScreamTests
         Pose(check);
         Arms(check);
         Hold(check);
+        Stop(check);
+        Chutes(check);
+        Short(check);
 
         r = new ScreamRules();
         var calm = new ScreamInput { ready = true, height = 50000, vs = 10, gravity = 9 };

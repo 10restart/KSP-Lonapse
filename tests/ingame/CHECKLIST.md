@@ -37,27 +37,34 @@ grep "Readout:" KSP.log
 `grep "Scream" KSP.log` shows every scream, how high it was and who did it.
 
 - [x] Drop a capsule without a parachute. Everybody aboard screams on the way down, nobody says a normal line anymore, and static cuts the last one off.
-- [ ] That scream is one long one per kerbal. No silence and no restart before the ground, also from high up. It does not sound like a loop.
-- [ ] Open the parachute while they scream. The screams fade out after about a second.
+- [x] That scream is one long one per kerbal. No silence and no restart before the ground, also from high up. It does not sound like a loop.
+- [x] Open the parachute while they scream. The screams fade out after about a second.
 - [x] The same with a parachute that opens in time. Nobody screams.
 - [x] Land with a late burn that works. Nobody screams.
+- [x] Fall on the Mun with a working engine and far too little fuel to stop. They scream, also while the engine burns.
+- [x] The same with armed parachutes on the Mun. They still scream.
+- [x] Fall with engines that work and a low throttle. No "Brake now" cuts the screams off, and no ping or blip plays through them.
+- [x] Mission Control keeps calling while they scream, and can be heard over it. Without a signal it is silent. The same with a probe.
+- [ ] Fall from high up with a little fuel left and no parachute. They say high up that it is not enough, keep talking about it, and scream in the last seconds. The same with a probe. With enough fuel they do not say it.
+- [x] Hang a heavy ship under one small parachute. They scream before it hits the ground. Under enough parachutes they stay quiet.
+- [x] Fall at Kerbin with an engine that is too weak to stop and no parachute. They scream.
 - [x] Let a ship tumble out of control for a few seconds. One shaky scream.
 - [x] Break off a part in flight. One yelp, and the mayday or the talk about the part still comes.
 - [x] The same fall with only Jeb aboard. He stays cool and only screams in the last second.
 - [x] Crash a probe. It shrieks with its own beeps.
-- [ ] Let them scream and then save the ship, for example with the parachute at the last moment. After a few calm seconds somebody says that it was scary. After a real crash nobody does.
-- [ ] The same with a probe.
-- [ ] Land without a scream, and land after one. The talk after it fits what happened.
-- [ ] Fly a plane into a mountain. The whole crew screams in the last second. Turn away in time and they stay quiet.
-- [ ] Land at the KSC between the buildings. Nobody screams.
+- [x] Let them scream and then save the ship, for example with the parachute at the last moment. After a few calm seconds somebody says that it was scary. After a real crash nobody does.
+- [x] The same with a probe.
+- [x] Land without a scream, and land after one. The talk after it fits what happened.
+- [x] Fly a plane into a mountain. The whole crew screams in the last second. Turn away in time and they stay quiet.
+- [x] Land at the KSC between the buildings. Nobody screams.
 - [x] Stall a plane high up. One gasp, also with the cockpit warnings off.
 - [x] Crash with six aboard and the volume low. Nobody is louder than the rest, and all of them stop at the crash.
 - [x] Stop a landing burn at the last moment. Somebody gasps in the cabin.
 - [x] Land hard without breaking anything. A gasp. A normal parachute landing gives none.
 - [x] Break off a part and fly on. After a few quiet seconds somebody whimpers.
-- [ ] Crash with survivors. A whimper on the radio, before they talk about it.
-- [ ] Do the hard landing with a probe. One startled chirp.
-- [ ] Debug tab, the six scream buttons, with the portraits and in IVA. The mouth opens wide without going through the chin, the face is scared and the head goes back. With a whimper it goes down. Afterwards everything goes back to normal.
+- [x] Crash with survivors. A whimper on the radio, before they talk about it.
+- [x] Do the hard landing with a probe. One startled chirp.
+- [x] Debug tab, the six scream buttons, with the portraits and in IVA. The mouth opens wide without going through the chin, the face is scared and the head goes back. With a whimper it goes down. Afterwards everything goes back to normal.
 - [x] The same four scream buttons, now the arms. They go up and wave, do not go through the helmet and come back down. Also on EVA. On a ladder the hands keep holding on. With "Flail the arms while screaming" off they stay still.
 - [x] The men, the women and different kerbals sound like themselves, and not too loud next to the normal voices.
 
@@ -66,6 +73,7 @@ grep "Readout:" KSP.log
 - [x] Run one experiment, then the same one again, then ten at once. Each time there is one talk, and the second time they know they have it. (they mention it twice now)
 - [ ] Plan a burn. The countdown fits the start time on the navball, also with the navball folded in. No jokes from about 75 s before it until it is over.
 - [ ] In the count to the burn the subtitle shows one number at a time, together with the voice. Once with the subtitle time set to 10 s. The numbers don't pile up and the last one stays.
+- [ ] Run the goo, the barometer and a crew report a few times each. The talk is always a real science talk, never a short line like "Data stored." with a beep. With a probe Mission Control always talks about the experiment too.
 - [ ] Change the node close to the burn and run an experiment. Both still get their talk.
 - [ ] Time warp in the middle of the count of five. It stops, and nothing old is said after the warp.
 - [ ] Warp through a burn and leave the node there. The small talk comes back within a minute.
@@ -81,20 +89,21 @@ grep "Readout:" KSP.log
 
 ## Flight 3. Back home, with RealChute
 
-- [ ] Open the drogues and later the main parachutes. Both get a callout, and before the main ones they tell you to open them.
-- [ ] `KSP.log` has a line "Parachutes of RealChute.Parachute" with three times True. With FAR and without RealChute it has "RealChuteFAR" in it.
-- [ ] Under the main parachute there is one height line, no countdown.
+- [x] Open the drogues and later the main parachutes. Both get a callout, and before the main ones they tell you to open them.
+- [x] `KSP.log` has a line "Parachutes of RealChute.Parachute" with three times True. With FAR and without RealChute it has "RealChuteFAR" in it.
+- [x] Under the main parachute there is one height line, no countdown.
 
 ## Flight 4. Crashes
 
-- [ ] Run an experiment and crash right after it, so that the ship breaks in pieces. They call the crash and don't talk about the science. Once with a probe too.
-- [ ] Drop a booster with fins or an engine from a flying plane. No mayday. Break a wing off and there is one.
-- [ ] Stage and press the gear key during that mayday. The mayday goes on.
+- [ ] Crash with survivors at a radio amount of 4x and wait four minutes. Six conversations about the wreck at most, then it is quiet. With a probe four at most.
+- [x] Run an experiment and crash right after it, so that the ship breaks in pieces. They call the crash and don't talk about the science. Once with a probe too.
+- [x] Drop a booster with fins or an engine from a flying plane. No mayday. Break a wing off and there is one.
+- [x] Stage and press the gear key during that mayday. The mayday goes on.
 
 ## Flight 5. The Mun
 
 - [x] Suicide burn out of a low orbit. Light it on "now" and it stops above the ground.
-- [ ] The same toward a mountain or a crater wall, still with a lot of sideways speed. "Now" comes earlier and the ship stops above the slope.
+- [x] The same toward a mountain or a crater wall, still with a lot of sideways speed. "Now" comes earlier and the ship stops above the slope.
 - [x] Fall too fast to stop. They shout, but nobody reads heights or speeds anymore.
 - [x] Land well. Mission Control says the name of the Mun before or between the celebrations. Once with a probe too.
 - [x] Let the ship fall over after the landing. They say something about it, and nobody celebrates.
@@ -102,9 +111,9 @@ grep "Readout:" KSP.log
 
 ## Short checks
 
-- [ ] Fly a probe plane and run out of fuel. It beeps for help and Mission Control answers.
-- [ ] Land a probe with heights in feet and a long light delay. The subtitle of the beep still shows the number, like "[beeps 500]".
-- [ ] Pick space as the countdown key in the settings. The ship doesn't stage, and the keys work again after it.
+- [x] Fly a probe plane and run out of fuel. It beeps for help and Mission Control answers.
+- [x] Land a probe with heights in feet and a long light delay. The subtitle of the beep still shows the number, like "[beeps 500]".
+- [x] Pick space as the countdown key in the settings. The ship doesn't stage, and the keys work again after it.
 
 ## Covered by tests/run.sh
 

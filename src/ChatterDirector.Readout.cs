@@ -137,11 +137,11 @@ namespace Lonapse
             if (scan && clock - readScanAt > 0.5f)
             {
                 readScanAt = clock;
-                try { ScanForReading(v); } catch (Exception e) { readAccel = 0; Log.Exception("ScanForReading", e); }
+                try { ScanForReading(v); } catch (Exception e) { readAccel = stopAccel = 0; Log.Exception("ScanForReading", e); }
             }
             if (!scan || !s.valid) lateBurn.Reset();
-            host.stress.stopAccel = scan ? readAccel : double.NaN;
-            host.stress.stopSpeed = scan ? readHover * s.gravity : double.NaN;
+            host.stress.stopAccel = scan ? stopAccel : double.NaN;
+            host.stress.stopSpeed = scan ? stopHover * s.gravity : double.NaN;
             ReadWay way = v == null || !s.valid || host.railsWarp || s.packed || TimeWarp.CurrentRate > 1.01f ? ReadWay.None : WayNow();
             readLive = way != ReadWay.None;
             NearBurnTick(v, s);
@@ -193,10 +193,17 @@ namespace Lonapse
                 readWasBlackout = dark;
             }
 
+            // who screams reads nothing, and an urgent call would cut the scream off
+            if (screams.Holding)
+            {
+                readCalls.Clear();
+                readAfter.Clear(); readAfterAt.Clear();
+                readUrgent = readTalk = null;
+            }
             // FlightTalkTick already talks about the empty tanks
-            if (fuelOut.Active) readCalls.RemoveAll(c => c.Event == "land_fuel_out" || c.Event == "land_fuel_ten" || c.Event == "burn_short");
+            if (fuelOut.Active || fuelShort.Active) readCalls.RemoveAll(c => c.Event == "land_fuel_out" || c.Event == "land_fuel_ten" || c.Event == "burn_short");
             // nobody reads numbers or asks for the engine when nothing can stop the ship
-            if (fuelOut.Active && !s.landed)
+            if ((fuelOut.Active || fuelShort.Active) && !s.landed)
             {
                 readCalls.RemoveAll(c => c.Event == null || c.Event.StartsWith("land_", StringComparison.Ordinal));
                 readAfter.Clear(); readAfterAt.Clear();
@@ -604,6 +611,8 @@ namespace Lonapse
         // ---------------- the landing ----------------
 
         double readDrop, readLift, readAccel, readHover, readExhaust;
+        double stopAccel, stopHover;          // the best of the engines that are lit and those of the next stage
+        bool stopLater;                       // a stage after the next one has an engine too
         bool readLegsIn, readEngineLit;
         bool readEngineCan;                   // an engine has fuel, on or off. The numbers are what it can do
         Vector3 readPush;                     // where the engines push, seen from the ship
@@ -653,12 +662,25 @@ namespace Lonapse
             }
             readLegsIn = legs > 0 && legsIn == legs;
             readEngineLit = readEngineCan = Engines(v, readEngines);
-            // nothing is lit. What counts then is the engine the next staging or the next click lights
-            if (readEngineLit || readOff.Count == 0) return;
+            stopAccel = readAccel;
+            stopHover = readHover;
+            stopLater = false;
+            if (readOff.Count == 0) return;
             int next = int.MinValue;
             foreach (ModuleEngines e in readOff) next = Math.Max(next, e.part.inverseStage);
-            readOff.RemoveAll(e => e.part.inverseStage != next);
-            readEngineCan = Engines(v, readOff);
+            stopLater = readOff.RemoveAll(e => e.part.inverseStage != next) > 0;
+            double lift = readLift, accel = readAccel, hover = readHover, exhaust = readExhaust;
+            Vector3 push = readPush;
+            bool can = Engines(v, readOff);
+            if (can)
+            {
+                // not the sum, they can share their tanks
+                stopHover = readEngineLit ? Math.Max(stopHover, readHover) : readHover;
+                stopAccel = Math.Max(stopAccel, readAccel);
+            }
+            // nothing is lit. What counts then is the engine the next staging or the next click lights
+            if (!readEngineLit) { readEngineCan = can; return; }
+            readLift = lift; readAccel = accel; readHover = hover; readExhaust = exhaust; readPush = push;
         }
 
         /// <summary>What these engines can do together. False when none of them can push.</summary>
@@ -1066,8 +1088,6 @@ namespace Lonapse
         {
             if (!host.settings.readNumbers || !host.settings.readScience || !RuntimeOn || subject == null) return;
             if (clock - sciReadLast < SciReadGap) return;
-            // one experiment gets one talk: this short one, or the science talk with the real values
-            if (sciRead == null && !host.probeMode && host.settings.runtimeScience && host.settings.eventScience && rng.NextDouble() < 0.5) { sciReadLast = clock; return; }
             if (sciRead != null && !(points > sciRead.points)) { sciRead.at = clock; return; }
             sciRead = new SciRead
             {
@@ -1080,6 +1100,13 @@ namespace Lonapse
         bool ScienceReadFirst()
         {
             if (sciRead == null) return false;
+            // the talk about this very experiment is on its way. The short line knows nothing about it, so it only plays without one
+            if (sciBatch != null)
+            {
+                if (host.probeMode) host.PlayReadSfx("sfx/data_saved");
+                sciRead = null;
+                return false;
+            }
             if (clock - sciRead.at > SciReadMaxWait) { sciRead = null; return false; }
             if (ResultsDialogOpen || clock - sciRead.at < 0.8f) return true;
             ReadWay way = WayNow();
@@ -1087,12 +1114,11 @@ namespace Lonapse
             if (way == ReadWay.None || ReadoutHold || (host.events != null && !host.events.DataKept(ActiveVessel, r.subject))) { sciRead = null; return false; }
             if (!TakeoffAirFree) return true;
             sciRead = null;
-            // Mission Control and the probe already talk about it, so only now and then in place of that
             if (way == ReadWay.Probe)
             {
                 host.PlayReadSfx("sfx/data_saved");
                 sciReadLast = clock;
-                if (rng.NextDouble() < 0.4 && SayProbe("sci_done")) ScienceSaid();
+                if (SayProbe("sci_done")) ScienceSaid();
                 return false;
             }
             readExp = ExpNames(r.subject);
@@ -1113,7 +1139,7 @@ namespace Lonapse
         {
             if (AlarmOnAir) return;   // the count is off the air already
             PreemptChatter(false);
-            for (int i = 0; i < host.crew.Length; i++) host.crew[i].FadeOutOnce(0.15f);
+            for (int i = 0; i < host.crew.Length; i++) if (!HoldsScream(host.crew[i])) host.crew[i].FadeOutOnce(0.15f);
         }
 
         /// <summary>The experiments had their talk, so the science talk and the event do not say it again.</summary>

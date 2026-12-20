@@ -49,7 +49,7 @@ namespace Lonapse
             if (i.down || !(sink > CloseSink)) return false;
             if (h / sink < CloseTime) return true;
             double brake = i.stopAccel - i.gravity;   // NaN when nothing can brake, then this is false
-            return !i.plane && !i.chuteOpen && h / sink < 4 && brake > 0.2 && sink * sink / (2 * brake) > h * 0.92;
+            return !i.plane && !i.chuteOpen && !i.chuteFull && h / sink < 4 && brake > 0.2 && sink * sink / (2 * brake) > h * 0.92;
         }
 
         void Whimper(double after, bool survivors)

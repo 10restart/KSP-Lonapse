@@ -110,7 +110,7 @@ namespace Lonapse
                 if (descentTimer >= interval)
                 {
                     descentTimer = 0f;
-                    if (host.director.LandingRead) return;   // not through the numbers
+                    if (host.director.LandingRead || host.director.ScreamOnAir) return;   // not through the numbers or a scream
                     AudioClip clip = ClipLibrary.Next("beeps/descent", rng);
                     if (clip != null)
                         host.beep[0].Play(clip, DcMath.Lerp(tu.descentVolLo, tu.descentVolHi, d), DcMath.Lerp(1.0f, tu.descentPitchHi, d), false, 0f);

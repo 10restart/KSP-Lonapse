@@ -13,6 +13,7 @@ namespace Lonapse
         const float JetpackAccel = 3f, JetpackSpeed = 600f;   // about what a full jetpack can do, not measured
 
         readonly ScreamRules screams = new ScreamRules();
+        readonly ChuteWatch chutes = new ChuteWatch();
         readonly GaspRules gasps = new GaspRules();
         readonly ReliefWatch relief = new ReliefWatch();
         Vessel screamVessel;
@@ -64,7 +65,7 @@ namespace Lonapse
         void ScreamTick(float dt)
         {
             Vessel v = ActiveVessel;
-            if (!ReferenceEquals(v, screamVessel)) { screamVessel = v; EndScreams(); wasHolding = false; screams.Reset(); gasps.Reset(); relief.Reset(); screamPartLost = gaspHardDock = false; screamTurns.Clear(); wasCertain = false; }
+            if (!ReferenceEquals(v, screamVessel)) { screamVessel = v; EndScreams(); wasHolding = false; screams.Reset(); chutes.Reset(); gasps.Reset(); relief.Reset(); screamPartLost = gaspHardDock = false; screamTurns.Clear(); wasCertain = false; }
             FlightSample s = host.sample;
             bool lost = screamPartLost;
             bool dock = gaspHardDock;
@@ -73,12 +74,15 @@ namespace Lonapse
             // on short final the steep thing ahead is a hangar or the end of the runway
             WarningInput w = host.warnings != null ? host.warnings.input : new WarningInput();
             bool wall = w.plane && w.ready && !w.onGround && w.wallTime < 10 && !(w.gear == GearState.Down && w.height < 30);
+            bool sky = s.atmDepth > 0;   // without air a parachute does nothing
+            chutes.Update(sky && s.mainArmed, sky && s.chuteHalf, sky && s.chuteFull, s.vs, dt);
             var i = new ScreamInput
             {
                 ready = host.settings.screams && s.valid && !s.packed && !host.railsWarp && host.CanStartAudio && v.vesselType != VesselType.Debris,
                 down = s.landed || v.LandedOrSplashed, partLost = lost && !s.eva, plane = s.plane, air = s.atmDensity > 0,
-                chuteOpen = s.chuteOpen || s.mainArmed, chutePacked = s.chuteStowed && s.atmDepth > 0,
+                chuteOpen = chutes.Hope, chuteFull = chutes.Full, slows = chutes.Slows, chutePacked = s.chuteStowed && sky,
                 height = s.h, vs = s.vs, gravity = s.gravity,
+                side = s.rover ? 0 : Math.Sqrt(Math.Max(0, s.srfSpeed * s.srfSpeed - s.vs * s.vs)),
                 stopAccel = s.eva ? (s.evaPropFrac > 0.02 ? JetpackAccel : 0) : host.stress.stopAccel,
                 stopSpeed = s.eva ? JetpackSpeed * s.evaPropFrac : host.stress.stopSpeed,
                 wallTime = wall ? Math.Max(0.01, w.wallTime) : 0,
@@ -91,8 +95,7 @@ namespace Lonapse
             if (CrashCertain && !wasCertain)
             {
                 Log.Info("Scream: the crash is certain, the talk stops");
-                // also a mayday (AlarmOnAir), nobody calls that in with seconds to go
-                PreemptChatter(false);
+                CrewTalkStops();
             }
             if (!CrashCertain && wasCertain && !i.down) screamTurns.Clear();   // saved
             wasCertain = CrashCertain;
@@ -100,6 +103,8 @@ namespace Lonapse
             {
                 Log.Info("Scream: " + kind + " at " + s.h.ToString("0") + " m, vs " + s.vs.ToString("0.0") + ", "
                          + ScreamRules.TimeLeft(i).ToString("0.0") + " s to the ground"
+                         + ", brakes " + i.stopAccel.ToString("0.0") + " m/s2, fuel for " + i.stopSpeed.ToString("0") + " m/s"
+                         + (i.chuteOpen ? ", a parachute opens" : i.chuteFull ? ", hits at " + ScreamRules.ChuteSpeed(i).ToString("0") + " m/s under the parachute" : "")
                          + (wall ? ", wall in " + w.wallTime.ToString("0.0") + " s" : ""));
                 if (host.probeMode) ProbeScream(kind);
                 else CrewScream(kind);
@@ -111,6 +116,7 @@ namespace Lonapse
             // a trill is short, so the next one follows right behind it
             if (screams.Holding && kind == Scream.None && host.probeMode && i.ready && clock >= probeScreamAt && !host.beep[1].Busy)
                 ProbeScream(screams.ImpactSaid ? Scream.Impact : Scream.Fall);
+            ControlCalls();
             GaspTick(v, s, i, dock, dt);
             relief.Update(kind, CrashCertain || ScreamRules.Doomed(i) || i.spinTime > 0 || ScreamOnAir || screamTurns.Count > 0, !i.ready || crashed || AftermathOn || (i.down && InWreck(v)), dt);
             if (relief.Waiting) holdoff = Math.Max(holdoff, 0.5f);   // no small talk before it
@@ -130,6 +136,58 @@ namespace Lonapse
                 }
                 if (host.CanStartAudio && !turn.who.outDueToG) PlayScream(turn.kind, turn.who, turn.gain);
             }
+        }
+
+        const float ControlPause = 1f;              // s between two calls of Mission Control
+        float controlCallAt = -1f;
+        bool controlOverScreams;                    // what is queued now is Mission Control, and it talks through the screams
+
+        static bool ControlPart(UttKind k) { return IsMcItem(k) || k == UttKind.BedStop; }
+
+        /// <summary>The crew only screams from here on. Mission Control finishes what it is saying.</summary>
+        void CrewTalkStops()
+        {
+            // also a mayday (AlarmOnAir), nobody calls that in with seconds to go
+            if (!host.control.Busy) { PreemptChatter(false); return; }
+            foreach (VoiceChannel c in host.crew) if (!c.intercom && !HoldsScream(c)) c.FadeOutOnce(0.15f);
+            // the rest of this call stays, up to the first answer of the crew
+            int rest = 0;
+            while (rest < count && ControlPart(queue[(head + rest) % Capacity].who)) rest++;
+            for (; count > rest; count--)
+            {
+                Utterance u = queue[(head + count - 1) % Capacity];
+                u.speaker = null;
+                u.entry = null;
+            }
+            ResetChat();
+            DropPendingCallout("they scream");
+            controlOverScreams = count > 0;
+        }
+
+        /// <summary>Mission Control keeps calling them while they scream.</summary>
+        void ControlCalls()
+        {
+            if (!screams.Holding) { controlCallAt = -1f; return; }
+            // first it has to hear them
+            if (controlCallAt < 0f) controlCallAt = clock + 1.2f + host.LightDelay;
+            if (host.control.Busy || (controlOverScreams && count > 0)) { controlCallAt = Math.Max(controlCallAt, clock + ControlPause); return; }
+            if (clock < controlCallAt || !CrashCertain || !ReadSignal || InBlackoutPhase) return;
+            controlCallAt = clock + 2f;
+            if (count > 0) ClearQueue();   // talk from before the screams
+            bool ok;
+            PhraseScene sc;
+            if (host.probeMode)
+            {
+                sc = PickProbe("probe_scream_mc", null);
+                ok = sc != null && EnqueueProbeScene(sc, 0f, true);
+            }
+            else
+            {
+                sc = PickScene("scream_mc", null, x => x.Lines.Count == 1 && x.McLines == 1);
+                ok = sc != null && EnqueueRadioScene(sc, null, 0f);
+            }
+            controlOverScreams = ok;
+            Log.Info("Scream: Mission Control calls, " + (sc == null ? "no line" : sc.Id + (ok ? "" : " not queued")));
         }
 
         static bool HoldsScream(VoiceChannel c) { return c.Busy && !c.FadingOut && c.phraseKey == ScreamKey && ScreamPose.Held(c.scream); }
@@ -340,7 +398,6 @@ namespace Lonapse
             string who = host.ProbeDisplayName;
             AudioClip clip = host.settings.beepsEnabled ? VoiceClip(host.probeVoice, ProbeRules.ScaredMood) : null;
             if (clip == null) { ShowProbeSubtitle(who, "[beeps in panic]", 2.5f); return; }
-            if (kind == Scream.Impact && !AlarmOnAir) PreemptChatter(false);
             RadioProfile p = Profile;
             b.SetBand(p.HighPassHz, p.LowPassHz);
             b.Play(clip, 0.8f, kind == Scream.Impact ? 1.5f : kind == Scream.Fall ? 1.35f : 1.25f, false, 0f);

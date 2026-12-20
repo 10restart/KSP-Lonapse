@@ -16,6 +16,9 @@ namespace Lonapse
         readonly WarpTalk warpTalk = new WarpTalk();
         readonly TipWatch tip = new TipWatch();
         readonly FuelWatch fuelOut = new FuelWatch();
+        readonly FuelWatch fuelShort = new FuelWatch();   // there is fuel, but not enough to stop
+        readonly FallWatch fall = new FallWatch();
+        bool solidSpare;                       // a solid motor that is still off
         readonly EngineWatch engineWait = new EngineWatch();
         readonly SteadyPlane steadyPlane = new SteadyPlane();
         readonly LowWatch low = new LowWatch();
@@ -23,7 +26,7 @@ namespace Lonapse
         bool rcsFuel;
 
         /// <summary>The crew already talks about the ground that comes closer, the cockpit does not have to.</summary>
-        public bool GroundIsKnown { get { return fuelOut.Active || lateBurn.Waiting; } }
+        public bool GroundIsKnown { get { return fuelOut.Active || fuelShort.Active || lateBurn.Waiting; } }
 
         Vessel talkVessel;
         float shipScanAt = -1f, chuteSeenAt = -100f;
@@ -33,11 +36,11 @@ namespace Lonapse
 
         /// <summary>No small talk: low over the ground, without fuel, or while they wait for an engine. A steady plane, a stable
         /// orbit and a ship on the ground are not in here.</summary>
-        bool FlightOnly { get { return (strand.Busy && !host.railsWarp) || (!host.evaMode && (low.Low || fuelOut.Active || engineWait.Waiting || lateBurn.Waiting)); } }
+        bool FlightOnly { get { return (strand.Busy && !host.railsWarp) || (!host.evaMode && (low.Low || fuelOut.Active || fuelShort.Active || engineWait.Waiting || lateBurn.Waiting)); } }
 
         void ResetFlightTalk()
         {
-            tip.Reset(); fuelOut.Reset(); engineWait.Reset(); steadyPlane.Reset(); low.Reset();
+            tip.Reset(); fuelOut.Reset(); fuelShort.Reset(); fall.Reset(); engineWait.Reset(); steadyPlane.Reset(); low.Reset();
             host.stress.fuelFear = 0f;
             shipScanAt = -1f;
             chuteSeenAt = -100f;
@@ -85,7 +88,9 @@ namespace Lonapse
             bool quiet = free && clock - Math.Max(lastRadioClock, lastChatClock) > FlightTalkAir;
 
             TipTick(v, s, down, flies, game, hold, free);
-            FuelOutTick(v, s, down || holds || (s.plane && air) || s.rover || (air && (s.chuteStowed || s.chuteOpen)), inAir, game, hold, quiet);
+            bool safe = down || holds || (s.plane && air) || s.rover || (air && (s.chuteStowed || s.chuteOpen));
+            FuelOutTick(v, s, safe, inAir, game, hold, quiet);
+            FuelShortTick(v, s, safe, inAir, game, hold, quiet);
 
             var lit = new EngineInput
             {
@@ -93,7 +98,7 @@ namespace Lonapse
                 running = engineBurns, canLight = engineOff, wanted = s.throttle > 0.05 || s.vs < -5,
             };
             bool waits = engineWait.Update(lit, game);
-            if (waits && free && !fuelOut.Active && !lateBurn.Open && !launchCalls.Leaving && !(readLive && landing.Busy && s.h < 500))
+            if (waits && free && !fuelOut.Active && !fuelShort.Active && !lateBurn.Open && !launchCalls.Leaving && !(readLive && landing.Busy && s.h < 500))
             {
                 engineWait.Spoke();
                 SayFlight("engine_wait", engineTalks++);
@@ -105,7 +110,7 @@ namespace Lonapse
 
             bool only = FlightOnly;
             if (only && !wasFlightOnly && HasChatItems() && !chatForced) DropChat("talk about the flight");
-            if (only != wasFlightOnly) Log.Info("Small talk " + (only ? "stops: " + (fuelOut.Active ? "no fuel" : engineWait.Waiting ? "no engine is on" : lateBurn.Waiting ? "a late burn" : strand.Busy ? "no way to come back" : "low flight") : "may go on"));
+            if (only != wasFlightOnly) Log.Info("Small talk " + (only ? "stops: " + (fuelOut.Active ? "no fuel" : fuelShort.Active ? "not enough fuel" : engineWait.Waiting ? "no engine is on" : lateBurn.Waiting ? "a late burn" : strand.Busy ? "no way to come back" : "low flight") : "may go on"));
             wasFlightOnly = only;
         }
 
@@ -143,9 +148,10 @@ namespace Lonapse
                 }
             }
             double mass = v.totalMass;
+            solidSpare = false;
             if (FlightSampler.Push(mass, solidMax, solidIsp) >= FlightSampler.SmallSolid) aboard = true;
             if (FlightSampler.Push(mass, solidLit, solidIsp) >= FlightSampler.SmallSolid) burns = usable = litUsable = true;
-            if (FlightSampler.Push(mass, solidNow, solidIsp) >= FlightSampler.SmallSolid) usable = off = true;
+            if (FlightSampler.Push(mass, solidNow, solidIsp) >= FlightSampler.SmallSolid) usable = off = solidSpare = true;
             rcsFuel = false;
             if (!usable) RcsLands(v, mass, ref aboard, ref usable);
             enginesAboard = aboard;
@@ -243,23 +249,69 @@ namespace Lonapse
                 SayEvent("fuel_out", way);
                 fuelOutShip = v.id;
             }
-            else
-            {
-                // the last numbers before the ground are worth more
-                bool last = left < FuelWatch.LastPart;
-                // no numbers anymore near the ground, they scream, and Mission Control does most of it
-                if (last)
-                {
-                    if (!TakeoffAirFree || RadioAudible || airEventPrio > 0 || readRendering > 0) return;
-                    if (way != ReadWay.Pair || !ReadSignal || fuelOut.Follow % 3 == 2 || !SayEvent("fuel_out_last", ReadWay.Control)) SayEvent("fuel_out_last", way);
-                }
-                else
-                {
-                    if (!quiet) return;
-                    SayFlight("fuel_out_fall", fuelOut.Follow);
-                }
-            }
+            else if (!SayFalling(fuelOut, left, way, quiet)) return;
             fuelOut.Spoke(left, rng.NextDouble());
+        }
+
+        /// <summary>The talk between the first call and the crash. False when there is no room for it now.</summary>
+        bool SayFalling(FuelWatch w, double left, ReadWay way, bool quiet)
+        {
+            // no numbers anymore near the ground, they panic, and Mission Control does most of it
+            if (left < FuelWatch.LastPart)
+            {
+                if (!TakeoffAirFree || RadioAudible || airEventPrio > 0 || readRendering > 0) return false;
+                if (way != ReadWay.Pair || !ReadSignal || w.Follow % 3 == 2 || !SayEvent("fuel_out_last", ReadWay.Control)) SayEvent("fuel_out_last", way);
+                return true;
+            }
+            if (!quiet) return false;
+            SayFlight("fuel_out_fall", w.Follow);
+            return true;
+        }
+
+        // ---------------- fuel, but not enough ----------------
+
+        void FuelShortTick(Vessel v, FlightSample s, bool safe, bool inAir, float dt, bool hold, bool quiet)
+        {
+            bool air = s.atmDepth > 0;
+            var f = new FallInput
+            {
+                // a later stage or a solid motor can still save them, and that is not worked out
+                counts = !safe && s.vs < -5 && engineUsable && !fuelOut.Active && !stopLater && !solidSpare && host.stress.stopAccel > 0,
+                thrust = s.thrust, air = air, height = s.h, vs = s.vs, gravity = s.gravity,
+                side = Math.Sqrt(Math.Max(0, s.srfSpeed * s.srfSpeed - s.vs * s.vs)),
+                drag = inAir ? s.g * 9.81 : 0, density = s.atmDensity,
+                stopAccel = host.stress.stopAccel, stopSpeed = host.stress.stopSpeed,
+            };
+            if (air && f.counts)
+            {
+                double ground = Math.Max(0, s.alt - s.h);
+                f.groundDensity = v.mainBody.GetDensity(v.mainBody.GetPressure(ground), v.mainBody.GetTemperature(ground));
+            }
+            fall.Update(f, dt);
+            var i = new FuelInput
+            {
+                ready = true, engines = true, usable = !fall.Short, safe = safe, height = s.h, vs = s.vs, gravity = s.gravity,
+                airHeight = air && !inAir ? s.alt - s.atmDepth : 0,
+            };
+            bool was = fuelShort.Active, due = fuelShort.Update(i, dt);
+            if (fuelShort.Active != was)
+                Log.Info(was ? "Not enough fuel: it is over" : "Not enough fuel to stop: " + s.h.ToString("0") + " m up, about " + FuelWatch.TimeLeft(i).ToString("0") + " s left, "
+                         + fall.Ground.ToString("0") + " m/s at the ground, fuel for " + f.stopSpeed.ToString("0") + " m/s, brakes " + f.stopAccel.ToString("0.0") + " m/s2");
+            if (!fuelShort.Active) return;
+            host.stress.fuelFear = Math.Max(host.stress.fuelFear, (float)fuelShort.Fear);
+            if (!due || hold) return;
+            ReadWay way = TalkWay();
+            if (way == ReadWay.None) return;
+            double left = FuelWatch.TimeLeft(i);
+            if (fuelShort.First)
+            {
+                if (airEventPrio > 0) return;
+                PreemptChatter(false);
+                readTalk = null;
+                SayEvent("fuel_short", way);
+            }
+            else if (!SayFalling(fuelShort, left, way, quiet)) return;
+            fuelShort.Spoke(left, rng.NextDouble());
         }
 
         // ---------------- no way to come back ----------------
@@ -367,7 +419,7 @@ namespace Lonapse
 
         bool LowTalkFits(FlightSample s)
         {
-            return !fuelOut.Active && !engineWait.Waiting && !lateBurn.Open && !ReadoutHold && !CriticalNow && !launchCalls.Leaving
+            return !fuelOut.Active && !fuelShort.Active && !engineWait.Waiting && !lateBurn.Open && !ReadoutHold && !CriticalNow && !launchCalls.Leaving
                    && waitingLaunch == LaunchCall.None && !(liftoffAt >= 0f && !liftoffDone) && planeEvent == null && momentEvent == null && clock >= quietUntil
                    && !planeRadio.Approaching && (climbTalkAt < 0f || climbTalkAt - clock > 10f)
                    && (host.countdown == null || !host.countdown.Running) && host.stress.stress < LowTalkStress;

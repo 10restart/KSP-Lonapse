@@ -334,7 +334,7 @@ Flight actions:
 - `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are
   talk about the flight itself, with the same `_alone` and `probe_` names. One kerbal aboard says the `_alone` lines on an open radio
   microphone, the channel stays `intercom` in the table. These all work in `when`, as 1 or 0: `has_air` (the body has an atmosphere), `in_air` (the ship is
-  inside it), `has_chute` (a packed parachute), `main_chute` (the same, but not a drogue), `no_engine` (it falls and has no engine aboard), `chute_out` (an open one), `engine_on` (an engine pushes now), `plane`, and `late_call` (they
+  inside it), `has_chute` (a packed parachute), `main_chute` (the same, but not a drogue), `no_engine` (it falls and has no engine aboard, 2 when it has one but not enough fuel to stop), `chute_out` (an open one), `engine_on` (an engine pushes now), `plane`, and `late_call` (they
   said that the engine has to be lit now). `tips` is 1, 2 or 3 for the first, second and third line about a ship that fell over.
   `{height_m}` is the height above the ground in whole meters and `{vspeed_ms}` the speed down, only while the ship comes down.
   `fuel` is 0 as soon as the stage that burned is empty, also with fuel in a later stage, until that one is lit or the empty one is gone.
@@ -375,6 +375,8 @@ Game events:
   `radio` or the `intercom`. `after_split` is for two kerbals in different pieces of the wreck, on the radio.
 - `flight.scare_over` plays when the crew screamed and it went well after all, on the `radio` or the `intercom`.
   `flight.probe_scare_over` is the same for a probe.
+- `flight.scream_mc` is one Mission Control line on the `radio` while the crew screams before a crash.
+  `flight.probe_scream_mc` is the same for a probe.
 - `flight.probe_crash` and `flight.probe_wreck` are the same for a probe. A `probe_wreck` scene without probe lines plays when
   the probe has no power.
 - `flight.probe_goodbye` is one Mission Control line after the call that a probe is lost. Use `topic` `data` when its science came

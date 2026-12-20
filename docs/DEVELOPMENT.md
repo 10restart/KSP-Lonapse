@@ -134,7 +134,7 @@ clips each folder has against its target, in red when it has too few.
 | `sfx/soi_change` | 1 | entering another sphere of influence |
 | `sfx/contact_light`, `sfx/fuel_light`, `sfx/program_alarm` | 1 each | a landing that is read aloud: contact, low fuel (also the jetpack) and the 1202 alarm |
 | `screams/<kind>_<m\|f>` | 1 each | recorded screams of the crew: `yelp`, `spin`, `fall` and `impact`, and also `gasp` and `whimper`, men and women |
-| `sfx/data_saved` | 1 | the crew or a probe stores an experiment |
+| `sfx/data_saved` | 1 | a probe stores an experiment, or the crew does with the short line |
 
 Speech is generated in game from the alternative-row category tables and optional structural columns in `Phrases/Crew` and `Phrases/Probe`.
 Scene selectors in `when` preserve conversations, speaker roles, core/lineset targeting, and eligibility.
@@ -313,6 +313,11 @@ Nearby suit-to-suit and ship-to-ship conversations use only the normal conversat
   that is also a mountain or a building 1.1 s ahead. A badass waits for the last
   second. A
   probe shrieks with its own beeps.
+- **Doomed means doomed.** `ScreamRules.CanStop` works out the latest burn that still lands softly and checks the height, the
+  thrust and the delta-v for it, also for the speed the ship still gets on the way down. The engines of the next stage count.
+  A parachute only helps on a world with air, and an open one only as much as it really brakes (`ChuteWatch`).
+- **Mission Control keeps talking.** While they scream it finishes its sentence and goes on calling them (`scream_mc`, for a
+  probe `probe_scream_mc`), as long as there is a signal. The crew reads no landing numbers then, and no ping or blip plays.
 - **One long scream.** The `fall` recordings are held for about 10 s and the `impact` ones for 3 s, built from pieces of the
   same recording. A kerbal who screams in a fall goes on until the crash cuts it off, the last second does not start it again.
   When the ship is saved it fades out a second later. Who passes out stops too. A probe strings its trills together.
@@ -496,7 +501,9 @@ does not delete them.
 - It works the same for rockets and planes. The `when` column picks lines for the ground and the pad, the air or space.
 - No scene plays twice in one aftermath. Reports, power and signal calls, tower calls and the welcome home wait or are left out.
 - Action groups and staging still get their lines, the player asked for those. 
-- After a wreck the exchanges start about 8 s apart, and after a dozen they are 45 s apart. A death starts at 11 s. The gaps are
+- There is a maximum, also at a high radio amount: 6 exchanges about a wreck, 5 about a death, 4 for a probe and 3 about damage.
+  When it gets worse they get 3 more. After the last one it stays quiet until the time is over.
+- After a wreck the exchanges start about 8 s apart, and the last ones are 30 to 45 s apart. A death starts at 11 s. The gaps are
   divided by the square root of the radio amount, and are never under 6 s.
 - A wreck on the ground stays a wreck after the aftermath, until it flies above 100 m again. Rows with `wreck=0` in `when` are left
   out for it and for its crew outside. Touchdown, welcome home and a new takeoff clearance are skipped.
@@ -580,7 +587,7 @@ plays it.
 | Burns | ten, five and two minutes before a burn, all of the last minute, and orbits without a node | the time to the burn and to the node, countdown, ignition, the node, speed to go, cut, a word when it is done or what is left when you stop early, the orbit after it |
 | Entry | fast, inside the atmosphere | kilometers, G load, shield, steep, parachute |
 | EVA | outside on the jetpack | distance to the ship, jetpack fuel, too fast, heights in a fall |
-| Science | an experiment is stored or sent | one exchange for a whole batch |
+| Science | an experiment is stored or sent | one exchange for a whole batch, only when the experiment gets no science talk of its own |
 
 - Two kerbals: one flies and one reads, over the radio with one open key (`QueueOpenMic`). Without a signal they use the intercom. One kerbal: Mission Control, or the kerbal alone without a signal or with
   `lightDelay` on and more than 1.5 s of delay. With `lightDelay` off Mission Control reads everywhere it has a signal. A probe: Mission
@@ -647,6 +654,7 @@ tuned in the game.
 | Event | When |
 |---|---|
 | `land_tipped` | more than 40 degrees away from how it touched down, within 300 s after the landing. One call and two more. Not a rover or a capsule that came down on a parachute |
+| `fuel_short` | there is fuel, but not enough thrust or delta-v to stop (`FallWatch`). It works out the speed at the ground from the measured drag, so it knows before the ship is that fast. Not with a parachute, a later stage or a solid motor still to come. After it the talk of `fuel_out_fall` and `fuel_out_last`, only the lines without a `no_engine` check |
 | `fuel_out`, `fuel_out_fall` | no engine in any stage has fuel, no orbit that holds, not on the ground. Once at once with the fuel light sound, then every 18 to 28 s, 12 s in the last minute, and rarer on a long fall. Never with a parachute on a body with air, and not for a plane in the air, that has its mayday. A ship without any engine gets the same on the way down (`no_engine=1` in its rows), when it would hit at more than 15 m/s and its RCS can not carry it |
 | `engine_wait` | a stage was dropped, an engine with fuel is off for 4.5 s and the ship falls or the throttle is open. Three times at most |
 | `low_climb`, `low_fall` | under 10 km above the ground and no orbit that holds, every 14 to 42 s, depending on the radio amount |

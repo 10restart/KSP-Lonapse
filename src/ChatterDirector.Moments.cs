@@ -47,7 +47,8 @@ namespace Lonapse
             nums["chute_out"] = s.valid && s.chuteOpen ? 1 : 0;
             nums["main_chute"] = s.valid && s.mainStowed ? 1 : 0;
             nums["engine_on"] = s.valid && (s.thrust || engineBurns) ? 1 : 0;
-            nums["no_engine"] = fuelOut.Active && !enginesAboard ? 1 : 0;
+            // 2: the engine works and has fuel, so neither the lines about empty tanks nor those about no engine fit
+            nums["no_engine"] = fuelShort.Active ? 2 : fuelOut.Active && !enginesAboard ? 1 : 0;
             nums["list_again"] = listAgain ? 1 : 0;
             nums["stranded"] = strand.Stranded ? 1 : 0;
             nums["plane"] = s.valid && s.plane ? 1 : 0;

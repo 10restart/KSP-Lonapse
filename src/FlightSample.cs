@@ -42,6 +42,7 @@ namespace Lonapse
         public bool hasShield;      // the vessel has a heat shield (ModuleAblator), 1 Hz
         public bool chuteStowed;    // a parachute is still packed or armed (STOWED or ACTIVE), 1 Hz
         public bool chuteOpen;      // a parachute is open or half open (SEMIDEPLOYED or DEPLOYED), 1 Hz
+        public bool chuteHalf, chuteFull;   // one is half open and opens further lower down, one is open all the way
         public bool mainStowed, mainOpen, mainSafe;   // the same without the drogues, as long as there is another one. mainSafe: a packed one would hold
         public bool mainArmed;      // a packed one opens by itself as soon as it can
         public double ecMax;        // connected ElectricCharge capacity (power events need ecMax >= powerMinMax)
@@ -166,7 +167,7 @@ namespace Lonapse
         public const float EngineOutHold = 20f;
         private double evaPropFrac = 1.0, evaEcFrac = 1.0, crewDist = double.PositiveInfinity;
         private double ecFrac = 1.0, ecMax;
-        private bool hasSolar, hasShield, chuteStowed, chuteOpen, mainStowed, mainOpen, mainSafe, mainArmed;
+        private bool hasSolar, hasShield, chuteStowed, chuteOpen, chuteHalf, chuteFull, mainStowed, mainOpen, mainSafe, mainArmed;
         private readonly List<Chute> chuteList = new List<Chute>();
         private bool hasWings, hasJets, hasThrust, hasJetThrust;
         private readonly PlaneWatch planeWatch = new PlaneWatch();
@@ -196,7 +197,7 @@ namespace Lonapse
             flameoutSince.Clear();
             evaPropFrac = 1.0; evaEcFrac = 1.0; crewDist = double.PositiveInfinity;
             ecFrac = 1.0; ecMax = 0;
-            hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false;
+            hasSolar = hasShield = chuteStowed = chuteOpen = chuteHalf = chuteFull = mainStowed = mainOpen = mainSafe = mainArmed = false;
             roverAccel = new RollingStat(1f);
             hasLastVs = false;
             airTime = 0f;
@@ -309,6 +310,7 @@ namespace Lonapse
             s.hasShield = hasShield;
             s.chuteStowed = chuteStowed;
             s.chuteOpen = chuteOpen;
+            s.chuteHalf = chuteHalf; s.chuteFull = chuteFull;
             s.mainStowed = mainStowed; s.mainOpen = mainOpen; s.mainSafe = mainSafe; s.mainArmed = mainArmed;
             s.ecMax = ecMax;
             s.eva = false;
@@ -525,7 +527,7 @@ namespace Lonapse
         /// <summary>Connected ElectricCharge of the vessel (1 Hz). Fraction 1 when there is no capacity.</summary>
         private void SampleCharge(Vessel v)
         {
-            hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false;
+            hasSolar = hasShield = chuteStowed = chuteOpen = chuteHalf = chuteFull = mainStowed = mainOpen = mainSafe = mainArmed = false;
             try
             {
                 List<Part> parts = v.parts;
@@ -543,6 +545,8 @@ namespace Lonapse
                     bool packed = c.state == ChuteState.Stowed, open = c.state == ChuteState.Half || c.state == ChuteState.Full;
                     chuteStowed |= packed;
                     chuteOpen |= open;
+                    chuteHalf |= c.state == ChuteState.Half;
+                    chuteFull |= c.state == ChuteState.Full;
                     if (c.drogue && mains) continue;
                     mainStowed |= packed;
                     mainOpen |= open;
@@ -550,7 +554,7 @@ namespace Lonapse
                     mainArmed |= packed && c.armed;
                 }
             }
-            catch (Exception e) { hasSolar = hasShield = chuteStowed = chuteOpen = mainStowed = mainOpen = mainSafe = mainArmed = false; Log.Exception("FlightSampler.parts", e); }
+            catch (Exception e) { hasSolar = hasShield = chuteStowed = chuteOpen = chuteHalf = chuteFull = mainStowed = mainOpen = mainSafe = mainArmed = false; Log.Exception("FlightSampler.parts", e); }
             ecFrac = 1.0;
             ecMax = 0;
             if (ecResId < 0) return;

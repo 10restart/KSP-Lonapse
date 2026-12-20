@@ -1367,3 +1367,21 @@ scare_over_ic_11_1	scare_over_ic_11_1	scare_over_ic_11	1	kerbal_a	flight.scare_o
 scare_over_ic_11_2	scare_over_ic_11_2	scare_over_ic_11	2	kerbal_b	flight.scare_over	intercom				0	Prefiero no decirlo.	I would rather not say.	calm	chatter	both	any	any	any	any	any	any						
 scare_over_ic_12_1	scare_over_ic_12_1	scare_over_ic_12	1	kerbal_a	flight.scare_over	intercom				0	Casi nos matamos.	We almost died.	calm	chatter	both	any	any	any	any	any	any						
 scare_over_ic_12_2	scare_over_ic_12_2	scare_over_ic_12	2	kerbal_b	flight.scare_over	intercom				0	Casi no cuenta.	Almost does not count.	calm	chatter	both	any	any	any	any	any	any						
+																											
+# scream_mc, what Mission Control calls while the whole crew screams																											
+scream_mc_01	scream_mc_01	scream_mc_01	1	mission_control	flight.scream_mc	radio				0	{vessel}, os oímos. Respirad.	{vessel}, we hear you. Breathe.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_02	scream_mc_02	scream_mc_02	1	mission_control	flight.scream_mc	radio				0	Eh... {vessel}, ¿eso es un no?	Uh... {vessel}, is that a no?	tense	warning	m	any	any	any	any	any	any						
+scream_mc_03	scream_mc_03	scream_mc_03	1	mission_control	flight.scream_mc	radio				0	{vessel}, ¿podéis repetirlo con palabras?	{vessel}, can you repeat that in words?	tense	warning	m	any	any	any	any	any	any						
+scream_mc_04	scream_mc_04	scream_mc_04	1	mission_control	flight.scream_mc	radio				0	Tranquilos. Estamos buscando la página.	Stay calm. We are looking for the page.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_05	scream_mc_05	scream_mc_05	1	mission_control	flight.scream_mc	radio				0	¡Agarraos a algo!	Hold on to something!	tense	warning	m	any	any	any	any	any	any						
+scream_mc_06	scream_mc_06	scream_mc_06	1	mission_control	flight.scream_mc	radio				0	{vessel}, vuestra altura baja muy deprisa.	{vessel}, your height is going down very fast.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_07	scream_mc_07	scream_mc_07	1	mission_control	flight.scream_mc	radio				0	¡Probad cualquier botón!	Try any button!	tense	warning	m	any	any	any	any	any	any						
+scream_mc_08	scream_mc_08	scream_mc_08	1	mission_control	flight.scream_mc	radio				0	{vessel}, aquí Control. ¡Contestad!	{vessel}, this is Control. Answer us!	tense	warning	m	any	any	any	any	any	any						
+scream_mc_09	scream_mc_09	scream_mc_09	1	mission_control	flight.scream_mc	radio				0	Que alguien baje el volumen, por favor.	Somebody turn down the volume, please.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_10	scream_mc_10	scream_mc_10	1	mission_control	flight.scream_mc	radio				0	¡Arriba, {vessel}! ¡Hacia arriba!	Up, {vessel}! The other way is up!	tense	warning	m	any	any	any	any	any	any						
+scream_mc_11	scream_mc_11	scream_mc_11	1	mission_control	flight.scream_mc	radio				0	Aquí también gritamos, {vessel}.	We are screaming here too, {vessel}.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_12	scream_mc_12	scream_mc_12	1	mission_control	flight.scream_mc	radio				0	¿Alguien tiene las manos en los mandos?	Does anybody have their hands on the controls?	tense	warning	m	any	any	any	any	any	any						
+scream_mc_13	scream_mc_13	scream_mc_13	1	mission_control	flight.scream_mc	radio				0	No miréis por la ventana.	Do not look out of the window.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_14	scream_mc_14	scream_mc_14	1	mission_control	flight.scream_mc	radio				0	{vessel}, ¡doblad las rodillas!	{vessel}, bend your knees!	tense	warning	m	any	any	any	any	any	any						
+scream_mc_15	scream_mc_15	scream_mc_15	1	mission_control	flight.scream_mc	radio				0	Estamos con vosotros, {vessel}.	We are with you, {vessel}.	tense	warning	m	any	any	any	any	any	any						
+scream_mc_16	scream_mc_16	scream_mc_16	1	mission_control	flight.scream_mc	radio				0	Eso de ahí es el suelo, {vessel}.	That thing there is the ground, {vessel}.	tense	warning	m	any	any	any	any	any	any						

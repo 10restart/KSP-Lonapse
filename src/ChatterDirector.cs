@@ -506,7 +506,7 @@ namespace Lonapse
         /// (radio, callout, Mission Control or intercom) or the countdown runs. Gaps between turns are fine.</summary>
         public bool TelemetryMayStart
         {
-            get { return !VoiceActive && !IntercomAudible && (host.countdown == null || !host.countdown.Running); }
+            get { return !VoiceActive && !IntercomAudible && !ScreamOnAir && (host.countdown == null || !host.countdown.Running); }
         }
 
         /// <summary>
@@ -888,7 +888,8 @@ namespace Lonapse
             // a chat that waited too long for the radio is dropped (AirRules.ChatMaxPause)
             if (count > 0 && !IntercomAudible && HasChatItems() && AirRules.ChatPausedTooLong(clock - lastChatClock))
                 DropChat("paused too long for the radio");
-            if (Holding) return; // a callout has the air
+            if (count == 0) controlOverScreams = false;
+            if (Holding && !(controlOverScreams && ControlPart(queue[head].who))) return; // a callout has the air
             int guard = 0;
             while (count > 0 && guard++ < 8)
             {
@@ -1040,7 +1041,7 @@ namespace Lonapse
             if (host.stationMode && u.entry != null && u.entry.Event == ProbeRules.HailEvent) return StartResult.Skip;
             // Absolute rule: the director never starts audio while the gate is closed.
             if (!host.CanStartAudio) return StartResult.Wait;
-            if (CrashCertain && (IsRadioItem(u.who) || IsIntercomItem(u.who))) return StartResult.Wait;   // nobody talks through the screams
+            if (CrashCertain && !(controlOverScreams && IsMcItem(u.who)) && (IsRadioItem(u.who) || IsIntercomItem(u.who))) return StartResult.Wait;   // only Mission Control talks through the screams
             float s = host.stress.stress;
             Tuning tu = Tu;
             Settings cfg = host.settings;
@@ -1759,7 +1760,7 @@ namespace Lonapse
             float s = host.stress.stress;
             // low over the ground or without fuel: FlightTalkTick has the words for that, no small talk
             bool only = FlightOnly && !testFire;
-            if (only && (fuelOut.Active || (host.probeMode ? !ProbeTense : s < Tu.quietBand))) return true;
+            if (only && (fuelOut.Active || fuelShort.Active || (host.probeMode ? !ProbeTense : s < Tu.quietBand))) return true;
             if (!TakeToken()) return false;
             // time warp: often a runtime line about the warp instead of the usual exchange
             if (!appendOverlap && warpTalk.Due && rng.NextDouble() < WarpLineChance && QueueWarpLine()) return true;
@@ -2113,7 +2114,7 @@ namespace Lonapse
         /// </summary>
         private void PreemptChatter(bool keepChat = true)
         {
-            for (int i = 0; i < host.crew.Length; i++) if (!host.crew[i].intercom) host.crew[i].FadeOutOnce(0.15f);
+            for (int i = 0; i < host.crew.Length; i++) if (!host.crew[i].intercom && !HoldsScream(host.crew[i])) host.crew[i].FadeOutOnce(0.15f);
             // launch control's countdown keeps the air (liftoff call under the staging callout)
             string pk = host.control.phraseKey;
             if (pk == null || !pk.StartsWith("countdown", StringComparison.Ordinal)) host.control.FadeOutOnce(0.15f);

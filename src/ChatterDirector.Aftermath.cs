@@ -12,7 +12,6 @@ namespace Lonapse
         readonly HashSet<string> aftermathCrew = new HashSet<string>();   // everyone of this flight, in any piece
         uint aftermathCraft;   // the craft that broke, every piece of it has the same number
         bool splitTurn;
-        const int StrandCrashTalk = 6;   // exchanges about a crash when there is no way home
         AirField wreckField;
         bool towerWreck;        // the tower had the air at the crash and stays with the crew
         float towerAt = -100f;  // when the tower last had the air of a flying plane
@@ -134,7 +133,7 @@ namespace Lonapse
         {
             ForgetWreck();
             // nobody can fetch them: enough about the crash, now about the rescue. After a death the mourning keeps its time
-            if (strand.Busy && AftermathOn && aftermath.Kind != AftermathKind.Loss && aftermath.Said >= StrandCrashTalk && TakeoffAirFree)
+            if (strand.Busy && AftermathOn && aftermath.Kind != AftermathKind.Loss && aftermath.Done && TakeoffAirFree)
             {
                 aftermath.Stop();
                 somberUntil = -1f;
@@ -142,7 +141,11 @@ namespace Lonapse
             }
             if (hold || !AftermathOn || !aftermath.Due(clock)) return;
             if (!host.CanStartAudio || radioSilent || !TakeoffAirFree || airEventPrio > 0 || pendingEvents.Count > 0) return;
-            if (AftermathLine()) aftermath.Spoke(clock, rng.NextDouble(), RadioRate);
+            if (AftermathLine())
+            {
+                aftermath.Spoke(clock, rng.NextDouble(), RadioRate);
+                if (aftermath.Done) Log.Info("Aftermath: " + aftermath.Said + " exchanges, that is enough");
+            }
             else aftermath.Later(clock);
         }
 
