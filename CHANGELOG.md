@@ -8,7 +8,7 @@ This patch focuses on mostly bugs and adds 89 scenes and gives more of the exist
 
 - **Global contract lines.** At the top of the Contracts tab, write one line for completed contracts and one for failed contracts. Mission Control can use them for every contract.
 - **89 new scenes.** There are 39 for crashes and crew losses, 28 for kerbals on EVA or in nearby vessels, 18 for stations and bases and 4 for docking. Park two ships next to each other and the crews might chat about who picked the parking spot.
-- **Subtitles avoid stock flight UI setting.** Turn this on under Subtitles and the subtitles move down when you close the navball and back up when you open it. It's off by default. On custom it won't move from the position you set it.
+- **Subtitles avoid stock flight UI setting.** On by default under Subtitles. The subtitles move down when you close the navball and back up when you open it. On custom it won't move from the position you set it.
 
 ### Changed
 
