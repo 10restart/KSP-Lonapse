@@ -2,22 +2,20 @@
 
 ## 1.2.1
 
-This patch adds 89 scenes and gives more of the existing dialogue a chance to play. Engineers read the flight numbers, the crew notices when you cut a maneuver burn early, and Mission Control remembers more of what happened after a crash.
+This patch focuses on mostly bugs and adds 89 scenes and gives more of the existing dialogue a chance to play. There is also now more interaction from MC after a crash.
 
 ### New
 
 - **Global contract lines.** At the top of the Contracts tab, write one line for completed contracts and one for failed contracts. Mission Control can use them for every contract.
 - **89 new scenes.** There are 39 for crashes and crew losses, 28 for kerbals on EVA or in nearby vessels, 18 for stations and bases and 4 for docking. Park two ships next to each other and the crews might chat about who picked the parking spot.
-- **Solo and probe takeoffs.** A lone pilot calls out the speeds, V1 and rotate over the radio. Mission Control makes the calls for a probe when the link is good and the light delay is short.
-- **Avoid stock flight UI.** Turn this on under Subtitles and the subtitles move down when you close the navball and back up when you open it. It's off by default.
+- **Subtitles avoid stock flight UI setting.** On by default under Subtitles. The subtitles move down when you close the navball and back up when you open it. On custom it won't move from the position you set it.
 
 ### Changed
 
 - Landing calls now include the height unit, like "500 meters. Down 20." The second number is vertical speed in meters per second, or feet per second with heights set to feet.
 - Crew chats, reports and replies now remember their turns between game sessions, including lines from mods. Lonapse picks unused conversations that fit the flight first, then draws from the ones you heard longest ago. If only one fits, it can still play.
 - An engineer who can speak reads the flight numbers whenever one is aboard, including takeoff speeds and maneuver countdowns. The crew also varies the wording of contact and ignition calls more often.
-- Engineers are more likely to report damage, fuel transfers and engine trouble. Scientists are more likely to speak up about experiments and data transmission.
-- After a crash, Mission Control checks in differently with a lone kerbal and a group. Control can follow up on a survivor's reply or refer back to a mayday that Control or the tower answered shortly before the crash.
+- Control can now follow up on a survivor's reply or refer back to a mayday that Control or the tower answered shortly before the crash.
 - When the last kerbal dies, Mission Control calls for a response, waits a few seconds and then confirms whether one kerbal or several were lost.
 - Stations and bases can talk to nearby kerbals between check-ins. Brave, nervous and veteran kerbals and tourists have their own replies to Control.
 
@@ -35,6 +33,7 @@ This patch adds 89 scenes and gives more of the existing dialogue a chance to pl
 - Mission Control could tell a lone survivor to bring the others home or call a base a station.
 - Kerbals in separate pieces of a wreck could describe a hatch, a seat or a view of the other piece that didn't fit what happened.
 - Some landing calls mentioned landing legs on craft without them.
+- A lone pilot  now also calls out the speeds, V1 and rotate over the radio. Mission Control makes the calls for a probe when the link is good and the light delay is short.
 
 ### For modders
 
