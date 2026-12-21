@@ -530,7 +530,7 @@ namespace Lonapse
         public bool armFlail = true;                // arms go up and wave in a scream
         public bool headTurn = true;                // listeners turn their head to the speaker
         public bool subtitleSpeaker = true;         // speaker name above the subtitle
-        public bool subtitleAvoidHud = false;
+        public bool subtitleAvoidHud = true;
         public bool subtitleColors = true;          // colour per speaker, MC amber
         public bool eventSoi = true;                // entering a new sphere of influence
         public bool eventScience = true;            // science results
