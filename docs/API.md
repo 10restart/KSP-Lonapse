@@ -268,6 +268,8 @@ All triggers use the same dialogue format.
 - `dock`, `dock_close`, `dock_callout` and `undock` are docking and undocking responses.
 - `land` is descent telemetry.
 - `warp`, `sunrise`, `eva` and `flag` are follow-ups for those moments.
+- `arrival` is Mission Control passing on a greeting when a crewed ship reaches another world where the player
+  already has a crewed base or station. See [Arrival greetings](#arrival-greetings).
 - `event` is Mission Control's response to a mod's `Trigger` call. The `on` field names the event.
 - `reply` is a crew answer. The `to` field says which lines it can answer.
 - `meta` holds mod event settings and has no spoken text.
@@ -575,6 +577,16 @@ For the first 90 seconds of a Kerbal's first orbital EVA, `eva_first=1`. The pro
 Use `near_hull=1` for EVA inspections within 2 metres of a solid part of the nearby ship. `ship_m` still reports distance to its centre.
 Use `eva_wonder=1` for reactions to unfamiliar surroundings. It applies away from home or during that first orbital EVA opening.
 Use `orbit eva_thrusting=1` for jetpack lines around any body.
+
+### Arrival greetings
+
+About 25 seconds after a crewed ship enters the sphere of influence of a world other than the home world, Lonapse
+looks for a crewed vessel of type Base or Station there. If it finds one, Mission Control can pass on its greeting
+with an `arrival` line once the `soi_enter` welcome is done and the radio is free. A base on the ground goes before
+a station in orbit. Use `{base}` for the name of that base or station and `{resident}` for the first name of one of
+its kerbals. `arrival_base=1` means it is a base on the ground and `arrival_base=0` a station. An alternative with
+`{resident}` only plays when that name can be said. Replies answer an `arrival` line through its ID in `to`, like
+the `re_arrival` rows in `voyage.tsv`.
 
 Science talks can also use `{temp_c}`, `{press_kpa}`, `{grav_g}`, `{sci_flight}` and `{exp_runs}`. A talk with
 `exp_count>=2` is for a batch of experiments. It can use `{exp_count}`, `{exp_list}` and `{sci}` for the total.
