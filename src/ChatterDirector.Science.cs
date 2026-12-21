@@ -189,11 +189,12 @@ namespace Lonapse
             var special = new List<List<RuntimeTemplate>>();
             if (news.Count > 0)
             {
-                fit = news;
+                fit = Mem.Freshest(news, t => t[0].Id);
                 special = fit;
             }
             else
             {
+                if (!debugTalkSpecial) fit = Mem.Freshest(fit, t => t[0].Id);
                 // mostly a talk about this experiment, sometimes one about any experiment
                 var own = fit.FindAll(t => t[0].On.Contains(topic ?? ""));
                 var rest = fit.FindAll(t => !t[0].On.Contains(topic ?? ""));
@@ -204,8 +205,8 @@ namespace Lonapse
                 special = fit.FindAll(t => RuntimeLines.SpecialChecks(t[0]) > 0 || t[0].Situations.Count > 0);
                 if (special.Count > 0 && (debugTalkSpecial || rng.NextDouble() < TalkSpecialChance)) fit = special;
             }
-            List<RuntimeTemplate> talk = FreshestTalk(fit);
-            if (talk == null) return false;
+            if (fit.Count == 0) return false;
+            List<RuntimeTemplate> talk = fit[rng.Next(fit.Count)];
             lastTalkId = talk[0].Id;
             lastTalkSpecial = special.Contains(talk);
 
@@ -233,7 +234,6 @@ namespace Lonapse
                 spanish.Add(sp);
                 crewLine.Add(crew);
             }
-            Mem.Stamp(talk[0].Id);
 
             bool kept = SciKept;
             runtimeChatPending = true;
@@ -245,7 +245,7 @@ namespace Lonapse
             for (int i = 0; i < entries.Count; i++)
             {
                 int idx = i;
-                Voice.Request(RuntimeDelivery.KindFor(crewLine[i] ? KindFor(k) : "mc", entries[i].Band, entries[i].Severity, entries[i].Event), spanish[i], entries[i].English, r =>
+                Voice.Request(!crewLine[i] ? RuntimeDelivery.PrepareControlVoice(entries[i]) : RuntimeDelivery.KindFor(KindFor(k), entries[i].Band, entries[i].Severity, entries[i].Event), spanish[i], entries[i].English, r =>
                 {
                     if (r.clip == null) failed = true;
                     clips[idx] = r.clip;
@@ -550,6 +550,7 @@ namespace Lonapse
             runtimeOnly++;
             sciPhase = SciPhase.Playing;
             sciPhaseClock = clock;
+            Mem.Stamp(s.id);
             Log.Info("Runtime voice: science talk " + s.id + " queued");
             // now and then Mission Control adds the points, when the talk did not say them
             if (s.points)
@@ -706,22 +707,6 @@ namespace Lonapse
             }
             catch (Exception e) { Log.Debug("Debug science subject: " + e.Message); }
             return topic + "@Debug";
-        }
-
-        /// <summary>A talk not heard yet, else one of the quarter heard longest ago (the line memory, kept between
-        /// sessions). Null for an empty list.</summary>
-        List<RuntimeTemplate> FreshestTalk(List<List<RuntimeTemplate>> list)
-        {
-            if (list == null || list.Count == 0) return null;
-            var fresh = list.FindAll(t => Mem.LastSeq(t[0].Id) < 0);
-            if (fresh.Count == 0)
-            {
-                var sorted = new List<List<RuntimeTemplate>>(list);
-                sorted.Sort((a, b) => Mem.LastSeq(a[0].Id).CompareTo(Mem.LastSeq(b[0].Id)));
-                int n = Math.Max(1, (sorted.Count + SceneMemory.OldestShareDivisor - 1) / SceneMemory.OldestShareDivisor);
-                fresh = sorted.GetRange(0, n);
-            }
-            return fresh[rng.Next(fresh.Count)];
         }
 
         /// <summary>One of the fillable versions of a talk line: one not heard yet first, a version with a value before

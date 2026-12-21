@@ -191,7 +191,12 @@ namespace Lonapse
             if (i.down || !(i.vs < -5)) return false;
             if (i.chuteOpen && TimeLeft(i) > ChuteTime) return false;
             if (i.chuteOpen || i.chuteFull) i.vs = -ChuteSpeed(i);
-            if (i.plane && i.air) return StressModel.PlaneGround(i.vs, i.height, i.gravity) >= 0.95f;
+            if (i.plane && i.air)
+            {
+                // A pullout already in progress needs no reaction time.
+                if (i.slows > 0 && i.vs * i.vs < 2 * i.slows * i.height) return false;
+                return StressModel.PlaneGround(i.vs, i.height, i.gravity) >= 0.95f;
+            }
             return !CanStop(i);
         }
 

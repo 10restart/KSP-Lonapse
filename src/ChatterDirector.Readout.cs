@@ -79,7 +79,9 @@ namespace Lonapse
             {
                 readPilot = host.roster.Own;
                 if (!CanChat(readPilot)) return ReadWay.None;
-                if (readReader == null || readReader.onEva || !host.roster.radio.Contains(readReader) || !CanChat(readReader))
+                KerbalVoice engineer = host.roster.radio.Find(k => k != null && !k.onEva && CanChat(k) && k.persona.trait == "engineer");
+                if (engineer != null) readReader = engineer;
+                else if (readReader == null || readReader.onEva || !host.roster.radio.Contains(readReader) || !CanChat(readReader))
                     readReader = host.roster.radio.Find(k => k != null && !k.onEva && CanChat(k) && !k.persona.IsTourist);
                 if (!host.settings.radioEnabled) return ReadWay.None;
                 return readReader != null ? ReadWay.Pair : ReadSignal ? ReadWay.Control : ReadWay.Alone;
@@ -92,7 +94,7 @@ namespace Lonapse
                     || !CanChat(readPilot) || !CanChat(readReader))
                 {
                     KerbalVoice p, o;
-                    if (CockpitPair(out p, out o)) { readPilot = p; readReader = o; return ReadWay.Pair; }
+                    if (CockpitPair(out p, out o, true)) { readPilot = p; readReader = o; return ReadWay.Pair; }
                     readPilot = p; readReader = null;
                 }
                 else return ReadWay.Pair;
@@ -144,10 +146,14 @@ namespace Lonapse
             host.stress.stopSpeed = scan ? stopHover * s.gravity : double.NaN;
             ReadWay way = v == null || !s.valid || host.railsWarp || s.packed || TimeWarp.CurrentRate > 1.01f ? ReadWay.None : WayNow();
             readLive = way != ReadWay.None;
+            // A crash can silence readouts before DockedTick gets another turn.
+            if (AftermathOn || Somber || MaydayWaits) dockStep = 0;
             NearBurnTick(v, s);
             if (way != readWayLast) { readWayLast = way; Log.Info("Readout: reader " + way); }
             if (!readLive)
             {
+                burnRead.CancelCutoff();
+                StopCancelledCutoff();
                 if (v == null || host.railsWarp || !cfg.readNumbers) { landing.Reset(); dockRead.Reset(); entryRead.Reset(); }
                 // the countdown to a burn goes on after a time warp, but what was about to be said is wrong by then
                 if (readTalk != null && readTalk.Clock) readTalk = null;
@@ -181,6 +187,7 @@ namespace Lonapse
             }
             catch (Exception e) { Log.Exception("ReadoutTick", e); }
 
+            StopCancelledCutoff();
             if (host.probeMode && readWasBlackout && !InBlackoutPhase)
             {
                 readWasBlackout = false;
@@ -248,7 +255,7 @@ namespace Lonapse
             {
                 float wait = readTalk.Event != null && (readTalk.Event.EndsWith("_open", StringComparison.Ordinal) || readTalk.Event == "land_again" || readTalk.Event.StartsWith("eva_", StringComparison.Ordinal)
                                                         || readTalk.Event.StartsWith("orbit_", StringComparison.Ordinal) || readTalk.Event == "burn_done") ? 12f : readTalk.Clock ? 2.5f : ReadTalkAge;
-                bool late = ((readTalk.Event == "land_open" || readTalk.Event == "land_again") && !landing.Active)
+                bool late = readTalk.Cancelled || ((readTalk.Event == "land_open" || readTalk.Event == "land_again") && !landing.Active)
                             || (readTalk.Event == "land_late_open" && (!lateBurn.Waiting || lateBurn.Called || lateBurn.Left < LateTalkRoom));
                 if (late || clock - readTalkAt > wait) { Log.Info("Readout: " + (readTalk.Event ?? readTalk.English) + " dropped, no free air"); readTalk = null; }
                 else if (!hold && !lateBurn.Still && clock >= readTalkAt && TakeoffAirFree && !RadioAudible && readRendering == 0)
@@ -323,8 +330,6 @@ namespace Lonapse
         {
             bool ok = false;
             PhraseScene sc = null;
-            // the classic words come most often
-            if (only == null && (ev == "land_contact" || ev == "burn_ignition") && rng.NextDouble() < 0.5) only = x => x.Id.EndsWith("01", StringComparison.Ordinal);
             CloseReadMc();
             if (way == ReadWay.Probe) return SayProbe(ev);
             // Mission Control is about to say so in its own exchange, or somebody just did
@@ -364,15 +369,31 @@ namespace Lonapse
                 if (sc.IsIntercom)
                 {
                     List<PhraseEntry> l = PlayLines(sc);
+                    KerbalVoice lead = readPilot, partner = readReader;
+                    // Keep the flight crew for the next call. For this exchange only, let a
+                    // specialist open the conversation and keep the two voices distinct.
+                    string job = Persona.JobFor(ev);
+                    if (way == ReadWay.Pair && l.Count > 0 && (job == "engineer" || job == "scientist")
+                        && rng.NextDouble() < Persona.JobShare)
+                    {
+                        KerbalVoice specialist = KerbalVoice.PickWithTrait(host.roster.voices, job, null, rng, CanChat);
+                        if (specialist != null)
+                        {
+                            KerbalVoice other = specialist == readPilot ? readReader : readPilot;
+                            bool starts = l[0].DialogueRole != "partner";
+                            lead = starts ? specialist : other;
+                            partner = starts ? other : specialist;
+                        }
+                    }
                     if (l.Count == 1)
                     {
                         // the one who flies says what the hands did, the other one reads
                         bool pilot = way == ReadWay.Alone || l[0].DialogueRole != "partner";
-                        KerbalVoice k = pilot ? readPilot : readReader;
+                        KerbalVoice k = pilot ? lead : partner;
                         if (k != null && way == ReadWay.Pair && CrewOnAir) ok = QueueOpenMic(k, null, l);
                         else if (k != null) { QueueIntercomLine(k, l[0], 0f); ok = true; }
                     }
-                    else if (way == ReadWay.Pair && l.Count > 1) ok = CrewOnAir ? QueueOpenMic(readPilot, readReader, l) : QueueChatTurns(readPilot, readReader, l, l.Count, null, true);
+                    else if (way == ReadWay.Pair && l.Count > 1) ok = CrewOnAir ? QueueOpenMic(lead, partner, l) : QueueChatTurns(lead, partner, l, l.Count, null, true);
                 }
                 else ok = EnqueueRadioScene(sc, sc.CrewLines > 0 ? readPilot : null, 0f);
             }
@@ -467,8 +488,21 @@ namespace Lonapse
         /// <summary>unsaid: called when it will not be said.</summary>
         void RequestFixed(ReadCall c, ReadWay way, Action unsaid)
         {
+            if (c.Cancelled) return;
+            if (c.EarlyCut > 0)
+            {
+                string choice = Mem.TakeValue("early_cut", new[] { "0", "1", "2" }, rng);
+                ReadCall words = ReadWords.EarlyCut(c.EarlyCut, int.Parse(choice));
+                c.English = words.English;
+                c.Spanish = words.Spanish;
+            }
             bool mc = way == ReadWay.Control || way == ReadWay.Probe;
             KerbalVoice k = mc ? null : way == ReadWay.Pair ? readReader : readPilot;
+            if (way != ReadWay.Probe && !host.evaMode && (host.settings.intercomEnabled || SoloOnAir || CrewOnAir))
+            {
+                KerbalVoice engineer = NumberEngineer();
+                if (engineer != null) { mc = false; k = engineer; }
+            }
             if (!mc && k == null) { if (unsaid != null) unsaid(); return; }
             string kind = RuntimeDelivery.KindFor(mc ? "mc" : KindFor(k), "calm", "callout", "readout");
             if (kind == null || RuntimeVoice.Missing(kind) != null) { if (unsaid != null) unsaid(); if (way == ReadWay.Probe) ProbeMood(NumberMood(c, true), c.Number); return; }
@@ -488,7 +522,8 @@ namespace Lonapse
                     bool old = generation != readGeneration;
                     if (!old) readRendering = Math.Max(0, readRendering - 1);
                     bool all = Array.TrueForAll(clips, x => x != null);
-                    if (old || !all || clock - asked > age || !host.CanStartAudio || !TakeoffAirFree || (k != null && !CanChat(k)))
+                    if (c.LandingHeight && !old && all && (!TakeoffAirFree || clock - asked > age)) landing.MissedHeight();
+                    if (c.Cancelled || old || !all || clock - asked > age || !host.CanStartAudio || !TakeoffAirFree || (k != null && !CanChat(k)))
                     {
                         foreach (AudioClip x in clips) if (x != null) UnityEngine.Object.Destroy(x);
                         if (unsaid != null) unsaid();
@@ -497,13 +532,45 @@ namespace Lonapse
                     }
                     AudioClip clip = clips.Length == 1 ? clips[0] : Spaced(clips, k != null ? k.Pitch : 1f, c.Lead);
                     if (clip == null) return;
-                    PlayFixed(c, clip, k, way == ReadWay.Pair && CrewOnAir);
+                    int start = count;
+                    PlayFixed(c, clip, k, (way == ReadWay.Pair || way == ReadWay.Control) && CrewOnAir, kind == "tower");
+                    if (c.Cutoff || c.EarlyCut > 0)
+                    {
+                        for (int q = start; q < count; q++)
+                        {
+                            Utterance u = queue[(head + q) % Capacity];
+                            if (u.entry != null && u.entry.Event == "readout") u.contextValid = () => !c.Cancelled;
+                        }
+                    }
+                    if (c.Cutoff) { activeCutoff = c; cutoffClip = clip; }
                     if (clips.Length < 2) return;
                     countSteps = new CountSteps(en, k != null ? k.Pitch : 1f, c.Lead);
                     countClip = clip;
                     countChannel = null;
                 });
             }
+        }
+
+        ReadCall activeCutoff;
+        AudioClip cutoffClip;
+
+        // Only fade the matching count, even when subtitles are disabled or another call took over.
+        void StopCancelledCutoff()
+        {
+            if (activeCutoff == null || !activeCutoff.Cancelled) return;
+            if (cutoffClip != null)
+            {
+                FadeCutoff(host.control);
+                foreach (VoiceChannel ch in host.crew) FadeCutoff(ch);
+                if (countClip == cutoffClip) { countSteps = null; countChannel = null; countClip = null; }
+            }
+            activeCutoff = null;
+            cutoffClip = null;
+        }
+
+        void FadeCutoff(VoiceChannel ch)
+        {
+            if (ch != null && ch.src != null && ch.src.clip == cutoffClip && ch.Busy) ch.FadeOutOnce(0.05f);
         }
 
         CountSteps countSteps;          // the count that waits or plays, for its subtitles
@@ -567,7 +634,7 @@ namespace Lonapse
             finally { foreach (AudioClip x in clips) if (x != null) UnityEngine.Object.Destroy(x); }
         }
 
-        void PlayFixed(ReadCall c, AudioClip clip, KerbalVoice k, bool onAir)
+        void PlayFixed(ReadCall c, AudioClip clip, KerbalVoice k, bool onAir, bool tower)
         {
             // each sentence has its own clip, but it reads as one
             string es = c.Count ? c.Spanish.Replace(" en. ", " en ") : c.Spanish, en = c.Count ? c.English.Replace(" in. ", " in ") : c.English;
@@ -582,6 +649,13 @@ namespace Lonapse
             if (k != null && !host.evaMode && onAir) { QueueOpenMic(k, null, new List<PhraseEntry> { e }); return; }
             if (k != null && !host.evaMode) { QueueIntercomLine(k, e, 0f); return; }
             if (k != null) { EnqueueCrew(null, 0f, 0f, k, e); return; }
+            if (tower)
+            {
+                CloseReadMc();
+                e.PreparedTower = true;
+                EnqueueMc(null, 0.02f, e);
+                return;
+            }
             // one open key for all numbers, a tone around every one of them would be most of what you hear
             if (!readMcOpen)
             {
@@ -783,7 +857,17 @@ namespace Lonapse
                 alt = v.altitude - readDrop,
             };
             late.path = PathAhead(v, late, dt);
+            bool held = lateBurn.HoldNumbers;
             lateBurn.Update(late, dt, readCalls);
+            if (held && !lateBurn.HoldNumbers && late.engineOn) landing.MissedHeight();
+            bool free = !lateBurn.HoldNumbers && !screams.Holding && !fuelOut.Active && !fuelShort.Active
+                && TakeoffAirFree && !RadioAudible && readRendering == 0 && readUrgent == null;
+            if (readCalls.Exists(c => c.LandingHeight) && (!free || readCalls.Exists(c => c.Rank == ReadRank.Urgent)))
+            {
+                readCalls.RemoveAll(c => c.LandingHeight);
+                landing.MissedHeight();
+            }
+            landing.ResumeHeight(i, free, readCalls);
             if (lateBurn.Called) lateCalled = true;
             else if (!s.landed && !lateBurn.Open) lateCalled = false;
             if (readCalls.Exists(c => c.Event == "land_contact")) readBefore.Add(ShipAndBody(v));
@@ -834,9 +918,7 @@ namespace Lonapse
             if (!host.settings.readLanding || host.evaMode || WayNow() != ReadWay.Pair) return false;
             double unit = host.settings.heightsInFeet ? LandingReader.Foot : 1;
             int h = (int)(Math.Round(height * unit / 50) * 50);
-            string a, b;
-            ReadWords.Speed(sink * unit, out a, out b);
-            SayFixed(ReadWords.Say(ReadWords.Cap(ReadWords.Es(h)) + ". Bajando a " + a + ".", ReadWords.Cap(ReadWords.En(h)) + ". Down " + b + "."), ReadWay.Pair);
+            SayFixed(ReadWords.HeightCall(h, host.settings.heightsInFeet, sink * unit), ReadWay.Pair);
             return true;
         }
 
@@ -849,7 +931,7 @@ namespace Lonapse
             dockAnswer = -1f;
             if (readTalk != null && readTalk.Event != null && readTalk.Event.StartsWith("dock_", StringComparison.Ordinal)) readTalk = null;
             dockStep = 0;
-            if (hard || !host.settings.readDocking || WayNow() == ReadWay.None) return false;
+            if (AftermathOn || Somber || hard || !host.settings.readDocking || WayNow() == ReadWay.None) return false;
             dockedAt = clock;
             dockStep = 1;
             dockSayAt = clock + 0.4f;   // after the switch to the joined ship, that would drop it

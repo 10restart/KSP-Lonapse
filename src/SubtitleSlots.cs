@@ -799,7 +799,7 @@ namespace Lonapse
         {
             return new PhraseEntry
             {
-                ClipKey = e.ClipKey, DialogueRole = e.DialogueRole, PreparedSpeech = e.PreparedSpeech, IsReply = e.IsReply, Event = e.Event, Severity = e.Severity, Band = e.Band, Role = e.Role, Scene = e.Scene,
+                ClipKey = e.ClipKey, DialogueRole = e.DialogueRole, PreparedSpeech = e.PreparedSpeech, PreparedTower = e.PreparedTower, IsReply = e.IsReply, Event = e.Event, Severity = e.Severity, Band = e.Band, Role = e.Role, Scene = e.Scene,
                 Seq = e.Seq, Gender = e.Gender, Phase = e.Phase, Cause = e.Cause, Trait = e.Trait, Persona = e.Persona,
                 Topic = e.Topic, Core = e.Core, Beep = e.Beep, Body = e.Body, Spanish = e.Spanish,
                 LonapseText = e.LonapseText, English = english, Folder = e.Folder, RuntimeSpanish = runtimeSpanish,

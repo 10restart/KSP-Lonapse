@@ -5,6 +5,8 @@ using System;
 
 namespace Lonapse
 {
+    public enum TakeoffReader { None, Solo, Copilot, Control }
+
     public enum TakeoffCall { None, Speed, V1, Rotate, Climb }
 
     /// <summary>One moment of the takeoff. Meters, m/s and degrees.</summary>
@@ -31,6 +33,24 @@ namespace Lonapse
 
         private bool armed, alive, v1, rotate, measured;
         private double rest, airFor;
+
+        public static TakeoffReader Reader(bool probe, bool signal, bool pilot, bool other)
+        {
+            if (probe) return signal ? TakeoffReader.Control : TakeoffReader.None;
+            if (!pilot) return TakeoffReader.None;
+            return other ? TakeoffReader.Copilot : TakeoffReader.Solo;
+        }
+
+        // Reuse the speed words without changing the intercom row or its stored clip.
+        public static PhraseEntry ForProbe(PhraseEntry line)
+        {
+            return new PhraseEntry
+            {
+                ClipKey = "probe_" + line.ClipKey, Event = "probe_takeoff", Role = "mc", PreparedTower = false,
+                Severity = "callout", Band = "calm", English = line.English, Spanish = line.Spanish,
+                RuntimeSpanish = line.RuntimeSpanish ?? line.SpanishRtVersion(0) ?? line.Spanish
+            };
+        }
 
         public TakeoffCalls() { Reset(); }
 

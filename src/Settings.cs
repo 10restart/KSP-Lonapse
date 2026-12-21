@@ -502,7 +502,7 @@ namespace Lonapse
         public bool thudSfx = true;                 // a dull thud when an EVA kerbal lands hard or falls
         public float thudVolume = SfxVolumeDefault;      // ground thuds
         public bool towerRadio = true;              // the tower of the space center talks to planes, off: Mission Control does
-        public bool takeoffCalls = true;              // with two crew aboard, one calls V1 and rotate
+        public bool takeoffCalls = true;              // speed calls for crew and probes
         public bool cockpitWarnings = true;         // the cockpit computer of a plane: pull up, stall, wheels ...
         public bool heightCallouts = true;          // it reads out the height on the way down to land
         public bool readNumbers = true;             // the crew reads the numbers, with a switch for each part
@@ -530,6 +530,7 @@ namespace Lonapse
         public bool armFlail = true;                // arms go up and wave in a scream
         public bool headTurn = true;                // listeners turn their head to the speaker
         public bool subtitleSpeaker = true;         // speaker name above the subtitle
+        public bool subtitleAvoidHud = false;
         public bool subtitleColors = true;          // colour per speaker, MC amber
         public bool eventSoi = true;                // entering a new sphere of influence
         public bool eventScience = true;            // science results
@@ -1004,6 +1005,7 @@ namespace Lonapse
                 n.TryGetValue("headTurn", ref s.headTurn);
                 n.TryGetValue("armFlail", ref s.armFlail);
                 n.TryGetValue("subtitleSpeaker", ref s.subtitleSpeaker);
+                n.TryGetValue("subtitleAvoidHud", ref s.subtitleAvoidHud);
                 n.TryGetValue("subtitleColors", ref s.subtitleColors);
                 n.TryGetValue("eventSoi", ref s.eventSoi);
                 n.TryGetValue("eventScience", ref s.eventScience);
@@ -1198,6 +1200,7 @@ namespace Lonapse
                 n.AddValue("headTurn", headTurn);
                 n.AddValue("armFlail", armFlail);
                 n.AddValue("subtitleSpeaker", subtitleSpeaker);
+                n.AddValue("subtitleAvoidHud", subtitleAvoidHud);
                 n.AddValue("subtitleColors", subtitleColors);
                 n.AddValue("eventSoi", eventSoi);
                 n.AddValue("eventScience", eventScience);

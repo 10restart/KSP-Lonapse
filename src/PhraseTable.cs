@@ -14,6 +14,7 @@ namespace Lonapse
         public DialogueLine Dialogue;
         public string DialogueRole;
         public bool PreparedSpeech, IsReply;
+        public bool? PreparedTower;   // the radio voice chosen before synthesis
         public string RuntimeWhen;
         public string Event;
         public string Severity;

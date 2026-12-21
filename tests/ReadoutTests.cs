@@ -51,9 +51,29 @@ static class ReadoutTests
 
     static void Landing(Action<bool, string, string> ok)
     {
+        var fast = ReadWords.HeightCall(500, false, 137);
+        var slow = ReadWords.HeightCall(20, false, 1.8);
+        ok(ReadWords.Digits(fast.English) == "500 meters. Down 137." && fast.Spanish.Contains("metros") &&
+           ReadWords.Digits(slow.English) == "20 meters. Down 1.8." &&
+           ReadWords.Digits(ReadWords.HeightCall(30, true, 0.6).English) == "30 feet. Down 0.6.",
+           "landing: vertical rate above 100 and tenths on final approach", fast.English + slow.English);
+        var blocked = new Lander(120).To(99, -10);
+        blocked.r.MissedHeight();
+        var resumed = new List<ReadCall>();
+        blocked.r.ResumeHeight(blocked.i, false, resumed);
+        bool silent = resumed.Count == 0;
+        blocked.To(91, -4);
+        blocked.r.ResumeHeight(blocked.i, true, resumed);
+        blocked.r.ResumeHeight(blocked.i, true, resumed);
+        ok(silent && resumed.Count == 1 && resumed[0].Number == 90 && resumed[0].English == "Ninety meters. Down four.",
+           "landing: after a busy channel read live height and speed once", Join(resumed.ConvertAll(c => c.English)));
+        blocked.r.MissedHeight();
+        blocked.i.onGround = true;
+        blocked.r.ResumeHeight(blocked.i, true, resumed);
+        ok(resumed.Count == 1, "landing: never retry a missed reading after touchdown", "");
         Lander l = Calm();
-        ok(l.Said.StartsWith("land_open | One thousand. Down forty.") && l.Said.EndsWith("land_contact | land_engine_off | land_done"), "readout: a calm landing from start to end", l.Said);
-        ok(l.Said.Contains("Fifty. Down two and a half.") && l.Said.Contains("Ten. Down two and a half."), "readout: height and then speed", l.Said);
+        ok(l.Said.StartsWith("land_open | One thousand meters. Down forty.") && l.Said.EndsWith("land_contact | land_engine_off | land_done"), "readout: a calm landing from start to end", l.Said);
+        ok(l.Said.Contains("Fifty meters. Down two and a half.") && l.Said.Contains("Ten meters. Down two and a half."), "readout: height and then speed", l.Said);
         ok(!l.Said.Contains("land_fast") && !l.Said.Contains("Holding") && !l.Said.Contains("seconds"), "readout: nothing is wrong in a calm landing", l.Said);
         double least = 99;
         for (int k = 1; k < l.said.Count; k++)
@@ -61,8 +81,8 @@ static class ReadoutTests
         ok(least >= 2.4, "readout: there is time between two numbers", least.ToString());
 
         l = Calm(x => { x.i.forward = 2.1; });
-        ok(l.Said.Contains("Fifty. Down two and a half. Forward two.") || l.Said.Contains("Forty. Down two and a half. Forward two."), "readout: sideways drift", l.Said);
-        ok(!l.Said.Contains("One hundred. Down eight. Forward two. | Seventy-five. Down eight. Forward two."), "readout: not with every number", l.Said);
+        ok(l.Said.Contains("Fifty meters. Down two and a half. Forward two.") || l.Said.Contains("Forty meters. Down two and a half. Forward two."), "readout: sideways drift", l.Said);
+        ok(!l.Said.Contains("One hundred meters. Down eight. Forward two. | Seventy-five meters. Down eight. Forward two."), "readout: not with every number", l.Said);
         l = Calm(x => { x.i.right = -9; });
         ok(l.Said.Contains("Left, fast."), "readout: fast drift to the left", l.Said);
 
@@ -124,7 +144,7 @@ static class ReadoutTests
         l = Calm(x => { x.i.ready = false; });
         ok(l.Said == "", "readout: nothing under a parachute, for a plane or without fuel", l.Said);
         l = Calm(x => { x.i.feet = true; });
-        ok(l.Said.Contains("One hundred. Down eight.") && l.Said.Contains("One thousand. Down eighty."), "readout: in feet", l.Said);
+        ok(l.Said.Contains("One hundred feet. Down eight.") && l.Said.Contains("One thousand feet. Down eighty-two."), "readout: in feet", l.Said);
         l = new Lander(0); l.i.onGround = true; l.Leg(2, 0); l.i.onGround = false; l.i.height = 1; l.Leg(20, 60).To(0, -3);
         ok(!l.Said.StartsWith("land_open | land_abort") && l.Said.IndexOf("land_contact", StringComparison.Ordinal) >= 0, "readout: a launch is no landing", l.Said);
         l = new Lander(20); l.Leg(3, -3);
@@ -137,7 +157,7 @@ static class ReadoutTests
         LandingReader.Flat(0.2, 1.6, ref accel, ref hover);
         ok(belly && double.IsInfinity(accel) && double.IsNaN(hover), "readout: a flat plane counts only its push upward", "");
         l = Calm(x => { x.i.maxAccel = accel; x.i.hover = hover; });
-        ok(l.Said.Contains("Fifty. Down two and a half.") && !l.Said.Contains("land_fast") && !l.Said.Contains("fuel") && l.Said.EndsWith("land_done"),
+        ok(l.Said.Contains("Fifty meters. Down two and a half.") && !l.Said.Contains("land_fast") && !l.Said.Contains("fuel") && l.Said.EndsWith("land_done"),
            "readout: a flat plane without belly engines gets its numbers", l.Said);
         l = Calm(); l.i.onGround = false; l.i.height = 1;
         ok(!l.r.Busy, "readout: done after the landing", "");
@@ -643,7 +663,19 @@ static class ReadoutTests
         public Burner Coast(double s) { i.thrusting = false; i.accel = 0; for (double t = 0; t < s; t += Dt) Step(); return this; }
         public Burner Burn(double s) { i.thrusting = true; i.accel = 5; for (double t = 0; t < s; t += Dt) { togo = over ? togo - 5 * Dt : i.left - 5 * Dt; over = togo < 0; i.left = Math.Abs(togo); Step(); } return this; }
         double togo; bool over;
-        void Step() { if (i.hasNode) i.ignitionIn -= Dt; i.nodeIn = i.ignitionIn + i.burnTime / 2; r.Update(i, Dt, calls); Note(calls, said, at, 0); }
+        public ReadCall cutoff, earlyCut;
+        void Step()
+        {
+            if (i.hasNode) i.ignitionIn -= Dt;
+            i.nodeIn = i.ignitionIn + i.burnTime / 2;
+            r.Update(i, Dt, calls);
+            foreach (ReadCall call in calls)
+            {
+                if (call.Cutoff) cutoff = call;
+                if (call.EarlyCut > 0) earlyCut = call;
+            }
+            Note(calls, said, at, 0);
+        }
         public string Said { get { return Join(said); } }
     }
 
@@ -691,6 +723,22 @@ static class ReadoutTests
         ok(b.Said.Contains("burn_done") && b.Said.IndexOf("burn_done") == b.Said.LastIndexOf("burn_done"), "readout: the node is thrown away right after the cut", b.Said);
         b = new Burner().Coast(80).Burn(51).Coast(3).Burn(0.8).Coast(8);
         ok(b.Said.IndexOf("burn_done") > 0 && b.Said.IndexOf("burn_done") == b.Said.LastIndexOf("burn_done"), "readout: a last correction is not praised twice", b.Said);
+        b = new Burner().Coast(80).Burn(50);
+        bool counting = b.cutoff != null && !b.cutoff.Cancelled;
+        b.Coast(Dt);
+        ok(counting && b.cutoff.Cancelled && b.earlyCut == null, "burn: the first frame without thrust cancels the active count", b.Said);
+        b.Coast(8);
+        ok(b.earlyCut != null && b.earlyCut.EarlyCut == 10 && b.Said.EndsWith("Early cutoff. Ten to go.") &&
+           b.Said.IndexOf("Early cutoff.") == b.Said.LastIndexOf("Early cutoff.") && !b.Said.Contains("burn_done"),
+           "burn: two seconds short gets one warning even within five percent", b.Said);
+        b.Burn(2).Coast(4);
+        ok(b.earlyCut != null && b.earlyCut.Cancelled && b.Said.EndsWith("burn_done"), "burn: correction clears the warning and completes the node", b.Said);
+        b = new Burner().Coast(80).Burn(50).Coast(0.1).Burn(2).Coast(4);
+        ok(b.earlyCut == null && b.Said.EndsWith("burn_done"), "burn: quick throttle correction gets no early cut warning", b.Said);
+        b = new Burner().Coast(80).Burn(51.8).Coast(4);
+        ok(b.earlyCut == null && b.Said.EndsWith("burn_done"), "burn: normal trim gets no early cut warning", b.Said);
+        b = new Burner().Coast(80).Burn(49); b.i.flameout = true; b.Coast(5);
+        ok(b.cutoff != null && b.cutoff.Cancelled && b.earlyCut == null && b.Said.Contains("burn_short"), "burn: flameout stops the count and keeps its own warning", b.Said);
         b = new Burner().Coast(80).Burn(48).Coast(8); string early = b.Said; b.Burn(3.8).Coast(8);
         ok(early.Contains("Engine off. Twenty to go.") && !early.Contains("burn_done") && b.Said.Contains("burn_done"), "readout: stopped early, then finished", b.Said);
         b = new Burner().Coast(80).Burn(20); b.i.hasNode = false; b.Coast(8);
@@ -939,7 +987,7 @@ static class ReadoutTests
         s = fall(1400, 120, 4, true);
         ok(s.Contains("Down"), "readout: with a parachute the numbers go on", s);
         s = fall(1400, 20, 20, false);
-        int last = s.IndexOf("Fifty. Down"), five = s.IndexOf("Five hundred. Down");
+        int last = s.IndexOf("Fifty meters. Down"), five = s.IndexOf("Five hundred meters. Down");
         ok(five > 0 && last < 0, "readout: the numbers stop at the moment it can not be saved", s);
         ok(LandingReader.ImpactSpeed(30, 100, 20, 1.6) == 0 && LandingReader.ImpactSpeed(100, 100, 10, 1.6) > 80 && LandingReader.ImpactSpeed(50, 100, double.PositiveInfinity, 1.6) == 0, "readout: the speed at the ground", "");
     }

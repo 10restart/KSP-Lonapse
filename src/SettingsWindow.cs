@@ -630,7 +630,7 @@ namespace Lonapse
             s.fuelTalk = Toggle(s.fuelTalk, "Talk about refueling and moving fuel");
             s.groundTalk = Toggle(s.groundTalk, "Talk after landing on and leaving a planet or moon");
             s.towerRadio = Toggle(s.towerRadio, "Airfield towers talk to planes");
-            s.takeoffCalls = Toggle(s.takeoffCalls, "Crew calls the takeoff (V1, rotate) and the launch (checklist, Mach 1, max Q)");
+            s.takeoffCalls = Toggle(s.takeoffCalls, "Takeoff calls (V1, rotate) and launch calls (checklist, Mach 1, max Q)");
             s.readNumbers = Toggle(s.readNumbers, "Crew callouts");
             if (s.readNumbers)
             {
@@ -981,6 +981,7 @@ namespace Lonapse
             s.subtitles = Toggle(s.subtitles, "Show subtitles");
             GUI.enabled = s.subtitles;
             s.subtitleSpeaker = Toggle(s.subtitleSpeaker, "Speaker name");
+            s.subtitleAvoidHud = Toggle(s.subtitleAvoidHud, "Avoid stock flight UI");
             s.subtitleColors = Toggle(s.subtitleColors, "Colour per speaker");
 
             GUILayout.BeginHorizontal();

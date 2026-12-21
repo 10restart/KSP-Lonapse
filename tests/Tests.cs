@@ -168,9 +168,19 @@ public static class Tests
         run2(aborted, cockpitRocket, 1); run2(aborted, with(turn, true, false, true), 20); run2(aborted, with(turn, false, false, true), 6);
         PlaneWatch vtol = new PlaneWatch();
         run2(vtol, marked, 1); run2(vtol, with(fly(marked, 5, 5), true, true, true), 5);
-        bool rising = !vtol.Plane;
+        bool rising = vtol.Plane;
+        foreach (PlaneInput aircraft in new[] { jet, new PlaneInput { marked = true, wings = true, onGround = true, inAir = true } })
+        {
+            var watch = new PlaneWatch();
+            watch.Update(aircraft, .02);
+            bool stays = watch.Update(fly(aircraft, 0, 0), .02);
+            run2(watch, fly(aircraft, 210, -199), 60);
+            Check(stays && watch.Plane && after(aircraft, fly(aircraft, 12, 1), 1),
+                  "plane: a marked plane or jet probe stays a plane after a move, dive or slow takeoff", null);
+        }
+        Check(new PlaneWatch().Update(fly(jet, 100, 90), .02), "plane: reload a climbing jet probe", null);
         run2(vtol, with(fly(marked, 120, 5), true, true, true), 6);
-        Check(aborted.Plane && rising && vtol.Plane, "plane: engines off or a running jet end a vertical launch", null);
+        Check(aborted.Plane && rising && vtol.Plane, "plane: an aborted launch recovers and a level VTOL stays a plane", null);
         // a cheat puts a rocket with fins from the pad into an orbit, with a lifting capsule it stays no plane
         PlaneWatch moved = new PlaneWatch();
         moved.Update(rocket, 0.1);
@@ -460,6 +470,18 @@ public static class Tests
 
     static void TakeoffTests()
     {
+        Check(TakeoffCalls.Reader(false, false, true, true) == TakeoffReader.Copilot
+              && TakeoffCalls.Reader(false, false, true, false) == TakeoffReader.Solo
+              && TakeoffCalls.Reader(false, true, false, false) == TakeoffReader.None,
+              "takeoff calls: copilot first, solo pilot next, no tourist fallback", null);
+        Check(TakeoffCalls.Reader(true, true, false, false) == TakeoffReader.Control
+              && TakeoffCalls.Reader(true, false, false, false) == TakeoffReader.None,
+              "takeoff calls: a probe needs a link to Control", null);
+        var source = new PhraseEntry { ClipKey = "speed", Role = "cr", Spanish = "Rota.", English = "Rotate." };
+        var mc = TakeoffCalls.ForProbe(source);
+        Check(mc.Role == "mc" && mc.English == source.English && mc.RuntimeSpanish == source.Spanish
+              && mc.ClipKey != source.ClipKey && source.Role == "cr" && !RuntimeDelivery.TowerFor(mc),
+              "takeoff calls: a probe uses the same words with its own Control clip", null);
         var t = new TakeoffCalls();
         string run = TakeoffRun(t, 80, 95, 10);
         Check(run == "Speed V1 Rotate Climb" && Math.Abs(t.RotateSpeed - 83) < 3 && !t.Rolling, "takeoff calls: all four in order, and the speed is remembered", run + " " + t.RotateSpeed);
@@ -624,9 +646,14 @@ public static class Tests
         Check(ReferenceEquals(SubtitleSlots.ForTower(plain), plain) && call.English == "Tower, impact." && call.RuntimeSpanish == "Torre, impacto." && call.Event == "crash", "plane radio: voice and subtitle both name the tower", call.English + " " + call.RuntimeSpanish);
 
         RuntimeDelivery.TowerOnAir = true;
+        var prepared = new PhraseEntry { Event = "throttle_full", Severity = "callout" };
+        var remote = new PhraseEntry { Event = "probe_approach", Band = "calm" };
+        Check(RuntimeDelivery.PrepareControlVoice(prepared) == "tower" && RuntimeDelivery.PrepareControlVoice(remote) == "mc",
+              "plane radio: tower for crew, Control for probe approaches", null);
         bool one = RuntimeDelivery.KindFor("mc", "tense", "callout", "throttle_full") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "tower"
                    && RuntimeDelivery.KindFor("f", "calm", "chatter", "chatter") == "f" && RuntimeDelivery.KindFor("mc", "calm", "warning", "crew_lost") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "warning", "vessel_lost") == "mc";
         RuntimeDelivery.TowerOnAir = false;
+        Check(RuntimeDelivery.TowerFor(prepared) && !RuntimeDelivery.TowerFor(remote), "plane radio: prepared replies keep their speaker across a handoff", null);
         Check(one && RuntimeDelivery.KindFor("mc", "calm", "chatter", "throttle_full") == "mc", "plane radio: one voice on the air inside the radius", null);
 
         TakeoffTests();
@@ -2404,6 +2431,38 @@ public static class Tests
             string pick = a.Take(new List<PhraseScene> { new PhraseScene("x", "chatter", "calm", "chatter"), new PhraseScene("y", "chatter", "calm", "chatter") }, rng, "x").Id;
             Check(pick == "y", "line memory: the last scene is left out when there is another choice", pick);
         }
+        // A pack added mid-save, overlapping eligibility and unrelated reports between chats.
+        {
+            var history = new SceneMemory();
+            var chats = new List<RuntimeTemplate>();
+            for (int i = 0; i < 80; i++) chats.Add(new RuntimeTemplate("pack_chat_" + i, "chat", "", ""));
+            var seen = new HashSet<string>();
+            bool covered = true;
+            for (int i = 0; i < chats.Count; i++)
+            {
+                if (i == 32) history = SceneMemory.Parse(history.Serialize());
+                RuntimeTemplate pick = history.Choose(chats, t => t.Id, rng);
+                covered &= seen.Add(pick.Id);
+                history.Stamp(pick.Id);
+                for (int n = 0; n < 10; n++) history.Stamp("report_" + n);
+                chats.Reverse();
+            }
+            Check(covered, "rotation: all eligible chats before a repeat across reloads and other categories", seen.Count.ToString());
+            var subset = chats.GetRange(0, 7);
+            var added = new RuntimeTemplate("addon_new", "chat", "", "");
+            subset.Add(added);
+            Check(history.Choose(subset, t => t.Id, rng) == added && history.LastSeq(added.Id) < 0,
+                  "rotation: new mod content wins and an uncommitted pick stays fresh", "");
+            history.Stamp(added.Id);
+            Check(history.Choose(subset, t => t.Id, rng) != added &&
+                  history.Choose(new[] { added }, t => t.Id, rng) == added,
+                  "rotation: prefer older choices but always allow the sole eligible line", "");
+            history.Reserve(5000);
+            for (int i = 0; i < SceneMemory.MaxEntries; i++) history.Stamp("slot:mod:" + i);
+            var restored = SceneMemory.Parse(history.Serialize(), 5000);
+            Check(restored.LastSeq(added.Id) > 0 && restored.Count == history.Count,
+                  "rotation: installed packs can grow past the default history size", restored.Count.ToString());
+        }
         // file round trip and bad lines
         {
             SceneMemory m = new SceneMemory();
@@ -3776,7 +3835,8 @@ public static class Tests
                   && RuntimeLines.DeviceWords(null, "part")[1] == "the gadget",
                   "deployed parts: words by part name, else by kind", "");
             Check(Persona.JobFor("staging") == "pilot" && Persona.JobFor("touchdown") == "pilot" && Persona.JobFor("power_low") == "engineer"
-                  && Persona.JobFor("science") == "scientist" && Persona.JobFor("chatter") == null && Persona.JobFor(null) == null
+                  && Persona.JobFor("refuel_open") == "engineer" && Persona.JobFor("engine_wait") == "engineer"
+                  && Persona.JobFor("sci_sample") == "scientist" && Persona.JobFor("science") == "scientist" && Persona.JobFor("chatter") == null && Persona.JobFor(null) == null
                   && Persona.JobForLine("fuel_low") == "pilot" && Persona.JobForLine("ec_ok") == "engineer"
                   && Persona.JobForLine("sci_pts") == "scientist" && Persona.JobForLine("funds") == null && Persona.JobForLine("crew") == null,
                   "jobs: the pilot flies, the engineer watches power and parts, the scientist the science", "");
@@ -6010,7 +6070,7 @@ public static class Tests
             Check(!cl.OnLost(0, "Valentina Kerman") && !cl.OnLost(0, null), "events: crew loss of an unknown kerbal is ignored", null);
             Check(cl.OnLost(0, "Jebediah Kerman") && !cl.Tick(1, 3, 600, out r), "events: crew loss waits crewLostDelay", null);
             Check(cl.OnLost(2, "Bill Kerman") && !cl.OnLost(2.5, "Jebediah Kerman"), "events: second loss joins, a duplicate is refused", null);
-            Check(cl.Tick(3, 3, 600, out r) && cl.lastNames.Count == 2 && r.ev == "crew_lost" && r.band == "tense" && r.priority == EventPriority.CrewLost
+            Check(cl.Tick(3, 3, 600, out r) && cl.lastNames.Count == 2 && r.losses == 2 && r.ev == "crew_lost" && r.band == "tense" && r.priority == EventPriority.CrewLost
                   && r.maxAge == 600f && cl.pending.Count == 0, "events: one merged crew_lost call for two kerbals", r.ToString());
             Check(!cl.Tick(10, 3, 600, out r) && !cl.OnLost(10, "Bill Kerman"), "events: each kerbal reported once", null);
             cl.Reset();
@@ -6161,6 +6221,26 @@ public static class Tests
             Check(narrow.Count == 0, "subtitle: every column is at least " + SubtitleLayout.MinWidth + " px wide and holds the newest entry at size 1.6", Short(narrow, 4));
             // informational: where two 2-line entries at size 1.6 do not fit, Stack drops the older one
             Check(true, "subtitle: cases where only 1 entry of 2 lines at size 1.6 fits (the older one is dropped)", oneOnly.Count + " of " + cases + ": " + Short(oneOnly, 4));
+            {
+                var bottom = SubtitleLayout.Column(SubtitleLayout.Custom, 1920, 1080, HudScales.One, .5f, 1f);
+                var panels = new[] { SubtitleLayout.Navball(1920, 1080, HudScales.One), SubtitleLayout.Portraits(1920, 1080, HudScales.One) };
+                var sizes = new[] { 57.3f, 48.2f };
+                var boxes = new SubRect[2];
+                var open = SubtitleLayout.AvoidHud(bottom, 1920, 1080, panels, sizes, 2);
+                Check(SubtitleLayout.Stack(open, sizes, 2, boxes) == 0 && boxes[1].Bottom == 868 && boxes[0].InsideScreen(1920, 1080),
+                      "subtitle: both lines fit above the navball", open.anchorY.ToString());
+                panels[0] = new SubRect(800, 990, 320, 90);
+                var sliding = SubtitleLayout.AvoidHud(bottom, 1920, 1080, panels, sizes, 2);
+                panels[0] = new SubRect();
+                var closed = SubtitleLayout.AvoidHud(bottom, 1920, 1080, panels, sizes, 2);
+                Check(sliding.anchorY == 978 && closed.anchorY == 1068 && closed.x == bottom.x,
+                      "subtitle: slide down as the navball closes", sliding.anchorY + " " + closed.anchorY);
+                var custom = SubtitleLayout.Column(SubtitleLayout.Custom, 1920, 1080, HudScales.One, 1, 1);
+                var clear = SubtitleLayout.AvoidHud(custom, 1920, 1080, panels, sizes, 2);
+                SubtitleLayout.Stack(clear, sizes, 2, boxes);
+                Check(!boxes[1].Overlaps(panels[1]) && boxes[1].InsideScreen(1920, 1080) && custom.anchorY == 1068,
+                      "subtitle: dodge portraits without changing the saved custom position", boxes[1].ToString());
+            }
             {
                 SubColumn c = SubtitleLayout.Column(SubtitleLayout.AboveNavball, 1920, 1080, HudScales.One, 0.5f, 0.78f);
                 SubColumn cc = SubtitleLayout.Column(SubtitleLayout.Custom, 1920, 1080, HudScales.One, 0.5f, 0.78f);
@@ -6320,7 +6400,7 @@ public static class Tests
             Tuning t = d.tuning;
             Check(d.personalityEffects && d.faceExpressions && d.headTurn && d.subtitleSpeaker && d.subtitleColors && d.eventSoi && d.eventScience
                   && d.eventPartLoss && d.eventPower && d.eventSignal && d.eventCrewLoss, "settings v4: new bools default true", null);
-            Check(d.subtitlePos == "above_navball" && d.subtitleX == 0.5f && d.subtitleY == 0.78f && d.subtitleSize == 1f && d.subtitleOpacity == 0.55f
+            Check(!d.subtitleAvoidHud && d.subtitlePos == "above_navball" && d.subtitleX == 0.5f && d.subtitleY == 0.78f && d.subtitleSize == 1f && d.subtitleOpacity == 0.55f
                   && d.subtitleMaxEntries == 2, "settings v4: subtitle defaults", null);
             Check(t.traitPreference == 0.35f && t.personaPreference == 0.4f && t.powerLowFrac == 0.10f && t.powerOkFrac == 0.25f && t.powerMinMax == 5f
                   && t.scienceCooldown == 30f && t.scienceTopicCooldown == 60f && t.soiCooldown == 60f && t.partLostWindow == 1.5f && t.partLostCooldown == 20f

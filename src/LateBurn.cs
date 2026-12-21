@@ -77,6 +77,7 @@ namespace Lonapse
         public bool Waiting { get; private set; }
         /// <summary>The count is close or on. Nothing else may take the air.</summary>
         public bool Still { get; private set; }
+        public bool HoldNumbers { get { return Open && (Still || (Called && sinceNow < 1.5) || (lit && litFor < 1)); } }
         /// <summary>The count is on.</summary>
         public bool Counting { get { return counted && !lit && countFor < countTime; } }
         /// <summary>The engine came well before the end of the count, so the rest of it is wrong. True for one update.</summary>
@@ -364,7 +365,7 @@ namespace Lonapse
             // they talk about this landing already
             calls.RemoveAll(c => c.Event == "land_open" || c.Event == "land_again");
             Still = !lit && !Called && left < StillAt && offFor > 1.5;
-            if (Still || (Called && sinceNow < 1.5) || (lit && litFor < 1))
+            if (HoldNumbers)
             {
                 // a height is old when the count is over, the fuel does not burn while the engine is off
                 calls.RemoveAll(c => c.Rank == ReadRank.Number);

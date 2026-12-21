@@ -55,7 +55,7 @@ bigger than the rest of Lonapse.
 - **Planes.** Mark a vessel as a Plane and the crew stays relaxed in normal flight, without the rocket talk. Most planes are recognised by themselves.
 - **A tower for planes.** It clears you for takeoff and landing, and takes a go-around calmly. The airfields on Kerbin and the runways of Kerbal Konstructs have their own.
 - **Cockpit warnings.** Planes call pull up, stall, wheels and more, and read out the height on landing. You can use your own sounds.
-- **The crew reads the numbers.** One kerbal flies and the other reads the height and speed, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for a kerbal alone and for probes.
+- **The crew reads the numbers.** An engineer reads the numbers when available. Otherwise, a second kerbal reads the height and speed while the first flies, like on Apollo. They do it for landings, suicide burns, docking, maneuvers, reentry and EVA. Mission Control reads for probes and for a lone kerbal who isn’t an engineer.
 - **Real screams.** The crew screams, gasps and whimpers with recorded voices when it goes wrong, and you see it on their faces. After a crash the survivors and Mission Control talk about what happened.
 - **Stations and bases.** These get regular check-ins from mission control on a larger interval. The crew will still joke on the intercom though.
 - **Runtime dialogue.** Piper speaks crew and Mission Control dialogue while you play, including names and live values. Category tables in `Phrases/Crew` and `Phrases/Probe` contain the dialogue. The launch countdown uses twelve pre-generated clips so it can start immediately and keep its timing. Runtime speech runs on Windows and Linux.
@@ -65,7 +65,7 @@ bigger than the rest of Lonapse.
   - **Crew chats with live values**, some only for the right jobs, like a pilot and an engineer talking about the fuel.
   - **The voice says what the subtitle shows.** For lines whose subtitle fills in a word (a lost thing, a food, a part, a name), the voice speaks that exact version.
   - **Your own lines.** Add a category file under `Phrases/Crew/` or `Phrases/Probe/`, or a mod table under `GameData/YourMod/Lonapse/`. Both use the [same format](docs/API.md#one-alternative-per-row). Use Reload lines after editing. Speech waits briefly for synthesis and skips a line if it cannot be prepared.
-- **English subtitles** with a colour per speaker. Each alternative row pairs the spoken line with its subtitle. The number of subtitle lines, their size, width and position are fully customizable.
+- **English subtitles** with a colour per speaker. Each alternative row pairs the spoken line with its subtitle. The number of subtitle lines, their size, width and position are fully customizable. Turn on **Avoid stock flight UI** under Subtitles and they move down when you close the navball and back up when you open it.
 - **RPM Comms screens** show the subtitle log, including Cyrillic and Chinese names. Chinese glyphs use two character cells to stay readable. The ENTER button starts or stops the launch countdown.
 - **Lots of dialogue.** Every Crew and Probe category has at least 200 distinct sentence templates, with paired spoken alternatives and contextual conversations. Shared bilingual fragments add more variations. The mod remembers which ones you heard, also after a restart, so you hear the rest before one comes back.
 

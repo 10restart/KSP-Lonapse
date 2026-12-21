@@ -1,7 +1,4 @@
-// The crew of a plane among themselves: the checklist before the takeoff, the speed calls on the runway and a few words
-// about the plane in the climb. It needs two kerbals who can talk, a tourist does not count. Only
-// the checklist is also there for a kerbal alone, who reads it and answers it. TakeoffCalls decides when a
-// speed is called. The tower and Mission Control are in ChatterDirector.Planes.
+// The copilot calls the speeds, a lone pilot reads them aloud and Mission Control calls them for a probe.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -21,21 +18,28 @@ namespace Lonapse
         /// <summary>Rotation speed per craft name, until KSP closes. A revert to the launch keeps it.</summary>
         static readonly Dictionary<string, double> rotateSpeeds = new Dictionary<string, double>();
         KerbalVoice takeoffCaller;
+        TakeoffReader takeoffReader;
         TakeoffCall waitingCall;
         float waitingCallAt, checklistAt = -1f, climbTalkAt = -1f;
         int climbTalks;
         bool towerTalkNext;
 
-        /// <summary>The pilot and the one who reads the speeds. False with fewer than two kerbals who can.</summary>
-        bool CockpitPair(out KerbalVoice pilot, out KerbalVoice other)
+        KerbalVoice NumberEngineer()
+        {
+            return host.roster.voices.Find(k => CanChat(k) && !k.onEva && k.persona.trait == "engineer");
+        }
+
+        bool CockpitPair(out KerbalVoice pilot, out KerbalVoice other, bool numbers = false)
         {
             other = null;
             List<KerbalVoice> all = host.roster.voices;
             pilot = null;
             for (int i = 0; i < all.Count && pilot == null; i++)
                 if (all[i] != null && all[i].isPilot && CanChat(all[i])) pilot = all[i];
-            if (pilot == null) pilot = KerbalVoice.PickWithTrait(all, null, null, rng, k => CanChat(k) && !k.persona.IsTourist);
+            KerbalVoice engineer = numbers ? NumberEngineer() : null;
+            if (pilot == null) pilot = KerbalVoice.PickWithTrait(all, null, null, rng, k => k != engineer && CanChat(k) && !k.persona.IsTourist) ?? engineer;
             if (pilot == null) return false;
+            if (engineer != null && engineer != pilot) { other = engineer; return true; }
             KerbalVoice first = pilot;
             other = KerbalVoice.PickWithTrait(all, null, null, rng, k => k != first && CanChat(k) && !k.persona.IsTourist);
             return other != null;
@@ -75,6 +79,7 @@ namespace Lonapse
             }
             readyCalls.Clear();
             takeoffCaller = null;
+            takeoffReader = TakeoffReader.None;
         }
 
         const float ListMaxWait = 60f;                       // s a checklist waits for free air
@@ -143,18 +148,31 @@ namespace Lonapse
             return ok;
         }
 
+        bool TakeoffReaderReady()
+        {
+            if (!host.settings.takeoffCalls || !host.CanStartAudio || Somber) return false;
+            if (takeoffReader == TakeoffReader.Control) return host.probeMode && ReadSignal;
+            if (host.probeMode || !CanChat(takeoffCaller)) return false;
+            return takeoffReader == TakeoffReader.Solo ? host.settings.radioEnabled && !radioSilent : CockpitMayTalk;
+        }
+
         void PrepareCalls()
         {
             DropReadyCalls();
-            KerbalVoice pilot;
-            if (!CockpitMayTalk || !host.settings.takeoffCalls || !CockpitPair(out pilot, out takeoffCaller)) return;
+            if (!host.settings.takeoffCalls || !host.CanStartAudio || Somber) return;
+            KerbalVoice pilot = null, other = null;
+            if (!host.probeMode) CockpitPair(out pilot, out other);
+            takeoffReader = TakeoffCalls.Reader(host.probeMode, ReadSignal, pilot != null, other != null);
+            if (takeoffReader == TakeoffReader.None) return;
+            takeoffCaller = host.probeMode ? null : NumberEngineer() ?? other ?? pilot;
+            if (!TakeoffReaderReady()) return;
             foreach (TakeoffCall c in new[] { TakeoffCall.V1, TakeoffCall.Rotate, TakeoffCall.Speed, TakeoffCall.Climb })
             {
                 var lines = PlayLinesOf(PickScene(TakeoffCalls.Event(c), null, x => x.IsIntercom));
                 if (lines == null) continue;
-                var r = new ReadyCall { entry = lines[0] };
+                var r = new ReadyCall { entry = takeoffReader == TakeoffReader.Control ? TakeoffCalls.ForProbe(lines[0]) : lines[0] };
                 readyCalls[c] = r;
-                PhraseClips.Render(r.entry, takeoffCaller.isFemale, clip =>
+                PhraseClips.Render(r.entry, takeoffCaller != null && takeoffCaller.isFemale, clip =>
                 {
                     if (clip == null) return;
                     if (r.dropped) UnityEngine.Object.Destroy(clip);
@@ -174,7 +192,7 @@ namespace Lonapse
         void SayTakeoffCall(TakeoffCall c)
         {
             ReadyCall r;
-            if (AlarmOnAir || !readyCalls.TryGetValue(c, out r) || r.clip == null || !CockpitMayTalk || !CanChat(takeoffCaller))
+            if (AlarmOnAir || !readyCalls.TryGetValue(c, out r) || r.clip == null || !TakeoffReaderReady())
             {
                 Log.Info("Takeoff call " + c + " not spoken");
                 return;
@@ -182,8 +200,11 @@ namespace Lonapse
             if (c == TakeoffCall.V1 || c == TakeoffCall.Rotate) MakeRoomForAction();
             PhraseClips.SetRuntimeClip(r.entry, r.clip);
             r.clip = null;   // the clip store destroys it
-            QueueIntercomLine(takeoffCaller, r.entry, 0f);
-            Log.Info("Takeoff call " + c + " at " + host.sample.srfSpeed.ToString("0") + " m/s by " + takeoffCaller.displayName);
+            if (takeoffReader == TakeoffReader.Control) EnqueueMc(r.entry.Folder, 0f, r.entry);
+            else if (takeoffReader == TakeoffReader.Solo) QueueSoloMic(takeoffCaller, new List<PhraseEntry> { r.entry }, 0f);
+            else QueueIntercomLine(takeoffCaller, r.entry, 0f);
+            Log.Info("Takeoff call " + c + " at " + host.sample.srfSpeed.ToString("0") + " m/s by " +
+                     (takeoffCaller == null ? "Mission Control" : takeoffCaller.displayName));
         }
 
         /// <summary>Every frame for a plane, from PlaneTick.</summary>
@@ -201,7 +222,7 @@ namespace Lonapse
                 pitch = t != null ? Math.Asin(Math.Max(-1f, Math.Min(1f, Vector3.Dot(t.up, up)))) * 180 / Math.PI : 0,
             }, Time.deltaTime);
             if (takeoffCalls.RotateSpeed > 0) rotateSpeeds[craft] = takeoffCalls.RotateSpeed;
-            if (takeoffCalls.Rolling && !wasRolling) { checklistAt = listAgainAt = -1f; StopPadTalk(); PrepareCalls(); }
+            if (takeoffCalls.Rolling && !wasRolling) { checklistAt = listAgainAt = probeListAt = -1f; StopPadTalk(); PrepareCalls(); }
             if (takeoffCalls.Rolling && readyCalls.Count > 0) holdoff = Math.Max(holdoff, 0.5f);   // no small talk on the runway
             // broken off or long in the air
             if (!takeoffCalls.Rolling && wasRolling && call == TakeoffCall.None) { DropReadyCalls(); waitingCall = TakeoffCall.None; }
@@ -223,6 +244,7 @@ namespace Lonapse
                 }
             }
 
+            if (host.probeMode) return;
             if (checklistAt >= 0f && clock >= checklistAt)
             {
                 if (!w.onGround || w.speed > 3 || AftermathOn || clock - checklistAt > ListMaxWait) checklistAt = -1f;

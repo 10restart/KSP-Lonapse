@@ -1133,6 +1133,7 @@ namespace Lonapse
                     if (keep < 1f) c.TruncateAt(clip.length * keep);
                     if (staticChop && !panic) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
                     StampLine(sp, panic);
+                    if (!staticChop && keep >= 1f) HeardSurvivor(u.entry);
                     ShowSubtitle(shown, sp.displayName, c.duration, c);
                     lastLine = sp.displayName + ": " + what + " (" + sp.BandName + ")";
                     Audit.Add("crew " + lastLine + " s " + s.ToString("0.00"));
@@ -1287,6 +1288,11 @@ namespace Lonapse
                     c.baseDistortion = Math.Max(tu.controlDistortion, p.Distortion) + 0.3f * host.StaticLevel * host.settings.weakSignalVolume;
                     c.dropout = host.Dropout;
                     if (staticChop) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
+                    if (!staticChop && shown != null && shown.Event == "mayday" && ActiveVessel != null)
+                    {
+                        acknowledgedCraft = ActiveVessel.id;
+                        acknowledgedAt = clock;
+                    }
                     ShowSubtitle(shown, tower ? "Tower" : "MC", c.duration, c);
                     if (shown != null && groundBody != null && BodyTalk.Names(shown.English, groundBody.bodyName)) bodyTalk.Named(clock);
                     lastLine = (tower ? "Tower: " : "MC: ") + (shown != null ? shown.ClipKey : u.folder);
@@ -1790,7 +1796,8 @@ namespace Lonapse
             }
             else if (host.stationMode && PacingRules.StationChoice(host.settings.stationStyle, s, tu.burstBand) == StationAction.Check)
             {
-                // stations and bases at low stress: only the MC check-in timer talks, here just a ping
+                // Local suit and vessel calls do not need the scheduled Control check-in.
+                if (s < tu.quietBand && HasRadioPartners && rng.NextDouble() < 0.3 && TryEvaChat()) return true;
                 if (host.settings.beepsEnabled && rng.NextDouble() < 0.5) Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
                 return true;
             }
@@ -2029,7 +2036,7 @@ namespace Lonapse
         /// <summary>Docked. A hard dock is a warning: it cuts chatter and plays the dock_hard scene.</summary>
         public void EnqueueDocked(bool hard, float speed)
         {
-            if (DockCaptured(hard, speed)) return;
+            if (DockCaptured(hard, speed) || AftermathOn || Somber) return;
             DockedTalk(hard);
         }
 
@@ -2487,7 +2494,7 @@ namespace Lonapse
                 : host.stationMode && PacingRules.StationChoice(host.settings.stationStyle, s, tu.burstBand) == StationAction.Check;
             if (host.stationMode && !wasStation) stationMcLeft = U(tu.stationMcMin, tu.stationMcMax);
             wasStation = host.stationMode;
-            if (radioOn && checkStyle && !radioSilent && !McUnreachable && holdoff <= 0f)
+            if (radioOn && checkStyle && !AftermathOn && !Somber && !MaydayWaits && !radioSilent && !McUnreachable && holdoff <= 0f)
             {
                 // stations and bases: Mission Control checks in now and then. Only this mechanism at low stress.
                 stationMcLeft -= dt;
@@ -2503,7 +2510,9 @@ namespace Lonapse
                     }
                     else
                     {
-                        if (!EnqueueRadioScene(PickScene("station_check", null, null), PickRested(), U(0f, 0.3f)) && !PhraseClips.Loaded)
+                        KerbalVoice speaker = PickRested();
+                        PhraseScene check = PickSceneFor("station_check", null, speaker, null);
+                        if (!EnqueueRadioScene(check, speaker, U(0f, 0.3f)) && !PhraseClips.Loaded)
                         {
                             EnqueueMcFor("station_check", U(0f, 0.3f));
                             EnqueueCrew("crew/calm", LocalResponseDelay(s), 0f);

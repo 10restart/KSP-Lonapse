@@ -17,6 +17,13 @@ namespace Lonapse
         /// <summary>Most ids kept (scenes, slot values and subtitle versions). The oldest are forgotten first, so
         /// they count as new again.</summary>
         public const int MaxEntries = 20000;
+        private int limit = MaxEntries;
+
+        // Reserve room for installed dialogue plus the usual allowance for slot values and old packs.
+        public void Reserve(int identities)
+        {
+            limit = Math.Max(limit, MaxEntries + identities);
+        }
         /// <summary>Prefix of a slot value in the memory (procedural talk): "slot:thing:helmet".</summary>
         public const string SlotPrefix = "slot:";
         /// <summary>Pool name SubtitleSlots uses for the subtitle versions of a line: "version:&lt;clip key&gt;".
@@ -87,7 +94,7 @@ namespace Lonapse
         {
             if (string.IsNullOrEmpty(id)) return;
             last[MemoryKey(id)] = ++seq;
-            if (last.Count > MaxEntries) Trim(MaxEntries * 9 / 10);
+            if (last.Count > limit) Trim(limit - MaxEntries / 10);
         }
 
         public void Clear()
@@ -102,16 +109,38 @@ namespace Lonapse
         /// </summary>
         public List<PhraseScene> Freshest(IList<PhraseScene> list)
         {
-            var r = new List<PhraseScene>();
-            if (list == null || list.Count == 0) return r;
-            for (int i = 0; i < list.Count; i++) if (LastSeq(list[i].Id) < 0) r.Add(list[i]);
-            if (r.Count > 0) return r;
-            int k = Math.Max(1, (list.Count + OldestShareDivisor - 1) / OldestShareDivisor);
-            var sorted = new List<PhraseScene>(list);
-            sorted.Sort((a, b) => LastSeq(a.Id).CompareTo(LastSeq(b.Id)));
-            long cutoff = LastSeq(sorted[k - 1].Id);
-            for (int i = 0; i < list.Count; i++) if (LastSeq(list[i].Id) <= cutoff) r.Add(list[i]);
-            return r;
+            return Freshest(list, scene => scene.Id);
+        }
+
+        // The caller supplies only eligible choices. Keep one timestamp per identity, independent
+        // of how many vessels, speakers, mod combinations or overlapping pools can use it.
+        public List<T> Freshest<T>(IList<T> list, Func<T, string> identity)
+        {
+            var fresh = new List<T>();
+            if (list == null || list.Count == 0) return fresh;
+            var ages = new long[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                ages[i] = LastSeq(identity(list[i]));
+                if (ages[i] < 0) fresh.Add(list[i]);
+            }
+            if (fresh.Count > 0) return fresh;
+
+            // Sort numbers only. Resolving aliases in the sort comparator is expensive for large packs.
+            int k = (list.Count + OldestShareDivisor - 1) / OldestShareDivisor;
+            var sorted = (long[])ages.Clone();
+            Array.Sort(sorted);
+            long cutoff = sorted[k - 1];
+            for (int i = 0; i < list.Count; i++) if (ages[i] <= cutoff) fresh.Add(list[i]);
+            return fresh;
+        }
+
+        // Nonempty pool. Selection is separate from Stamp so failed renders need not consume a turn.
+        public T Choose<T>(IList<T> list, Func<T, string> identity, Random rng)
+        {
+            if (list.Count == 1) return list[0];
+            var fresh = Freshest(list, identity);
+            return fresh[rng.Next(fresh.Count)];
         }
 
         /// <summary>
@@ -152,9 +181,10 @@ namespace Lonapse
         }
 
         /// <summary>Reads Serialize output. Bad lines are skipped. The counter continues after the highest value.</summary>
-        public static SceneMemory Parse(IEnumerable<string> lines)
+        public static SceneMemory Parse(IEnumerable<string> lines, int identities = 0)
         {
             SceneMemory m = new SceneMemory();
+            m.Reserve(identities);
             if (lines == null) return m;
             foreach (string raw in lines)
             {
@@ -171,7 +201,7 @@ namespace Lonapse
                 if (!m.last.TryGetValue(id, out previous) || v > previous) m.last[id] = v;
                 if (v > m.seq) m.seq = v;
             }
-            if (m.last.Count > MaxEntries) m.Trim(MaxEntries);
+            if (m.last.Count > m.limit) m.Trim(m.limit);
             return m;
         }
 

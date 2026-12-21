@@ -23,7 +23,7 @@ namespace Lonapse
     /// A vessel of type Plane is a plane, the same way a Station is a station. A Ship or Probe becomes one by what it
     /// does: wings and jets lying on the ground, a takeoff along the ground, or level flight with wings and jets.
     /// Anything unsure stays a rocket.
-    /// The stock cockpits make a vessel a Plane without the player choosing it. So a vessel that goes straight up
+    /// The stock cockpits make a vessel a Plane without the player choosing it. So a vessel that launches nose up
     /// counts as a rocket whatever its type says, until it flies level in the air after the launch. A gravity turn is
     /// level too, so the launch lasts until the engines stop or the vessel has left the atmosphere. Only a running jet
     /// ends it earlier: that is a plane that took off vertically.
@@ -80,11 +80,18 @@ namespace Lonapse
                 if (left)
                 {
                     bool runway = RunwayTakeoff(i.srfSpeed, i.vs);
-                    upright = !runway;
+                    // A slow liftoff or a move off the runway can have no forward speed at all.
+                    bool aircraft = Plane && i.inAir && !i.noseUp && (i.wings || i.jets || i.jetThrust);
+                    upright = !runway && !aircraft;
                     // without air it is no takeoff: a cheat that puts a rocket from the pad into orbit looks the same
                     if (runway && i.inAir && (i.wings || i.jets)) learned = true;
                 }
-                else if (first) upright = i.vs > SteepShare * i.srfSpeed;   // loaded in the middle of a launch
+                else if (first)
+                {
+                    bool jet = i.inAir && i.wings && i.jets && (!i.noseUp || i.jetThrust);
+                    if (jet && i.mayBePlane) learned = true;
+                    upright = !jet && i.vs > SteepShare * i.srfSpeed;
+                }
                 bool level = i.inAir && i.srfSpeed > TakeoffSpeed && Math.Abs(i.vs) < LevelShare * i.srfSpeed;
                 levelFor = level ? levelFor + dt : 0;
                 if (!i.inAir) leftAir = true;

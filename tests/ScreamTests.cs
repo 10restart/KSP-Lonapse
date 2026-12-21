@@ -151,6 +151,13 @@ static class ScreamTests
         check(ScreamRules.Doomed(mun), "stop: an engine that can not carry the ship is no help", null);
         var kerbin = new ScreamInput { height = 1500, vs = -180, gravity = 9.81, air = true, stopAccel = 7, stopSpeed = 900 };
         check(ScreamRules.Doomed(kerbin), "stop: also not in air", null);
+        var pullout = kerbin;
+        pullout.plane = true;
+        pullout.height = 600;
+        pullout.slows = 35;
+        check(!ScreamRules.Doomed(pullout), "plane: a pullout already clearing the ground avoids the crash call", null);
+        pullout.height = 300;
+        check(ScreamRules.Doomed(pullout), "plane: too little height even at the current recovery rate", null);
         kerbin.stopAccel = 25;
         check(!ScreamRules.Doomed(kerbin), "stop: a strong one is", null);
         kerbin.stopSpeed = 120;

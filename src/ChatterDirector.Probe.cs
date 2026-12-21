@@ -507,7 +507,7 @@ namespace Lonapse
             {
                 // A pure probe flight never has a crew_lost (the watcher only knows kerbals of this flight). One only
                 // arrives when the last kerbal of a ship with a probe core died and the gate reopened in probe mode:
-                // then Mission Control still gets its one line, like the closed-gate final call.
+                // keep the crew call and its confirmation together on the radio.
                 // signal_lost: Mission Control cannot reach the probe, so nobody talks.
                 if (ev == EventWatchers.SignalLost) { why = "probe out of contact"; return EvGo.Drop; }
                 // vessel_lost: the gate reopened on another probe before the final call played, it plays here
@@ -518,7 +518,12 @@ namespace Lonapse
                 PreemptChatter();
                 EnqueueMc(fe.Folder, U(0.2f, 0.6f), fe);
                 airEventPrio = Math.Max(airEventPrio, Math.Max(1, r.priority));
-                if (ev == EventWatchers.CrewLost) StartSomber("crew lost");
+                if (ev == EventWatchers.CrewLost)
+                {
+                    StartSomber("crew lost");
+                    PhraseEntry confirmation = FirstLine(PickFinalScene(ev, true, r.losses));
+                    if (confirmation != null) EnqueueMc(confirmation.Folder, U(2.5f, 4f), confirmation);
+                }
                 lastEventResult = ev + " played (probe mode, MC only)";
                 return EvGo.Played;
             }

@@ -4,6 +4,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$REPO/build/tests"
 python3 "$REPO/tools/validate_dialogue.py"
+python3 "$REPO/tools/check_dialogue_context.py"
 mkdir -p "$OUT"
 mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/DcTests.exe" \
     "$REPO/src/DcMath.cs" "$REPO/src/StableHash.cs" "$REPO/src/StressModel.cs" \

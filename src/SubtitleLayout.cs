@@ -270,6 +270,58 @@ namespace Lonapse
             return c;
         }
 
+        /// <summary>Try the requested position and the edges of the stock panels. Keep the newest lines first.</summary>
+        public static SubColumn AvoidHud(SubColumn preferred, float W, float H, SubRect[] panels, float[] heights, int count)
+        {
+            SubColumn best = preferred;
+            float total = 0;
+            for (int i = count - 1; i >= 0; i--)
+            {
+                total += heights[i] + (i == count - 1 ? 0 : Gap);
+                if (total > H - 2 * Margin) break;
+                float score = float.MaxValue;
+                // The nearest free rectangle either keeps an axis or touches a panel along that axis.
+                for (int x = -1; x < panels.Length * 2; x++)
+                {
+                    float left = preferred.x;
+                    if (x >= 0)
+                    {
+                        SubRect side = panels[x / 2];
+                        if (side.w <= 0 || side.h <= 0) continue;
+                        left = x % 2 == 0 ? side.x - Margin - preferred.w : side.Right + Margin;
+                    }
+                    if (left < Margin || left + preferred.w > W - Margin) continue;
+                    float target = preferred.anchorY - (preferred.growUp ? total : 0);
+                    for (int y = -1; y < panels.Length * 2; y++)
+                    {
+                        float top = Math.Max(Margin, Math.Min(target, H - Margin - total));
+                        if (y >= 0)
+                        {
+                            SubRect edge = panels[y / 2];
+                            if (edge.w <= 0 || edge.h <= 0) continue;
+                            top = y % 2 == 0 ? edge.y - Margin - total : edge.Bottom + Margin;
+                        }
+                        if (top < Margin || top + total > H - Margin) continue;
+                        float distance = Math.Abs(left - preferred.x) + Math.Abs(top - target);
+                        if (distance >= score) continue;
+                        bool clear = true;
+                        foreach (SubRect p in panels)
+                            if (p.w > 0 && p.h > 0 && left < p.Right + Margin && left + preferred.w > p.x - Margin
+                                && top < p.Bottom + Margin && top + total > p.y - Margin + 0.001f)
+                            { clear = false; break; }
+                        if (!clear) continue;
+                        score = distance;
+                        best.x = left;
+                        best.minY = top;
+                        best.maxY = top + total;
+                        best.anchorY = preferred.growUp ? best.maxY : best.minY;
+                    }
+                }
+                if (score == float.MaxValue) break;
+            }
+            return best;
+        }
+
         // ------------------------------------------------ stacking
 
         /// <summary>Panel height of one entry: padding, optional speaker label, text.</summary>
@@ -296,7 +348,7 @@ namespace Lonapse
             for (int i = count - 1; i >= 0; i--)
             {
                 float need = used + heights[i] + (first < count ? Gap : 0f);
-                if (first < count && need > room) break;
+                if (first < count && need > room + 0.001f) break;
                 used = need;
                 first = i;
             }

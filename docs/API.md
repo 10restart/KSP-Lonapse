@@ -204,6 +204,17 @@ rows with the highest `prefer`. If a preferred row needs a missing value, anothe
 preferences share the choice, with repetition memory helping avoid lines you just heard. `prefer` does not
 change the event's `priority`.
 
+### Dialogue rotation
+
+Keep IDs stable across releases and give new scenes and lines unique names, for example with your mod's prefix.
+Flight scenes rotate by scene ID. Runtime chats and science exchanges rotate as a unit using the first line's ID.
+Reports and replies each use their own line ID. A wording alternative shares its parent line's turn.
+
+Lonapse keeps the history in `PluginData/played.txt`. Within the eligible choices, unused IDs come first.
+Once all have had a turn, Lonapse picks from the oldest quarter, with at least one choice. Adding a pack
+brings its new IDs into rotation as soon as their conditions fit. Muting a pack leaves its history in place.
+A specific override can still take priority, and conversation timing and event cooldowns still apply.
+
 Use `{body}` for the event's planetary body, `{here}` for the vessel's body, `{home}` for the home world, and `{vessel}`, `{probe}` or `{target}` for
 names. Values such as `{ec}`, `{fuel}`, `{height_m}`, `{sci}` and `{funds}` come from the flight. If a value is
 missing, an alternative that needs it cannot play. Your mod's values use the `x_` prefix.
@@ -277,7 +288,15 @@ Routine dialogue:
 
 - `flight.chatter` is ordinary crew or Mission Control chatter.
 - `flight.relief` is a relief response after a tense moment.
-- `flight.station_check` is a station or base check-in.
+- `flight.station_check` is a station or base check-in. Use `is_station=1` or `is_base=1` for the active vessel's type.
+
+For nearby radio chats use `trigger=chat`, `channel=radio` and `apart=1`. The conditions
+`a_eva` and `b_eva` tell you which speaker is outside. For two loaded vessels, `pair_station=1`
+or `pair_base=1` checks the other vessel's type. `pair_target=1` means the first speaker's vessel
+targets the other one. This alone does not establish docking intent. `pair_parked=1` requires both
+vessels to be landed or splashed and each moving below 0.5 m/s relative to the surface.
+Use `{other}` for the other speaker, `{my_ship}` and `{their_ship}` for vessel names when aboard,
+and `{pair_m}` for the distance in meters.
 - `flight.eva_check` is an EVA radio check-in.
 - `flight.eva_fall` is a response when an EVA kerbal falls over.
 

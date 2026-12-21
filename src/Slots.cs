@@ -21,6 +21,7 @@ namespace Lonapse
             "funds_total", "sci_total", "rep", "contracts", "dist_m", "close_ms", "height_m", "vspeed_ms",
             "at_home", "flight_no", "missions", "stars", "visits", "landings", "in_warp", "node_h", "soi_h",
             "sci_left", "sci_first", "con_sci", "con_rep", "sunrises", "eva_mins", "ship_m", "jet", "on_eva", "pair_m",
+            "is_station", "is_base", "pair_parked", "pair_target", "pair_station", "pair_base",
             "link", "apart", "a_eva", "b_eva", "has_solar", "has_rcs", "has_legs", "is_tourist",
             "temp_c", "press_kpa", "grav_g", "sci_flight", "exp_runs", "exp_count", "data_sent", "resource_pct", "splashed", "wreck", "home_tower", "from_pad", "after_burn", "slope", "touch_ms", "bounces", "engine_out", "no_engine", "list_again", "stranded", "tower_air", "near_field", "off_runway", "fuel_call", "fast_call", "sunlit", "heat_shield", "eva_thrusting", "eva_grounded", "has_air", "in_air", "has_chute", "main_chute", "chute_out", "engine_on", "plane", "tips", "late_call", "screamed", "sci_new", "sci_sit" };
         public static readonly string[] Names = { "here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "resource", "home" };

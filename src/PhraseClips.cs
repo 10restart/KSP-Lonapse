@@ -38,6 +38,7 @@ namespace Lonapse
         private static readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
         private static bool built;
         public static int clipCount, sceneCount;
+        static int dialogueIdentities;
         public static int SceneGeneration { get; private set; }
         // Rows without a clip (probe) and playable probe scenes (IsProbeScene)
         public static int subtitleOnlyCount, probeSceneCount;
@@ -140,6 +141,7 @@ namespace Lonapse
             }
             r.AddRange(playerContractTemplates);
             runtimeTemplates = r;
+            LonapseAddon.LineMemory.Reserve(dialogueIdentities + playerContractTemplates.Count);
         }
 
         /// <summary>The templates of the player's contract lines (LonapseContractLines), kept apart from the tables so a
@@ -226,6 +228,11 @@ namespace Lonapse
                         if (old != null) allRuntimeTemplates.Remove(old);
                         allRuntimeTemplates.Add(template);
                     }
+                // Count once per load, including disabled packs so re-enabling one retains its history.
+                dialogueIdentities = table.Count;
+                foreach (PhraseEntry entry in table.Entries)
+                    if (entry.Dialogue != null) dialogueIdentities += entry.Dialogue.Alternatives.Count;
+                foreach (RuntimeTemplate template in allRuntimeTemplates) dialogueIdentities += 1 + template.Versions.Count;
                 lastRuntimeErrors = rerr.Count;
                 ApplyModMutes();
                 for (int i = 0; i < rerr.Count && i < 10; i++) Log.Warn("Lonapse runtime: " + rerr[i]);

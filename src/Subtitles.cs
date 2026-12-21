@@ -250,6 +250,11 @@ namespace Lonapse
 
             float widthScale = s != null ? s.subtitleWidth : 1f;
             SubColumn col = SubtitleLayout.Column(pos, Screen.width, Screen.height, ReadScales(), cx, cy, widthScale);
+#if !DC_OFFLINE_TEST
+            bool avoidHud = s != null && s.subtitleAvoidHud && ReadPanels();
+            if (avoidHud && pos == SubtitleLayout.AboveNavball)
+                col = SubtitleLayout.Column(SubtitleLayout.Custom, Screen.width, Screen.height, ReadScales(), 0.5f, 1f, widthScale);
+#endif
             bool stripe = colors && !showSpeaker;
             float textW = Math.Max(20f, col.w - 2f * SubtitleLayout.PadX - (stripe ? 6f : 0f));
             float maxTextH = textStyle.lineHeight * SubtitleLayout.MaxLines + 1f;
@@ -269,6 +274,9 @@ namespace Lonapse
                 heights[i] = SubtitleLayout.EntryHeight(showSpeaker && e.label != null, e.labelH, e.textH);
             }
 
+#if !DC_OFFLINE_TEST
+            if (avoidHud) col = SubtitleLayout.AvoidHud(col, Screen.width, Screen.height, panels, heights, count);
+#endif
             int first = SubtitleLayout.Stack(col, heights, count, rects);
             Color old = GUI.color;
             float[] tc = SubtitleLayout.TextColor, pc = SubtitleLayout.PanelColor;
@@ -315,6 +323,48 @@ namespace Lonapse
             probe.text = str;
             return textStyle.CalcHeight(probe, probeWidth);
         }
+
+#if !DC_OFFLINE_TEST
+        readonly SubRect[] panels = new SubRect[8];
+        readonly Vector3[] corners = new Vector3[4];
+
+        bool ReadPanels()
+        {
+            FlightUIModeController hud = FlightUIModeController.Instance;
+            if (hud == null) return false;
+            float w = Screen.width, h = Screen.height;
+            HudScales scales = ReadScales();
+            panels[0] = Panel(hud.navBall, SubtitleLayout.Navball(w, h, scales));
+            panels[1] = Panel(hud.crew, SubtitleLayout.Portraits(w, h, scales));
+            panels[2] = Panel(hud.stagingQuadrant, SubtitleLayout.Staging(w, h, scales));
+            panels[3] = Panel(hud.timeFrame, SubtitleLayout.TimeWarp(w, h, scales));
+            panels[4] = Panel(hud.altimeterFrame, SubtitleLayout.Altimeter(w, h, scales));
+            panels[5] = Panel(hud.uiModeFrame, new SubRect());
+            panels[6] = Panel(hud.dockingRotQuadrant, new SubRect());
+            panels[7] = Panel(hud.dockingLinQuadrant, new SubRect());
+            return true;
+        }
+
+        SubRect Panel(KSP.UI.UIPanelTransition panel, SubRect fallback)
+        {
+            if (panel == null) return fallback;
+            // KSP can leave the frame active after its contents have slid out.
+            if (!panel.gameObject.activeInHierarchy || (!panel.Transitioning && panel.State == "Out")) return new SubRect();
+            RectTransform rect = panel.transform as RectTransform;
+            if (rect == null) return fallback;
+            Canvas canvas = rect.GetComponentInParent<Canvas>();
+            if (canvas == null) return fallback;
+            canvas = canvas.rootCanvas;
+            if (!canvas.isActiveAndEnabled) return new SubRect();
+            Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+            rect.GetWorldCorners(corners);
+            Vector2 lo = RectTransformUtility.WorldToScreenPoint(cam, corners[0]);
+            Vector2 hi = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
+            if (!(hi.x > lo.x && hi.y > lo.y) || (hi.x - lo.x >= Screen.width && hi.y - lo.y >= Screen.height)) return fallback;
+            float left = Mathf.Max(0, lo.x), top = Mathf.Max(0, Screen.height - hi.y);
+            return new SubRect(left, top, Mathf.Min(Screen.width, hi.x) - left, Mathf.Min(Screen.height, Screen.height - lo.y) - top);
+        }
+#endif
 
         private static HudScales ReadScales()
         {

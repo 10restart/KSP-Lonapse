@@ -376,8 +376,8 @@ namespace Lonapse
 
         // ---------------- crew_lost and vessel_lost with the gate closed ----------------
         // When the last kerbal dies the gate closes (no crew, vessel destroyed, no vessel) and nothing else may play.
-        // A pending crew_lost then plays its MC-only call here: quindar in, one MC line, quindar out on the control
-        // channel with the radio profile, and its subtitle. LonapseAddon lets only the control channel through for it
+        // Control calls, waits for a reply, then confirms the losses in this batch before the closing tone.
+        // LonapseAddon lets only the control channel through for it
         // (FinalCallActive) while the gate stays closed. Then the somber mood starts.
         // A crashed probe (vessel_lost, probe mode) gets the same call with its own lines, without the somber mood.
 
@@ -437,8 +437,10 @@ namespace Lonapse
                 idx = i;
             }
             if (idx < 0) return;
-            string ev = pendingEvents[idx].r.ev;
+            EventRequest request = pendingEvents[idx].r;
+            string ev = request.ev;
             pendingEvents.RemoveAt(idx);
+            finalLosses = request.losses;
             PhraseScene sc = PickFinalScene(ev);
             PhraseEntry e = sc != null ? FirstLine(sc) : null;
             if (e == null || e.Role != "mc")
@@ -450,7 +452,8 @@ namespace Lonapse
             finalEntry = e;
             finalEvent = ev;
             finalStep = FinalStep.Preparing;
-            goodbyeLeft = ev == EventWatchers.VesselLost && rng.NextDouble() < GoodbyeChance;
+            goodbyeLeft = ev == EventWatchers.CrewLost || rng.NextDouble() < GoodbyeChance;
+            followAt = 0f;
             finalRequested = RealNow;
             int generation = ++finalGeneration;
             PhraseClips.Render(e, false, clip => {
@@ -467,11 +470,15 @@ namespace Lonapse
 
         /// <summary>A one-line MC scene of the event (crew_lost or vessel_lost, tense first, then any band). Phase is
         /// not checked: the flight is over.</summary>
-        private PhraseScene PickFinalScene(string ev)
+        private int finalLosses;
+        private float followAt;
+
+        private PhraseScene PickFinalScene(string ev, bool follow = false, int losses = 0)
         {
             // a real clip: the final call plays it directly, not through the runtime voice
             Predicate<PhraseScene> one = x => PhraseClips.Playable(x) && !x.IsProbe && x.Lines.Count == 1 && x.McLines == 1
-                                              ;
+                && (ev != EventWatchers.CrewLost || x.Id.StartsWith(!follow ? "loss_call_" :
+                    losses > 1 ? "loss_many_" : losses == 1 ? "loss_one_" : "loss_any_", StringComparison.Ordinal));
             PhraseScene sc = Mem.Take(PhraseClips.table.ScenesFor(ev, "tense", one), rng, lastSceneId);
             if (sc == null) sc = Mem.Take(PhraseClips.table.ScenesFor(ev, null, one), rng, lastSceneId);
             if (sc != null) lastSceneId = sc.Id;
@@ -497,6 +504,11 @@ namespace Lonapse
                     break;
                 case FinalStep.QuindarIn: PlayFinalLine(); break;
                 case FinalStep.Line:
+                    if (goodbyeLeft && finalEvent == EventWatchers.CrewLost)
+                    {
+                        if (followAt == 0f) followAt = RealNow + U(2.5f, 4f);
+                        if (RealNow < followAt) break;
+                    }
                     if (goodbyeLeft && StartGoodbye()) break;
                     if (PlayFinalFx("beeps/quindar_out")) finalStep = FinalStep.QuindarOut;
                     else EndFinalCall("done");
@@ -509,11 +521,12 @@ namespace Lonapse
         private readonly List<string> goodbyeTopics = new List<string> { PhraseTable.Any };
         private bool goodbyeLeft, inGoodbye;
 
-        /// <summary>A few words more for a lost probe, on the same call. False when there is no line.</summary>
+        /// <summary>Confirm crew losses or say goodbye to a lost probe on the same call.</summary>
         private bool StartGoodbye()
         {
             goodbyeLeft = false;
-            PhraseScene sc = Mem.Take(PhraseClips.table.ProbeScenesFor("probe_goodbye", Core, CurrentPhase, false,
+            PhraseScene sc = finalEvent == EventWatchers.CrewLost ? PickFinalScene(finalEvent, true, finalLosses)
+                : Mem.Take(PhraseClips.table.ProbeScenesFor("probe_goodbye", Core, CurrentPhase, false,
                 x => PhraseClips.Playable(x) && x.Lines.Count == 1 && x.McLines == 1 && goodbyeTopics.Contains(x.Topic)), rng, lastSceneId);
             if (sc == null) return false;
             PhraseEntry e = sc.Lines[0];
@@ -750,11 +763,13 @@ namespace Lonapse
             if (ev == EventWatchers.CrewLost)
             {
                 // Mission Control speaks first (no crew-first scene). A short crew reaction may follow.
-                sc = PickEventScene(r, x => x.StartsWithMc && !x.IsIntercom);
+                sc = PickEventScene(r, x => x.StartsWithMc && !x.IsIntercom &&
+                    (r.losses > 1 ? x.Id.StartsWith("loss_live_", StringComparison.Ordinal)
+                                  : !x.Id.StartsWith("loss_", StringComparison.Ordinal)));
                 if (sc == null) return "no MC-first crew_lost scene";
                 if (preempt) { PreemptChatter(); if (HasChatItems()) DropChat("crew lost"); }
                 if (!EnqueueRadioScene(sc, null, delay)) return "scene " + sc.Id + " not queued";
-                if (sc.CrewLines == 0 && host.roster.AnyoneCanSpeak() && rng.NextDouble() < 0.5)
+                if (r.losses == 1 && sc.CrewLines == 0 && host.roster.AnyoneCanSpeak() && rng.NextDouble() < 0.5)
                 {
                     PhraseScene crew = PickEventScene(r, x => x.McLines == 0 && x.CrewLines == 1);
                     if (crew != null) EnqueueRadioScene(crew, null, LocalResponseDelay(s) + U(0.5f, 1.5f));

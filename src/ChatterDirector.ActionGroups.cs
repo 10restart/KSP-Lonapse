@@ -284,7 +284,7 @@ namespace Lonapse
             string template = ActionVoiceDefaults.SpokenFor(reply);
             if (template.Trim().Length == 0) return null;
             var rs = new ActionReply { entry = ActionEntry(def, true, template, reply.Text), what = what };
-            string kind = RuntimeDelivery.KindFor("mc", rs.entry.Band, rs.entry.Severity, rs.entry.Event);
+            string kind = RuntimeDelivery.PrepareControlVoice(rs.entry);
             if (kind == null || RuntimeVoice.Missing(kind) != null) return null;
             Voice.Request(kind, template, reply.Text, r =>
             {
@@ -321,7 +321,7 @@ namespace Lonapse
             int start = count;
             EnqueueMc(rs.entry.Folder, U(0.5f, 1.1f), rs.entry);
             GuardQueued(start, rs.fresh);
-            Log.Info("Action group " + rs.what + ": Mission Control answers \"" + rs.entry.English + "\"");
+            Log.Info("Action group " + rs.what + (IsTower(rs.entry) ? ": Tower" : ": Mission Control") + " answers \"" + rs.entry.English + "\"");
         }
 
         /// <summary>The line can be spoken now: Mission Control has a link, or a kerbal who can talk is aboard. A probe
@@ -365,7 +365,7 @@ namespace Lonapse
             if (!mc && sp == null) return;
             string template = ActionVoiceDefaults.SpokenFor(line);
             PhraseEntry e = ActionEntry(def, mc, template, line.Text);
-            string kind = RuntimeDelivery.KindFor(mc ? "mc" : KindFor(sp), e.Band, e.Severity, e.Event);
+            string kind = mc ? RuntimeDelivery.PrepareControlVoice(e) : RuntimeDelivery.KindFor(KindFor(sp), e.Band, e.Severity, e.Event);
             string who = mc ? "Mission Control" : sp.displayName + (intercom ? ", intercom" : ", radio");
             string missing = kind != null ? RuntimeVoice.Missing(kind) : "no voice for this line";
             if (missing != null)

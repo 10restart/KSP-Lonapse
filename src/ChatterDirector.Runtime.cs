@@ -23,7 +23,6 @@ namespace Lonapse
         float lastCrewVoiceClock = -999f;
         float nextReport = -1f;
         bool reportPending;
-        readonly Queue<string> recentRuntime = new Queue<string>();
         readonly HashSet<string> warmed = new HashSet<string>();
 
         /// <summary>Share of Mission Control lines that get a name, and of intercom lines that get the partner's.</summary>
@@ -434,6 +433,8 @@ namespace Lonapse
             foreach (string tag in SlotConditions()) nums["tag_" + tag] = 1;
             nums["tag_" + sit] = 1;
             nums["splashed"] = v.situation == Vessel.Situations.SPLASHED ? 1 : 0;
+            nums["is_base"] = v.vesselType == VesselType.Base ? 1 : 0;
+            nums["is_station"] = v.vesselType == VesselType.Station ? 1 : 0;
             nums["wreck"] = InWreck(v) ? 1 : 0;
             MomentValues(nums);
             nums["home_tower"] = field == null || field.Home ? 1 : 0;
@@ -735,11 +736,12 @@ namespace Lonapse
             return max > 0.01 ? 100.0 * have / max : double.NaN;
         }
 
-        /// <summary>Picks a template of a kind that fits now, not one of the last few, and queues it. False when none fits.</summary>
+        /// <summary>Picks a template of a kind that fits now, using the saved dialogue history, and queues it. False when none fits.</summary>
         bool QueueKind(string kind, string sit, Dictionary<string, double> nums, Dictionary<string, string[]> names, float delay, bool report,
                        double replyChance = ReplyChance)
         {
             List<RuntimeTemplate> fit = RuntimeLines.Fitting(PhraseClips.runtimeTemplates, kind, sit, nums, names);
+            Predicate<RuntimeTemplate> preferred = null;
             if (kind == "science" || kind == "science_pts")
             {
                 // a science line with on= only for its experiment or part (on=science any experiment, on=deploy any
@@ -747,8 +749,7 @@ namespace Lonapse
                 string topic = runtimeTopic;
                 string gen = RuntimeLines.GeneralOf(PhraseClips.runtimeTemplates, topic);
                 fit.RemoveAll(t => t.On.Count > 0 ? !RuntimeLines.OnFits(t, topic, gen) : gen == "deploy");
-                var own = fit.FindAll(t => t.On.Contains(topic ?? ""));
-                if (own.Count > 0 && rng.NextDouble() < 0.7) fit = own;
+                preferred = t => t.On.Contains(topic ?? "");
             }
             // a contract line with on= only for its contract type (a mod's contract row), the rest for any contract
             if (kind == "contract_funds" || kind == "contract_done" || kind == "contract_failed")
@@ -757,14 +758,19 @@ namespace Lonapse
                 fit.RemoveAll(t => t.On.Count > 0 && (topic == null || !t.On.Contains(topic)));
                 var own = fit.FindAll(t => topic != null && t.On.Contains(topic));
                 // the lines a contract pack or the player gave a contract always play, a mod's .tsv row mostly
-                if (own.Count > 0 && (ContractLines.IsOwnTopic(topic) || rng.NextDouble() < 0.7)) fit = own;
+                if (own.Count > 0 && ContractLines.IsOwnTopic(topic)) fit = own;
+                else if (own.Count > 0) preferred = t => t.On.Contains(topic);
             }
             // a mod event line: only the lines of that event
             if (kind == "event") { string topic = runtimeTopic; fit.RemoveAll(t => !RuntimeLines.OnFits(t, topic)); }
-            List<RuntimeTemplate> fresh = fit.FindAll(t => !recentRuntime.Contains(t.Id));
-            if (fresh.Count > 0) fit = fresh;
-            else if (kind == "report" || kind == "warp" || kind == "eva") return false;   // a report can wait, an answer to an event may repeat
             if (fit.Count == 0) return false;
+            // A preference should not keep bringing back a single recent line over unused alternatives.
+            fit = Mem.Freshest(fit, t => t.Id);
+            if (preferred != null && rng.NextDouble() < 0.7)
+            {
+                var own = fit.FindAll(preferred);
+                if (own.Count > 0) fit = own;
+            }
             if (kind == "eva")
             {
                 double water, thrust;
@@ -777,7 +783,7 @@ namespace Lonapse
             return true;
         }
 
-        /// <summary>A report that fits the vessel now, not one of the last few. False when none fits.</summary>
+        /// <summary>A report that fits the vessel now. False when none fits.</summary>
         bool QueueReport()
         {
             Vessel v = ActiveVessel;
@@ -1335,7 +1341,6 @@ namespace Lonapse
             string evGen = RuntimeLines.GeneralOf(PhraseClips.runtimeTemplates, ev);
             foreach (List<RuntimeTemplate> c in RuntimeLines.Chats(PhraseClips.runtimeTemplates))
             {
-                if (recentRuntime.Contains(c[0].Id)) continue;
                 // an event chat: only the chats about ev. A kerbal alone says a one-line one, two kerbals a real chat.
                 if (ev != null ? !RuntimeLines.OnFits(c[0], ev, evGen) || solo != (c.Count == 1) : c[0].IsEvent) continue;
                 // a chat for a science batch (exp_count) only for a batch, never for one experiment
@@ -1359,9 +1364,10 @@ namespace Lonapse
                     if (warpFit.Count > 0) fit = warpFit;
                 }
             }
-            else
+            fit = Mem.Freshest(fit, x => x.Key[0].Id);
+            if (ev != null)
             {
-                // the chats about this experiment before the ones about any science
+                // Prefer this experiment among the chats due for a turn.
                 var own = fit.FindAll(c => c.Key[0].On.Contains(ev));
                 if (own.Count > 0 && rng.NextDouble() < 0.7) fit = own;
             }
@@ -1376,8 +1382,6 @@ namespace Lonapse
             nums = pick.Value ? numsB : numsA;
             RuntimeLines.ActorConditions(nums, a.persona.ChatKeys, b.persona.ChatKeys);
             if (chat[0].Dialogue != null && chat[0].Dialogue.Get("channel") != "auto") radio = chat[0].Dialogue.Get("channel") == "radio";
-            recentRuntime.Enqueue(chat[0].Id);
-            while (recentRuntime.Count > 6) recentRuntime.Dequeue();
             if (chat[0].AboutWarp) warpTalk.Said();
 
             var entries = new List<PhraseEntry>();
@@ -1405,6 +1409,7 @@ namespace Lonapse
             {
                 // no runtime voice: the subtitles with the radio keying, nothing is spoken
                 bool queued = QueueSubtitleChat(a, b, entries, radio);
+                if (queued) Mem.Stamp(chat[0].Id);
                 Log.Info("Runtime voice off: chat " + chat[0].Id + (queued ? " shown as subtitles" : " dropped, the queue is full"));
                 if (after != null) after();
                 return queued;
@@ -1428,6 +1433,7 @@ namespace Lonapse
                     {
                         for (int k = 0; k < entries.Count; k++) PhraseClips.SetRuntimeClip(entries[k], clips[k]);
                         ok = radio ? QueueRadioChat(a, b, entries) : QueueChatTurns(a, b, entries, entries.Count, null, false);
+                        if (ok) Mem.Stamp(chat[0].Id);
                     }
                     if (!ok)
                     {
@@ -1506,7 +1512,15 @@ namespace Lonapse
             try
             {
                 if (kv != null && ov != null && !ReferenceEquals(kv, ov))
+                {
                     nums["pair_m"] = Math.Round(Vector3d.Distance(kv.GetWorldPos3D(), ov.GetWorldPos3D()));
+                    nums["pair_parked"] = kv.LandedOrSplashed && ov.LandedOrSplashed &&
+                        kv.srfSpeed < 0.5 && ov.srfSpeed < 0.5 ? 1 : 0;
+                    nums["pair_station"] = ov.vesselType == VesselType.Station ? 1 : 0;
+                    nums["pair_base"] = ov.vesselType == VesselType.Base ? 1 : 0;
+                    ITargetable target = kv.targetObject;
+                    nums["pair_target"] = target != null && target.GetVessel() == ov ? 1 : 0;
+                }
             }
             catch (Exception) { }
         }
@@ -1671,8 +1685,6 @@ namespace Lonapse
                 }
                 return true;
             };
-            recentRuntime.Enqueue(t.Id);
-            while (recentRuntime.Count > 4) recentRuntime.Dequeue();
             var e = new PhraseEntry
             {
                 ClipKey = t.Id + "_" + (++runtimeAsked), Event = "chatter", Severity = t.Dialogue != null ? t.Dialogue.Get("severity") : "chatter", Band = t.Dialogue != null ? t.Dialogue.Get("band") : "calm", Role = "mc",
@@ -1691,7 +1703,12 @@ namespace Lonapse
                 if (report) reportPending = false;
                 if (count + 8 > Capacity) return;
                 QueueSubtitle(null, e, delay);
-                if (rp != null && CanChat(rp.speaker)) QueueSubtitle(rp.speaker, rp.entry, LocalResponseDelay(host.stress.stress));
+                Mem.Stamp(t.Id);
+                if (rp != null && CanChat(rp.speaker))
+                {
+                    QueueSubtitle(rp.speaker, rp.entry, LocalResponseDelay(host.stress.stress));
+                    Mem.Stamp(rp.id);
+                }
                 Log.Info("Runtime voice off: " + t.Id + " shown as a subtitle" + (rp != null ? ", with a reply" : ""));
                 return;
             }
@@ -1712,6 +1729,7 @@ namespace Lonapse
                 runtimeOnly++;
                 int replyStart = count;
                 EnqueueCrew(x.entry.Folder, LocalResponseDelay(host.stress.stress), 0f, x.speaker, x.entry);
+                if (count > replyStart) Mem.Stamp(x.id);
                 GuardQueued(replyStart, contextValid);
                 Log.Info("Runtime voice: reply " + x.entry.ClipKey + " (" + x.speaker.displayName + ") to " + t.Id);
             };
@@ -1724,7 +1742,7 @@ namespace Lonapse
                     if (r.clip == null) runtimeFailed++;
                     reply();
                 });
-            Voice.Request(RuntimeDelivery.KindFor("mc", e.Band, e.Severity, e.Event), spanish, e.English, r =>
+            Voice.Request(RuntimeDelivery.PrepareControlVoice(e), spanish, e.English, r =>
             {
                 if (report) reportPending = false;
                 mcDone = true;
@@ -1741,7 +1759,8 @@ namespace Lonapse
                 int reportStart = count;
                 EnqueueMc(e.Folder, delay, e);
                 GuardQueued(reportStart, contextValid);
-                mcQueued = true;
+                mcQueued = count > reportStart;
+                if (mcQueued) Mem.Stamp(t.Id);
                 Log.Info("Runtime voice: " + e.ClipKey + " \"" + r.spoken + "\" ready in " + r.queueToReadyMs.ToString("0")
                          + " ms (Piper " + r.piperMs.ToString("0") + " ms), " + r.clip.length.ToString("0.00") + " s");
                 reply();
@@ -1763,10 +1782,10 @@ namespace Lonapse
         const double AddressedReplyChance = 0.85;
         /// <summary>The kerbal a report talks to ({kerbal}), set while QueueReport queues it: that kerbal answers.</summary>
         KerbalVoice reportKerbal;
-        readonly Queue<string> recentReplies = new Queue<string>();
 
         sealed class Reply
         {
+            public string id;
             public KerbalVoice speaker;
             public PhraseEntry entry;
             public string spanish;
@@ -1807,16 +1826,13 @@ namespace Lonapse
             List<RuntimeTemplate> fit = RuntimeLines.Replies(PhraseClips.runtimeTemplates, line, sit, nn, rn);
             // a tourist only gives the answers written for tourists (is_tourist=1), the rest is crew talk
             if (k.persona.IsTourist) fit.RemoveAll(x => !RuntimeLines.ForTourist(x));
-            List<RuntimeTemplate> fresh = fit.FindAll(x => !recentReplies.Contains(x.Id));
-            if (fresh.Count == 0) return null;
-            RuntimeTemplate t = fresh[rng.Next(fresh.Count)];
+            if (fit.Count == 0) return null;
+            RuntimeTemplate t = Mem.Choose(fit, x => x.Id, rng);
             string sp, en;
             List<int> vs = RuntimeLines.FillableVersions(t, nn, rn);
             // an answer rarely says a name: always the versions without one when there are
             int vi = PickRuntimeVersion(t, vs, true);
             if (vi < 0 || !RuntimeLines.Fill(t, vi, nn, rn, out sp, out en)) return null;
-            recentReplies.Enqueue(t.Id);
-            while (recentReplies.Count > 8) recentReplies.Dequeue();
             var e = new PhraseEntry
             {
                 ClipKey = t.Id + "_" + (++runtimeAsked), Event = "chatter", Severity = t.Dialogue != null ? t.Dialogue.Get("severity") : "chatter", Band = t.Dialogue != null ? t.Dialogue.Get("band") : "calm", Role = "crew",
@@ -1825,7 +1841,7 @@ namespace Lonapse
             };
             e.Folder = PhraseTable.FolderFor(e.Role, e.Severity, e.Band, e.Event);
             e.IsReply = true;
-            return new Reply { speaker = k, entry = e, spanish = sp };
+            return new Reply { id = t.Id, speaker = k, entry = e, spanish = sp };
         }
 
         // ---------------- sunrise ----------------
@@ -1931,7 +1947,9 @@ namespace Lonapse
                 }
                 PhraseClips.SetRuntimeClip(rp.entry, r.clip);
                 runtimeOnly++;
+                int replyStart = count;
                 EnqueueCrew(rp.entry.Folder, LocalResponseDelay(host.stress.stress), 0f, rp.speaker, rp.entry);
+                if (count > replyStart) Mem.Stamp(rp.id);
                 Log.Info("Runtime voice: reply " + rp.entry.ClipKey + " (" + rp.speaker.displayName + ") to the recorded scene " + sc.Id);
             });
         }
@@ -1946,8 +1964,6 @@ namespace Lonapse
             string why = RuntimeVoice.Missing("mc");
             if (why != null) return "runtime voice: " + why;
             if (ActiveVessel == null) return "no vessel";
-            recentRuntime.Clear();
-            recentReplies.Clear();
             return null;
         }
 
@@ -2009,7 +2025,6 @@ namespace Lonapse
         {
             string why = RuntimeVoice.Missing("mc");
             if (why != null) return "runtime voice: " + why;
-            recentRuntime.Clear();
             Log.Info("Runtime voice: report from the Debug tab");
             if (!QueueReport()) return "no report fits here (on the pad, or no vessel)";
             return "report requested";

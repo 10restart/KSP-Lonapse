@@ -563,7 +563,19 @@ namespace Lonapse
         public static readonly string[] Kinds = { "mc", "mc.tense", "mc.mc_panic", "mc.callout", "m", "m.tense", "m.callout",
                                                   "f", "f.tense", "f.callout", "tower" };
 
-        /// <summary>The events where Mission Control's part is spoken by the tower.</summary>
+        public static bool TowerFor(PhraseEntry e)
+        {
+            if (e != null && e.PreparedTower.HasValue) return e.PreparedTower.Value;
+            return TowerSpeaks(e != null ? e.Event : null);
+        }
+
+        public static string PrepareControlVoice(PhraseEntry e)
+        {
+            string kind = KindFor("mc", e.Band, e.Severity, e.Event);
+            e.PreparedTower = kind == "tower";
+            return kind;
+        }
+
         /// <summary>The plane is in the radius of the tower: the tower speaks every line of Mission Control, so there is
         /// one voice on the air. Set by ChatterDirector.PlaneTick.</summary>
         public static bool TowerOnAir;
@@ -571,7 +583,7 @@ namespace Lonapse
         /// <summary>The tower speaks Mission Control's part of this event now. A craft that is gone has no tower.</summary>
         public static bool TowerSpeaks(string ev)
         {
-            return IsTowerEvent(ev) || (TowerOnAir && ev != "vessel_lost");
+            return IsTowerEvent(ev) || (TowerOnAir && ev != "vessel_lost" && !PhraseTable.IsProbeEvent(ev));
         }
 
         public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }

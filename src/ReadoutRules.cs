@@ -14,10 +14,13 @@ namespace Lonapse
         public string Event;             // scene event, null for a fixed text
         public string Spanish, English;
         public ReadRank Rank;
+        public bool Cutoff, Cancelled;  // the maneuver count and its pending audio share this call
+        public int EarlyCut;           // remaining m/s for an interrupted cutoff countdown
         public bool Spaced;              // the sentences come one second apart
         public string Mood;              // beep of a probe with this call
         public int Number;               // the step, for the subtitle of the probe. 0 for a call without one
         public double Room = 99;         // s until the next step
+        public bool LandingHeight;
         public bool Fuel;                // the fuel light sounds first
         public bool Count;               // the count before a late burn
         public bool Clock;               // it says how long until a burn, so it is wrong a moment later
@@ -83,6 +86,16 @@ namespace Lonapse
             "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen" };
         static readonly string[] Ten = { "", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety" };
 
+        public static ReadCall EarlyCut(int left, int variant)
+        {
+            string en = variant == 1 ? "Thrust cut early." : variant == 2 ? "Engine off before the mark." : "Early cutoff.";
+            string es = variant == 1 ? "Empuje cortado antes de tiempo." : variant == 2 ? "Motor apagado antes de la marca." : "Corte anticipado.";
+            ReadCall call = Say(es + (left == 1 ? " Falta uno." : " Faltan " + Es(left) + "."),
+                en + " " + Cap(En(left)) + " to go.", ReadRank.Talk);
+            call.EarlyCut = left;
+            return call;
+        }
+
         public static string En(int n)
         {
             if (n < 20) return Small[Math.Max(0, n)];
@@ -100,7 +113,7 @@ namespace Lonapse
         public static string Digits(string en)
         {
             if (string.IsNullOrEmpty(en)) return en;
-            return Words.Replace(en, m =>
+            string digits = Words.Replace(en, m =>
             {
                 int all = 0, part = 0;
                 foreach (string w in m.Groups[2].Value.ToLowerInvariant().Split(' ', '-'))
@@ -112,6 +125,7 @@ namespace Lonapse
                 string n = (all + part).ToString(System.Globalization.CultureInfo.InvariantCulture);
                 return m.Groups[1].Success ? "0." + n : m.Groups[3].Success ? n + ".5" : n;
             });
+            return System.Text.RegularExpressions.Regex.Replace(digits, @"\b([12]) 0\.(\d)\b", "$1.$2");
         }
 
         public static string Es(int n) { return RuntimeLines.Number(n, false); }
@@ -129,13 +143,29 @@ namespace Lonapse
             en = En(m) + (m == 1 ? " minute" : " minutes") + (s > 0 ? " " + En(s) : "");
         }
 
-        /// <summary>1.5 and 2.5 get their half, up to 20 whole numbers, then steps of 5 up to 100.</summary>
+        // A descent rate is a snapshot at the height call. Keep tenths near touchdown.
+        public static ReadCall HeightCall(int height, bool feet, double sink)
+        {
+            string es = Cap(Es(height)) + (feet ? " pies. " : " metros. ");
+            string en = Cap(En(height)) + (feet ? " feet. " : " meters. ");
+            if (sink < 0.05) return Say(es + "Parados.", en + "Holding.");
+            string a, b;
+            int tenths = (int)Math.Round(sink * 10, MidpointRounding.AwayFromZero);
+            if (sink < 3 && tenths % 10 != 0 && tenths != 15 && tenths != 25)
+            {
+                a = Es(tenths / 10) + " coma " + Es(tenths % 10);
+                b = (tenths < 10 ? "" : En(tenths / 10) + " ") + "point " + En(tenths % 10);
+            }
+            else Speed(sink, out a, out b);
+            return Say(es + "Bajando a " + a + ".", en + "Down " + b + ".");
+        }
+
         public static void Speed(double v, out string es, out string en)
         {
             v = Math.Abs(v);
             if (v >= 1.25 && v < 1.75) { es = "uno y medio"; en = "one and a half"; return; }
             if (v >= 2.25 && v < 2.75) { es = "dos y medio"; en = "two and a half"; return; }
-            int n = v <= 20 ? (int)Math.Round(v) : (int)Math.Min(100, Math.Round(v / 5) * 5);
+            int n = (int)Math.Round(v, MidpointRounding.AwayFromZero);
             n = Math.Max(1, n);
             es = Es(n); en = En(n);
         }
@@ -165,6 +195,8 @@ namespace Lonapse
         double since = 99;
 
         public ReadLadder(params double[] steps) { this.steps = steps; done = new bool[steps.Length]; }
+
+        public void RestartGap() { since = 0; }
 
         public void Reset() { Array.Clear(done, 0, done.Length); since = 99; }
 
@@ -247,6 +279,7 @@ namespace Lonapse
         static readonly double[] FuelSteps = { 60, 30, 10, 0.3 };
         readonly bool[] fuelDone = new bool[4];
         bool legs, steep, driftLast, contact, stopped;
+        bool missedHeight;
         bool opened;    // once per descent, also when a time warp interrupts it
         double climbing, fastQuiet, hoverFor, hoverQuiet, steepFor, levelFor, warned, sinceNumber = 99, legsWait, rise, riseLow, riseHigh, legsFor, lowest, downFor, engineAgo;
 
@@ -277,6 +310,7 @@ namespace Lonapse
 
         public void Reset()
         {
+            missedHeight = false;
             steepFor = levelFor = warned = legsWait = 0;
             sinceNumber = 99;
             onSlope = Tipped = Doomed = false;
@@ -374,18 +408,7 @@ namespace Lonapse
             FuelCalls(i, calls);
 
             double step = heights.Passed(h, h + vs * Lead, dt, h < 15 * unit ? 1.6 : Gap);
-            if (step > 0)
-            {
-                string es = ReadWords.Cap(ReadWords.Es((int)step)) + ". ", en = ReadWords.Cap(ReadWords.En((int)step)) + ". ", a, b;
-                if (sink < 0.4) { es += "Parados."; en += "Holding."; }
-                else { ReadWords.Speed(vs, out a, out b); es += "Bajando a " + a + "."; en += "Down " + b + "."; }
-                bool drift = i.height < 100 && !driftLast && Drift(i, unit, ref es, ref en);
-                driftLast = drift;
-                sinceNumber = 0;
-                calls.Add(new ReadCall { Spanish = es, English = en, Rank = ReadRank.Number, Number = (int)step, Room = (h - heights.Next(step)) / Math.Max(0.1, -vs),
-                                         Mood = step == 300 || step == 100 ? "curious" : step == 50 || step == 20 || step == 10 ? "scared" : null });
-                hoverFor = rise = riseLow = riseHigh = 0;
-            }
+            if (step > 0) AddHeight(i, (int)step, calls);
             hoverQuiet -= dt;
             if (Hovers(i, dt) && hoverQuiet <= 0)
             {
@@ -394,6 +417,33 @@ namespace Lonapse
                 Drift(i, unit, ref es, ref en);
                 calls.Add(ReadWords.Say(es, en));
             }
+        }
+
+        void AddHeight(LandingInput i, int step, List<ReadCall> calls)
+        {
+            double unit = i.feet ? Foot : 1;
+            ReadCall c = ReadWords.HeightCall(step, i.feet, -i.vs * unit);
+            driftLast = i.height < 100 && !driftLast && Drift(i, unit, ref c.Spanish, ref c.English);
+            c.LandingHeight = true;
+            c.Number = step;
+            c.Room = (i.height * unit - heights.Next(step)) / Math.Max(0.1, -i.vs * unit);
+            c.Mood = step == 300 || step == 100 ? "curious" : step == 50 || step == 20 || step == 10 ? "scared" : null;
+            calls.Add(c);
+            missedHeight = false;
+            sinceNumber = 0;
+            hoverFor = rise = riseLow = riseHigh = 0;
+        }
+
+        public void MissedHeight() { if (Active) missedHeight = true; }
+
+        // Never replay the old step. Give one current reading once the count and urgent calls are clear.
+        public void ResumeHeight(LandingInput i, bool free, List<ReadCall> calls)
+        {
+            if (!missedHeight || !Active || Doomed || !free || calls.Count != 0 || !i.ready || i.onGround
+                || i.vs >= -0.05 || i.height < 3 || i.height < -i.vs * 1.5) return;
+            int height = (int)Math.Round((i.height + i.vs * Lead) * (i.feet ? Foot : 1));
+            heights.RestartGap();
+            AddHeight(i, height, calls);
         }
 
         static bool Drift(LandingInput i, double unit, ref string es, ref string en)
@@ -614,6 +664,8 @@ namespace Lonapse
         const double Open = 1e8;   // km, an apoapsis beyond it means the ship does not stay
         bool suborbital0, done, lowSaid;
         double thrustFor, offFor, sinceNumber = 99, last, jumpQuiet;
+        ReadCall cutoff, earlyCut;
+        double cutoffTime, secondsLeft, cutLeft;
         bool thirtySaid, nodeTenSaid, nodeSaid, doneSaid, stopSaid;
 
         /// <summary>So little is left that the burn counts as done.</summary>
@@ -622,7 +674,7 @@ namespace Lonapse
         /// <summary>The word after the cut, once for each burn. A burn that went too far has its own.</summary>
         void Finish(List<ReadCall> calls)
         {
-            if (doneSaid || overSaid || !lit || burning < 0.5 || !Enough(least)) return;
+            if (cutLeft > 0 || doneSaid || overSaid || !lit || burning < 0.5 || !Enough(least)) return;
             doneSaid = true;
             calls.Add(ReadWords.Ev("burn_done"));
         }
@@ -686,14 +738,34 @@ namespace Lonapse
 
         void NewNode()
         {
+            CancelCutoff();
             thirtySaid = nodeTenSaid = nodeSaid = doneSaid = stopSaid = false;
             done = tenSaid = countSaid = pointSaid = lit = lateSaid = halfSaid = cutSaid = overSaid = shortSaid = open = false;
             total = least = 0;
             toGo.Reset();
         }
 
+        public void CancelCutoff()
+        {
+            if (cutoff != null) cutoff.Cancelled = true;
+            if (earlyCut != null) earlyCut.Cancelled = true;
+            cutoff = earlyCut = null;
+            cutLeft = 0;
+        }
+
         public void Update(BurnInput i, double dt, List<ReadCall> calls)
         {
+            if (cutoff != null && (!i.thrusting || !i.hasNode || i.lowBusy || !i.ready))
+            {
+                cutoff.Cancelled = true;
+                cutoff = null;
+                // The normal completion tolerance can be several seconds on a long burn.
+                // Use the time at the last measured thrust instead, allowing for a normal trim.
+                if (i.hasNode && !i.flameout && !overSaid && cutoffTime < 3.8 &&
+                    secondsLeft > 0.6 && i.left > 0.5 && i.left <= least + 0.1)
+                    cutLeft = i.left;
+            }
+            if (i.thrusting && cutLeft > 0) CancelCutoff();
             if (!i.ready) apSaid = lowSaid = false;   // on the ground, so the next flight starts over
             if (!i.ready || i.lowBusy) { if (open || Busy || Hold) Reset(); return; }
             Orbit(i, dt, calls);
@@ -790,7 +862,11 @@ namespace Lonapse
             {
                 cutSaid = true;
                 if (seconds > 2.6 && burning > 3)
-                    calls.Add(new ReadCall { Spanish = "Tres. Dos. Uno. Corta.", English = "Three. Two. One. Cut.", Rank = ReadRank.Urgent, Spaced = true, Mood = "proud" });
+                {
+                    cutoffTime = 0;
+                    cutoff = new ReadCall { Spanish = "Tres. Dos. Uno. Corta.", English = "Three. Two. One. Cut.", Rank = ReadRank.Urgent, Spaced = true, Cutoff = true, Mood = "proud" };
+                    calls.Add(cutoff);
+                }
             }
             else if (i.thrusting && !halfSaid && i.left < total / 2)
             {
@@ -805,6 +881,17 @@ namespace Lonapse
                 c.Room = (i.left - toGo.Next(step)) / Math.Max(0.01, i.accel);
                 calls.Add(c);
             }
+            if (cutoff != null)
+            {
+                secondsLeft = seconds;
+                cutoffTime += dt;
+            }
+            if (cutLeft > 0 && idle >= 0.35 && !stopSaid && !shortSaid && !overSaid && !i.flameout)
+            {
+                stopSaid = true;
+                earlyCut = ReadWords.EarlyCut(Math.Max(1, (int)Math.Round(cutLeft)), 0);
+                calls.Add(earlyCut);
+            }
             // a plan that is changed after the burn also asks for more again
             if (!overSaid && !doneSaid && !done && idle < 3 && least < 10 && i.left > least + Math.Max(1.5, total * 0.01) && burning > 1)
             { overSaid = true; calls.Add(ReadWords.Ev("burn_over")); }
@@ -816,7 +903,7 @@ namespace Lonapse
                 int rest = (int)(i.left >= 100 ? Math.Round(i.left / 10) * 10 : Math.Max(1, Math.Round(i.left)));
                 calls.Add(ReadWords.Say(rest == 1 ? "Motor apagado. Falta uno." : "Motor apagado. Faltan " + ReadWords.Es(rest) + ".", "Engine off. " + ReadWords.Cap(ReadWords.En(rest)) + " to go.", ReadRank.Talk));
             }
-            if (idle > 6 && (i.left < Math.Max(2, total * 0.05) || overSaid || idle > 60)) done = true;
+            if (idle > 6 && ((cutLeft == 0 && i.left < Math.Max(2, total * 0.05)) || overSaid || idle > 60)) done = true;
             if (!done) return;
             Busy = Hold = false;
             if (i.ignitionIn > 12) NewNode();   // the next node of the plan

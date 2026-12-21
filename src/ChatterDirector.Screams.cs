@@ -75,7 +75,8 @@ namespace Lonapse
             WarningInput w = host.warnings != null ? host.warnings.input : new WarningInput();
             bool wall = w.plane && w.ready && !w.onGround && w.wallTime < 10 && !(w.gear == GearState.Down && w.height < 30);
             bool sky = s.atmDepth > 0;   // without air a parachute does nothing
-            chutes.Update(sky && s.mainArmed, sky && s.chuteHalf, sky && s.chuteFull, s.vs, dt);
+            if (s.packed || host.railsWarp || !s.valid) chutes.Reset();
+            else chutes.Update(sky && s.mainArmed, sky && s.chuteHalf, sky && s.chuteFull, s.vs, dt);
             var i = new ScreamInput
             {
                 ready = host.settings.screams && s.valid && !s.packed && !host.railsWarp && host.CanStartAudio && v.vesselType != VesselType.Debris,

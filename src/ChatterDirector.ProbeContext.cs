@@ -112,7 +112,7 @@ namespace Lonapse
             if (!cabin && !host.settings.radioEnabled) return false;
 
             // Mods can specialize contextual lines through the existing runtime/event format.
-            RuntimeTemplate authoredScene = null;
+            RuntimeTemplate authoredScene = null, replacement = null;
             nums["x_core_" + Core] = 1;
             List<RuntimeTemplate> overrides = RuntimeLines.Fitting(PhraseClips.runtimeTemplates, "event", (ActiveVessel != null ? SituationOf(ActiveVessel) : null) ?? "other", nums, names)
                 .FindAll(t => t.On.Contains("probe." + topic.Replace('-', '_')) && ProbeRuntimeTable.CanFill(t, nums, names)
@@ -127,13 +127,12 @@ namespace Lonapse
                 if (modded.Count > 0) overrides = modded;
                 // A core's own lines win over lines for any core half the time, so the lines about one experiment
                 // or situation still play for a stock core that has its own lines. A mod's core lines always win.
+                if (modded.Count == 0) overrides = Mem.Freshest(overrides, t => t.Id);
                 var specific = overrides.FindAll(t => t.Checks.Exists(c => c.Key == "x_core_" + Core));
                 if (specific.Count > 0 && (modded.Count > 0 || rng.NextDouble() < 0.5)) overrides = specific;
-                overrides.Sort((a, b) => Mem.LastSeq(a.Id).CompareTo(Mem.LastSeq(b.Id)));
-                RuntimeTemplate replacement = overrides[0];
+                replacement = modded.Count > 0 ? Mem.Choose(overrides, x => x.Id, rng) : overrides[rng.Next(overrides.Count)];
                 authoredScene = replacement.ProbeLines != null ? replacement : null;
                 if (authoredScene != null) band = authoredScene.ProbeBand ?? band;
-                Mem.Stamp(replacement.Id);
                 List<int> versions = RuntimeLines.FillableVersions(replacement, nums, names);
                 if (versions.Count > 0)
                 {
@@ -220,6 +219,7 @@ namespace Lonapse
                     else { Utterance u = Enqueue(cabin ? UttKind.CabinBeep : UttKind.ProbeBeep, null, hail ? 0.2f : 0.4f, 0f, null); if (u != null) u.entry = e; }
                 }
                 if (cabin && !mic) Enqueue(UttKind.IntercomClick, null, 0.1f, 0f, null);
+                if (replacement != null && count > 0) Mem.Stamp(replacement.Id);
                 Log.Info("Runtime probe exchange " + topic + " (" + band + ", core " + core + ") queued");
                 probeTopics[topic] = clock; probeContextAt = clock;
                 if (stressTalk) probeRepeat.Stamp(stressId, ProbeRules.StressEvent, stressCause, clock);

@@ -22,6 +22,8 @@ during play. Releases do not ship the old `Sounds/crew` or `Sounds/control` fold
 
 ## Building
 
+Run `python3 tools/check_dialogue_context.py --review` to find wording that may need a crew, location or equipment condition. The checker scans English text and scene metadata. It cannot infer every flight condition from code or tell a reference to a place from a claim about the current location. The test suite runs the stricter checks automatically.
+
 Validate category dialogue with `python3 tools/validate_dialogue.py`; `bash tests/run.sh` includes this check.
 Each Crew and Probe category needs at least 200 distinct authored sentence templates before phrase expansion.
 Shared paired fragments live in `GameData/Lonapse/Phrases/choices.tsv` and load before the category tables.
@@ -448,7 +450,8 @@ When you set a vessel's type to Plane, Lonapse treats it as a plane. The stock c
 Ship or Probe also counts as a plane when it has wings and jets and lies on the ground, takes off along the ground, or
 flies level for 10 s. Rovers, landers, stations and the other types never do.
 
-A vessel that goes straight up counts as a rocket, also when its type is Plane. That ends when it flies level in the air
+A plane with wings or jets can lift off slowly or vertically with its nose level. Moving it straight up from the runway
+also keeps it in plane mode. A nose-up launch from the pad still counts as a rocket launch, even for the Plane type. That ends when it flies level in the air
 for 5 s with the engines off, with a jet running, or after it has been in space. So a rocket with a cockpit on top launches like any other rocket, and a shuttle is a plane on the way back.
 
 - Stress works differently, see "How stress works".
@@ -703,7 +706,8 @@ a liftoff ends it. `takeoffCalls` off turns all of it off.
 ### The crew during a takeoff
 
 [TakeoffCalls.cs](../src/TakeoffCalls.cs) decides the calls, [ChatterDirector.Takeoff.cs](../src/ChatterDirector.Takeoff.cs) speaks them on
-the intercom. It needs two kerbals who can talk, tourists do not count. The pilot flies and the other one calls.
+the intercom when a second eligible kerbal can call the speeds. Tourists do not count. A lone pilot reads them aloud
+on an open microphone. Mission Control calls them for a probe with a working radio link and at most 1.5 s of light delay.
 
 The checklist (`ReadList`) is there for everybody. Two kerbals read `crew_ready` in a plane and `rocket_ready` in a rocket. A kerbal alone
 reads it and answers it on an open microphone (`crew_ready_alone`, `rocket_ready_alone`). Mission Control reads `probe_checklist` to a probe.

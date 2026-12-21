@@ -143,7 +143,9 @@ namespace Lonapse
                 string p = LineMemoryPath;
                 if (System.IO.File.Exists(p))
                 {
-                    SceneMemory m = SceneMemory.Parse(System.IO.File.ReadAllLines(p));
+                    // The tables can still be loading here. Preserve the previous pack's history until then.
+                    string[] lines = System.IO.File.ReadAllLines(p);
+                    SceneMemory m = SceneMemory.Parse(lines, Math.Max(0, lines.Length - SceneMemory.MaxEntries));
                     Log.Info("Line memory: " + m.Count + " scenes from " + p);
                     return m;
                 }

@@ -24,7 +24,7 @@ namespace Lonapse
         static bool IsCheckin(string ev) { return ev == Checkin || ev == TowerCheckin; }
 
         /// <summary>The tower speaks this line of Mission Control. Outside the radius only its own events, like the handoff.</summary>
-        static bool IsTower(PhraseEntry e) { return RuntimeDelivery.TowerSpeaks(e != null ? e.Event : null); }
+        static bool IsTower(PhraseEntry e) { return RuntimeDelivery.TowerFor(e); }
 
         /// <summary>The tower has work to do, small talk with Mission Control waits until the plane has left its radius. The
         /// crew may still say something without an answer.</summary>
@@ -166,6 +166,7 @@ namespace Lonapse
             if (host.probeMode && v != null && host.warnings != null && s.valid && !host.railsWarp)
             {
                 RuntimeDelivery.TowerOnAir = stays;
+                if (s.plane) TakeoffTick(v, host.warnings.input, hold);
                 ProbePlaneTick(v, s, hold);
                 ProbeListTick(v, s, hold);
                 return;

@@ -90,7 +90,11 @@ namespace Lonapse
             if (host.probeMode != (kind == AftermathKind.Probe)) return;
             bool worse = probeDamage && !damage;
             probeDamage = damage && kind == AftermathKind.Probe;
-            if (!AftermathOn || aftermath.Kind != kind || worse) aftermathSaid.Clear();
+            if (!AftermathOn || aftermath.Kind != kind || worse)
+            {
+                aftermathSaid.Clear();
+                contactHeard = false;
+            }
             aftermath.Start(kind, clock, seconds, kind == AftermathKind.Wreck ? U(4f, 6f) : U(7f, 10f), worse);
             // the plane can lose its wings, and with them the tower, a moment before this
             if (!towerWreck) wreckField = talkField;
@@ -149,6 +153,17 @@ namespace Lonapse
             else aftermath.Later(clock);
         }
 
+        Guid acknowledgedCraft;
+        float acknowledgedAt = -1000f;
+        bool contactHeard;
+
+        // Only a survivor actually heard on the radio can unlock the follow-up.
+        void HeardSurvivor(PhraseEntry line)
+        {
+            if (AftermathOn && line != null && line.Scene != null &&
+                line.Scene.StartsWith("contact_", StringComparison.Ordinal)) contactHeard = true;
+        }
+
         bool AftermathLine()
         {
             if (aftermath.Kind == AftermathKind.Probe) return ProbeWreckLine();
@@ -162,8 +177,27 @@ namespace Lonapse
             }
             KerbalVoice pilot, other;
             bool cabin = CockpitPair(out pilot, out other) && host.settings.intercomEnabled && !host.evaMode;
-            PhraseScene sc = PickAftermath(wreck ? "after_wreck" : aftermath.Kind == AftermathKind.Damage ? "after_damage" : "after_loss",
-                                           x => x.IsIntercom ? cabin : host.settings.radioEnabled);
+            string ev = wreck ? "after_wreck" : aftermath.Kind == AftermathKind.Damage ? "after_damage" : "after_loss";
+            PhraseScene sc = null;
+            if ((wreck || aftermath.Kind == AftermathKind.Loss) && host.settings.radioEnabled &&
+                host.signal.connected && !mcBlackout && !host.evaMode)
+            {
+                string prefix = contactHeard ? "checkback_" : "contact_";
+                bool attempted = false;
+                foreach (string id in aftermathSaid) if (id.StartsWith(prefix, StringComparison.Ordinal)) attempted = true;
+                if (!attempted)
+                {
+                    bool acknowledged = wreck && ActiveVessel != null && ActiveVessel.id == acknowledgedCraft
+                        && clock >= acknowledgedAt && clock - acknowledgedAt < 90f;
+                    if (acknowledged && !contactHeard)
+                        sc = PickAftermath(ev, x => x.Id.StartsWith("contact_mayday_", StringComparison.Ordinal));
+                    if (sc == null) sc = PickAftermath(ev, x => x.Id.StartsWith(prefix, StringComparison.Ordinal)
+                        && !x.Id.StartsWith("contact_mayday_", StringComparison.Ordinal));
+                }
+            }
+            if (sc == null) sc = PickAftermath(ev, x => !x.Id.StartsWith("contact_", StringComparison.Ordinal)
+                && !x.Id.StartsWith("checkback_", StringComparison.Ordinal)
+                && (x.IsIntercom ? cabin : host.settings.radioEnabled));
             if (sc == null) return false;
             bool ok;
             if (sc.IsIntercom)

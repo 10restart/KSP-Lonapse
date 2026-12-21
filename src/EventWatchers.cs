@@ -10,6 +10,7 @@ namespace Lonapse
     /// <summary>One event for ChatterDirector.PlayEvent. Empty strings mean "any".</summary>
     public struct EventRequest
     {
+        public int losses;     // confirmed in this batch, preserved while the call waits
         public string ev;        // soi_enter science part_lost power_low power_ok signal_lost signal_back crew_lost
         public string band;      // calm tense panic
         public string topic;     // science: experiment id (EventWatchers.ExperimentId). soi_enter: "home". Else "any".
@@ -105,6 +106,7 @@ namespace Lonapse
         {
             EventRequest r;
             r.ev = ev;
+            r.losses = 0;
             r.band = band;
             r.topic = string.IsNullOrEmpty(topic) ? Any : topic;
             r.body = body ?? "";
@@ -389,6 +391,7 @@ namespace Lonapse
             if (lastNames.Count == 0) return false;
             r = EventWatchers.Make(EventWatchers.CrewLost, "tense", EventWatchers.Any, "", false, (float)maxAge,
                                    EventPriority.CrewLost);
+            r.losses = lastNames.Count;
             return true;
         }
     }
