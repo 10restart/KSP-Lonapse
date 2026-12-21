@@ -10,6 +10,7 @@
 [![Runtime voice: GPL-3.0 and others](https://img.shields.io/badge/runtime%20voice-GPL--3.0%20%2B%20MIT%20%2B%20others-lightgrey)](runtime/licenses/README.md)
 [![CKAN](https://img.shields.io/badge/CKAN-Indexed-green.svg)](https://github.com/KSP-CKAN/CKAN)
 [![SpaceDock](https://img.shields.io/badge/SpaceDock-Available-blue.svg)](https://spacedock.info/mod/4786/Lonapse#stats)
+[![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FKSP-CKAN%2FCKAN-meta%2Fmaster%2Fdownload_counts.json&query=%24.Lonapse&label=downloads&color=blue)](https://github.com/D3rpyy/KSP-Lonapse/releases)
 
 Radio chatter mod for Kerbal Space Program that reacts dynamically to your flight and EVA.
 
@@ -70,7 +71,7 @@ bigger than the rest of Lonapse.
 
 ## Install
 
-1. Download `Lonapse-1.2.0.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
+1. Download `Lonapse-1.2.1.zip` from the releases page. The `GameData` folder in this repo has the same files, except the runtime voice (`PluginData/Runtime`), which is only in the zip.
 2. Copy the `GameData/Lonapse` folder into the `GameData` folder of your KSP install.
 
 Want English voices? Install [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices) too. It goes in its own folder, `GameData/LonapseEnglishVoices`.
@@ -259,6 +260,12 @@ Mission Control should say when it's finished, and if you like when it fails. `<
 `<rep>` say the rewards, or in a failed line what it costs. `<vessel>` and `<body>` say your vessel and where it is. Leave a line empty for the usual lines. During a
 flight the **Contracts** tab shows your active contracts, where you can change the lines and try them. The lines
 are saved with your game. "Don't ask again" stops the question, the Contracts tab turns it back on. Lines only play in flight, so a contract that finishes when you recover a vessel stays quiet.
+
+Want the same line for every contract? Type it once under **Lines for every contract** at the top of the Contracts
+tab, or tick "Use these lines for every contract" in the question at Mission Control. Those lines play for every
+contract. A contract that doesn't pay a value says 0 for it. A line you give one contract plays instead, and so does a
+line of a contract pack, unless you tick "Also play these instead of the lines of contract packs and mods". They are
+saved with your game too and stay when contracts end.
 
 ## Compatibility
 

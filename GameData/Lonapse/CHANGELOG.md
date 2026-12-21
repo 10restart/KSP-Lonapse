@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.1
+
+### New
+
+- **Global custom lines for every contract.** Type one finished line and one failed line at the top of the Contracts tab, and Mission Control will say them for every contract.
+
+### Fixed
+
+- With the Master volume at 0 the radio static still played whenever someone talked on the radio. The static of the radio now follows the Master volume, the volume of its channel and the game volume.
+- After an air launch (RP-1) or any mod that moves a plane through the air, Lonapse could take the drop height as the height of the plane on its wheels. All plane heights then came out kilometers too low, so "Pull up!" played all the way down and the height callouts and tower calls were wrong. Heights now only count as "on the wheels" close to the ground, and are forgotten when the plane is moved.
+
 ## 1.2.0
 
 Many new features, changes and fixes with this update! The spaceplane experience of Lonapse has been overhauled with new chatter and a new Tower controller, your crew calls out many different numbers during critical phases of flight, and when it goes wrong they now really scream! Probes get their own version of nearly all of this.
