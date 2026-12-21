@@ -192,6 +192,12 @@ namespace Lonapse
     /// after a few minutes one exchange leads back to the normal chatter.</summary>
     public sealed class StrandWatch
     {
+        // Leave the final descent to the fuel warnings and screams.
+        public static bool LongFall(bool home, bool inSpace, double seconds)
+        {
+            return !home && inSpace && seconds > 2 * FuelWatch.LastPart;
+        }
+
         public const int Talks = 6;               // exchanges about the rescue before the bridge
         public const double LongEnough = 420;     // s, also when nobody could talk
         double time, next, talked;
@@ -220,6 +226,14 @@ namespace Lonapse
 
         /// <summary>This ship had its talk already, also before a switch to another one.</summary>
         public void Known() { done = true; }
+
+        // A missing scene should not cost a turn or trigger a search on every frame.
+        public void Retry() { next = 3; }
+
+        public bool LandingReply(bool landed, bool eva)
+        {
+            return landed && !eva && Said == 1;
+        }
 
         /// <summary>What is due. hold: a crash or something else has the air, the time before they notice runs on.</summary>
         public StrandCall Update(StrandInput i, bool hold, double dt)

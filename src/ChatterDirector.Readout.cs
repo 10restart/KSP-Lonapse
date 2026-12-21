@@ -337,6 +337,15 @@ namespace Lonapse
             if (ev == "eva_in") BoardedSpeaks();
             if (host.evaMode)
             {
+                if (ev == "eva_out" && only == null)
+                {
+                    Spacewalk walk = OpeningWalk(ActiveVessel, EvaSeconds());
+                    if (walk != Spacewalk.Routine)
+                    {
+                        string prefix = walk == Spacewalk.ProgramFirst ? "rd_eva_out_program_" : "rd_eva_out_personal_";
+                        only = x => x.Id.StartsWith(prefix, StringComparison.Ordinal);
+                    }
+                }
                 if (way == ReadWay.Pair) sc = PickScene(ev, null, x => x.McLines == 0 && HasPartner(x) && (only == null || only(x)));
                 else if (way == ReadWay.Control) sc = PickScene(ev, null, x => x.McLines > 0 && (only == null || only(x)));
                 string solo = ev + "_alone";

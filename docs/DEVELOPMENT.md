@@ -141,6 +141,8 @@ clips each folder has against its target, in red when it has too few.
 Speech is generated in game from the alternative-row category tables and optional structural columns in `Phrases/Crew` and `Phrases/Probe`.
 Scene selectors in `when` preserve conversations, speaker roles, core/lineset targeting, and eligibility.
 Runtime speech goes through `RadioDsp` at playback time.
+With compression enabled, the ship and Mission Control microphones catch brief peaks between compressor updates.
+The peak gain follows both channels together and recovers with a 4 ms time constant.
 The crew gets a steep 320 to 3000 Hz band, a gentle headset capsule peak, compression and soft saturation. The cabin loop
 is mixed in at -30 dB before these filters, so it stays behind the voice even when the compressor lifts the gaps
 between words. The control room pickup is reduced by 12 dB. EVA uses short helmet reflections
@@ -181,7 +183,8 @@ the remaining route to KSC still apply. Relay changes appear in `KSP.log`. The k
 (`evaRelayFullKm`) and gone at 2.3 km (`evaRelayZeroKm`). So a weak ship signal means a weak suit radio too.
 
 The breathing has brighter air resonances and a faint voiced exhale in the Kerbal register. Each loop keeps two
-breaths over eight seconds, with a short helmet echo and the same quiet level under speech.
+breaths over eight seconds with a short helmet echo. The loop goes silent while the active kerbal speaks
+and fades back in over 0.35 seconds. Mission Control and nearby kerbals can speak without interrupting it.
 The breathing speeds up when your kerbal runs. Running builds exertion over about 20 s (`evaExertRise`) and it fades
 over 30 s (`evaExertFall`). At its peak the breathing is 1.4x as fast (`evaBreathRate`) and 1.5x as loud
 (`evaBreathGain`). Hops and falls never count as a landing or as something hitting the kerbal. Tumbling on the
@@ -500,12 +503,13 @@ does not delete them.
 - A wreck is at least 4 parts lost on or near the ground, or at least half of the craft in the air. It plays `crash` in place of
   `part_lost`, then `after_wreck` for 4 minutes, or 75 s when the craft still flies.
 - A kerbal in another piece of the wreck talks over the radio with the one in the active piece (`after_split`).
-- A dead kerbal plays `crew_lost`, then `after_loss` for `somberTime`. This outweighs the wreck.
+- A dead kerbal plays `crew_lost`, then `after_loss` for up to `somberTime`. This outweighs the wreck.
 - It works the same for rockets and planes. The `when` column picks lines for the ground and the pad, the air or space.
 - No scene plays twice in one aftermath. Reports, power and signal calls, tower calls and the welcome home wait or are left out.
 - Action groups and staging still get their lines, the player asked for those. 
 - There is a maximum, also at a high radio amount: 6 exchanges about a wreck, 5 about a death, 4 for a probe and 3 about damage.
-  When it gets worse they get 3 more. After the last one it stays quiet until the time is over.
+  When it gets worse they get 3 more. Crew chatter can resume when the last exchange finishes or three attempts find no
+  suitable dialogue. A crew death skips the survival reaction. Rescue calls can resume once mourning ends.
 - After a wreck the exchanges start about 8 s apart, and the last ones are 30 to 45 s apart. A death starts at 11 s. The gaps are
   divided by the square root of the radio amount, and are never under 6 s.
 - A wreck on the ground stays a wreck after the aftermath, until it flies above 100 m again. Rows with `wreck=0` in `when` are left

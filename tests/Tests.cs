@@ -3510,7 +3510,32 @@ public static class Tests
                 var en = new Dictionary<string, double> { { "splashed", 0 }, { "eva_grounded", 1 }, { "eva_thrusting", 0 }, { "jet", 80 }, { "ship_m", 120 }, { "eva_mins", 6 }, { "at_home", 0 }, { "day", 3 } };
                 var enm = new Dictionary<string, string[]> { { "kerbal", new[] { "Yeb", "Jeb" } }, { "here", new[] { "Mun", "Mun" } },
                                                             { "biome", new[] { "Midlands", "Midlands" } }, { "vessel", new[] { "Kerbal X", "Kerbal X" } } };
+                Check(kindCount["eva"] >= 120, "EVA: at least 120 contextual reports", kindCount["eva"].ToString());
+                var evaErrors = new List<string>();
+                var evaTable = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/eva_flag.tsv"), "eva_flag.tsv", evaErrors).SceneRows(), evaErrors);
+                int checks = evaTable.ScenesFor("eva_check", null, null).Count;
+                Check(checks >= 120 && evaErrors.Count == 0, "EVA: at least 120 check-ins", checks.ToString());
                 var evaFit = RuntimeLines.Fitting(rtAll, "eva", "landed", en, enm).ConvertAll(t => t.Id);
+                var closeEva = new Dictionary<string, double>(en) { { "eva_wonder", 0 }, { "eva_first", 0 } };
+                closeEva["ship_m"] = 5;
+                closeEva["near_hull"] = 0;
+                var inspection = rtAll.Find(t => t.Id == "eva_latch");
+                Check(RuntimeLines.FillableVersions(inspection, closeEva, enm).Count == 0,
+                      "EVA: five metres from the ship centre alone does not permit inspection", null);
+                closeEva["near_hull"] = 1;
+                Check(RuntimeLines.FillableVersions(inspection, closeEva, enm).Count > 0,
+                      "EVA: standing beside a part permits inspection on a long ship", null);
+                closeEva["at_home"] = 1;
+                closeEva["eva_mins"] = 0;
+                var nearLine = rtAll.Find(t => t.Id == "eva_near");
+                Check(RuntimeLines.FillableVersions(nearLine, closeEva, enm).Count == 1,
+                      "EVA: no hatch reminder on Kerbin", null);
+                closeEva["at_home"] = 0;
+                Check(RuntimeLines.FillableVersions(nearLine, closeEva, enm).Count == 2,
+                      "EVA: hatch reminder available near the ship just after exiting away from home", null);
+                closeEva["eva_mins"] = 2;
+                Check(RuntimeLines.FillableVersions(nearLine, closeEva, enm).Count == 1,
+                      "EVA: hatch reminder expires after two minutes", null);
                 var orbitNums = new Dictionary<string, double>(en) { { "tag_orbit", 1 } };
                 orbitNums["eva_grounded"] = 0;
                 RuntimeTemplate evaGeneric = rtAll.Find(t => t.Id == "eva");
@@ -3562,7 +3587,8 @@ public static class Tests
                 List<RuntimeTemplate> pair = evaChats.Find(c => c[0].Id == "chat_evapair_1");
                 bool evaFits = pair != null && RuntimeLines.ChatFits(pair, "landed", onEva, na, nb, "pilot", "scientist");
                 bool insideFits = evaChats.Exists(c => RuntimeLines.ChatFits(c, "landed", inside, na, nb, "pilot brave", "scientist nervous"));
-                Check(evaChats.Count >= 12 && evaFits && !insideFits,
+                int suitScenes = evaChats.FindAll(c => c[0].Id.StartsWith("chat_eva", StringComparison.Ordinal)).Count;
+                Check(suitScenes >= 120 && evaFits && !insideFits,
                       "runtime voice: EVA suit radio chats fit on EVA with their values, never inside", evaChats.Count + " EVA chats");
 
                 // radio chats between two vessels: only with apart, and the a_eva/b_eva checks pick the right side
@@ -5969,6 +5995,26 @@ public static class Tests
             Check(Aftermath.IsWreck(22, 5, true) && Aftermath.IsWreck(4, 30, true) && Aftermath.IsWreck(3, 1, true) && !Aftermath.IsWreck(2, 1, true) && Aftermath.IsWreck(10, 8, false) && !Aftermath.IsWreck(6, 40, false),
                   "aftermath: a wreck is many parts in a crash or half the craft in the air", null);
             var am = new Aftermath();
+            foreach (AftermathKind kind in new[] { AftermathKind.Damage, AftermathKind.Wreck, AftermathKind.Loss, AftermathKind.Probe })
+            {
+                var scene = new Aftermath();
+                scene.Start(kind, 0, 240, 1);
+                for (int n = 0; n < Aftermath.Most(kind); n++) scene.Spoke(n * 10, 0.5);
+                Check(scene.CrewReady == (kind != AftermathKind.Probe),
+                      "aftermath: normal crew chatter resumes after the last exchange", kind.ToString());
+                Check(scene.CanCelebrate == (kind == AftermathKind.Damage || kind == AftermathKind.Wreck),
+                      "aftermath: only damage and wrecks allow relief", kind.ToString());
+            }
+            var mourning = new Aftermath();
+            mourning.Start(AftermathKind.Loss, 0, 180, 8);
+            mourning.Later(8); mourning.Later(13);
+            Check(!mourning.CrewReady, "aftermath: give loss dialogue a chance to play", null);
+            mourning.Later(18);
+            Check(mourning.CrewReady && !mourning.CanCelebrate, "aftermath: no loss dialogue resumes chatter without celebration", null);
+            var limited = new Aftermath();
+            limited.Start(AftermathKind.Wreck, 0, 240, 1);
+            limited.Later(1); limited.Later(6); limited.Later(11);
+            Check(limited.CrewReady && limited.Said == 0, "aftermath: no matching dialogue releases the air after retries", null);
             Check(!am.Active(0) && !am.Due(0), "aftermath: none at the start", null);
             am.Start(AftermathKind.Wreck, 100, 240, 8);
             bool amOk = am.Active(100) && !am.Due(107) && am.Due(108); am.Spoke(108, 0); amOk &= !am.Due(113.9) && am.Due(114.1);
@@ -6380,6 +6426,12 @@ public static class Tests
         static void SettingsTests()
         {
             {
+                float muted = DcMath.HelmetBreathGain(1f, true, 0.016f);
+                float returning = DcMath.HelmetBreathGain(muted, false, 0.175f);
+                Check(muted == 0f && DcMath.HelmetBreathGain(muted, true, 2f) == 0f
+                      && Math.Abs(returning - 0.5f) < 0.001f && DcMath.HelmetBreathGain(returning, false, 0.2f) == 1f
+                      && DcMath.HelmetBreathGain(returning, true, 0.016f) == 0f,
+                      "eva breath: silent throughout speech, fades back in and mutes again on the next line", null);
                 // EVA breathing speeds up gradually while running
                 Check(DcMath.EvaRunLevel(0.5f, 1f, 3f) == 0f && Math.Abs(DcMath.EvaRunLevel(2f, 1f, 3f) - 0.5f) < 1e-5f && DcMath.EvaRunLevel(9f, 1f, 3f) == 1f
                       && DcMath.EvaRunLevel(float.NaN, 1f, 3f) == 0f && DcMath.EvaRunLevel(2.5f, 0f, 0f) == 1f,

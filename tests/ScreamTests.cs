@@ -110,7 +110,12 @@ static class ScreamTests
             if (!saved)
             {
                 check(began >= 0 && gaps == 0 && other == 0, "scream: one scream goes on until the ground", gaps + " gaps, " + other + " others");
-                i.down = true; i.vs = 0;
+                i.down = true; i.vs = 0; i.side = 40; i.partLost = true;
+                var slide = new ScreamRules();
+                check(slide.Update(i, 0.02) == Scream.Impact && slide.Holding, "scream: a crash can start on the runway", null);
+                for (int n = 0; n < 80; n++) r.Update(i, 0.02);
+                check(r.Holding, "scream: losing parts while sliding does not end the scream", null);
+                i.side = 0; i.partLost = false;
                 for (double t = 0; t < 0.3; t += 0.02) r.Update(i, 0.02);
                 check(!r.Holding, "scream: it stops on the ground", null);
             }

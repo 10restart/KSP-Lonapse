@@ -570,6 +570,10 @@ own translation or a separate topic for that experiment.
 Conditions can use `splashed=1` for water and `splashed=0` for dry ground or flight. Use `wreck=0` for a line that
 praises a landing, so a crashed craft does not get it. The `landed` situation
 includes splashdown. For EVA, `eva_grounded=1` requires the kerbal to be landed, off ladders, not thrusting and not on top of a ship.
+For the first 90 seconds of a Kerbal's first orbital EVA, `eva_first=1`. The program's first orbital EVA also has
+`eva_program_first=1`. Lonapse tracks these per save starting with the first outing it observes. Surface walks do not count.
+Use `near_hull=1` for EVA inspections within 2 metres of a solid part of the nearby ship. `ship_m` still reports distance to its centre.
+Use `eva_wonder=1` for reactions to unfamiliar surroundings. It applies away from home or during that first orbital EVA opening.
 Use `orbit eva_thrusting=1` for jetpack lines around any body.
 
 Science talks can also use `{temp_c}`, `{press_kpa}`, `{grav_g}`, `{sci_flight}` and `{exp_runs}`. A talk with

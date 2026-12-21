@@ -9,7 +9,7 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour
     {
-        public const string Version = "1.2.1";
+        public const string Version = "1.2.2";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
@@ -618,7 +618,9 @@ namespace Lonapse
             {
                 Vessel ev = a.to != null ? a.to.vessel : null;
                 if (ev == null || director == null) return;
-                foreach (ProtoCrewMember pcm in ev.GetVesselCrew()) director.NoteEvaStart(pcm.name);
+                // The new EVA vessel can still be initializing its situation.
+                Vessel source = a.from != null ? a.from.vessel : null;
+                foreach (ProtoCrewMember pcm in ev.GetVesselCrew()) director.NoteEvaStart(pcm.name, source ?? ev);
             }
             catch (Exception e) { Log.Exception("OnCrewOnEva", e); }
         }
@@ -1858,6 +1860,8 @@ namespace Lonapse
 
         public float evaExertion;   // 0..1, EVA running builds it up slowly
 
+        private float helmetBreathGain = 1f;
+
         private void UpdateBreath(float dt)
         {
             RadioProfile p = profile;
@@ -1868,6 +1872,8 @@ namespace Lonapse
             float rate = 1f + (tu.evaBreathRate - 1f) * evaExertion;
             breathCh.userGain = SliderGain(settings.breathVolume);
             float gain = p != null ? p.BedGain * (1f + (tu.evaBreathGain - 1f) * evaExertion) : 0f;
+            helmetBreathGain = want ? DcMath.HelmetBreathGain(helmetBreathGain, director.Talks(roster.Own), dt) : 1f;
+            gain *= helmetBreathGain;
             if (want && !breathCh.Busy)
             {
                 AudioClip c = ClipLibrary.Next(p.BedClip, rng);
@@ -2009,14 +2015,6 @@ namespace Lonapse
                        && Time.unscaledTime - activePartDiedAt < CrashPartWindow;
             HardSilence(why);
             if (cut) CrashBurst();
-        }
-
-        /// <summary>The ship hits the ground while they scream.</summary>
-        public void CutScreams()
-        {
-            foreach (VoiceChannel c in crew) if (c.Busy) c.FadeOutOnce(0.03f);
-            beep[1].FadeOutOnce(0.03f);
-            if (settings.radioEnabled) CrashBurst();
         }
 
         private void CrashBurst()

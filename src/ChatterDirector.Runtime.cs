@@ -146,6 +146,7 @@ namespace Lonapse
         RuntimeLine PlanLine(PhraseEntry e, KerbalVoice speaker, string[] name, KerbalVoice partner = null)
         {
             if (e == null || e.SubtitleOnly || string.IsNullOrEmpty(e.Spanish) || !RuntimeOn) return null;
+            if (IsYelp(e)) return null;
             if (e.PreparedSpeech && PhraseClips.Clip(e, speaker != null && speaker.isFemale) != null) return null; // already runtime
             bool mc = e.Role == "mc";
             if (!mc && speaker == null) return null;
@@ -293,6 +294,11 @@ namespace Lonapse
             return r;
         }
 
+        static bool IsYelp(PhraseEntry entry)
+        {
+            return entry != null && entry.English == "Aaaah!" && entry.Role != "mc";
+        }
+
         const int TurnWait = 0, TurnGo = 1, TurnSkip = 2;
 
         /// <summary>
@@ -303,6 +309,12 @@ namespace Lonapse
         int RuntimeTurn(Utterance u, KerbalVoice speaker, out UnityEngine.AudioClip clip, out PhraseEntry shown)
         {
             clip = null; shown = null;
+            if (speaker != null && IsYelp(u.entry))
+            {
+                if (!host.settings.screams) return TurnSkip;
+                clip = ClipLibrary.Next(ScreamRules.Folder(Scream.Yelp, speaker.isFemale), rng);
+                return clip == null ? TurnSkip : TurnGo;
+            }
             RuntimeLine rt = u.rt;
             if (rt == null)
             {
@@ -496,11 +508,14 @@ namespace Lonapse
                 double jet = ResourcePercent(v, "EVA Propellant");
                 if (double.IsNaN(jet)) jet = ResourcePercent(v, "MonoPropellant");
                 Put(nums, "jet", jet);
-                double sd;
-                if (ShipNear(v, out sd) != null) nums["ship_m"] = Math.Round(sd);
+                EvaShipValues(v, nums);
                 double es = EvaSeconds();
                 if (!double.IsInfinity(es)) nums["eva_mins"] = Math.Floor(es / 60.0);
                 nums["on_eva"] = 1;
+                Spacewalk walk = OpeningWalk(v, es);
+                nums["eva_wonder"] = v.mainBody != null && (!v.mainBody.isHomeWorld || walk != Spacewalk.Routine) ? 1 : 0;
+                nums["eva_first"] = walk == Spacewalk.Routine ? 0 : 1;
+                nums["eva_program_first"] = walk == Spacewalk.ProgramFirst ? 1 : 0;
             }
             try
             {
@@ -621,7 +636,12 @@ namespace Lonapse
             if (!RuntimeOn) return null;
             Vessel v = ActiveVessel;
             if (v == null) return null;
-            if (rtNumbers != null && v.id == rtNumbersId && clock - rtNumbersAt < RuntimeNumbersEvery) return rtNumbers;
+            if (rtNumbers != null && v.id == rtNumbersId && clock - rtNumbersAt < RuntimeNumbersEvery)
+            {
+                // A kerbal can leave arm's reach well before the next telemetry refresh.
+                if (v.isEVA) EvaShipValues(v, rtNumbers);
+                return rtNumbers;
+            }
             var nums = new Dictionary<string, double>();
             var names = new Dictionary<string, string[]>();
             try { CollectValues(v, SituationOf(v) ?? "other", nums, names, false); }
@@ -822,10 +842,30 @@ namespace Lonapse
         static readonly string[] EvaStartScenes = { "eva_check_03", "ev_eva_08" };
         static readonly string[] NearShipScenes = { "ev_eva_03", "ev_eva_04" };
 
-        /// <summary>A kerbal went out now (onCrewOnEva).</summary>
-        public void NoteEvaStart(string name)
+        readonly Dictionary<string, Spacewalk> openingWalks = new Dictionary<string, Spacewalk>();
+        readonly HashSet<string> sessionWalks = new HashSet<string>();
+
+        Spacewalk OpeningWalk(Vessel v, double seconds)
+        {
+            if (v == null || !v.isEVA || seconds > EvaStartWindow || v.situation != Vessel.Situations.ORBITING)
+                return Spacewalk.Routine;
+            Spacewalk walk;
+            foreach (ProtoCrewMember pcm in v.GetVesselCrew())
+                if (pcm != null && openingWalks.TryGetValue(pcm.name, out walk)) return walk;
+            return Spacewalk.Routine;
+        }
+
+        // Record the outing once at the hatch, never when picking lines or switching vessels.
+        public void NoteEvaStart(string name, Vessel source)
         {
             if (string.IsNullOrEmpty(name)) return;
+            openingWalks.Remove(name);
+            if (source != null && source.situation == Vessel.Situations.ORBITING)
+            {
+                var history = ProbeHistory.Current;
+                openingWalks[name] = ProbeHistory.BeginSpacewalk(name,
+                    key => history != null ? history.Remember(key) : sessionWalks.Add(key));
+            }
             try { evaStartUT[name] = Planetarium.GetUniversalTime(); } catch (Exception) { }
         }
 
@@ -845,6 +885,27 @@ namespace Lonapse
             }
             catch (Exception) { }
             return double.PositiveInfinity;
+        }
+
+        readonly UnityEngine.Collider[] hullHits = new UnityEngine.Collider[64];
+        const float InspectionRange = 2f;
+
+        // Keep spoken distances relative to the vessel centre. Inspect only solid parts within reach.
+        void EvaShipValues(Vessel eva, Dictionary<string, double> nums)
+        {
+            nums["near_hull"] = 0;
+            double distance;
+            Vessel ship = ShipNear(eva, out distance);
+            if (ship == null) { nums.Remove("ship_m"); return; }
+            nums["ship_m"] = Math.Round(distance);
+            int count = UnityEngine.Physics.OverlapSphereNonAlloc(eva.transform.position, InspectionRange,
+                hullHits, ~0, UnityEngine.QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Part part = hullHits[i].GetComponentInParent<Part>();
+                if (part != null && part.vessel == ship) { nums["near_hull"] = 1; break; }
+            }
+            Array.Clear(hullHits, 0, count);
         }
 
         /// <summary>The ship of an EVA kerbal: the nearest loaded vessel within ShipRange that is not a kerbal, a flag,
@@ -1495,6 +1556,7 @@ namespace Lonapse
             Vessel kv = VesselOf(k), ov = VesselOf(other);
             nums.Remove("jet");
             nums.Remove("ship_m");
+            nums.Remove("near_hull");
             names.Remove("my_ship");
             names.Remove("their_ship");
             if (kv != null && k.onEva)
@@ -1502,8 +1564,7 @@ namespace Lonapse
                 double jet = ResourcePercent(kv, "EVA Propellant");
                 if (double.IsNaN(jet)) jet = ResourcePercent(kv, "MonoPropellant");
                 Put(nums, "jet", jet);
-                double sd;
-                if (ShipNear(kv, out sd) != null) nums["ship_m"] = Math.Round(sd);
+                EvaShipValues(kv, nums);
             }
             string[] mine = kv != null && !k.onEva ? NamesOfVessel(kv) : null;
             string[] theirs = ov != null && !other.onEva ? NamesOfVessel(ov) : null;

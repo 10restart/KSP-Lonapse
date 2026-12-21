@@ -55,6 +55,14 @@ namespace Lonapse
             // a plane in the air has its own landing rating and its own takeoff calls
             bool ours = !s.rover && !(s.plane && s.atmDepth > 0) && v.vesselType != VesselType.Debris;
             GroundMoment m = groundWatch.Update(s.landed, s.h, s.vs, s.srfSpeed, s.gravity, dt);
+            // The landing can settle after the rescue conversation has already started.
+            if (ReferenceEquals(v, strandVessel) && strand.Stranded)
+            {
+                party.Stop();
+                bodyTalk.Stop();
+                leaveAt = -1f;
+                return;
+            }
             bool celebrates = ours && v.situation != Vessel.Situations.SPLASHED && (!home || engineTouch);   // a capsule under a parachute has the welcome home
             bool whole = m == GroundMoment.Landed && !AftermathOn && !InWreck(v) && !tip.Tipped && v.vesselType != VesselType.Debris;
             bool first = whole && (celebrates || !home) && partied.Add(ShipAndBody(v));

@@ -329,18 +329,22 @@ namespace Lonapse
             if (!ReferenceEquals(v, strandVessel)) { strandVessel = v; strand.NewShip(); strandScanAt = -100f; }
             if (v == null || !s.valid || v.vesselType == VesselType.Debris) { strand.Reset(); return; }
             if (host.railsWarp || s.packed || v.mainBody == null) return;
+            bool wreck = InWreck(v), down = s.landed || v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH;
             if (!s.eva && (clock - strandScanAt > 2f || clock < strandScanAt))
             {
                 strandScanAt = clock;
-                try { ScanShip(v); strandCanMove = engineUsable || rcsFuel; strand.HadEngines |= enginesAboard; }
+                try { ScanShip(v); strandCanMove = engineUsable || (!down && rcsFuel); strand.HadEngines |= enginesAboard; }
                 catch (Exception e) { strandCanMove = true; Log.Exception("StrandTick", e); }
             }
-            bool wreck = InWreck(v), down = s.landed || v.LandedOrSplashed || v.situation == Vessel.Situations.PRELAUNCH;
             double far;
             Vessel ship = ShipNear(v, out far);
             // the rest of the wreck is no help
             if (ship != null && InWreck(ship)) ship = null;
-            var i = new StrandInput { ready = down ? !v.mainBody.isHomeWorld : OrbitHolds(v), after = down && !wreck ? 75 : 20 };
+            bool home = v.mainBody.isHomeWorld;
+            bool holds = !down && OrbitHolds(v);
+            bool longFall = !down && !holds && !s.eva && !host.probeMode && StrandWatch.LongFall(home, s.alt > s.atmDepth,
+                FuelWatch.TimeLeft(new FuelInput { height = s.h, vs = s.vs, gravity = s.gravity }));
+            var i = new StrandInput { ready = down ? !home : holds || longFall, after = longFall ? 5 : 20 };
             if (s.eva)
             {
                 i.counts = true;
@@ -374,7 +378,13 @@ namespace Lonapse
             if (s.eva && way == ReadWay.Pair) way = ReadSignal ? ReadWay.Control : ReadWay.Alone;
             else if (way == ReadWay.Pair && ReadSignal && strand.Said % 2 == 0) way = ReadWay.Control;
             party.Stop();
-            SayEvent(call == StrandCall.Open ? "stranded_open" : call == StrandCall.Talk ? "stranded" : "stranded_bridge", way);
+            string ev = call == StrandCall.Open ? "stranded_open" : call == StrandCall.Talk ? "stranded" : "stranded_bridge";
+            bool landedReply = strand.LandingReply(v.situation == Vessel.Situations.LANDED, s.eva);
+            Predicate<PhraseScene> only = null;
+            if (call == StrandCall.Talk)
+                only = x => x.Id.StartsWith("rd_stranded_landed_", StringComparison.Ordinal) == landedReply;
+            if (!SayEvent(ev, way, only)) { strand.Retry(); return; }
+            if (call == StrandCall.Bridge) holdoff = Math.Max(holdoff, 10f);
             strand.Spoke(call, rng.NextDouble());
             if (strand.Done) { strandDone.Add(key); Log.Info("Stranded: back to the normal talk"); }
         }

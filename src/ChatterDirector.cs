@@ -998,8 +998,9 @@ namespace Lonapse
         {
             RadioProfile p = Profile;
             // the cap follows the kerbal too, a fixed one made every voice equally dark
-            c.CapLowPass((host.settings.useDsp ? 3000f : p.LowPassHz) * (c.speaker != null ? c.speaker.timbre : 1f));
             bool helmet = host.settings.radioProfile == "auto" ? c.speaker != null && c.speaker.onEva : p.Context == RadioContext.Eva;
+            float cutoff = helmet ? RadioProfiles.Get(RadioContext.Eva).LowPassHz : host.settings.useDsp ? 3000f : p.LowPassHz;
+            c.CapLowPass(cutoff * (c.speaker != null ? c.speaker.timbre : 1f));
             c.SetRadioVoice(helmet ? RadioVoice.Helmet : RadioVoice.Headset);
         }
 
@@ -1115,7 +1116,7 @@ namespace Lonapse
                     if (reply) Log.Info("Runtime voice: " + u.entry.ClipKey + " plays (" + sp.displayName + ")");
                     float sk = sp.sk, gs = host.stress.gStrain;
                     // a recorded panic clip gets no stress pitch on top (a runtime voice render has no panic delivery)
-                    bool recordedPanic = panic && rtClip == null;
+                    bool recordedPanic = panic && (rtClip == null || IsYelp(u.entry));
                     float pitch = CrewPlaybackPitch(sp, sp.Pitch, sk, gs, recordedPanic) * WarpPitch;
                     float vol = DcMath.CrewVolume(sk) * (recordedPanic ? DcMath.PanicClipGain : 1f);
                     c.SetPreset(false, tu);
@@ -1123,17 +1124,16 @@ namespace Lonapse
                     c.recordedPanic = recordedPanic;
                     c.speaker = sp;
                     c.boost = VoiceBoost;
+                    if (IsYelp(u.entry)) { c.scream = Scream.Yelp; c.boost *= cfg.screamVolume; }
                     c.compressor = cfg.voiceCompressor;
                     c.phraseKey = u.entry != null ? u.entry.ClipKey : null;
                     c.tremRate = sp.tremRate;
                     c.SetCrewFilters(sk, sp.timbre, gs, tu);
                     ApplyProfile(c);
                     StartCrewBed();
-                    float keep = panic ? 1f : DcMath.TruncFraction(sk, tu.truncStart, tu.truncMinFrac);
-                    if (keep < 1f) c.TruncateAt(clip.length * keep);
                     if (staticChop && !panic) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
                     StampLine(sp, panic);
-                    if (!staticChop && keep >= 1f) HeardSurvivor(u.entry);
+                    if (!staticChop) HeardSurvivor(u.entry);
                     ShowSubtitle(shown, sp.displayName, c.duration, c);
                     lastLine = sp.displayName + ": " + what + " (" + sp.BandName + ")";
                     Audit.Add("crew " + lastLine + " s " + s.ToString("0.00"));
@@ -1166,7 +1166,7 @@ namespace Lonapse
                                                      : ClipLibrary.NextFor(icFolder, sp.isFemale, sp.rng));
                     if (clip == null) return StartResult.Skip;
                     float sk = sp.sk, gs = host.stress.gStrain;
-                    bool recordedPanic = rtClip == null && (u.entry != null ? u.entry.Band == "panic" : icFolder == "crew/panic");
+                    bool recordedPanic = IsYelp(u.entry) || rtClip == null && (u.entry != null ? u.entry.Band == "panic" : icFolder == "crew/panic");
                     float pitch = CrewPlaybackPitch(sp, sp.Pitch * u.pitchMul, sk, gs, recordedPanic) * WarpPitch;
                     float vol = DcMath.CrewVolume(sk) * (recordedPanic ? DcMath.PanicClipGain : 1f);
                     c.SetPreset(true, tu, cfg.intercomRadioFx, sp.isFemale);
@@ -1174,6 +1174,7 @@ namespace Lonapse
                     c.recordedPanic = recordedPanic;
                     c.speaker = sp;
                     c.boost = VoiceBoost;
+                    if (IsYelp(u.entry)) { c.scream = Scream.Yelp; c.boost *= cfg.screamVolume; }
                     c.compressor = cfg.voiceCompressor;
                     c.phraseKey = u.entry != null ? u.entry.ClipKey : null;
                     c.tremRate = sp.tremRate;
@@ -2266,7 +2267,7 @@ namespace Lonapse
             c.SetCrewFilters(sk, sp.timbre, gs, tu);
             ApplyProfile(c);
             StartCrewBed();
-            if (maxLen > 0f && clip.length / pitch > maxLen) c.TruncateAt(maxLen * pitch);
+            if (sc == null && maxLen > 0f && clip.length / pitch > maxLen) c.TruncateAt(maxLen * pitch);
             if (staticChop) c.TruncateAt(U(tu.chopMin, tu.chopMax) * pitch);
             // short key-up noise under the first syllable
             AudioClip key = ClipLibrary.CountOf(Profile.OpenClip) > 0 ? ClipLibrary.Next(Profile.OpenClip, rng) : null;

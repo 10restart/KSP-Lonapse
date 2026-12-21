@@ -136,8 +136,19 @@ namespace Lonapse
         void AftermathTick(bool hold)
         {
             ForgetWreck();
-            // nobody can fetch them: enough about the crash, now about the rescue. After a death the mourning keeps its time
-            if (strand.Busy && AftermathOn && aftermath.Kind != AftermathKind.Loss && aftermath.Done && TakeoffAirFree)
+            if (!hold && !MaydayWaits && AftermathOn && aftermath.CrewReady && TakeoffAirFree && !RadioAudible &&
+                airEventPrio == 0 && pendingEvents.Count == 0 && !ScreamOnAir)
+            {
+                bool reliefDue = aftermath.CanCelebrate && (host.sample.landed || (ActiveVessel != null && ActiveVessel.LandedOrSplashed));
+                aftermath.Stop();
+                somberUntil = -1f;
+                if (reliefDue && !strand.Busy)
+                    ReliefLine(true);
+                Log.Info("Aftermath: survivors resume chatter");
+                return;
+            }
+            // A stranded probe can move on to the rescue calls.
+            if (strand.Busy && AftermathOn && aftermath.Kind == AftermathKind.Probe && aftermath.Done && TakeoffAirFree)
             {
                 aftermath.Stop();
                 somberUntil = -1f;

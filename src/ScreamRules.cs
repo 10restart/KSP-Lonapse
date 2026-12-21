@@ -142,7 +142,7 @@ namespace Lonapse
         public bool Certain { get; private set; }
 
         /// <summary>The long scream goes on. It starts with the fall or the last second and ends when they are saved, a short
-        /// moment later, because the height and the wall are not steady. The crash cuts it off before that.</summary>
+        /// moment later, because the height and the wall are not steady. Sliding wreckage can still be dangerous.</summary>
         public bool Holding { get; private set; }
 
         public ScreamRules() { Reset(); }
@@ -244,7 +244,13 @@ namespace Lonapse
         {
             if (!(dt > 0)) return Scream.None;
             Scream s = Pick(i, dt);
-            calmFor = Certain ? 0 : calmFor + dt;
+            bool movingWreck = i.ready && i.down && (Math.Abs(i.vs) > 5 || i.side > 15 || i.spinTime > 0);
+            if (movingWreck && i.partLost && !Holding)
+            {
+                impactDone = true;
+                s = Say(Scream.Impact);
+            }
+            calmFor = Certain || movingWreck ? 0 : calmFor + dt;
             if (s == Scream.Fall || s == Scream.Impact) { Holding = true; calmFor = 0; }
             else if (calmFor > (i.down ? DownAfter : SafeAfter)) Holding = false;
             return s;

@@ -38,7 +38,7 @@ namespace Lonapse
         }
 
         /// <summary>They are about to crash and nothing helps anymore. No normal line starts now.</summary>
-        bool CrashCertain { get { return screams.Certain; } }
+        bool CrashCertain { get { return screams.Certain || screams.Holding; } }
 
         /// <summary>From the addon: a part of the active ship was destroyed.</summary>
         public void ScreamPartLost() { screamPartLost = true; }
@@ -90,9 +90,8 @@ namespace Lonapse
                 spinTime = s.eva ? 0 : host.stress.lossOfControlTime,
             };
             Scream kind = screams.Update(i, dt);
-            // the cabin often holds for another half second, so the first part that hits the ground ends the scream
+            // A part can break while the cabin is still falling.
             bool crashed = lost && (screams.ImpactSaid || i.down || s.h < 30);
-            if (crashed && screams.ImpactSaid && ScreamOnAir) { screamTurns.Clear(); host.CutScreams(); }
             if (CrashCertain && !wasCertain)
             {
                 Log.Info("Scream: the crash is certain, the talk stops");
@@ -113,7 +112,7 @@ namespace Lonapse
             if (wasHolding && !screams.Holding) { screamTurns.Clear(); EndScreams(); Log.Info("Scream: it stops"); }
             wasHolding = screams.Holding;
             foreach (VoiceChannel c in host.crew)
-                if (HoldsScream(c) && c.speaker != null && c.speaker.outDueToG) c.FadeOutOnce(0.3f);
+                if (HoldsScream(c) && c.speaker != null && (c.speaker.outDueToG || !host.roster.voices.Contains(c.speaker))) c.FadeOutOnce(0.3f);
             // a trill is short, so the next one follows right behind it
             if (screams.Holding && kind == Scream.None && host.probeMode && i.ready && clock >= probeScreamAt && !host.beep[1].Busy)
                 ProbeScream(screams.ImpactSaid ? Scream.Impact : Scream.Fall);
@@ -209,7 +208,7 @@ namespace Lonapse
         }
 
         /// <summary>That was scary. In the cabin or to Mission Control, and a probe beeps about it.</summary>
-        void ReliefLine()
+        void ReliefLine(bool survived = false)
         {
             if (radioSilent || host.ModHoldsAir || MaydayWaits || !TakeoffAirFree || airEventPrio > 0 || pendingEvents.Count > 0) return;
             Settings cfg = host.settings;
@@ -225,7 +224,8 @@ namespace Lonapse
                 KerbalVoice pilot, other;
                 bool cabin = CockpitPair(out pilot, out other) && cfg.intercomEnabled && !host.evaMode;
                 bool radio = cfg.radioEnabled && !InBlackoutPhase;
-                sc = PickScene("scare_over", null, x => x.IsIntercom ? cabin : radio);
+                sc = PickScene("scare_over", null, x => (x.IsIntercom ? cabin : radio) &&
+                    x.Id.StartsWith("scare_over_crash_", StringComparison.Ordinal) == survived);
                 if (sc != null && sc.IsIntercom)
                 {
                     var lines = PlayLines(sc);
@@ -234,7 +234,8 @@ namespace Lonapse
                 }
                 else ok = sc != null && EnqueueRadioScene(sc, null, 0.2f);
             }
-            relief.Done();
+            if (!survived) relief.Done();
+            else if (ok) holdoff = Math.Max(holdoff, 10f);
             Log.Info("Scream: it went well, " + (sc == null ? "no line" : sc.Id + (ok ? " queued" : " not queued")));
         }
 
@@ -267,8 +268,10 @@ namespace Lonapse
             return nervous ?? KerbalVoice.PickWithTrait(host.roster.voices, null, null, rng, ok);
         }
 
-        bool Talks(KerbalVoice k)
+        internal bool Talks(KerbalVoice k)
         {
+            if (k == null) return false;
+            if (host.calloutCh != null && host.calloutCh.Busy && ReferenceEquals(host.calloutCh.speaker, k)) return true;
             foreach (VoiceChannel c in host.crew) if (c.Busy && ReferenceEquals(c.speaker, k)) return true;
             return false;
         }
@@ -329,6 +332,7 @@ namespace Lonapse
             // the own line or the scream before this one ends here
             VoiceChannel c = null;
             foreach (VoiceChannel own in host.crew) if (own.Busy && ReferenceEquals(own.speaker, k)) c = own;
+            if (c != null && !ScreamPose.Held(kind)) return false;
             c = c ?? FreeCrewChannel();
             if (c == null && kind == Scream.Impact)
                 foreach (VoiceChannel x in host.crew) if (x.phraseKey != ScreamKey) { c = x; break; }
@@ -338,7 +342,7 @@ namespace Lonapse
             // the profile of the kerbal, and a little different every time because there are only a few recordings
             float pitch = CrewPlaybackPitch(k, k.Pitch, k.sk, gs, true) * U(0.96f, 1.04f);
             c.SetPreset(!radio, tu, cfg.intercomRadioFx, k.isFemale);
-            c.Play(clip, DcMath.CrewVolume(1f) * DcMath.PanicClipGain * (small ? GaspGain : gain), pitch, false, 0f);
+            c.Play(clip, DcMath.CrewVolume(1f) * DcMath.PanicClipGain * (small ? GaspGain : gain), pitch, screams.Holding && ScreamPose.Held(kind), 0f);
             c.recordedPanic = true;
             c.scream = kind;
             c.speaker = k;

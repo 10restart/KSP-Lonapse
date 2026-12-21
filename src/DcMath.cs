@@ -261,6 +261,13 @@ namespace Lonapse
             return Clamp01((speed - walkSpeed) / (runSpeed - walkSpeed));
         }
 
+        // Keep the loop running silently through speech so each reply doesn't restart the same inhale.
+        public static float HelmetBreathGain(float current, bool speaking, float dt)
+        {
+            if (speaking) return 0f;
+            return Clamp01(current + Math.Max(0f, dt) / 0.35f);
+        }
+
         /// <summary>EVA exertion: eases toward the run level, slowly up (riseTau s) and slower down (fallTau s).</summary>
         public static float Exertion(float cur, float target, float dt, float riseTau, float fallTau)
         {

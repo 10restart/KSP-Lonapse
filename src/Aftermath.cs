@@ -15,7 +15,7 @@ namespace Lonapse
         public const double MinGap = 6;           // s, an exchange needs about that long itself
         public const double WreckTime = 240, FlyingWreckTime = 75, DamageTime = 90;
 
-        /// <summary>The most exchanges about it, whatever the radio amount is. After that it stays quiet until the time is over.</summary>
+        /// <summary>The most exchanges about it, whatever the radio amount is. Crew chatter resumes once the last exchange clears.</summary>
         public static int Most(AftermathKind kind)
         {
             return kind == AftermathKind.Wreck ? 6 : kind == AftermathKind.Loss ? 5 : kind == AftermathKind.Probe ? 4 : 3;
@@ -23,8 +23,11 @@ namespace Lonapse
 
         public AftermathKind Kind { get; private set; }
         public bool Done { get { return Said >= Most(Kind); } }
+        public bool CrewReady { get { return (Done || misses >= 3) && (CanCelebrate || Kind == AftermathKind.Loss); } }
+        public bool CanCelebrate { get { return Kind == AftermathKind.Damage || Kind == AftermathKind.Wreck; } }
         public int Said { get; private set; }
         private double until, next;
+        private int misses;
 
         public bool Active(double now) { return Kind != AftermathKind.None && now < until; }
         public bool Due(double now) { return Active(now) && !Done && now >= next; }
@@ -40,6 +43,7 @@ namespace Lonapse
         {
             if (kind == AftermathKind.None || !(seconds > 0)) return;
             if (Active(now) && kind < Kind) return;
+            misses = 0;
             // when it gets worse they have a few more things to say, not the whole list again
             if (!Active(now)) { Said = 0; next = now + firstIn; }
             else if (kind != Kind || again) { Said = Math.Min(Said, Most(kind) - 3); next = now + firstIn; }
@@ -52,13 +56,14 @@ namespace Lonapse
         /// rate is the radio amount. It counts half as much here (the square root), so a high amount still slows down.
         public void Spoke(double now, double roll, double rate = 1)
         {
+            misses = 0;
             Said++;
             double gap = Said < 3 ? (Kind == AftermathKind.Loss ? 11 : 7.5) : Said < 4 ? 18 : Said < 5 ? 30 : 45;
             next = now + Math.Max(MinGap, gap / Math.Sqrt(rate > 0 ? rate : 1) * (0.8 + 0.5 * roll));
         }
 
         /// <summary>Nothing fits now, try again soon.</summary>
-        public void Later(double now) { next = now + 5; }
+        public void Later(double now) { misses++; next = now + 5; }
 
         public void Stop() { Kind = AftermathKind.None; }
     }

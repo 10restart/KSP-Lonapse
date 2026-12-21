@@ -52,13 +52,20 @@ public static class ProbeHistoryTests
         Require(typeof(ProbeHistory).GetMethod("OnAwake").GetBaseDefinition().DeclaringType == typeof(ScenarioModule), "probe history uses the scenario override hook");
         Require(ProbeHistory.Current == first, "probe history is available after initialization");
         first.Remember("v1:science:temperature@DunaSrfLandedMidlands");
+        Require(ProbeHistory.BeginSpacewalk("Jeb", first.Remember) == Spacewalk.ProgramFirst
+                && ProbeHistory.BeginSpacewalk("Jeb", first.Remember) == Spacewalk.Routine
+                && ProbeHistory.BeginSpacewalk("Val", first.Remember) == Spacewalk.PersonalFirst,
+                "only the first kerbal gets the program milestone");
         var saved = first.Save();
         Require(saved.GetValues("name")[0] == "ProbeHistory", "scenario save retains the initialized name");
         first.OnDestroy();
         var second = Create(); second.OnLoad(saved);
+        Require(ProbeHistory.BeginSpacewalk("Jeb", second.Remember) == Spacewalk.Routine
+                && ProbeHistory.BeginSpacewalk("Bill", second.Remember) == Spacewalk.PersonalFirst, "spacewalk history survives loading");
         Require(second.Has("v1:science:temperature@DunaSrfLandedMidlands"), "history facts round trip through scenario save/load");
         Require(!second.Has("v2:science:temperature@DunaSrfLandedMidlands"), "history facts remain vessel specific");
         var otherSave = Create(); otherSave.OnLoad(new ConfigNode());
+        Require(ProbeHistory.BeginSpacewalk("Val", otherSave.Remember) == Spacewalk.ProgramFirst, "new save gets its own program milestone");
         Require(!otherSave.Has("v1:science:temperature@DunaSrfLandedMidlands"), "loading another save clears history");
         second.OnDestroy();
         Require(ProbeHistory.Current == otherSave, "destroying an old scenario leaves the current scenario available");

@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.2.2
+
+This patch fixes long silences after crashes and crew losses, gives kerbals more to say on EVA and adds more ways to celebrate a successful landing.
+
+### New
+
+- **More EVA chatter.** Mission Control check-ins, situational reports, suit radio conversations and EVA departures now have 120 scenes each.
+- **First spacewalks.** The crew and Mission Control celebrate the program's first orbital EVA together. Later, a kerbal on their own first spacewalk can still be amazed by the view. Lonapse tracks both milestones per save, starting with the first orbital EVA it sees after the update.
+- **Landing celebrations.** Added 60 additional scenes.
+- **Back to normal chatter.** Added 24 exchanges after a crash and 36 ways to wind down rescue talk, including lines for a kerbal waiting alone.
+
+### Changed
+
+- Helmet breathing goes quiet while your kerbal speaks and fades back in after the line.
+- EVA voices have a narrower frequency range, faster compression and a little distortion on loud syllables to make the helmet microphone easier to distinguish from the ship radio.
+- Kerbals only comment on close-up details when they are within 2 metres of a solid part of the ship.
+- Kerbals can treat surface outings and repeat spacewalks around it as routine after a while.
+- After a crash, the crew can express relief once safely on the ground or in the water. They skip that reaction if someone died.
+- Stranded crews can take some comfort in having landed while they wait for rescue. Mission Control skips the usual landing celebrations during a rescue.
+
+### Fixed
+
+- Loud syllables on the ship radio and at Mission Control could sound clipped. The compressor now catches sudden peaks earlier.
+- Radio and intercom chatter could go silent for minutes after a rocket or spaceplane crash. Normal chatter and rescue calls can now resume once the last damage, wreck or crew loss exchange finishes, or after three attempts find no suitable dialogue. The mourning timer sets an upper limit.
+- Kerbals who run out of fuel on a long fall through space away from home can call for rescue before the final descent. On the surface, weak RCS thrusters no longer count as a way home. A rescue call that fails to queue gets another chance.
+- Losing a part no longer cuts off a scream while the crew is still falling or the wreck is sliding at speed. A fast runway crash can also trigger a sustained scream.
+- Kerbals now yelp instead of reading "Aaaah!" aloud when they run out of fuel.
+- High stress could cut the ends off radio lines. Spoken callouts now get time to finish, and short gasps and yelps no longer interrupt the same kerbal mid-sentence.
+
+### For modders
+
+- Use `eva_first` for a kerbal's first orbital EVA and `eva_program_first` for the program's first. Both apply during the first 90 seconds outside. Use `eva_wonder` for reactions to unfamiliar surroundings away from home or during that first spacewalk opening.
+
 ## 1.2.1
 
 This patch focuses on mostly bugs and adds 89 scenes and gives more of the existing dialogue a chance to play. There is also now more interaction from MC after a crash.

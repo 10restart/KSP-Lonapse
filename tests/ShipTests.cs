@@ -386,6 +386,9 @@ static class ShipTests
 
     static void Stranded()
     {
+        Check(StrandWatch.LongFall(false, true, 511) && !StrandWatch.LongFall(true, true, 511)
+              && !StrandWatch.LongFall(false, false, 511) && !StrandWatch.LongFall(false, true, 42),
+              "stranded: a long dry fall in space away from home leaves time to call for help");
         var w = new StrandWatch { HadEngines = true };
         bool probe = w.Counts(false, false, false, true, false);
         w.NewShip();
@@ -393,6 +396,16 @@ static class ShipTests
         Check(probe && !satellite && crew, "stranded: a satellite without an engine is fine, also after a switch from a ship with one");
         w.HadEngines = true;
         for (double t = 0; t < 30; t += 0.1) w.Update(new StrandInput { ready = true, counts = true, after = 20 }, false, 0.1);
+        var dry = new StrandInput { ready = true, counts = true, after = 20 };
+        w.Retry();
+        Check(w.Update(dry, false, 1) == StrandCall.None && w.Update(dry, false, 2) == StrandCall.Open && w.Said == 0,
+              "stranded: retry an unavailable opening without counting it");
+        Check(!w.LandingReply(true, false), "stranded: open with a rescue call");
+        w.Spoke(StrandCall.Open, 0);
+        Check(w.LandingReply(true, false) && !w.LandingReply(false, false) && !w.LandingReply(true, true),
+              "stranded: acknowledge the landing only aboard a grounded ship");
+        w.Spoke(StrandCall.Talk, 0);
+        Check(!w.LandingReply(true, false), "stranded: only one landing exchange");
         bool on = w.Stranded;
         w.Reset();
         Check(on && !w.Stranded && w.HadEngines, "stranded: a probe that threw its engine away stays one that had it");

@@ -53,6 +53,7 @@ namespace Lonapse
         private float lastRate, lastWeak = -1, lastCutoff = -1;
         private int lastChannels;
         private double envelope, heldGain = 1, ambienceAt;
+        private double peakGain = 1, peakRelease;
         private double attack, release, threshold, ratio, makeup, drive;
         private float weak;
         private uint noise = 1;   // hiss of the airband, a plain xorshift: no allocation on the audio thread
@@ -71,7 +72,7 @@ namespace Lonapse
             for (int i = 0; i < band.Length; i++) band[i].Reset();
             helmet.Reset(); output.Reset();
             Array.Clear(delay, 0, delay.Length);
-            envelope = 0; heldGain = 1; frame = delayAt = 0;
+            envelope = 0; heldGain = peakGain = 1; frame = delayAt = 0;
             ReductionDb = 0;
         }
 
@@ -98,8 +99,23 @@ namespace Lonapse
             ratio = mc ? 6 + 4 * weak : 8;
             makeup = MixMath.DbToLin((float)(mc ? 10 + 4 * weak : 12));
             drive = MixMath.DbToLin((float)(tower ? 10 : mc ? 3 + 3 * weak : 1));
-            attack = 1 - Math.Exp(-1 / ((mc ? 0.003 - 0.001 * weak : 0.002) * rate));
+            double attackSeconds = tower ? 0.003 : mc ? 0.002 - 0.0005 * weak : 0.0015;
             release = 1 - Math.Exp(-1 / ((mc ? 0.150 - 0.040 * weak : 0.090) * rate));
+            if (voice == RadioVoice.Headset || voice == RadioVoice.Control)
+            {
+                drive *= MixMath.DbToLin(-2f);
+                makeup *= MixMath.DbToLin(0.8f);
+                peakRelease = 1 - Math.Exp(-1 / (0.004 * rate));
+            }
+            if (voice == RadioVoice.Helmet)
+            {
+                // A fast suit limiter grabs loud consonants, then recovers between syllables.
+                attackSeconds = 0.001;
+                release = 1 - Math.Exp(-1 / (0.060 * rate));
+                ratio = 10;
+                drive = MixMath.DbToLin(6f);
+            }
+            attack = 1 - Math.Exp(-1 / (attackSeconds * rate));
             tap1 = Math.Min(DelayFrames - 1, Math.Max(1, (int)(rate * 2.5 / 1000)));
             tap2 = Math.Min(DelayFrames - 1, Math.Max(1, (int)(rate * 5.5 / 1000)));
             tap3 = Math.Min(DelayFrames - 1, Math.Max(1, (int)(rate * 9.0 / 1000)));
@@ -113,7 +129,10 @@ namespace Lonapse
             int c = ((delayAt - tap3 + DelayFrames) % DelayFrames) * 8 + ch;
             double y = 0.56 * x + 0.7 * (0.35 * delay[a] + 0.22 * delay[b] + 0.12 * delay[c]);
             delay[delayAt * 8 + ch] = (float)x;
-            return helmet.Step(y, ch);
+            // The suit mic runs out of headroom earlier on positive peaks. Keep quiet speech linear.
+            double mic = helmet.Step(y, ch);
+            double headroom = mic > 0 ? 0.13 : 0.19;
+            return mic / Math.Sqrt(1 + mic * mic / (headroom * headroom));
         }
 
         private static float Limit(double x)
@@ -151,6 +170,8 @@ namespace Lonapse
             // The pickup and the hiss are made here, after the source volume. So the volume sliders reach them only
             // through noiseGain, otherwise they keep playing with the master volume at 0.
             double noiseMul = Unit(noiseGain);
+            double receiverGain = gain * level * (1 - weak * (1 - 2 / Math.PI));
+            bool protectPeaks = compress && (voice == RadioVoice.Headset || voice == RadioVoice.Control);
             float reduction = 0;
             for (int i = 0; i < data.Length; i += channels)
             {
@@ -184,9 +205,19 @@ namespace Lonapse
                     reduction = Math.Min(reduction, (float)db);
                     heldGain = compress ? MixMath.DbToLin((float)db) * makeup : 1;
                 }
+                double micGain = compress ? heldGain : 1;
+                // Catch short transients between compressor updates before the mic saturates.
+                // Link both channels and leave headroom for the receiver filter and voice boost.
+                if (protectPeaks)
+                {
+                    double predicted = peak * micGain * receiverGain;
+                    peakGain += (1 - peakGain) * peakRelease;
+                    if (predicted * peakGain > 0.72) peakGain = 0.72 / predicted;
+                    micGain *= peakGain;
+                }
                 for (int ch = 0; ch < channels; ch++)
                 {
-                    double x = data[i + ch] * (compress ? heldGain : 1);
+                    double x = data[i + ch] * micGain;
                     double driven = voice == RadioVoice.Control
                         ? (1 - weak) * Math.Tanh(x * drivenGain) + weak * (2 / Math.PI) * Math.Atan(x * drivenGain)
                         : Math.Tanh(x * drivenGain);

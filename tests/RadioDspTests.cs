@@ -111,11 +111,25 @@ public static class RadioDspTests
                     "radio: steep transmit band at " + rate + " Hz, " + voice, "mid " + mid + ", low " + low + ", high " + high);
             }
         }
+        double suitTop = Response(RadioVoice.Helmet, 48000, 3200, 0, RadioProfiles.Get(RadioContext.Eva).LowPassHz);
+        check(suitTop < 0.6 * Response(RadioVoice.Helmet, 48000, 3200),
+            "radio: EVA microphone softens the upper band compared with the ship cutoff", suitTop.ToString());
         double near = Response(RadioVoice.Control, 48000, 2800) / Response(RadioVoice.Control, 48000, 1000);
         double far = Response(RadioVoice.Control, 48000, 2800, 1) / Response(RadioVoice.Control, 48000, 1000, 1);
         check(far < near * 0.6, "radio: a weak MC link narrows the receiver band relative to the speech band", "good " + near + ", weak " + far);
         check(Response(RadioVoice.Headset, 48000, 2500, 0, 1400) < Response(RadioVoice.Headset, 48000, 2500) * 0.1,
             "radio: G-strain low-pass still muffles the headset", null);
+        foreach (RadioVoice mic in new[] { RadioVoice.Headset, RadioVoice.Control })
+        foreach (float weakness in new[] { 0f, 0.5f, 1f })
+        {
+            float[] burst = Tone(48000, 1100, 0.65);
+            for (int i = 0; i < burst.Length; i++) if (i % 12001 < 9000) burst[i] = 0;
+            new RadioDsp().Process(burst, 1, 48000, mic, weakness, 3000, true, MixMath.DbToLin(6), null, 0);
+            double maximum = 0;
+            foreach (float sample in burst) maximum = Math.Max(maximum, Math.Abs(sample));
+            check(maximum > 0.4 && maximum < 0.8, "radio: sudden speech stays below the output limiter for "
+                + mic + " at weakness " + weakness, maximum.ToString());
+        }
         float[] stressed = Tone(48000, 500, 1);
         new RadioDsp().Process(stressed, 1, 48000, RadioVoice.Headset, 0, 3000, true, 1, null, 0, 1);
         float[] tower = Tone(48000, 1000, 0.15), control = Tone(48000, 1000, 0.15);
@@ -125,6 +139,11 @@ public static class RadioDspTests
         check(louder > 1 && louder < 6, "radio: the tower is not softer than Mission Control", louder.ToString("0.0") + " dB");
         double third = Harmonic(stressed, 48000, 1500) / Harmonic(stressed, 48000, 500);
         check(third < 0.03, "radio: loud stressed crew keep a gentle saturation", "third harmonic " + (100 * third).ToString("0.00") + "%");
+
+        float[] suit = Tone(48000, 600, 0.23);
+        new RadioDsp().Process(suit, 1, 48000, RadioVoice.Helmet, 0, 2600, true, 1, null, 0);
+        double second = Harmonic(suit, 48000, 1200) / Harmonic(suit, 48000, 600);
+        check(second > 0.005 && second < 0.2, "radio: suit microphone adds mild asymmetric saturation", second.ToString());
 
         float[] source = Tone(48000, 700, 0.2f, 2);
         float[] full = (float[])source.Clone(), split = new float[source.Length];

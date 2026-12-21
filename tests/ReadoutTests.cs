@@ -914,6 +914,8 @@ static class ReadoutTests
                 if ((file == "Probe") != PhraseTable.IsProbeEvent(ev)) bad += ev + "? ";
             }
         ok(bad == "", "readout: every event is known", bad);
+        foreach (string k in new[] { "eva_out p", "eva_out c", "eva_out s" })
+            ok(scenes.ContainsKey(k) && scenes[k].Count >= 40, "EVA: 40 departure scenes for " + k, "");
         string[] thirty = { "land_open p", "land_open c", "land_open_alone s", "probe_land_open b", "probe_land_far b", "land_done k", "land_done o", "probe_land_done b",
             "land_again p", "land_again c", "land_again_alone s", "probe_land_again b", "land_party p", "land_party c", "land_party_alone s", "probe_land_party b",
             "land_leave p", "land_leave c", "land_leave_alone s", "probe_land_leave b", "land_body c", "probe_land_body b",
@@ -931,6 +933,8 @@ static class ReadoutTests
         foreach (var f in firsts) if (Array.IndexOf(thirty, f.Value) >= 0 && lines[f.Key] < 2) one += f.Key + " ";
         ok(few == "", "readout: 30 exchanges per scene and reader", few);
         ok(one == "", "readout: two wordings for every line of them", one);
+        foreach (string k in new[] { "land_party p", "land_party c", "land_party_alone s", "land_body c" })
+            ok(scenes.ContainsKey(k) && scenes[k].Count >= 60, "readout: 60 crew landing celebrations for " + k, "");
         few = "";
         foreach (var s in scenes)
         {
@@ -995,6 +999,19 @@ static class ReadoutTests
     static void Ground(Action<bool, string, string> ok)
     {
         const double dt = 0.02;
+        foreach (string prefix in new[] { "rd_stranded_bridge_wait_p", "rd_stranded_bridge_wait_c",
+                 "rd_stranded_bridge_alone_wait_s", "scare_over_crash_radio_", "scare_over_crash_cabin_" })
+        {
+            var endings = new HashSet<string>();
+            string fileName = prefix.StartsWith("scare_over_", StringComparison.Ordinal) ? "events" : "readout";
+            foreach (string row in File.ReadAllLines("GameData/Lonapse/Phrases/Crew/" + fileName + ".tsv"))
+            {
+                if (!row.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                string[] cells = row.Split('\t');
+                if (cells[3] == "1" && cells[11] != "" && cells[12] != "") endings.Add(cells[12]);
+            }
+            ok(endings.Count >= 12, "distinct bilingual transitions for " + prefix, endings.Count.ToString());
+        }
         var g = new GroundWatch(); string said = "";
         Action<double, bool, double, double> leg = (time, down, height, vs) =>
         { for (double t = 0; t < time; t += dt) { GroundMoment m = g.Update(down, height, vs, Math.Abs(vs), 1.6, dt); if (m != GroundMoment.None) said += m + " "; } };
