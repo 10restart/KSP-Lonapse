@@ -164,7 +164,13 @@ namespace Lonapse
                 if (v.parts.Count != partCount || scanLeft <= 0f) Scan(v, up);
 
                 // KSP measures from the root part. Standing still on the wheels tells exactly how far that is off the ground.
-                if (ground && s.srfSpeed < 1 && input.gear != GearState.Up) restHeight = FlightSampler.Height(v);
+                // A ship on rails can be moved anywhere (an air launch, a spawn by another mod), so what it stood on is forgotten
+                if (s.packed) restHeight = double.NaN;
+                else if (ground && s.srfSpeed < 1 && input.gear != GearState.Up)
+                {
+                    double h = FlightSampler.Height(v);
+                    if (PlaneWarnings.RestHeightValid(h, drop)) restHeight = h;
+                }
 
                 WarningInput i = input;
                 i.plane = true;

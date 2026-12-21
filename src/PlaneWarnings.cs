@@ -114,6 +114,17 @@ namespace Lonapse
             return Math.Min(6000, landing ? sink * 2 + sink * sink / (2 * g) : sink * 4 + sink * sink / g);
         }
 
+        /// <summary>Most a plane standing on its wheels can measure above the ground, past its lowest part, m.</summary>
+        public const double RestSlack = 10;
+
+        /// <summary>A height read while KSP says the plane stands still on the ground can serve as its height at rest.
+        /// Mods that move a ship through the air (an air launch in RP-1 for one) leave it flagged as landed for a moment,
+        /// kilometers up. That reading must not count, or every height after it comes out that much too low.</summary>
+        public static bool RestHeightValid(double height, double drop)
+        {
+            return !double.IsNaN(height) && height <= Math.Max(0, drop) + RestSlack;
+        }
+
         /// <summary>The bank that gets a warning: 35 degrees near the ground, 60 from 150 m up, none above 300 m.</summary>
         public static double BankLimit(double height)
         {

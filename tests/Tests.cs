@@ -770,6 +770,10 @@ public static class Tests
         Check(f.Count("pull_up") <= 1 && f.rules.Active == PlaneWarning.None, "warnings: climbing away ends the pull up", f.Said);
         Check(PlaneWarnings.PullUpHeight(40, Duna) > PlaneWarnings.PullUpHeight(40, Kerbin) + 100
               && PlaneWarnings.PullUpHeight(40, Eve) < PlaneWarnings.PullUpHeight(40, Kerbin), "warnings: thin air and low gravity warn earlier", null);
+        // an RP-1 air launch flags the plane as landed for a moment at the drop height, kilometers up
+        Check(PlaneWarnings.RestHeightValid(1.8, 1.5) && PlaneWarnings.RestHeightValid(4, 0)
+              && !PlaneWarnings.RestHeightValid(6869, 1.5) && !PlaneWarnings.RestHeightValid(60, 2) && !PlaneWarnings.RestHeightValid(double.NaN, 1),
+              "warnings: a height at rest only counts near the ground, not after a ship is moved through the air", null);
         f = new WarningFlight(Kerbin, GearState.Up); f.i.height = 9000; f.DownTo(3000, -60);
         Check(f.Said == "", "warnings: a fast descent high up is silent", f.Said);
 
