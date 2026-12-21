@@ -401,6 +401,7 @@ namespace Lonapse
             RuntimeLandCheck();
             if (CriticalNow || FlightOnly) return;
             SunriseTick();
+            ArrivalTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps
             if (nextReport < 0f) nextReport = clock + U(ReportFirstMin, ReportFirstMax);
             if (clock < nextReport || reportPending) return;
@@ -1966,6 +1967,87 @@ namespace Lonapse
             if (!QueueKind("sunrise", "orbit", nums, names, 0.3f, true)) return false;
             lastSunriseLine = clock;
             return true;
+        }
+
+        // ---------------- arrival at a world with a crewed base or station ----------------
+
+        /// <summary>Seconds after the SOI change before Mission Control passes on the greeting, so the soi_enter
+        /// welcome comes first.</summary>
+        const float ArrivalDelay = 25f;
+        /// <summary>A greeting that could not play this long after it was due is dropped, like a late welcome.</summary>
+        const float ArrivalMaxWait = 120f;
+        const double ArrivalReplyChance = 0.8;
+        Guid arrivalVessel;
+        float arrivalDue = -1f;
+        string[] arrivalBase, arrivalResident;
+        bool arrivalGround;
+
+        /// <summary>The active crewed vessel entered the SOI of a world (GameEventHub). With a crewed base or station
+        /// of the player there, Mission Control passes on its greeting a little later (kind arrival, {base} and
+        /// {resident}, arrival_base=1 for a base). A base on the ground goes before a station in orbit. Not at the
+        /// home world, there it is the welcome home.</summary>
+        public void NoteArrival(Vessel v, CelestialBody to)
+        {
+            arrivalDue = -1f;
+            try
+            {
+                if (v == null || to == null || v.isEVA || host.probeMode || v.GetCrewCount() == 0) return;
+                if (ReferenceEquals(to, FlightGlobals.GetHomeBody())) return;
+                Vessel pick = null;
+                List<ProtoCrewMember> pickCrew = null;
+                foreach (Vessel o in FlightGlobals.Vessels)
+                {
+                    if (o == null || ReferenceEquals(o, v) || !ReferenceEquals(o.mainBody, to)) continue;
+                    if (o.vesselType != VesselType.Base && o.vesselType != VesselType.Station) continue;
+                    List<ProtoCrewMember> crew = CrewOf(o);
+                    if (crew.Count == 0) continue;
+                    if (pick == null || (pick.vesselType != VesselType.Base && o.vesselType == VesselType.Base)) { pick = o; pickCrew = crew; }
+                }
+                if (pick == null) return;
+                string[] baseNames = NamesOfVessel(pick);
+                if (baseNames == null) { Log.Info("Arrival: " + pick.vesselName + " has no name the voice can say, no greeting"); return; }
+                ProtoCrewMember k = pickCrew[rng.Next(pickCrew.Count)];
+                string first = RuntimeLines.CleanName(SubtitleSlots.FirstName(string.IsNullOrEmpty(k.displayName) ? k.name : k.displayName));
+                arrivalResident = string.IsNullOrEmpty(first) ? null : new[] { RuntimeSpeech.Respell(first), first };
+                arrivalBase = baseNames;
+                arrivalGround = pick.vesselType == VesselType.Base;
+                arrivalVessel = v.id;
+                arrivalDue = clock + ArrivalDelay;
+                Log.Info("Arrival: " + pick.vesselName + " (" + pick.vesselType + ", " + k.name + ") greets " + Names.Of(v) + " at " + to.bodyName);
+            }
+            catch (Exception e) { arrivalDue = -1f; Log.Debug("Arrival: " + e.Message); }
+        }
+
+        static List<ProtoCrewMember> CrewOf(Vessel v)
+        {
+            try { return (v.loaded ? v.GetVesselCrew() : v.protoVessel.GetVesselCrew()) ?? new List<ProtoCrewMember>(); }
+            catch (Exception) { return new List<ProtoCrewMember>(); }
+        }
+
+        /// <summary>Per frame: the greeting once it is due, the welcome is done and the radio is free.</summary>
+        void ArrivalTick()
+        {
+            if (arrivalDue < 0f || clock < arrivalDue) return;
+            Vessel v = ActiveVessel;
+            if (v == null || v.id != arrivalVessel || clock > arrivalDue + ArrivalMaxWait)
+            {
+                Log.Info("Arrival: greeting dropped (" + (v == null || v.id != arrivalVessel ? "other vessel" : "too late") + ")");
+                arrivalDue = -1f;
+                return;
+            }
+            if (host.warpChatter || count > 0 || reportPending || airEventPrio > 0 || host.stress.stress > ReportMaxStress
+                || pendingEvents.Exists(p => p.r.ev == EventWatchers.SoiEnter) || !host.signal.connected || radioSilent
+                || mcBlackout || !host.settings.radioEnabled) return;
+            arrivalDue = -1f;
+            string sit = SituationOf(v) ?? "other";
+            var nums = new Dictionary<string, double>();
+            var names = new Dictionary<string, string[]>();
+            CollectValues(v, sit, nums, names);
+            names["base"] = arrivalBase;
+            if (arrivalResident != null) names["resident"] = arrivalResident;
+            nums["arrival_base"] = arrivalGround ? 1 : 0;
+            Log.Info(QueueKind("arrival", sit, nums, names, 0.3f, true, ArrivalReplyChance)
+                     ? "Runtime voice: arrival greeting queued" : "Runtime voice: no arrival line fits");
         }
 
         // ---------------- replies to recorded MC lines ----------------
