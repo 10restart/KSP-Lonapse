@@ -177,6 +177,16 @@ public static class RadioDspTests
         float[] unpowered = new float[48000];
         new RadioDsp().Process(unpowered, 1, 48000, RadioVoice.Headset, 0, 3000, true, 1, bed, 22050, 0, 0);
         check(Rms(unpowered, 0) == 0, "radio: a cabin without power contributes no fan pickup", null);
+        foreach (RadioVoice voice in new[] { RadioVoice.Headset, RadioVoice.Control, RadioVoice.Tower })
+        {
+            float[] quiet = new float[48000];
+            new RadioDsp().Process(quiet, 1, 48000, voice, 0, 3000, true, 1, bed, 22050, 0, 1, MixMath.RadioNoiseGain(1, 0));
+            check(Rms(quiet, 0) == 0, "radio: master volume at 0 silences the pickup and hiss (" + voice + ")", "rms " + Rms(quiet, 0));
+        }
+        check(MixMath.RadioNoiseGain(0.8f, 0.8f) == 1f && MixMath.RadioNoiseGain(1f, 0.8f) == 1f,
+            "radio: pickup and hiss keep their level at the default sliders", null);
+        check(MixMath.RadioNoiseGain(0.8f, 0.4f) == 0.5f && MixMath.RadioNoiseGain(0f, 0.8f) == 0f && MixMath.RadioNoiseGain(0.8f, float.NaN) == 0f,
+            "radio: pickup and hiss follow the master and category sliders down to silent", null);
         float[] off = (float[])source.Clone();
         new RadioDsp().Process(off, 2, 48000, RadioVoice.Off, 1, 3000, true, 4, bed, 22050);
         check(Difference(off, source) == 0, "radio: Off leaves key tones and other non-voice audio untouched", null);

@@ -608,6 +608,10 @@ they accept it in Mission Control or in the Contracts tab of the Lonapse window 
 the pack's lines and are saved with the game. In a failed line `<funds>` and `<rep>` are what failing costs.
 Contracts that accept themselves are not asked about.
 
+Players can also set one finished line and one failed line for every contract. A player's line for the contract
+itself always beats them. The pack's lines beat them too, unless the player ticks "Also play these instead of the
+lines of contract packs and mods". A value the contract doesn't pay is said as 0 in those lines.
+
 ## Probe dialogue
 
 Probe lines use the same fields as crew lines. These examples work together:

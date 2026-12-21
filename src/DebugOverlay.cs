@@ -37,7 +37,8 @@ namespace Lonapse
             sb.Length = 0;
             sb.Append("Lonapse ").Append(LonapseAddon.Version).Append('\n');
             sb.Append("gate: ").Append(host.gateReason).Append("  gain ").Append(host.gateGain.ToString("0.00", Inv));
-            sb.Append("  paused ").Append(host.paused).Append("  gameGain ").Append(host.gameGain.ToString("0.00", Inv)).Append('\n');
+            sb.Append("  paused ").Append(host.paused).Append("  gameGain ").Append(host.gameGain.ToString("0.00", Inv))
+              .Append("  master ").Append(host.settings.masterVolume.ToString("0.00", Inv)).Append('\n');
             F("stress", st.stress); sb.Append("  "); F("raw", st.raw); sb.Append("  "); F("gStrain", st.gStrain);
             sb.Append("  warmup ").Append(Math.Max(0f, st.warmupLeft).ToString("0.0", Inv)).Append('\n');
             for (int i = 0; i < StressModel.Count; i++)
@@ -156,7 +157,9 @@ namespace Lonapse
                 if (!c.Busy) continue;
                 sb.Append("  ").Append(c.label).Append(c.intercom ? " [intercom] " : " ").Append(c.clipName);
                 if (c.speaker != null) sb.Append(" (").Append(c.speaker.displayName).Append(')');
-                sb.Append(" vol ").Append(c.src != null ? c.src.volume.ToString("0.00", Inv) : "-").Append('\n');
+                sb.Append(" vol ").Append(c.src != null ? c.src.volume.ToString("0.00", Inv) : "-");
+                if (c.RadioNoiseGain >= 0f) sb.Append(" radio noise ").Append(c.RadioNoiseGain.ToString("0.00", Inv));
+                sb.Append('\n');
             }
             text = sb.ToString();
             lines = 1;

@@ -22,6 +22,7 @@ namespace Lonapse
         public float radioLowPass = 3000f;
         public float radioGrit;
         public float pickupGain = 1f;
+        public float noiseGain = 1f;   // the volume sliders for the pickup and hiss that RadioDsp adds itself
         public float[] ambience;
         public int ambienceRate;
         public volatile int radioGeneration;
@@ -119,7 +120,7 @@ namespace Lonapse
                     seenRadioGeneration = generation;
                 }
                 radio.Process(data, channels, sampleRate, voice, radioWeakness, radioLowPass,
-                              compressorOn, outGain, ambience, ambienceRate, radioGrit, pickupGain);
+                              compressorOn, outGain, ambience, ambienceRate, radioGrit, pickupGain, noiseGain);
                 lastReductionDb = radio.ReductionDb;
                 float drop = dropout;
                 if (drop > 0.001f) Dropouts(data, channels, drop);

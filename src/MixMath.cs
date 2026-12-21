@@ -25,6 +25,21 @@ namespace Lonapse
             filter = Math.Max(userGain, 1f) * Math.Max(beforeFilter, 1f);
         }
 
+        // The level of the volume sliders where the radio pickup and hiss keep the level they were tuned at.
+        public const float RadioNoiseReference = 0.8f;
+
+        /// <summary>
+        /// Gain for the microphone pickup and hiss that the radio filter adds after the source volume.
+        /// At the default sliders it is 1, so the tuned mix stays. Below that it follows the category slider and
+        /// the master chain (master volume, game volume, pause fade), and it is 0 when either is 0.
+        /// </summary>
+        public static float RadioNoiseGain(float categoryVolume, float globalMul)
+        {
+            float cat = DcMath.Clamp01(DcMath.Finite(categoryVolume) / RadioNoiseReference);
+            float master = DcMath.Clamp01(DcMath.Finite(globalMul) / RadioNoiseReference);
+            return cat * master;
+        }
+
         public static float DbToLin(float db)
         {
             return (float)Math.Pow(10.0, db / 20.0);

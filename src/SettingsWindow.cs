@@ -1104,6 +1104,9 @@ namespace Lonapse
         /// <summary>The active contracts, read on the Layout event so Layout and Repaint draw the same controls.</summary>
         private readonly List<Contracts.Contract> shownContracts = new List<Contracts.Contract>();
         private float contractsPruned = -1f;
+        /// <summary>The text in the two fields for every contract until it is saved, null when nothing changed.</summary>
+        private string[] everyDraft;
+        private string everyProblem;
 
         /// <summary>The player's own line per active contract: Mission Control says it when the contract is finished.</summary>
         private void DrawContracts(Settings s)
@@ -1125,13 +1128,21 @@ namespace Lonapse
                     store.Prune(active);
                 }
             }
-            Header("Your lines for contracts");
+            if (store == null)
+            {
+                Header("Your lines for contracts");
+                s.askContractLine = Toggle(s.askContractLine, "Ask for a line when I accept a contract in Mission Control");
+                Hint("Not available in this game.");
+                return;
+            }
+            DrawEveryContract(store);
+            Header("Lines for one contract");
             Hint("Type what Mission Control says when a contract is finished or fails, in English. Lonapse makes the loñapsE itself. "
                  + "<funds>, <science> and <rep> say the funds, science and reputation it pays, in a failed line what it costs. "
-                 + "<vessel> is your vessel. The lines are saved with this game and go when the contract ends.");
+                 + "<vessel> is your vessel. These lines are saved with this game and go when their contract ends.");
             s.askContractLine = Toggle(s.askContractLine, "Ask for a line when I accept a contract in Mission Control");
-            if (store == null) { Hint("Not available in this game."); return; }
             if (shownContracts.Count == 0) { Hint("No active contracts."); return; }
+            bool hasEvery = store.GetEvery().Length > 0 || store.GetEvery(true).Length > 0;
             foreach (Contracts.Contract c in shownContracts)
             {
                 Guid g = c.ContractGuid;
@@ -1192,16 +1203,99 @@ namespace Lonapse
                 }
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
-                List<string> keys = ContractIdentity.Keys(c);
-                keys.RemoveAt(0);   // without the guid: a line of a contract pack or a mod
-                string pack = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, keys);
+                string pack = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, ContractIdentity.PackKeys(c));
                 string problem;
                 if (contractProblems.TryGetValue(g, out problem)) GUILayout.Label(problem, problemStyle);
                 if (saved[0].Length > 0 || saved[1].Length > 0)
-                    Hint(pack != null ? "Saved. Your lines play instead of the lines this contract already has." : "Saved.");
-                else if (pack != null) Hint("This contract has lines from a contract pack or mod.");
+                    Hint(pack != null ? "Saved. Your lines play instead of the lines this contract already has."
+                         : hasEvery ? "Saved. These play instead of your lines for every contract." : "Saved.");
+                else if (pack != null)
+                    Hint(hasEvery && store.EveryFirst ? "This contract has lines from a contract pack or mod. Your lines for every contract play instead."
+                         : "This contract has lines from a contract pack or mod.");
+                else if (hasEvery) Hint("Your lines for every contract play here.");
             }
         }
+
+        /// <summary>The player's two lines for every contract. A line the player gave one contract plays instead, and
+        /// unless the player lets these beat them, the lines of contract packs and mods. Saved with this game, they stay
+        /// when contracts end.</summary>
+        private void DrawEveryContract(LonapseContractLines store)
+        {
+            Header("Lines for every contract");
+            Hint("Mission Control says these when any contract is finished or fails. A line you give one contract below plays instead. "
+                 + "<funds>, <science> and <rep> say what the contract pays, in a failed line what it costs. A contract that doesn't pay it says 0. "
+                 + "The lines are saved with this game.");
+            string[] saved = { store.GetEvery(), store.GetEvery(true) };
+            string[] draft = everyDraft ?? (string[])saved.Clone();
+            string[] typed = new string[2];
+            for (int k = 0; k < 2; k++)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label(k == 0 ? "Finished" : "Fails", GUILayout.Width(60f));
+                GUI.SetNextControlName(ContractField + "every" + k);
+                typed[k] = GUILayout.TextField(draft[k] ?? "", 200);
+                GUILayout.EndHorizontal();
+            }
+            if (typed[0] != draft[0] || typed[1] != draft[1]) everyDraft = typed;
+            bool changed = typed[0] != saved[0] || typed[1] != saved[1];
+            GUILayout.BeginHorizontal();
+            GUI.enabled = changed;
+            if (GUILayout.Button("Save"))
+            {
+                string bad = ContractLines.ProblemForEvery(typed[0], false);
+                if (bad != null) bad = "Finished: " + bad;
+                else
+                {
+                    bad = ContractLines.ProblemForEvery(typed[1], true);
+                    if (bad != null) bad = "Fails: " + bad;
+                }
+                everyProblem = bad;
+                if (bad == null)
+                {
+                    store.SetEvery(typed[0], typed[1]);
+                    everyDraft = null;
+                    GUI.FocusControl(null);
+                }
+            }
+            // a test with made up rewards, so a line with <funds>, <science> or <rep> can be heard too
+            var keys = new List<string> { ContractLines.EveryContract };
+            GUI.enabled = !changed && saved[0].Length > 0;
+            if (GUILayout.Button("Test"))
+            {
+                host.director.RuntimeContract(true, ExampleFunds, ExampleScience, ExampleRep, keys);
+                try { ScreenMessages.PostScreenMessage("Lonapse: Mission Control says your line for every contract, with made up rewards", 3f); } catch (Exception) { }
+            }
+            GUI.enabled = !changed && saved[1].Length > 0;
+            if (GUILayout.Button("Test fail"))
+            {
+                host.director.RuntimeContract(false, ExampleFunds, 0, ExampleRep, keys);
+                try { ScreenMessages.PostScreenMessage("Lonapse: Mission Control says your failed line for every contract, with made up costs", 3f); } catch (Exception) { }
+            }
+            GUI.enabled = saved[0].Length > 0 || saved[1].Length > 0;
+            if (GUILayout.Button("Clear"))
+            {
+                everyProblem = null;
+                store.SetEvery("", "");
+                everyDraft = null;
+                GUI.FocusControl(null);
+            }
+            GUI.enabled = true;
+            GUILayout.EndHorizontal();
+            if (everyProblem != null) GUILayout.Label(everyProblem, problemStyle);
+            store.EveryFirst = Toggle(store.EveryFirst, "Also play these instead of the lines of contract packs and mods");
+        }
+
+        /// <summary>The player's contract lines for the Debug tab: how many contracts have their own, and the lines for
+        /// every contract.</summary>
+        private static string ContractLinesStatus()
+        {
+            LonapseContractLines store = LonapseContractLines.Current;
+            if (store == null) return "not available in this game";
+            return store.Count + " contract(s) with your own lines, every contract: finished "
+                 + (store.GetEvery().Length > 0 ? "yes" : "no") + ", fails " + (store.GetEvery(true).Length > 0 ? "yes" : "no");
+        }
+
+        private const double ExampleFunds = 25000, ExampleScience = 10, ExampleRep = 8;
 
         private void DrawMods(Settings s)
         {
@@ -1283,7 +1377,8 @@ namespace Lonapse
                 try { ScreenMessages.PostScreenMessage("Lonapse: " + r, 6f); } catch (Exception) { }
             }
             GUILayout.EndHorizontal();
-            GUILayout.Label("Lonapse: " + PhraseClips.status);
+            GUILayout.Label("Lonapse " + LonapseAddon.Version + ": " + PhraseClips.status);
+            GUILayout.Label("Contract lines: " + ContractLinesStatus());
             GUILayout.BeginHorizontal();
             GUILayout.Label("Line memory: " + LonapseAddon.LineMemory.Count + " scenes heard");
             if (GUILayout.Button("Forget", GUILayout.Width(70f))) { LonapseAddon.LineMemory.Clear(); LonapseAddon.SaveLineMemory(); }

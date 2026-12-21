@@ -262,6 +262,32 @@ namespace Lonapse
             return null;
         }
 
+        /// <summary>
+        /// The name of the contract whose lines play when it is finished (completed) or fails. That is the first name in
+        /// keys (guid, Contract Configurator type, class name, every contract) with a line of its own for that end. funds:
+        /// the contract pays funds, so a line with {funds} counts. A line for every contract always counts, it says 0
+        /// for a value the contract does not pay. Without such a line the first name with a contract row
+        /// that is not the player's every contract, for the words of {contract}. Null when none.
+        /// </summary>
+        public static string ContractFor(IList<RuntimeTemplate> all, IList<string> keys, bool completed, bool funds)
+        {
+            if (keys == null || all == null) return null;
+            foreach (string k in keys)
+            {
+                string topic = ContractTopic(all, k);
+                if (topic == null) continue;
+                foreach (RuntimeTemplate t in all)
+                {
+                    if (!t.On.Contains(topic)) continue;
+                    bool withFunds = funds || k == ContractLines.EveryContract;
+                    if (completed ? t.Kind == "contract_done" || (withFunds && t.Kind == "contract_funds") : t.Kind == "contract_failed") return k;
+                }
+            }
+            foreach (string k in keys)
+                if (k != ContractLines.EveryContract && Registered(all, "contract", k) != null) return k;
+            return null;
+        }
+
         /// <summary>The topic of a contract type (its class name): the on= of a mod's contract row, null when none.</summary>
         public static string ContractTopic(IList<RuntimeTemplate> all, string contractType)
         {

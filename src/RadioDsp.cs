@@ -125,7 +125,8 @@ namespace Lonapse
         }
 
         public void Process(float[] data, int channels, float rate, RadioVoice voice, float signalWeakness,
-                            float lowPass, bool compress, float gain, float[] ambience, int ambienceRate, float grit = 0f, float pickupGain = 1f)
+                            float lowPass, bool compress, float gain, float[] ambience, int ambienceRate, float grit = 0f, float pickupGain = 1f,
+                            float noiseGain = 1f)
         {
             if (data == null || channels < 1 || channels > 8 || data.Length % channels != 0 || voice == RadioVoice.Off) return;
             if (float.IsNaN(rate) || float.IsInfinity(rate) || rate < 8000) rate = 48000;
@@ -147,6 +148,9 @@ namespace Lonapse
             // The tower measures as loud as Mission Control at 5.5 dB, but its narrow band has less of what cuts through
             // engine noise and sounds softer. So it gets 3 dB more.
             double level = MixMath.DbToLin(hiss ? 8.5f : voice == RadioVoice.Control ? 3.3f + 4.74f * weak : 4f);
+            // The pickup and the hiss are made here, after the source volume. So the volume sliders reach them only
+            // through noiseGain, otherwise they keep playing with the master volume at 0.
+            double noiseMul = Unit(noiseGain);
             float reduction = 0;
             for (int i = 0; i < data.Length; i += channels)
             {
@@ -158,7 +162,7 @@ namespace Lonapse
                     bed = ambience[at] + (ambience[next] - ambience[at]) * (ambienceAt - at);
                     // Leave room for the compressor's makeup gain between words.
                     bed *= voice == RadioVoice.Headset ? 0.0316228 : 0.2511886;
-                    bed *= Unit(pickupGain);
+                    bed *= Unit(pickupGain) * noiseMul;
                     ambienceAt += step;
                 }
                 double peak = 0;
@@ -189,7 +193,7 @@ namespace Lonapse
                     if (hiss)
                     {
                         noise ^= noise << 13; noise ^= noise >> 17; noise ^= noise << 5;
-                        driven += (noise / 4294967296.0 - 0.5) * 2 * TowerHiss;
+                        driven += (noise / 4294967296.0 - 0.5) * 2 * TowerHiss * noiseMul;
                     }
                     x = output.Step(driven / drivenGain, ch);
                     data[i + ch] = Limit(x * gain * level);

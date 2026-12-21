@@ -1587,8 +1587,9 @@ namespace Lonapse
         public void RuntimeContract(bool completed, double funds, double sci, double rep, IList<string> contractKeys = null)
         {
             if (!RuntimeOn || !host.settings.runtimeScience) return;
-            // the contract with a row: the player's line, a contract pack's LONAPSE_CONTRACT_LINE, a mod's .tsv row
-            string contractType = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, contractKeys);
+            // the contract with a line for this end: the player's line, a contract pack's LONAPSE_CONTRACT_LINE, a mod's
+            // .tsv row, the player's line for every contract
+            string contractType = RuntimeLines.ContractFor(PhraseClips.runtimeTemplates, contractKeys, completed, funds >= 1);
             string ownTopic = RuntimeLines.ContractTopic(PhraseClips.runtimeTemplates, contractType);
             bool own = ContractLines.IsOwnTopic(ownTopic);
             if (host.probeMode && !own && TryRuntimeProbeTopic("contract")) return;
@@ -1598,6 +1599,13 @@ namespace Lonapse
             if (funds >= 1) nums["funds"] = funds;
             if (completed && sci >= 0.05) nums["con_sci"] = sci;
             if (rep >= 0.5) nums["con_rep"] = rep;
+            // the player's line for every contract plays for each contract: a value this one does not pay says 0
+            if (contractType == ContractLines.EveryContract)
+            {
+                if (!nums.ContainsKey("funds")) nums["funds"] = 0;
+                if (completed && !nums.ContainsKey("con_sci")) nums["con_sci"] = 0;
+                if (!nums.ContainsKey("con_rep")) nums["con_rep"] = 0;
+            }
             // a contract type of a mod (its contract row): its own lines and the words for {contract}
             string[] cw = RuntimeLines.ContractWords(PhraseClips.runtimeTemplates, contractType);
             if (cw != null) names["contract"] = new[] { LonapseText.ReverseText(cw[0]), cw[1] };

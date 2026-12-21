@@ -256,6 +256,9 @@ namespace Lonapse
             src.Play();
         }
 
+        /// <summary>The gain of the pickup and hiss the radio filter adds, -1 when this channel is not a radio voice now.</summary>
+        public float RadioNoiseGain { get { return dsp != null && radioVoice != RadioVoice.Off ? dsp.noiseGain : -1f; } }
+
         /// <summary>
         /// Extra clip mixed through this source while it plays (crackle on the static loop). It is scaled by the
         /// source volume, so the gate gain silences it too, and Stop()/Pause() of the source cover it.
@@ -473,6 +476,7 @@ namespace Lonapse
                 dsp.radioWeakness = radioWeakness;
                 dsp.radioGrit = extraDistortion + (kind == ChannelKind.Crew ? baseDistortion : 0f);
                 dsp.pickupGain = pickupGain;
+                dsp.noiseGain = MixMath.RadioNoiseGain(categoryVolume, globalMul);
                 dsp.ambience = radioVoice == RadioVoice.Tower ? null : radioVoice == RadioVoice.Control ? controlPickup : cabinPickup;
                 dsp.ambienceRate = radioVoice == RadioVoice.Control ? controlPickupRate : cabinPickupRate;
                 dsp.radioVoice = radioVoice;

@@ -1,6 +1,6 @@
 // Asks for the player's own lines when a contract is accepted in Mission Control: one when it is finished, one when it fails. The answer goes to the same store as
 // the Contracts tab (LonapseContractLines, saved with the game), and Mission Control says it when the contract is
-// finished in flight. Contracts that accept themselves (tutorials, some mods) are not asked about. Settings.askContractLine
+// finished in flight. A tick saves the lines for every contract instead. Contracts that accept themselves (tutorials, some mods) are not asked about. Settings.askContractLine
 // turns the question off, the Contracts tab turns it on again.
 using System;
 using System.Collections.Generic;
@@ -15,6 +15,8 @@ namespace Lonapse
         private readonly Queue<Contracts.Contract> waiting = new Queue<Contracts.Contract>();
         private PopupDialog open;
         private string typed = "", typedFailed = "";
+        /// <summary>Save the typed lines as the lines for every contract, not for this one.</summary>
+        private bool forEvery;
         /// <summary>Why Save did not save, shown under the values.</summary>
         private string problem = "";
 
@@ -64,12 +66,13 @@ namespace Lonapse
             typed = store.Get(g);
             typedFailed = store.Get(g, true);
             problem = "";
-            List<string> keys = ContractIdentity.Keys(c);
-            keys.RemoveAt(0);   // without the guid: a line of a contract pack or a mod
-            bool pack = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, keys) != null;
+            forEvery = false;
+            bool pack = RuntimeLines.RegisteredContract(PhraseClips.runtimeTemplates, ContractIdentity.PackKeys(c)) != null;
+            bool every = store.GetEvery().Length > 0 || store.GetEvery(true).Length > 0;
             string intro = "<size=17><b>" + Esc(c.Title ?? "This contract") + "</b></size>\n"
                          + Green("What should Mission Control say? Type it in English, Lonapse makes the loñapsE. "
-                                 + (pack ? "Leave a line empty to keep the lines this contract already has."
+                                 + (every && (!pack || store.EveryFirst) ? "Leave a line empty for your lines for every contract."
+                                         : pack ? "Leave a line empty to keep the lines this contract already has."
                                          : "Leave a line empty for the usual lines."));
             var dialog = new MultiOptionDialog("LonapseContractLine", intro, "Lonapse", HighLogic.UISkin, 470f,
                 new DialogGUISpace(4f),
@@ -80,6 +83,9 @@ namespace Lonapse
                 new DialogGUILabel("<b>If it fails</b>  " + Grey("optional"), true),
                 new DialogGUITextInput(typedFailed, Grey("That one cost us <funds> funds."), false, 200,
                     t => { typedFailed = t ?? ""; return typedFailed; }, 28f),
+                new DialogGUISpace(4f),
+                new DialogGUIToggle(false, "Use these lines for every contract that has no line of its own",
+                    on => { forEvery = on; problem = ""; }, 440f, 24f),
                 new DialogGUISpace(6f),
                 new DialogGUILabel(Values(c), true),
                 new DialogGUILabel(() => problem, true),
@@ -131,6 +137,7 @@ namespace Lonapse
         {
             try
             {
+                if (forEvery) { SaveEvery(); return; }
                 string bad = ContractLines.Problem(typed, false, c.FundsCompletion, c.ScienceCompletion, c.ReputationCompletion);
                 if (bad != null) { problem = Red("When it's finished: " + bad); return; }
                 bad = ContractLines.Problem(typedFailed, true, c.FundsFailure, 0, c.ReputationFailure);
@@ -143,6 +150,24 @@ namespace Lonapse
                     ScreenMessages.PostScreenMessage("Lonapse: Mission Control has your lines for " + c.Title + ".", 4f);
             }
             catch (Exception e) { Log.Exception("ContractAcceptAsk.Save", e); Close(); }
+        }
+
+        /// <summary>Saves the typed lines as the lines for every contract. An empty line keeps the one saved before, so a
+        /// tick with only a failed line does not wipe the finished line.</summary>
+        private void SaveEvery()
+        {
+            string bad = ContractLines.ProblemForEvery(typed, false);
+            if (bad != null) { problem = Red("When it's finished: " + bad); return; }
+            bad = ContractLines.ProblemForEvery(typedFailed, true);
+            if (bad != null) { problem = Red("If it fails: " + bad); return; }
+            Close();
+            LonapseContractLines store = LonapseContractLines.Current;
+            if (store == null) return;
+            string done = string.IsNullOrWhiteSpace(typed) ? store.GetEvery() : typed;
+            string failed = string.IsNullOrWhiteSpace(typedFailed) ? store.GetEvery(true) : typedFailed;
+            store.SetEvery(done, failed);
+            if (!string.IsNullOrWhiteSpace(typed) || !string.IsNullOrWhiteSpace(typedFailed))
+                ScreenMessages.PostScreenMessage("Lonapse: Mission Control has your lines for every contract.", 4f);
         }
 
         static string Red(string text) { return "<color=#ff8a7a><noparse>" + text + "</noparse></color>"; }

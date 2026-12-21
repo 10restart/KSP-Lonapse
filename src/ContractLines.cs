@@ -3,7 +3,8 @@
 // table rows here: a contract registration row (its id is the contract) and the lines with on= its topic, so they load,
 // get checked and play like the contract rows of a mod's .tsv file.
 // A contract is named by its Contract Configurator type (ConfiguredContract.contractType.name), its class name, or for
-// a line of the player by "guid-" and its ContractGuid. The English text is enough: without Spanish the dictionary of
+// a line of the player by "guid-" and its ContractGuid. The player's lines for every contract use the name
+// "every-contract", the last name of each contract, so any line made for the contract itself comes first. The English text is enough: without Spanish the dictionary of
 // the action voicelines (EnglishSpanish) makes it.
 // A slot is written <funds>, not {funds}: KSP reads a brace in a config value as the start or end of a node, in a
 // LONAPSE_CONTRACT_LINE node and in the save alike.
@@ -33,6 +34,10 @@ namespace Lonapse
         public const string TopicPrefix = "contractline.";
 
         public const string GuidPrefix = "guid-";
+
+        /// <summary>The name of the player's lines for every contract. It is the last name ContractIdentity.Keys gives a
+        /// contract, so the player's line of the contract itself and the lines of a contract pack go first.</summary>
+        public const string EveryContract = "every-contract";
 
         static readonly Regex ContractRe = new Regex(@"^[A-Za-z0-9_.\-]+$");
         static readonly Regex SlotRe = new Regex(@"\{[a-z_]+\}");
@@ -130,6 +135,14 @@ namespace Lonapse
                      + ", so this line would never play. Take out " + tag + ".";
             }
             return null;
+        }
+
+        /// <summary>Why a line for every contract would not play, null when it can. What a contract pays is not known
+        /// yet, so only the value names are checked, and science in a failed line. A contract that does not pay a value
+        /// says 0 for it (ChatterDirector.RuntimeContract).</summary>
+        public static string ProblemForEvery(string line, bool failed)
+        {
+            return Problem(line, failed, 1, 1, 1);
         }
 
         /// <summary>The value names to show a player.</summary>

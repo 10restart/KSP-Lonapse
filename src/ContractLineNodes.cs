@@ -9,12 +9,25 @@ namespace Lonapse
     public static class ContractIdentity
     {
         /// <summary>The names a line can use for a contract, most specific first: its guid (a line of the player), its
-        /// Contract Configurator type, its class name.</summary>
+        /// Contract Configurator type, its class name, and last the player's lines for every contract. When the player
+        /// lets those beat the packs, they come right after the guid.</summary>
         public static List<string> Keys(Contracts.Contract c)
+        {
+            var r = PackKeys(c);
+            if (c == null) return r;
+            LonapseContractLines store = LonapseContractLines.Current;
+            if (store != null && store.EveryFirst) r.Insert(0, ContractLines.EveryContract);
+            else r.Add(ContractLines.EveryContract);
+            r.Insert(0, ContractLines.GuidPrefix + c.ContractGuid.ToString());
+            return r;
+        }
+
+        /// <summary>The names a contract pack or a mod can use for a contract: its Contract Configurator type and its
+        /// class name. Not the player's own names.</summary>
+        public static List<string> PackKeys(Contracts.Contract c)
         {
             var r = new List<string>();
             if (c == null) return r;
-            r.Add(ContractLines.GuidPrefix + c.ContractGuid.ToString());
             string cc = ConfiguredType(c);
             if (!string.IsNullOrEmpty(cc)) r.Add(cc);
             r.Add(c.GetType().Name);
@@ -92,13 +105,20 @@ namespace Lonapse
     }
 
     /// <summary>The lines the player wrote for one contract in the Contracts tab, saved with the career. A line goes when
-    /// its contract ends.</summary>
+    /// its contract ends. Also the player's lines for every contract, which stay. A contract's own line plays instead.</summary>
     [KSPScenario(ScenarioCreationOptions.AddToAllGames, GameScenes.FLIGHT, GameScenes.SPACECENTER, GameScenes.TRACKSTATION)]
     public sealed class LonapseContractLines : ScenarioModule
     {
         public static LonapseContractLines Current;
         /// <summary>Per ContractGuid: [0] the line when it is finished, [1] the line when it fails ("" when none).</summary>
         readonly SortedDictionary<string, string[]> lines = new SortedDictionary<string, string[]>(StringComparer.Ordinal);
+        /// <summary>The lines for every contract: [0] finished, [1] fails ("" when none).</summary>
+        readonly string[] every = { "", "" };
+        bool everyFirst;
+
+        /// <summary>The lines for every contract also beat the lines of contract packs and mods. A line the player gave
+        /// one contract still beats them.</summary>
+        public bool EveryFirst { get { return everyFirst; } set { everyFirst = value; } }
 
         public override void OnAwake() { base.OnAwake(); Current = this; }
         public void OnDestroy() { if (Current == this) { Current = null; PhraseClips.SetPlayerContractLines(null); } }
@@ -152,6 +172,20 @@ namespace Lonapse
 
         public void Remove(Guid contract) { if (lines.Remove(contract.ToString())) Apply(); }
 
+        /// <summary>The player's line for every contract, "" when none.</summary>
+        public string GetEvery(bool failed = false) { return every[failed ? 1 : 0]; }
+
+        /// <summary>Sets both lines for every contract, "" removes one. Loads them at once.</summary>
+        public void SetEvery(string done, string failedLine)
+        {
+            every[0] = ContractLines.Storable(done);
+            every[1] = ContractLines.Storable(failedLine);
+            Apply();
+        }
+
+        /// <summary>How many contracts have a line of the player, for the Debug tab.</summary>
+        public int Count { get { return lines.Count; } }
+
         void Apply()
         {
             var specs = new List<ContractLineSpec>();
@@ -162,6 +196,10 @@ namespace Lonapse
                 if (kv.Value[1].Length > 0)
                     specs.Add(new ContractLineSpec { Contract = ContractLines.GuidPrefix + kv.Key, On = "failed", English = kv.Value[1], Where = "Contracts tab" });
             }
+            if (every[0].Length > 0)
+                specs.Add(new ContractLineSpec { Contract = ContractLines.EveryContract, English = every[0], Where = "Contracts tab, every contract" });
+            if (every[1].Length > 0)
+                specs.Add(new ContractLineSpec { Contract = ContractLines.EveryContract, On = "failed", English = every[1], Where = "Contracts tab, every contract" });
             PhraseClips.SetPlayerContractLines(specs);
         }
 
@@ -169,6 +207,11 @@ namespace Lonapse
         {
             Current = this;
             lines.Clear();
+            ConfigNode e = node.GetNode("EVERY_CONTRACT");
+            every[0] = e != null ? ContractLines.Storable(e.GetValue("english") ?? "") : "";
+            every[1] = e != null ? ContractLines.Storable(e.GetValue("failed") ?? "") : "";
+            everyFirst = false;
+            if (e != null && e.HasValue("beatPacks")) bool.TryParse(e.GetValue("beatPacks"), out everyFirst);
             foreach (ConfigNode c in node.GetNodes("CONTRACT"))
             {
                 string g = c.GetValue("guid");
@@ -181,6 +224,13 @@ namespace Lonapse
 
         public override void OnSave(ConfigNode node)
         {
+            if (every[0].Length > 0 || every[1].Length > 0 || everyFirst)
+            {
+                ConfigNode e = node.AddNode("EVERY_CONTRACT");
+                if (every[0].Length > 0) e.AddValue("english", every[0]);
+                if (every[1].Length > 0) e.AddValue("failed", every[1]);
+                if (everyFirst) e.AddValue("beatPacks", true);
+            }
             foreach (var kv in lines)
             {
                 ConfigNode c = node.AddNode("CONTRACT");

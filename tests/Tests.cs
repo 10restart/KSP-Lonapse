@@ -971,6 +971,51 @@ public static class Tests
             Check(sciLine != null && RuntimeLines.FillableVersions(sciLine, noSci, noNames).Count == 0
                   && RuntimeLines.FillableVersions(sciLine, withSci, noNames).Count > 0,
                   "contract lines: a science line is skipped for a contract without science", null);
+            {
+                // the player's lines for every contract next to a contract with only a finished line of its own
+                const string guid = "guid-11111111-2222-4333-8444-555555555555";
+                var player = new List<ContractLineSpec> {
+                    new ContractLineSpec { Contract = guid, English = "That one was mine." },
+                    new ContractLineSpec { Contract = ContractLines.EveryContract, English = "Another one done." },
+                    new ContractLineSpec { Contract = ContractLines.EveryContract, On = "failed", English = "Well, that didn't work." },
+                };
+                var everyErr = new List<string>();
+                List<RuntimeTemplate> all = RuntimeLines.ParseAll(new[] { new KeyValuePair<string, IList<string>>("Contracts tab",
+                    ContractLines.Rows(player, dict, everyErr)) }, everyErr);
+                var own = new List<string> { guid, "MyPack_MunFlyby", "PartTest", ContractLines.EveryContract };
+                var other = new List<string> { "guid-99999999-2222-4333-8444-555555555555", "PartTest", ContractLines.EveryContract };
+                Check(everyErr.Count == 0 && RuntimeLines.ContractFor(all, own, true, false) == guid,
+                      "contract lines: a contract's own finished line wins over the line for every contract", string.Join("; ", everyErr.ToArray()));
+                Check(RuntimeLines.ContractFor(all, own, false, false) == ContractLines.EveryContract,
+                      "contract lines: without a failed line of its own the failed line for every contract plays", RuntimeLines.ContractFor(all, own, false, false));
+                Check(RuntimeLines.ContractFor(all, other, true, true) == ContractLines.EveryContract
+                      && RuntimeLines.ContractFor(all, other, false, false) == ContractLines.EveryContract,
+                      "contract lines: a contract without lines of its own gets the lines for every contract", RuntimeLines.ContractFor(all, other, true, true));
+                var packAndEvery = new List<RuntimeTemplate>(parsed);
+                packAndEvery.AddRange(all);
+                Check(RuntimeLines.ContractFor(packAndEvery, new List<string> { "MyPack_MunFlyby", ContractLines.EveryContract }, true, true) == "MyPack_MunFlyby",
+                      "contract lines: a contract pack's line for the contract wins over the line for every contract", null);
+                var onlyDone = all.FindAll(t => !(t.Kind == "contract_failed"));
+                onlyDone.RemoveAll(t => t.On.Contains(ContractLines.Topic(ContractLines.EveryContract)) && t.Kind == "contract_done");
+                Check(RuntimeLines.ContractFor(onlyDone, other, false, false) == null,
+                      "contract lines: the registration of every contract alone gives no contract", RuntimeLines.ContractFor(onlyDone, other, false, false));
+                Check(ContractLines.ProblemForEvery("Got <funds> and <science>.", false) == null && ContractLines.ProblemForEvery("Got <fund>.", false) != null
+                      && ContractLines.ProblemForEvery("Lost <funds> and <rep>.", true) == null && ContractLines.ProblemForEvery("Lost <science>.", true) != null,
+                      "contract lines: a line for every contract may use every value it can have, an unknown name or science in a failed line is a problem",
+                      ContractLines.ProblemForEvery("Got <fund>.", false));
+                Check(RuntimeLines.ContractFor(packAndEvery, new List<string> { ContractLines.EveryContract, "MyPack_MunFlyby" }, true, true) == ContractLines.EveryContract,
+                      "contract lines: with the lines for every contract first they beat a contract pack's line", null);
+                var fundsOnly = new List<ContractLineSpec> {
+                    new ContractLineSpec { Contract = ContractLines.EveryContract, English = "That's <funds> funds for us." },
+                };
+                List<RuntimeTemplate> fundsEvery = RuntimeLines.ParseAll(new[] { new KeyValuePair<string, IList<string>>("Contracts tab",
+                    ContractLines.Rows(fundsOnly, dict, everyErr)) }, everyErr);
+                RuntimeTemplate fundsLine = fundsEvery.Find(t => t.Kind == "contract_funds");
+                Check(RuntimeLines.ContractFor(fundsEvery, other, true, false) == ContractLines.EveryContract
+                      && fundsLine != null && RuntimeLines.FillableVersions(fundsLine, new Dictionary<string, double> { { "funds", 0 } }, noNames).Count > 0,
+                      "contract lines: a line for every contract with <funds> also plays for a contract that pays no funds, with 0",
+                      RuntimeLines.ContractFor(fundsEvery, other, true, false));
+            }
         }
         {
             var s = new Settings();
