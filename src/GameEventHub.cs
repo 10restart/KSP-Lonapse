@@ -203,8 +203,6 @@ namespace Lonapse
                 host.PlaySoiSfx();   // the ping has its own setting and does not depend on the spoken event
                 if (host.subtitles != null)
                     host.subtitles.Note("SOI change: " + (d.from != null ? Names.OfBody(d.from) + " to " : "") + Names.OfBody(d.to), false);
-                // a crewed base or station of the player there greets the ship a little later (its own runtime line)
-                if (host.director != null) host.director.NoteArrival(d.host, d.to);
                 if (!host.settings.eventSoi) return;
                 // no welcome while the crew panics or the ship is in plasma
                 if (lastPanic || lastPlasma) { Log.Debug("SOI change to " + d.to.bodyName + " skipped (panic or plasma)"); return; }
@@ -218,6 +216,7 @@ namespace Lonapse
                     r.bodyName = Names.OfBody(d.to);
                     Log.Info("Event soi_enter: " + (d.from != null ? d.from.bodyName : "?") + " -> " + d.to.bodyName);
                     Send(r);
+                    if (host.director != null) host.director.NoteArrival(d.host, d.to);
                 }
             }
             catch (Exception e) { Log.Exception("GameEventHub.OnSoiChanged", e); }

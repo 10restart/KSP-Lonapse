@@ -3487,9 +3487,6 @@ public static class Tests
                   "shadow " + shadowOk + " persona " + personaOk + " (" + string.Join(" ; ", pErr.ToArray()) + ") / " + string.Join(",", rRec.ToArray()) + " / " + string.Join(",", rSun.ToArray()));
         }
         {
-            // arrival: a crewed base or station greets the ship at a new world. The base lines need arrival_base=1 and
-            // the station lines 0, every line names {base}, a version with {resident} needs that name, and only the
-            // own replies answer them
             var aBase = new Dictionary<string, double> { { "arrival_base", 1 } };
             var aStation = new Dictionary<string, double> { { "arrival_base", 0 } };
             var aNames = new Dictionary<string, string[]> { { "base", new[] { "Duna Base", "Duna Base" } },
@@ -3497,25 +3494,39 @@ public static class Tests
             var aBare = new Dictionary<string, string[]> { { "base", new[] { "Duna Base", "Duna Base" } },
                 { "body", new[] { "Duna", "Duna" } }, { "self", new[] { "Yeb", "Jeb" } } };
             var aNone = new Dictionary<string, string[]> { { "body", new[] { "Duna", "Duna" } }, { "self", new[] { "Yeb", "Jeb" } } };
-            List<string> atBase = RuntimeLines.Fitting(rtAll, "arrival", "orbit", aBase, aNames).ConvertAll(at => at.Id);
-            List<string> atStation = RuntimeLines.Fitting(rtAll, "arrival", "orbit", aStation, aNames).ConvertAll(at => at.Id);
-            bool noBase = RuntimeLines.Fitting(rtAll, "arrival", "orbit", aBase, aNone).Count == 0;
-            RuntimeTemplate baseT = rtAll.Find(at => at.Id == "arrival_base");
-            List<int> bareVersions = baseT != null ? RuntimeLines.FillableVersions(baseT, aBase, aBare) : new List<int>();
-            bool bareOk = baseT != null && bareVersions.Count > 0 && bareVersions.Count < baseT.Versions.Count
-                && bareVersions.TrueForAll(i => baseT.Versions[i][1].IndexOf("{resident}", StringComparison.Ordinal) < 0);
-            List<string> rBase = baseT != null ? RuntimeLines.Replies(rtAll, baseT, "orbit", aBase, aNames).ConvertAll(at => at.Id) : new List<string>();
-            RuntimeTemplate sunA = rtAll.Find(at => at.Id == "sunrise_count");
-            List<string> rSunA = RuntimeLines.Replies(rtAll, sunA, "orbit", new Dictionary<string, double>(), aNames).ConvertAll(at => at.Id);
-            // docking scenes have ids that start with arrival_ too, they must not get these replies
+            var emptyValues = new Dictionary<string, double>();
+            aNames["probe"] = new[] { "OKTO", "OKTO" };
+            var greetings = rtAll.FindAll(t => t.Kind == "arrival" || t.Kind == "arrival_probe");
+            var visitor = rtAll.FindAll(t => t.On.Contains("probe.arrival") || t.On.Contains("probe.arrival_peer"));
+            var arrivalIds = new HashSet<string>();
+            bool pairs = true;
+            foreach (var t in greetings)
+            {
+                var values = t.Kind == "arrival_probe" ? emptyValues : t.Id.StartsWith("arrival_station_") ? aStation : aBase;
+                var replies = RuntimeLines.Replies(rtAll, t, "orbit", values, aNames);
+                pairs &= arrivalIds.Add(t.Id) && RuntimeLines.Holds(t, "orbit", values)
+                    && RuntimeLines.FillableVersions(t, values, aNames).Count > 0
+                    && RuntimeLines.FillableVersions(t, values, aNone).Count == 0
+                    && replies.Count == 1 && replies[0].Id == "re_" + t.Id;
+            }
+            foreach (var t in visitor)
+            {
+                var values = t.On.Contains("probe.arrival") ? aStation : emptyValues;
+                pairs &= arrivalIds.Add(t.Id) && ProbeRuntimeTable.CanFill(t, values, aNames)
+                    && !ProbeRuntimeTable.CanFill(t, values, aNone) && t.ProbeLines.Count == 2
+                    && t.ProbeLines[0].Role == "mc" && t.ProbeLines[1].Role == "probe";
+            }
+            Check(pairs && arrivalIds.Count == 120 && greetings.FindAll(t => t.Kind == "arrival").Count == 30
+                && greetings.Count == 60 && visitor.Count == 60 && visitor.FindAll(t => t.On.Contains("probe.arrival")).Count == 30,
+                "arrival: 30 distinct scenes per visitor and resident pairing with matching answers", arrivalIds.Count.ToString());
+            var bases = RuntimeLines.Fitting(rtAll, "arrival", "orbit", aBase, aBare);
+            var stations = RuntimeLines.Fitting(rtAll, "arrival", "orbit", aStation, aBare);
             var dockedRec = new RuntimeTemplate("arrival_radio_02_1", RuntimeLines.RecordedKind, "", "");
-            bool dockedOk = !RuntimeLines.Replies(rtAll, dockedRec, "orbit", new Dictionary<string, double>(), aNames).Exists(at => at.Id == "re_arrival");
-            Check(atBase.Contains("arrival_base") && atBase.Contains("arrival_any") && !atBase.Contains("arrival_station")
-                  && atStation.Contains("arrival_station") && atStation.Contains("arrival_any") && !atStation.Contains("arrival_base")
-                  && noBase && bareOk && rBase.Contains("re_arrival") && !rSunA.Contains("re_arrival") && dockedOk,
-                  "arrival: base and station greetings, {resident} only with a name, own replies",
-                  string.Join(",", atBase.ToArray()) + " / " + string.Join(",", atStation.ToArray()) + " / noBase " + noBase
-                  + " bare " + bareOk + " / " + string.Join(",", rBase.ToArray()));
+            Check(bases.Exists(t => t.Id == "arrival_base_boots") && !bases.Exists(t => t.Id == "arrival_base_coffee")
+                && !bases.Exists(t => t.Id.StartsWith("arrival_station_")) && stations.Exists(t => t.Id == "arrival_station_port")
+                && !stations.Exists(t => t.Id.StartsWith("arrival_base_"))
+                && !RuntimeLines.Replies(rtAll, dockedRec, "orbit", aBase, aNames).Exists(t => t.Id.StartsWith("re_arrival_")),
+                "arrival: location, optional resident and docking reply isolation", null);
         }
         {
             // crew replies: a reply answers its to= lines, or any report and warp line without one

@@ -268,8 +268,7 @@ All triggers use the same dialogue format.
 - `dock`, `dock_close`, `dock_callout` and `undock` are docking and undocking responses.
 - `land` is descent telemetry.
 - `warp`, `sunrise`, `eva` and `flag` are follow-ups for those moments.
-- `arrival` is Mission Control passing on a greeting when a crewed ship reaches another world where the player
-  already has a crewed base or station. See [Arrival greetings](#arrival-greetings).
+- `arrival` and `arrival_probe` pass greetings to visiting crews. See [Arrival greetings](#arrival-greetings).
 - `event` is Mission Control's response to a mod's `Trigger` call. The `on` field names the event.
 - `reply` is a crew answer. The `to` field says which lines it can answer.
 - `meta` holds mod event settings and has no spoken text.
@@ -482,6 +481,7 @@ Other events:
 - `probe.contract` is a contract follow-up.
 - `probe.docking` is a docking follow-up.
 - `probe.warp` is a time-warp report.
+- `probe.arrival` and `probe.arrival_peer` greet visiting probes. See [Arrival greetings](#arrival-greetings).
 
 Crew and probe conversations on the same vessel:
 
@@ -578,16 +578,6 @@ Use `near_hull=1` for EVA inspections within 2 metres of a solid part of the nea
 Use `eva_wonder=1` for reactions to unfamiliar surroundings. It applies away from home or during that first orbital EVA opening.
 Use `orbit eva_thrusting=1` for jetpack lines around any body.
 
-### Arrival greetings
-
-About 25 seconds after a crewed ship enters the sphere of influence of a world other than the home world, Lonapse
-looks for a crewed vessel of type Base or Station there. If it finds one, Mission Control can pass on its greeting
-with an `arrival` line once the `soi_enter` welcome is done and the radio is free. A base on the ground goes before
-a station in orbit. Use `{base}` for the name of that base or station and `{resident}` for the first name of one of
-its kerbals. `arrival_base=1` means it is a base on the ground and `arrival_base=0` a station. An alternative with
-`{resident}` only plays when that name can be said. Replies answer an `arrival` line through its ID in `to`, like
-the `re_arrival` rows in `voyage.tsv`.
-
 Science talks can also use `{temp_c}`, `{press_kpa}`, `{grav_g}`, `{sci_flight}` and `{exp_runs}`. A talk with
 `exp_count>=2` is for a batch of experiments. It can use `{exp_count}`, `{exp_list}` and `{sci}` for the total.
 `data_sent=1` means the data was transmitted. `data_sent=0` means it was stored, so the line should not claim
@@ -607,6 +597,28 @@ Crew history values include `missions`, `flight_no`, `visits`, `landings` and `s
 in game modes that do not use them. Contract rewards use `{funds}`, `{con_sci}` and `{con_rep}` when available.
 Every Contract Configurator contract has the same class, `ConfiguredContract`. Register its contract type name
 instead, so each contract type of a pack gets its own lines.
+
+### Arrival greetings
+
+With SOI reactions, runtime reports and radio enabled, Mission Control can relay a local greeting about
+25 seconds after SOI entry away from home. It waits for the welcome, warp and a busy radio to clear for up
+to another 120 seconds. Each pairing has 30 scenes.
+
+| Visitor | Resident | Trigger | Topic in `on` | Response |
+| --- | --- | --- | --- | --- |
+| Crew | Crew | `arrival` | | Crew reply |
+| Crew | Probe | `arrival_probe` | | Crew reply |
+| Probe | Crew | `probe` | `probe.arrival` | Probe beeps |
+| Probe | Probe | `probe` | `probe.arrival_peer` | Probe beeps |
+
+The director prefers a crewed surface base, then a crewed orbiting station. With probe mode enabled,
+an uncrewed Probe, Relay or Rover on the surface or in orbit can also greet visitors. Vessels with
+unpronounceable names are skipped. The visitor never greets itself.
+
+Use `{base}` for the resident vessel name. For crewed residents, `arrival_base=1` selects a base and
+`arrival_base=0` selects a station. `{resident}` requires a usable crew member name. For visiting probes,
+`{probe}` names the visitor. Crew replies target one greeting ID in `to` in `Crew/voyage.tsv`.
+Visiting probes answer with the second row of their scene in `Probe/reports.tsv`.
 
 ## Lines for contract packs
 
