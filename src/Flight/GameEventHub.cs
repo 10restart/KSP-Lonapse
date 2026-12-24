@@ -291,6 +291,7 @@ namespace Lonapse
                 if (v == null) return true;
                 foreach (IScienceDataContainer c in v.FindPartModulesImplementing<IScienceDataContainer>())
                 {
+                    if (ChatterDirector.Resetting(c)) continue;
                     ScienceData[] data = c.GetData();
                     if (data != null) foreach (ScienceData d in data) if (d != null && d.subjectID == subject) return true;
                 }

@@ -430,6 +430,9 @@ Use `trigger=flight.science` and put the experiment name below in `topic`. For a
 `trigger=flight.science` with `topic=temperaturescan`. Its crew conversation uses `trigger=science_talk` with
 `on=temperaturescan`. The `science` and `science_pts` follow-ups also use `on` for the experiment.
 
+An experiment that is reset uses `on=reset`, with `trigger=science_talk` when there is a link and `trigger=chat` with `link=0`
+when there is none. Add `exp_count>=2` for a scene about several resets at once.
+
 - `crewreport` is a crew report.
 - `evareport` is an EVA report.
 - `mysterygoo` is a Mystery Goo observation.
@@ -529,6 +532,7 @@ Science and transmission:
 - `probe.science_batch` is a report about several experiments together.
 - `probe.science_received` confirms that transmitted science data was received.
 - `probe.science_interrupted` is a response to an interrupted transmission.
+- `probe.science_reset` is a response to experiments that were reset. `{exp_list}` names them.
 
 Individual experiments use `probe.science_<experiment-topic>`. These are the built-in names:
 

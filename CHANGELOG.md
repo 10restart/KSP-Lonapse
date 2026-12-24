@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- When you reset an experiment, the crew now says that they reset it. Mission Control does the same for a probe.
+
+### Fixed
+
+- The crew talked about the result of a Mystery Goo or materials experiment that you had just reset.
+
 ## 1.3.0
 
 Kerbals finally now have eyelids! Lonapse uses this to convey more emotion to the Kerbals animations when delivering lines. Lonapse now also talks at the Space Center and in your rovers. Your settings stay as they are when you update.

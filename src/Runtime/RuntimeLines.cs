@@ -304,7 +304,7 @@ namespace Lonapse
         /// or a mod's experiment row), deploy for a deployed part (deploy or a mod's device row), else null.</summary>
         public static string GeneralOf(IList<RuntimeTemplate> all, string topic)
         {
-            if (topic == null || topic == "flag" || topic == "undock" || topic == "dockclose" || topic == "dockcallout") return null;
+            if (topic == null || topic == "flag" || topic == "reset" || topic == "undock" || topic == "dockclose" || topic == "dockcallout") return null;
             if (topic == "deploy") return "deploy";
             if (!IsModEvent(topic)) return "science";
             RuntimeTemplate m = RegisteredTopic(all, topic);
@@ -314,9 +314,9 @@ namespace Lonapse
         /// <summary>An event of another mod: a namespaced id, mod.event (examplemod.repair_done).</summary>
         public static bool IsModEvent(string ev) { return ev != null && ev.IndexOf('.') > 0; }
 
-        /// <summary>The events of on=: flag (a flag planted), deploy (a Breaking Ground part deployed), science
+        /// <summary>The events of on=: flag (a flag planted), deploy (a Breaking Ground part deployed), reset (an experiment was reset), science
         /// (any experiment) and the science topics of EventWatchers (evareport, surfacesample, roc ...).</summary>
-        public static readonly string[] Events = { "flag", "undock", "dockclose", "dockcallout", "deploy", "science", "evareport", "surfacesample", "roc",
+        public static readonly string[] Events = { "flag", "undock", "dockclose", "dockcallout", "deploy", "reset", "science", "evareport", "surfacesample", "roc",
             "crewreport", "mysterygoo", "mobilematerialslab", "temperaturescan", "barometerscan", "seismicscan",
             "gravityscan", "atmosphereanalysis", "asteroidsample", "cometsample", "infraredtelescope", "magnetometer", "other" };
 

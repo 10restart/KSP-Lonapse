@@ -33,6 +33,7 @@ namespace Lonapse
         /// flight and the runs of its experiment.</summary>
         public void NoteExperiment(string subjectId, float dataAmount)
         {
+            if (subjectId != null) dataSent.Remove(subjectId);   // new data, also when the old data was sent
             Vessel v = ActiveVessel;
             if (v == null) return;
             if (!v.isEVA && v.id != sciFlightVessel)
@@ -268,7 +269,8 @@ namespace Lonapse
                     sciReady = new SciReady
                     {
                         id = talk[0].Id, k = k, entries = entries, clips = clips, crewLine = crewLine,
-                        points = points, subjectId = subjectId, amount = dataAmount, body = bodyName,
+                        points = points, subjectId = subjectId, amount = dataAmount, body = bodyName, vessel = v,
+                        aboard = !kept || topic == "reset" ? null : batch != null ? batch.subjects : new List<string> { subjectId },
                     };
                     sciPhase = SciPhase.Waiting;
                     sciPhaseClock = clock;
@@ -322,6 +324,9 @@ namespace Lonapse
             public List<bool> crewLine;
             public bool points;
             public float amount;
+            public Vessel vessel;
+            /// <summary>The experiments of a talk about data that is aboard. Null for sent data and for a reset.</summary>
+            public List<string> aboard;
         }
 
         enum SciPhase { None, Rendering, Waiting, Playing }
@@ -393,6 +398,7 @@ namespace Lonapse
         public void NoteTransmitted(string subjectId)
         {
             if (sciBatch != null && subjectId != null) sciBatch.sent.Add(subjectId);
+            if (subjectId != null) dataSent.Add(subjectId);
             ProbeScienceReceived(subjectId);
         }
 
@@ -418,6 +424,7 @@ namespace Lonapse
                 if (v == null) return true;   // nothing to check against: keep all
                 foreach (IScienceDataContainer c in v.FindPartModulesImplementing<IScienceDataContainer>())
                 {
+                    if (Resetting(c)) continue;
                     ScienceData[] data = c.GetData();
                     if (data != null) foreach (ScienceData d in data) if (d != null) aboard.Add(d.subjectID);
                 }
@@ -525,6 +532,8 @@ namespace Lonapse
             else if (AftermathOn && !OnlyDamaged) why = "the ship broke up";
             else if (!host.settings.radioEnabled || radioSilent) why = "the radio is off";
             else if (McUnreachable) why = "no link";
+            else if (s.aboard != null && host.events != null && ReferenceEquals(s.vessel, ActiveVessel) && !s.aboard.Exists(id => host.events.DataKept(s.vessel, id)))
+                why = "the experiment was reset";
             int need = 0;
             for (int n = 0; n < s.entries.Count; n++) need += s.crewLine[n] ? 4 : 7;
             if (why == null && count + need > Capacity)

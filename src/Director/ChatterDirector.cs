@@ -2423,6 +2423,7 @@ namespace Lonapse
             UpdatePendingCallout();
             // a DeepFreeze group is busy: no new event call, chatter, report or chat starts until its line played.
             // Events wait in their list (with their max age), the group takes seconds.
+            ScienceResetTick();
             if (!ScienceReadFirst()) ScienceTick();
             bool modHold = host.ModHoldsAir || DockHoldNow || ScienceHoldNow || CrashCertain;
             ReadoutTick(dt, host.ModHoldsAir || CrashCertain || sciPhase != SciPhase.None);

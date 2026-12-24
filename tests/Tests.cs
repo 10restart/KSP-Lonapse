@@ -3694,6 +3694,14 @@ public static class Tests
                       "runtime voice: event chats play on their event, alone one line, without a link never to Control",
                       ev.Count + " event chats; sample " + string.Join(",", sampleLink.ToArray()) + " / " + string.Join(",", sampleNo.ToArray())
                       + "; flag " + string.Join(",", flagAloneNo.ToArray()) + " / " + string.Join(",", flagPair.ToArray()));
+                var resetTalks = RuntimeLines.Talks(rtAll).FindAll(c => RuntimeLines.OnFits(c[0], "reset"));
+                var resetChats = ev.FindAll(c => RuntimeLines.OnFits(c[0], "reset"));
+                Check(resetTalks.Count >= 6 && resetTalks.TrueForAll(c => c[0].On.Contains("reset") && !RuntimeLines.OnFits(c[0], "mysterygoo"))
+                      && resetTalks.Exists(RuntimeLines.ForBatch) && resetChats.Exists(c => c.Count == 1) && resetChats.Exists(c => c.Count > 1)
+                      && resetChats.TrueForAll(c => c[0].On.Contains("reset") && !RuntimeLines.OnFits(c[0], "mysterygoo"))
+                      && rtAll.Exists(t => t.On.Contains("probe.science_reset")),
+                      "runtime voice: a reset experiment only gets the lines about a reset, and no other experiment gets those",
+                      resetTalks.Count + " talks, " + resetChats.Count + " chats");
                 var sciOn = rtAll.FindAll(t => (t.Kind == "science" || t.Kind == "science_pts") && t.On.Count > 0).ConvertAll(t => t.Id);
                 Check(sciOn.Contains("sci_sample_pts") && sciOn.Contains("sci_deploy") && sciOn.Contains("sci_evarep"),
                       "runtime voice: Mission Control has science lines for the EVA experiments and deployed parts", string.Join(",", sciOn.ToArray()));
