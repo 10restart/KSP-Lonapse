@@ -19,6 +19,8 @@
 // 0.10 to 0.15 s. Coroutines run after Update, before the Animator and before this LateUpdate. A Camera.onPreCull hook
 // writes the jaw right before such a portrait render. Because portraits refresh at only 7 to 10 fps, a smooth 6 to
 // 8 Hz flap aliases into nothing there, so portrait renders alternate wide and nearly closed per portrait frame.
+// KSP Retooled renders portraits with the other cameras, after this LateUpdate, and every frame while we ask for a refresh.
+// The jaw is already right then. Alternating there made the mouth flap at the full frame rate.
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -109,6 +111,7 @@ namespace Lonapse
         private float testUntil = -1f;
         private bool wasEnabled;
         private bool active;               // Tick ran with the feature on this frame: the pre-cull hook may write
+        private int lateFrame = -1;        // the last frame in which Tick has set the jaws
         private Tuning activeTuning;
         private float statusAt;
         private float debugAt;
@@ -317,6 +320,7 @@ namespace Lonapse
 
             activeTuning = tu;
             active = true;
+            lateFrame = Time.frameCount;
 
             if (now >= statusAt) { statusAt = now + 0.5f; status = BuildStatus(tu, test); portraitStatus = BuildPortraitStatus(); }
             if (s.mouthDebug && now >= debugAt && (speakingCount > 0 || test))
@@ -531,7 +535,8 @@ namespace Lonapse
 
         /// <summary>
         /// Camera.onPreCull for every camera. Only the kerbalCam of a cached IVA rig does anything: it is a portrait
-        /// render from the avatar coroutine, which runs before the Animator and before LateUpdate.
+        /// render from the avatar coroutine, which runs before the Animator and before LateUpdate. A render after
+        /// LateUpdate (KSP Retooled) keeps the jaw as it is.
         /// </summary>
         private void OnCameraPreCull(Camera cam)
         {
@@ -547,6 +552,7 @@ namespace Lonapse
                 if (r.jaw == null) return;
                 if (PortraitRefresh.Rendering) return; // our end-of-frame render: LateUpdate already set the jaw
                 r.portraitSeen++;
+                if (lateFrame == Time.frameCount) return;
                 if (r.talkW <= 0f) return; // not talking: the Animator pose stays untouched
                 Tuning tu = activeTuning;
                 if (tu == null) return;

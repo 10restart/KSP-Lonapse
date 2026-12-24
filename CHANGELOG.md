@@ -9,6 +9,7 @@
 ### Fixed
 
 - The crew talked about the result of a Mystery Goo or materials experiment that you had just reset.
+- Mouths flapped much too fast on KSP Retooled.
 
 ## 1.3.0
 
