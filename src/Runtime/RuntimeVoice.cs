@@ -146,6 +146,7 @@ namespace Lonapse
         /// <summary>The Piper process of a kind runs (or its warm-up line is on the way).</summary>
         public bool Loaded(string kind)
         {
+            kind = RuntimeDelivery.ProcessKind(kind);
             if (warmPending.Contains(kind)) return true;
             lock (workers)
             {
@@ -238,6 +239,7 @@ namespace Lonapse
         /// crackled. A line for a voice that is still waiting starts that voice itself.</summary>
         public void Warm(string kind)
         {
+            kind = RuntimeDelivery.ProcessKind(kind);
             if (Missing(kind) != null || Loaded(kind) || warmQueue.Contains(kind)) return;
             int at = warmQueue.Count;
             // a calm voice ("mc", "m", "f") goes before the band voices, so the common lines are ready first
@@ -280,6 +282,7 @@ namespace Lonapse
         void Request(string kind, string spanishTemplate, string englishText, Action<Result> done, string warmKind)
         {
             bool en = RuntimeSpeech.English;
+            kind = RuntimeDelivery.KindForText(kind, spanishTemplate);
             var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
                                 spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
                                 done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en };
@@ -327,18 +330,19 @@ namespace Lonapse
         {
             string why = job.english != RuntimeSpeech.English ? "the voice language changed" : Missing(kind);
             Worker w = null;
-            if (why == null) why = GetWorker(kind, out w);
+            if (why == null) why = GetWorker(RuntimeDelivery.ProcessKind(kind), out w);
             if (why != null)
             {
                 job.error = why;
                 lock (gate) finished.Enqueue(job);
                 return;
             }
-            job.pitchSt = w.delivery.PitchSt;
-            job.highCutHz = w.delivery.HighCutHz;
+            RuntimeDelivery line = RuntimeDelivery.For(kind, job.english);   // the process can speak more than one mood
+            job.pitchSt = line.PitchSt;
+            job.highCutHz = line.HighCutHz;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
-                          + (w.delivery.SpeakerId >= 0 ? ", \"speaker_id\": " + w.delivery.SpeakerId : "")
+                          + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
                           + ", \"output_file\": " + RuntimeSpeech.Json(job.wavPath) + "}\n";
             byte[] bytes = new UTF8Encoding(false).GetBytes(json);
             try

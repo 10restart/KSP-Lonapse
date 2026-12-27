@@ -530,7 +530,8 @@ namespace Lonapse
 
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
-            new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 7.0 },
+            // one voice with three moods, trained for the crew: speaker 0 calm, 1 tense, 2 scared
+            new RuntimeDelivery { Kind = "m", Voice = "es_ES-kerbal-medium", SpeakerId = 0, PitchSt = 7.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
             new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 3.0 },
             new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
             // the tower is the voice of Mission Control, lower and on an airband radio (RadioVoice.Tower)
@@ -588,6 +589,21 @@ namespace Lonapse
 
         public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }
         public const double PanicNoise = 0.90, PanicNoiseW = 1.10;
+        /// <summary>Noise of the kerbal voice in every mood, picked by ear. Its moods are in the training, and with more
+        /// noise the voice cracked.</summary>
+        public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
+        public const int KerbalTense = 1, KerbalScared = 2;
+
+        /// <summary>The Piper process that speaks a kind. Tense and panic of the men differ only in the speaker, and that
+        /// goes along with every line, so they share one process and the model is in memory once.</summary>
+        public static string ProcessKind(string kind) { return kind == "m.panic" ? "m.tense" : kind; }
+
+        /// <summary>The kind for the words of a line. The scared mood screams, so a panic line without an exclamation
+        /// mark ("Control, I am alone and need help") is tense.</summary>
+        public static string KindForText(string kind, string spanish)
+        {
+            return kind == "m.panic" && (spanish == null || spanish.IndexOf('!') < 0) ? "m.tense" : kind;
+        }
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
         /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
         public const double TenseNoise = 0.90;
@@ -595,8 +611,8 @@ namespace Lonapse
         /// <summary>
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
         /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind.
-        /// Crew panic speaks with the tense process: the same tempo and pitch, only a little more noise. Every kind
-        /// is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
+        /// Panic of the women speaks as tense: the same tempo and pitch. Panic of the men is a mood of their voice, in
+        /// the tense process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
         /// RuntimeVoice.MaxCrewWorkers (9). A tense flight then stopped one and loaded another, and loading a model
         /// takes all cores for a moment: the audio cut out.
         /// The countdown has fixed recordings and does not request runtime synthesis.
@@ -609,6 +625,7 @@ namespace Lonapse
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";
+            else if (band == "panic" && speaker == "m") b = "panic";
             else if (band == "tense" || band == "panic") b = "tense";
             else b = "calm";
             return b == "calm" ? speaker : speaker + "." + b;
@@ -642,6 +659,13 @@ namespace Lonapse
             if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; if (!english) r.NoiseW = McLivelyNoiseW; }
             else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; if (!english) r.NoiseW = PanicNoiseW; }
             if (band == "tense") r.NoiseScale = TenseNoise;
+            if (b == "m" && band == "panic" && english) { r.NoiseScale = TenseNoise; r.NoiseW = basis.NoiseW; }   // the English voice has no moods
+            if (b == "m" && !english && (band == "tense" || band == "panic"))
+            {
+                // the training lines of these moods already have the faster pace
+                r.SpeakerId = band == "panic" ? KerbalScared : KerbalTense;
+                r.Tempo = 1.0; r.NoiseScale = KerbalNoise; r.NoiseW = KerbalNoiseW;
+            }
             return r;
         }
     }

@@ -4296,18 +4296,31 @@ public static class Tests
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
                 && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
                 && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
-                && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
+                && Math.Abs(mT.Tempo - 1.0) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
                 && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 3.0) < 1e-9
                 && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
             {
+                string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic);
+                RuntimeDelivery calm = RuntimeDelivery.For("m", false), scared = RuntimeDelivery.For(panic, false), proc = RuntimeDelivery.For(process, false);
+                Check(panic == "m.panic" && process == "m.tense" && calm.SpeakerId == 0 && proc.SpeakerId == 1 && scared.SpeakerId == 2
+                      && scared.Voice == proc.Voice && scared.LengthScale == proc.LengthScale && scared.NoiseScale == proc.NoiseScale && scared.NoiseW == proc.NoiseW && scared.PitchSt == proc.PitchSt,
+                      "voices: a scared man is a mood in the tense process, with the same Piper settings", "");
+                RuntimeDelivery enScared = RuntimeDelivery.For(panic, true), enTense = RuntimeDelivery.For(process, true);
+                Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW,
+                      "voices: English panic still sounds like English tense", "");
+                Check(RuntimeDelivery.KindForText(panic, "¡Control, el motor ha muerto!") == panic && RuntimeDelivery.KindForText(panic, "Control, estoy solo y necesito ayuda.") == "m.tense"
+                      && RuntimeDelivery.KindForText("m", "¡Hola!") == "m" && RuntimeDelivery.KindForText("f.tense", "Hola.") == "f.tense" && RuntimeDelivery.KindFor("f", "panic", "warning", "chatter") == "f.tense",
+                      "voices: only a panic line with an exclamation mark is screamed", "");
+            }
+            {
                 RuntimeDelivery enM = RuntimeDelivery.For("m.tense", true), enMc = RuntimeDelivery.For("mc", true);
                 RuntimeDelivery esM = RuntimeDelivery.For("m.tense", false), esMc = RuntimeDelivery.For("mc", false);
-                Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == -1
+                Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == RuntimeDelivery.KerbalTense
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
-                      && enM.PitchSt == esM.PitchSt + 1 && enM.Tempo == esM.Tempo
-                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 7 / 12.0) / 1.10) < 1e-9
+                      && enM.PitchSt == esM.PitchSt + 1 && Math.Abs(enM.Tempo - 1.10) < 1e-9
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
                       && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");
@@ -4336,7 +4349,7 @@ public static class Tests
             foreach (string who in new[] { "m", "f", "mc" })
                 foreach (string band in new[] { "calm", "tense", "panic", "none" })
                     foreach (string sev in new[] { "chatter", "warning", "callout" })
-                        kinds.Add(RuntimeDelivery.KindFor(who, band, sev, "chatter"));
+                        kinds.Add(RuntimeDelivery.ProcessKind(RuntimeDelivery.KindFor(who, band, sev, "chatter")));
             kinds.Add(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_ready"));
             bool covered = true;
             foreach (string k in kinds) if (Array.IndexOf(RuntimeDelivery.Kinds, k) < 0) covered = false;
