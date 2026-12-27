@@ -18,6 +18,7 @@ namespace Lonapse
         public double vs, speed;
         public double towerDist;    // along the ground to the airfield with a tower, infinity when there is none here
         public int field;           // which airfield that is, the distance jumps when it changes
+        public double scale;        // PlaneRadio.Scale of the planet, 0 counts as 1
     }
 
     /// <summary>
@@ -39,6 +40,15 @@ namespace Lonapse
 
         public const double ReadyTime = 20;        // s standing still on the runway after a landing before the next clearance
         public const double StandSpeed = 1;        // m/s, slower is standing still
+
+        public const double StockRadius = 600000;  // m, the Kerbin that all these distances were made for
+
+        /// <summary>How much wider the radius of a tower is on a bigger home planet (JNSQ, RSS). It grows with the square root:
+        /// orbits and flights get longer there, but the planes and the runways stay the same. Never smaller than stock.</summary>
+        public static double Scale(double bodyRadius)
+        {
+            return bodyRadius > StockRadius && !double.IsInfinity(bodyRadius) ? Math.Sqrt(bodyRadius / StockRadius) : 1;
+        }
 
         /// <summary>Inside the radius of the tower. There only the tower talks, outside only Mission Control.</summary>
         public bool Zone { get; private set; }
@@ -89,6 +99,7 @@ namespace Lonapse
         {
             if (!i.plane) { Reset(); return PlaneCall.None; }
             if (!i.ready || !(dt > 0) || double.IsNaN(i.height) || double.IsNaN(i.vs)) return PlaneCall.None;
+            double scale = i.scale > 0 ? i.scale : 1, zoneOut = ZoneOut * scale;
             bool first = !known;
             if (first)
             {
@@ -110,22 +121,22 @@ namespace Lonapse
                 // another airfield is closer now: nothing measured or said for the old one counts
                 lastDist = double.PositiveInfinity;
                 closing = inboundFor = approachFor = 0;
-                edge = ZoneOut;
+                edge = zoneOut;
                 if (!i.onGround) approached = final = low = sighted = requested = aimed = false;
             }
-            double lead = Math.Max(InboundMin, Math.Min(InboundMax, i.speed * InboundLead));
+            double lead = Math.Max(InboundMin * scale, Math.Min(InboundMax * scale, i.speed * InboundLead));
             // flying back: the first call comes minutes before the runway. Right after a handoff it would only be confusing
             bool returning = !Zone && !i.onGround && tookOff && away < lead && closing > 0.5 * i.speed && sinceCall > 40;
             inboundFor = returning ? inboundFor + dt : 0;
             if (Zone)
             {
-                edge = Math.Max(ZoneOut, Math.Min(edge, away + 4000));
+                edge = Math.Max(zoneOut, Math.Min(edge, away + 4000 * scale));
                 Zone = away < edge;
             }
-            else if (away < ZoneIn || inboundFor >= 3)
+            else if (away < ZoneIn * scale || inboundFor >= 3)
             {
                 Zone = true;
-                edge = Math.Max(ZoneOut, away + 4000);
+                edge = Math.Max(zoneOut, away + 4000 * scale);
             }
             Critical = i.onGround ? tookOff || (rolling && i.speed > 15)
                 : airTime < 12 || (approached && i.height < 300) || (i.gear == GearState.Down && i.height < 600 && (approached || i.vs < -1));

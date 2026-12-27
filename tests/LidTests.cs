@@ -109,6 +109,26 @@ static class LidTests
             check(whole, "lids: every point hangs on real bones, head " + n, null);
         }
 
+        // the colour: a face with only skin, one with painted eye shadow, and one with a fringe over one eye
+        float[] skin = { 0.70f, 0.75f, 0.46f }, shadow = { 0.51f, 0.55f, 0.34f }, hair = { 0.39f, 0.24f, 0.13f };
+        for (int n = 0; n < 4; n++)
+        {
+            var m = Make((n > 1 ? EyeShapes.Female : EyeShapes.Male)[n % 2]);
+            int lid = LidMesh.LidStart * 2;
+            float fringe = m.skinUv[lid + 1] - 0.02f, shade = m.skinUv[2];
+            bool stock = Same(LidSkin.Uv(m, (u, v) => skin), m.skinUv)
+                         && Same(LidSkin.Uv(m, (u, v) => u < shade ? shadow : skin), m.skinUv) && Same(LidSkin.Uv(m, null), m.skinUv);
+            check(stock, "lids: a face without hair around the eyes keeps its colours, head " + n, null);
+            float[] to = LidSkin.Uv(m, (u, v) => v > fringe ? hair : skin);
+            bool bare = true, outside = true;
+            for (int a = 0; a < to.Length / 2; a++)
+            {
+                if (a >= LidMesh.LidStart || m.inside[a]) bare &= to[a * 2 + 1] <= fringe;
+                else outside &= to[a * 2] == m.skinUv[a * 2] && to[a * 2 + 1] == m.skinUv[a * 2 + 1];
+            }
+            check(bare && outside, "lids: hair over the eye does not colour the lids, head " + n, bare + " " + outside);
+        }
+
         check(Longest(EyeShapes.Female[0]) > 2f * Longest(EyeShapes.Male[0]), "lids: women have longer lashes than men",
               Longest(EyeShapes.Female[0]).ToString("0.00") + " " + Longest(EyeShapes.Male[0]).ToString("0.00"));
 
@@ -261,6 +281,12 @@ static class LidTests
         for (int n = 0; n < 2000; n++) speed.Set(n % 10 / 10f, 0.5f, 0.2f);
         double us = watch.Elapsed.TotalMilliseconds / 2;
         check(us < 1000, "lids: a new pose is quick to work out", us.ToString("0") + " us per eye");
+    }
+
+    static bool Same(float[] a, float[] b)
+    {
+        for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) return false;
+        return a.Length == b.Length;
     }
 
     /// <summary>How far the lashes stick out from the eye.</summary>

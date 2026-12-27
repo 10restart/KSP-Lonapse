@@ -102,8 +102,6 @@ sp_race_3	chatter	chatter	calm	crew	sp_race	3	both	calm	any	any	¡Entonces vamos
 sp_rock_1	chatter	chatter	calm	crew	sp_rock	1	both	landed	any	any	Control, he encontrado una roca.	Control, I found a rock. | Control, I found a rock. | Control, there's a rock here on {here}.	 |  | Control, aquí en {here} hay una roca.
 sp_rock_2	chatter	chatter	calm	mc	sp_rock	2	m	landed	any	any	¡Excelente! ¿De qué tipo?	Excellent! What kind? | Great! What kind? | Wonderful. What type?	
 sp_rock_3	chatter	chatter	calm	crew	sp_rock	3	both	landed	any	any	Del tipo roca.	The rock kind. | A rock kind. | The rocky kind.	
-sp_flag_1	chatter	chatter	calm	crew	sp_flag	1	both	landed	any	any	Control, bandera plantada. Un poco torcida.	Control, flag planted. A bit crooked. | Control, flag is in. Little crooked. | Control, flag planted on {here}. Slightly crooked.	 |  | Control, bandera plantada en {here}. Un poco torcida.
-sp_flag_2	chatter	chatter	calm	mc	sp_flag	2	m	landed	any	any	Torcida, pero con orgullo.	Crooked, but proud. | Crooked, but proud. | Proudly crooked.	
 sp_jump_1	chatter	chatter	calm	crew	sp_jump	1	both	landed	any	any	Control, aquí salto altísimo.	Control, I can jump really high here. | Control, I can jump so high here. | Control, the jumping here is amazing.	
 sp_jump_2	chatter	chatter	calm	mc	sp_jump	2	m	landed	any	any	No saltes hasta la órbita.	Don't jump into orbit. | Don't jump into orbit. | Please don't reach orbit on foot.	
 sp_jump_3	chatter	chatter	calm	crew	sp_jump	3	both	landed	any	any	No prometo nada.	No promises. | Can't promise. | No promises.	

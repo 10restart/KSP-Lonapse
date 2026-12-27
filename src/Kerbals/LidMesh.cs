@@ -40,7 +40,9 @@ namespace Lonapse
         public readonly EyeShape eye;
         /// <summary>x, y, z after each other. The rim is first and never changes.</summary>
         public readonly float[] skin, skinN, lash, lashN;
-        public readonly float[] skinUv;         // u, v
+        public readonly float[] skinUv;         // u, v, as on a stock face. LidSkin changes them for a face with hair around the eye
+        /// <summary>Per point of the rim: it does not lie on its own place of the texture, but takes the colour from further out.</summary>
+        public readonly bool[] inside = new bool[LidStart];
         public readonly int[] skinTri, lashTri;
         /// <summary>The skin again, in the space of the upper jaw bone. Four bones of the head and their weights per point.</summary>
         public readonly float[] bonePos, boneNormal, boneWeight;
@@ -160,7 +162,8 @@ namespace Lonapse
                     float w = Smooth((rho - r0) / len);
                     flat[i * 4] = h.nx; flat[i * 4 + 1] = h.ny; flat[i * 4 + 2] = h.nz; flat[i * 4 + 3] = w;
                     Bones(i, h, r == 0 ? 0f : 0.45f + 0.55f * Smooth((rho - r0) / (len * 0.35f)));
-                    if (rho < paint) h = Skin(cx * paint, cy * paint);
+                    inside[i] = rho < paint;
+                    if (inside[i]) h = Skin(cx * paint, cy * paint);
                     skinUv[i * 2] = h.u; skinUv[i * 2 + 1] = h.v;
                 }
             }
@@ -380,7 +383,7 @@ namespace Lonapse
 
         float Height(float x, float y) { return eye.h + eye.hx * x + eye.hy * y + eye.hxx * x * x + eye.hxy * x * y + eye.hyy * y * y; }
 
-        void FaceUv(float x, float y, out float u, out float v)
+        public void FaceUv(float x, float y, out float u, out float v)
         {
             u = eye.ux * x + eye.uy * y + eye.u0;
             v = eye.vx * x + eye.vy * y + eye.v0;

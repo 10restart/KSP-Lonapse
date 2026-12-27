@@ -45,7 +45,7 @@ namespace Lonapse
                     if (v != null && !v.isEVA && !ReferenceEquals(v, av)) vessels.Add(v);
                 foreach (Vessel v in vessels)
                 {
-                    foreach (ProtoCrewMember pcm in v.GetVesselCrew())
+                    foreach (ProtoCrewMember pcm in v.RealCrew())
                     {
                         if (pcm == null) continue;
                         Kerbal k = pcm.KerbalRef;
@@ -72,7 +72,7 @@ namespace Lonapse
                     KerbalEVA eva = v.rootPart.GetComponent<KerbalEVA>();
                     GameObject go = eva != null ? eva.gameObject : v.rootPart.gameObject;
                     if (!seen.Add(go.GetInstanceID())) continue;
-                    ProtoCrewMember pcm = v.GetVesselCrew().Count > 0 ? v.GetVesselCrew()[0] : null;
+                    ProtoCrewMember pcm = v.RealCrew().Count > 0 ? v.RealCrew()[0] : null;
                     string who = pcm != null ? pcm.name : v.vesselName;
                     string kind = "EVA " + (pcm != null ? pcm.gender.ToString().ToUpperInvariant() : "UNKNOWN");
                     sb.AppendLine("=== " + kind + " " + who + (pcm != null ? " (" + pcm.gender + ", " + pcm.trait + ")" : "") +

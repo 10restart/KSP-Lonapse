@@ -453,6 +453,20 @@ static class ScreamTests
         check(wallHits == 1, "scream: a plane that flies into a mountain, in the last second", wallHits + "");
         check(wallFlight(8, 6, Scream.Impact) == 0, "scream: a plane that turns away from a mountain in time is quiet", null);
 
+        // a ship in orbit right after a switch or an EVA has no reading of what lies ahead yet
+        var none = WarningInput.None;
+        none.plane = none.ready = true; none.speed = 2200; none.height = 150000;
+        var unread = none; unread.wallTime = 0;
+        var orbit = new ScreamRules();
+        var aloft = new ScreamInput { ready = true, plane = true, height = 150000, vs = 0, gravity = 6, side = 2200 };
+        bool calmStart = none.WallAhead == 0 && unread.WallAhead == 0;
+        for (double t = 0; t < 2; t += 0.02) { aloft.wallTime = t < 1 ? none.WallAhead : unread.WallAhead; calmStart &= orbit.Update(aloft, 0.02) == Scream.None; }
+        check(calmStart, "scream: no reading of what lies ahead is no wall", null);
+        var slope = none; slope.wallTime = 0.8; slope.height = 200;
+        var hangar = slope; hangar.gear = GearState.Down; hangar.height = 20;
+        var taxi = slope; taxi.onGround = true;
+        check(slope.WallAhead == 0.8 && hangar.WallAhead == 0 && taxi.WallAhead == 0, "scream: a slope ahead counts, a hangar on short final does not", null);
+
         // out of control, high up
         var r = new ScreamRules();
         var spin = new ScreamInput { ready = true, height = 50000, vs = 10, gravity = 9 };

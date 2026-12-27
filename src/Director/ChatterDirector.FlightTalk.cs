@@ -378,7 +378,7 @@ namespace Lonapse
                 {
                     stuckShip = v.id;
                     stuckCrew.Clear();
-                    foreach (ProtoCrewMember m in v.GetVesselCrew()) if (m != null) stuckCrew.Add(m.name);
+                    foreach (ProtoCrewMember m in v.RealCrew()) if (m != null) stuckCrew.Add(m.name);
                 }
                 Log.Info(strand.Stranded ? "Stranded: no way to come back from " + v.mainBody.bodyName + (wreck ? ", in a wreck" : s.eva ? ", outside" : "") : "Not stranded anymore");
                 // coming back to a ship that had its talk is no news
@@ -446,7 +446,7 @@ namespace Lonapse
         /// <summary>A plane in steady cruise keeps its small talk, also under 10 km.</summary>
         bool SteadyTick(FlightSample s, bool flies, bool down, float dt)
         {
-            WarningInput w = host.warnings != null ? host.warnings.input : new WarningInput();
+            WarningInput w = host.warnings != null ? host.warnings.input : WarningInput.None;
             bool steady = steadyPlane.Update(new SteadyInput
             {
                 plane = flies && w.ready, onGround = down, engineOut = s.planeEngineOut || s.engineOut, thrust = s.thrust,

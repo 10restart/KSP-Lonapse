@@ -358,8 +358,8 @@ cm_136_2	cm_136_2	cm_136	2	mission_control	flight.chatter	radio				0	Ahora disfr
 cm_136_2__v02	cm_136_2	cm_136	2	mission_control	flight.chatter	radio				0	Disfrutad de {here}. Y no os comáis las piedras.	Enjoy {here}. No eating the rocks.	calm	chatter	m	landed	any	any	any	any	any							
 cm_137_1	cm_137_1	cm_137	1	kerbal_a	flight.chatter	radio				0	Control, el suelo es muy suelo.	Control, the ground is very ground.	calm	chatter	both	landed	any	any	any	any	any							
 cm_137_2	cm_137_2	cm_137	2	mission_control	flight.chatter	radio				0	Gran observación científica.	Great scientific observation.	calm	chatter	m	landed	any	any	any	any	any							
-cm_138_1	cm_138_1	cm_138	1	kerbal_a	flight.chatter	radio				0	Control, he dejado una huella preciosa.	Control, I left a beautiful footprint.	calm	chatter	both	landed	any	any	any	any	any							
-cm_138_1__v02	cm_138_1	cm_138	1	kerbal_a	flight.chatter	radio				0	Control, huella perfecta en {here}.	Control, perfect footprint on {here}.	calm	chatter	both	landed	any	any	any	any	any							
+cm_138_1	cm_138_1	cm_138	1	kerbal_a	flight.chatter	radio			on_eva=1	0	Control, he dejado una huella preciosa.	Control, I left a beautiful footprint.	calm	chatter	both	landed	any	any	any	any	any							
+cm_138_1__v02	cm_138_1	cm_138	1	kerbal_a	flight.chatter	radio			on_eva=1	0	Control, huella perfecta en {here}.	Control, perfect footprint on {here}.	calm	chatter	both	landed	any	any	any	any	any							
 cm_138_2	cm_138_2	cm_138	2	mission_control	flight.chatter	radio				0	Hazle una foto. Para el museo.	Take a photo. For the museum.	calm	chatter	m	landed	any	any	any	any	any							
 cm_139_1	cm_139_1	cm_139	1	kerbal_a	flight.chatter	radio				0	Control, aquí no hay nadie.	Control, there's nobody here.	calm	chatter	both	landed	any	any	any	any	any							
 cm_139_1__v02	cm_139_1	cm_139	1	kerbal_a	flight.chatter	radio			away	1	Control, en {here} no hay nadie.	Control, {here} is empty.	calm	chatter	both	landed	any	any	any	any	any							
@@ -919,9 +919,6 @@ sp_rock_1	sp_rock_1	sp_rock	1	kerbal_a	flight.chatter	radio				0	Control, he enc
 sp_rock_1__v02	sp_rock_1	sp_rock	1	kerbal_a	flight.chatter	radio				0	Control, aquí en {here} hay una roca.	Control, there's a rock here on {here}.	calm	chatter	both	landed	any	any	any	any	any							
 sp_rock_2	sp_rock_2	sp_rock	2	mission_control	flight.chatter	radio				0	¡Excelente! ¿De qué tipo?	Excellent! What kind?	calm	chatter	m	landed	any	any	any	any	any							
 sp_rock_3	sp_rock_3	sp_rock	3	kerbal_a	flight.chatter	radio				0	Del tipo roca.	The rock kind.	calm	chatter	both	landed	any	any	any	any	any							doubtful
-sp_flag_1	sp_flag_1	sp_flag	1	kerbal_a	flight.chatter	radio				0	Control, bandera plantada. Un poco torcida.	Control, flag planted. A bit crooked.	calm	chatter	both	landed	any	any	any	any	any							
-sp_flag_1__v02	sp_flag_1	sp_flag	1	kerbal_a	flight.chatter	radio				0	Control, bandera plantada en {here}. Un poco torcida.	Control, flag planted on {here}. Slightly crooked.	calm	chatter	both	landed	any	any	any	any	any							
-sp_flag_2	sp_flag_2	sp_flag	2	mission_control	flight.chatter	radio				0	Torcida, pero con orgullo.	Crooked, but proud.	calm	chatter	m	landed	any	any	any	any	any							
 sp_jump_1	sp_jump_1	sp_jump	1	kerbal_a	flight.chatter	radio				0	Control, aquí salto altísimo.	Control, I can jump really high here.	calm	chatter	both	landed	any	any	any	any	any							
 sp_jump_2	sp_jump_2	sp_jump	2	mission_control	flight.chatter	radio				0	No saltes hasta la órbita.	Don't jump into orbit.	calm	chatter	m	landed	any	any	any	any	any							
 sp_jump_3	sp_jump_3	sp_jump	3	kerbal_a	flight.chatter	radio				0	No prometo nada.	No promises.	calm	chatter	both	landed	any	any	any	any	any							happy

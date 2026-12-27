@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.1
+
+### Changed
+
+- When you reset an experiment, the crew now says that they reset it.
+- The radius of the tower handoff is now wider on a bigger home planet. It is about 26 km with JNSQ and 52 km with RSS, the stock 16 km stays.
+
+### Fixed
+
+- The crew talked about the result of a Mystery Goo or materials experiment that you had just reset.
+- The mouths of talking kerbals moved much too fast in the crew portraits on KSP Retooled.
+- The countdown and mute keys did nothing while any single control was locked, for example when stages were locked.
+- The crew of a plane or shuttle could scream about an impact right after you boarded or switched to it, also in orbit. Probes did the same.
+- The crew and the probe talked over each other in the room of Probe Control Room. You now only hear the radio there, not the cabin.
+- The pilot sometimes called an ignition when a stage was dropped.
+- Eyelids got the colour of the hair with some faces of TextureReplacer.
+- Flag lines could play without a flag being planted or not on EVA at all.
+
 ## 1.3.0
 
 Kerbals finally now have eyelids! Lonapse uses this to convey more emotion to the Kerbals animations when delivering lines. Lonapse now also talks at the Space Center and in your rovers. Your settings stay as they are when you update.

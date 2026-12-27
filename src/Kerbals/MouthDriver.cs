@@ -143,7 +143,7 @@ namespace Lonapse
                 Vessel av = FlightGlobals.ActiveVessel;
                 if (av != null)
                 {
-                    foreach (ProtoCrewMember pcm in av.GetVesselCrew())
+                    foreach (ProtoCrewMember pcm in av.RealCrew())
                     {
                         if (pcm == null) continue;
                         total++;
@@ -654,7 +654,7 @@ namespace Lonapse
         {
             Vessel av = FlightGlobals.ActiveVessel;
             if (av == null) return;
-            List<ProtoCrewMember> crew = av.GetVesselCrew();
+            List<ProtoCrewMember> crew = av.RealCrew();
             for (int i = 0; i < crew.Count; i++)
                 if (crew[i] != null) GetRig(crew[i].name, now);
         }
@@ -711,7 +711,7 @@ namespace Lonapse
                 // IVA: the model in the internal space, also rendered by the crew portraits
                 if (av != null && !av.isEVA)
                 {
-                    List<ProtoCrewMember> crew = av.GetVesselCrew();
+                    List<ProtoCrewMember> crew = av.RealCrew();
                     for (int i = 0; i < crew.Count; i++)
                     {
                         ProtoCrewMember pcm = crew[i];
@@ -739,7 +739,7 @@ namespace Lonapse
                 {
                     Vessel v = loaded[i];
                     if (v == null || !v.isEVA || v.rootPart == null) continue;
-                    List<ProtoCrewMember> crew = v.GetVesselCrew();
+                    List<ProtoCrewMember> crew = v.RealCrew();
                     if (crew.Count == 0 || crew[0] == null || crew[0].name != name) continue;
                     KerbalEVA eva = v.rootPart.GetComponent<KerbalEVA>();
                     Transform root = eva != null ? eva.transform : v.rootPart.transform;

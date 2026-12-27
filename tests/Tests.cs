@@ -506,8 +506,22 @@ public static class Tests
         Check(quiet && !t.Rolling, "takeoff calls: a landing or a touch and go has none", null);
     }
 
+    static KeyValuePair<string, ulong> Lock(string id, ulong mask) { return new KeyValuePair<string, ulong>(id, mask); }
+
+    // the masks are the values of ControlTypes in KSP 1.12
+    static void InputLockTests()
+    {
+        const ulong Pause = 0x40, Staging = 0x80, Throttle = 0x10, Camera = 0x100, All = ulong.MaxValue, Keyboard = 0x47073E0FFFFEFFD;
+        const ulong ShipControls = ~(0x30000000000000UL | Pause | Camera | 0x400 | 0x800 | 0x4000 | 0x8000 | 0x10000 | 0x8000000000000UL | 0x380000000000000UL);
+        string free = InputLocks.TypingLock(new[] { Lock("manualStageLock", Staging), Lock("vessel_noControl", ShipControls), Lock("ProbeControlRoom", Camera), Lock("pause", Pause) });
+        Check(free == null && InputLocks.TypingLock(new KeyValuePair<string, ulong>[0]) == null, "hotkeys: a stage lock, a probe without control or a camera lock does not stop them", free);
+        Check(InputLocks.TypingLock(new[] { Lock("stage", Staging), Lock("text", All) }) == "text" && InputLocks.TypingLock(new[] { Lock("name", Keyboard) }) == "name",
+              "hotkeys: typing in a text field does stop them", null);
+    }
+
     static void PlaneRadioTests()
     {
+        InputLockTests();
         const double None = double.PositiveInfinity;
         Action<RadioFlight> takeoff = r => { r.Leg(10, 0, r.i.towerDist); r.i.onGround = false; };
 
@@ -581,6 +595,22 @@ public static class Tests
         Check(called > 38000 && called < 43000 && approachAt > 12000 && approachAt < 18500, "plane radio: the first call on the way back leaves minutes, then comes the approach", called + " " + approachAt + " " + f.Said);
         f = new RadioFlight(45000, false); f.i.height = 3000; f.i.gear = GearState.Up; f.i.speed = 200; f.Leg(60, 0, 33000); bool came = f.radio.Zone; f.Leg(25, 0, 38000);
         Check(came && !f.radio.Zone && f.Said == "control_handoff tower_handoff", "plane radio: turning away far out hands the plane back", f.Said);
+
+        // a bigger home planet: the same flight, with a wider radius
+        Check(PlaneRadio.Scale(600000) == 1 && PlaneRadio.Scale(200000) == 1 && PlaneRadio.Scale(double.NaN) == 1 && Math.Abs(PlaneRadio.Scale(1600000) - 1.633) < 0.001
+              && Math.Abs(PlaneRadio.Scale(6371000) - 3.259) < 0.001, "plane radio: the radius of the tower grows with the planet, never below stock", null);
+        foreach (double planet in new[] { 600000.0, 1600000.0, 6371000.0 })
+        {
+            double wide = PlaneRadio.Scale(planet), outAt = 0, inAt = 0;
+            f = new RadioFlight(1000, false); f.i.scale = wide; f.i.height = 1000; f.i.gear = GearState.Up; f.i.speed = 200;
+            while (f.radio.Zone || f.i.towerDist < 2000) { f.Leg(1, 0, f.i.towerDist + 200); if (f.i.towerDist > 100000) break; }
+            outAt = f.i.towerDist;
+            f = new RadioFlight(200000, false); f.i.scale = wide; f.i.height = 1000; f.i.gear = GearState.Up; f.i.speed = 60;
+            while (!f.radio.Zone && f.i.towerDist > 1000) f.Leg(1, 0, f.i.towerDist - 60);
+            inAt = f.i.towerDist;
+            Check(Math.Abs(outAt - PlaneRadio.ZoneOut * wide) < 500 && inAt >= PlaneRadio.ZoneIn * wide - 500 && inAt < PlaneRadio.InboundMin * wide,
+                  "plane radio: the handoffs on a planet of " + planet / 1000 + " km", outAt.ToString("0") + " out, " + inAt.ToString("0") + " in");
+        }
 
         // passing a base without landing there
         f = new RadioFlight(20000, false); f.i.height = 4000; f.i.gear = GearState.Up; f.i.speed = 150; f.Leg(120, -3, 2000).Leg(120, -3, 20000);
@@ -1970,8 +2000,8 @@ public static class Tests
             Check(!ProbeRules.StationChecks(true, "auto", 0.45f, 0.45f, 0.6f)
                   && !ProbeRules.StationChecks(true, "check", 0.8f, 0.45f, 0.6f),
                   "probe station: stressed probes keep their normal safety conversation even with station check style", null);
-            Check(PacingRules.StagingSceneKind("staging_ign_s1") == StageKind.Ignition && PacingRules.StagingSceneKind("staging_any_01") == StageKind.Any
-                  && PacingRules.StagingSceneKind("staging_s1") == StageKind.Separation && PacingRules.StagingSceneKind("staging_01") == StageKind.Separation,
+            Check(PacingRules.StagingSceneKind("staging_ign_s1", "any") == StageKind.Ignition && PacingRules.StagingSceneKind("staging_any_01", "any") == StageKind.Any
+                  && PacingRules.StagingSceneKind("staging_s1", "any") == StageKind.Separation && PacingRules.StagingSceneKind("staging_01", "any") == StageKind.Separation,
                   "staging: scene ids map to separation, ignition and neutral", null);
             ScreamTests.Run((ok, name, detail) => Check(ok, name, detail));
             LidTests.Run((ok, name, detail) => Check(ok, name, detail));
@@ -6869,10 +6899,23 @@ public static class Tests
             int sep = 0, ign = 0, anyKind = 0;
             foreach (PhraseScene psc in t.ScenesFor("staging", null, null))
             {
-                StageKind sk = PacingRules.StagingSceneKind(psc.Id);
+                StageKind sk = PacingRules.StagingSceneKind(psc.Id, psc.Topic);
                 if (sk == StageKind.Separation) sep++; else if (sk == StageKind.Ignition) ign++; else anyKind++;
             }
             Check(sep >= 3 && ign >= 3 && anyKind >= 2, "v3 tables: separation, ignition and neutral staging scenes", sep + " / " + ign + " / " + anyKind);
+            // what the pilot can say when a stage comes off, from the table that ships
+            var stgErrors = new List<string>();
+            PhraseTable launch = PhraseTable.Parse(DialogueTable.Parse(System.IO.File.ReadAllLines("GameData/Lonapse/Phrases/Crew/launch.tsv"), "launch.tsv", stgErrors).SceneRows(), stgErrors);
+            string wrong = "";
+            int parted = 0, lit = 0;
+            foreach (PhraseScene psc in launch.ScenesFor("staging", null, null))
+            {
+                StageKind sk = PacingRules.StagingSceneKind(psc.Id, psc.Topic);
+                bool engine = psc.Lines.Exists(l => System.Text.RegularExpressions.Regex.IsMatch(l.English ?? "", @"\b(ignition|lit|thrust|engines?)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+                if (sk == StageKind.Separation) parted++; else if (sk == StageKind.Ignition) lit++;
+                if (engine != (sk == StageKind.Ignition)) wrong += psc.Id + " ";
+            }
+            Check(wrong == "" && parted >= 5 && lit >= 8, "staging: ignition lines only play for an engine, never when a stage comes off", wrong + parted + " / " + lit);
         }
 
         // ---- source checks: new columns, scene agreement, topics and the minimum scene counts ----

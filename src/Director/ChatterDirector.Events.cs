@@ -736,7 +736,7 @@ namespace Lonapse
             float delay = U(0.2f, 0.6f);
             if (count + 16 > Capacity && !preempt) return "wait:queue full";
 
-            bool chatOk = host.settings.intercomEnabled && host.roster.SpeakableCount() >= 2 && !host.evaMode;
+            bool chatOk = host.IntercomOn && host.roster.SpeakableCount() >= 2 && !host.evaMode;
             PhraseScene sc;
             if (r.crewOnly)
             {

@@ -37,6 +37,16 @@ namespace Lonapse
         public double thrustLift;   // upward engine thrust divided by the weight, 1 hovers
         public double wallTime;     // s until the flight path meets steep ground or a building, infinity for none
         public int controlPoint;    // id of the part and transform the vessel is controlled from
+
+        /// <summary>No reading. A new struct has 0 s to the wall, and that reads as a crash right now.</summary>
+        public static WarningInput None { get { return new WarningInput { wallTime = double.PositiveInfinity }; } }
+
+        /// <summary>s until it flies into something, 0 for nothing. On short final the steep thing ahead is a hangar or the
+        /// end of the runway.</summary>
+        public double WallAhead
+        {
+            get { return plane && ready && !onGround && wallTime > 0 && wallTime < 10 && !(gear == GearState.Down && height < 30) ? Math.Max(0.01, wallTime) : 0; }
+        }
     }
 
     public sealed class PlaneWarnings

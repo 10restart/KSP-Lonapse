@@ -1510,7 +1510,7 @@ namespace Lonapse
         {
             Vessel av = FlightGlobals.ActiveVessel;
             if (av == null) return;
-            List<ProtoCrewMember> crew = av.GetVesselCrew();
+            List<ProtoCrewMember> crew = av.RealCrew();
             for (int i = 0; i < crew.Count; i++)
                 if (crew[i] != null) GetFace(crew[i].name, now);
             // everybody outside nearby has a face too, or they lose their eyelids when you switch away
@@ -1519,7 +1519,7 @@ namespace Lonapse
             {
                 Vessel v = loaded[i];
                 if (v == null || ReferenceEquals(v, av)) continue;
-                List<ProtoCrewMember> others = v.GetVesselCrew();
+                List<ProtoCrewMember> others = v.RealCrew();
                 // and so does the crew of a ship you can look into through the windows, with a mod
                 for (int j = 0; j < others.Count; j++)
                     if (others[j] != null && (v.isEVA || ModelOf(others[j]) != null)) GetFace(others[j].name, now);
@@ -1557,7 +1557,7 @@ namespace Lonapse
         private static Face Inside(Vessel v, string name, bool dbg)
         {
             if (v == null || v.isEVA) return null;
-            List<ProtoCrewMember> crew = v.GetVesselCrew();
+            List<ProtoCrewMember> crew = v.RealCrew();
             for (int i = 0; i < crew.Count; i++)
             {
                 if (crew[i] == null || crew[i].name != name) continue;
@@ -1592,7 +1592,7 @@ namespace Lonapse
                         if (!ReferenceEquals(v, av) && (inside = Inside(v, name, dbg)) != null) return inside;
                         continue;
                     }
-                    List<ProtoCrewMember> crew = v.GetVesselCrew();
+                    List<ProtoCrewMember> crew = v.RealCrew();
                     if (crew.Count == 0 || crew[0] == null || crew[0].name != name) continue;
                     KerbalEVA eva = v.rootPart.GetComponent<KerbalEVA>();
                     Transform root = eva != null ? eva.transform : v.rootPart.transform;

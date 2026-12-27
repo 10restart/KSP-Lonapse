@@ -218,9 +218,12 @@ namespace Lonapse
             return StageKind.Any;
         }
 
-        /// <summary>Kind of a staging scene by its id: staging_ign_* ignition, staging_any_* neutral, the rest separation.</summary>
-        public static StageKind StagingSceneKind(string sceneId)
+        /// <summary>Kind of a staging scene. Its topic says it (separation or ignition). Without one the id does:
+        /// staging_ign_* ignition, staging_any_* neutral, the rest separation.</summary>
+        public static StageKind StagingSceneKind(string sceneId, string topic)
         {
+            if (topic == "ignition") return StageKind.Ignition;
+            if (topic == "separation") return StageKind.Separation;
             if (sceneId == null) return StageKind.Any;
             if (sceneId.StartsWith("staging_ign", StringComparison.Ordinal)) return StageKind.Ignition;
             if (sceneId.StartsWith("staging_any", StringComparison.Ordinal)) return StageKind.Any;

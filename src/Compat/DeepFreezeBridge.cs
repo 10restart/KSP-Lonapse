@@ -178,7 +178,7 @@ namespace Lonapse
             if (av == null || host == null || host.face == null) return;
             bool now = false;
             if (CrewRoster.comatose.Count > 0)
-                foreach (ProtoCrewMember k in av.GetVesselCrew()) if (k != null && CrewRoster.comatose.Contains(k.name)) { now = true; break; }
+                foreach (ProtoCrewMember k in av.RealCrew()) if (k != null && CrewRoster.comatose.Contains(k.name)) { now = true; break; }
             if (now && !coma) host.face.Happened("comatose");
             // one who died or went back into the freezer is off the list too, and that is no reason to be glad
             else if (!now && coma && clock - awakeAt < 5) host.face.Happened("revived");

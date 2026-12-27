@@ -432,7 +432,7 @@ namespace Lonapse
                 {
                     Vessel o = all[i];
                     if (o == null || ReferenceEquals(o, v) || o.mainBody != v.mainBody) continue;
-                    if (o.GetCrewCount() <= 0) continue;
+                    if (o.RealCrewCount() <= 0) continue;
                     double d = Vector3d.Distance(me, o.GetWorldPos3D());
                     if (d < crewDist) crewDist = d;
                 }

@@ -101,7 +101,7 @@ namespace Lonapse
                 watch.Reset();
                 onPad = true;
                 // an old ship that KSP cleared from the editor ended its trip where this log does not run
-                foreach (ProtoCrewMember pcm in v.GetVesselCrew()) if (pcm != null) FlightLogModule.Current.End(pcm.name, TripEnd.Home, null);
+                foreach (ProtoCrewMember pcm in v.RealCrew()) if (pcm != null) FlightLogModule.Current.End(pcm.name, TripEnd.Home, null);
                 return;
             }
 
@@ -109,7 +109,7 @@ namespace Lonapse
             onPad = false;
             double ut = Planetarium.GetUniversalTime();
             string ship = Names.Of(v);
-            List<ProtoCrewMember> crew = v.GetVesselCrew();
+            List<ProtoCrewMember> crew = v.RealCrew();
             foreach (ProtoCrewMember pcm in crew) if (pcm != null) AddRider(b, pcm.name, Names.Localize(pcm.name), false, ship, ut, v);
             if (crew.Count == 0 && host.probeMode) AddRider(b, FlightLogModule.ProbeKey + v.id, ship, true, ship, ut, v);
             if (riders.Count == 0) return;

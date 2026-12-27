@@ -86,7 +86,7 @@ namespace Lonapse
                 if (!host.settings.radioEnabled) return ReadWay.None;
                 return readReader != null ? ReadWay.Pair : ReadSignal ? ReadWay.Control : ReadWay.Alone;
             }
-            bool cabin = host.settings.intercomEnabled;
+            bool cabin = host.IntercomOn;
             if (cabin)
             {
                 List<KerbalVoice> aboard = host.roster.voices;
@@ -425,7 +425,7 @@ namespace Lonapse
         /// <summary>A ship that has nobody but its probe core aboard can not read. It beeps along.</summary>
         void CoreBeep(Vessel ship, string mood)
         {
-            if (ship == null || !ReadSignal || host.beep[1].Busy || !host.settings.beepsEnabled || ship.GetCrewCount() > (host.evaMode ? 0 : 1)) return;
+            if (ship == null || !ReadSignal || host.beep[1].Busy || !host.settings.beepsEnabled || ship.RealCrewCount() > (host.evaMode ? 0 : 1)) return;
             foreach (ModuleCommand m in ship.FindPartModulesImplementing<ModuleCommand>())
             {
                 if (m == null || m.minimumCrew > 0) continue;
@@ -507,7 +507,7 @@ namespace Lonapse
             }
             bool mc = way == ReadWay.Control || way == ReadWay.Probe;
             KerbalVoice k = mc ? null : way == ReadWay.Pair ? readReader : readPilot;
-            if (way != ReadWay.Probe && !host.evaMode && (host.settings.intercomEnabled || SoloOnAir || CrewOnAir))
+            if (way != ReadWay.Probe && !host.evaMode && (host.IntercomOn || SoloOnAir || CrewOnAir))
             {
                 KerbalVoice engineer = NumberEngineer();
                 if (engineer != null) { mc = false; k = engineer; }
@@ -1244,7 +1244,7 @@ namespace Lonapse
         /// <summary>A line one kerbal says to nobody: in the cabin, or in the suit on EVA.</summary>
         bool SaySolo(string ev)
         {
-            if (readPilot == null || (!host.evaMode && !host.settings.intercomEnabled && !SoloOnAir)) return false;
+            if (readPilot == null || (!host.evaMode && !host.IntercomOn && !SoloOnAir)) return false;
             PhraseScene sc = PickScene(ev, null, x => x.McLines == 0 && x.Lines.Count == 1);
             if (sc == null) return false;
             List<PhraseEntry> l = PlayLines(sc);

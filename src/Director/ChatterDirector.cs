@@ -360,7 +360,7 @@ namespace Lonapse
             {
                 Vessel v = ActiveVessel;
                 if (v == null || host.probeMode) return false;
-                try { return v.isEVA ? host.roster.voices.Count == 1 && host.roster.radio.Count == 0 : v.GetCrewCount() == 1; }
+                try { return v.isEVA ? host.roster.voices.Count == 1 && host.roster.radio.Count == 0 : v.RealCrewCount() == 1; }
                 catch (Exception) { return false; }
             }
         }
@@ -493,7 +493,18 @@ namespace Lonapse
         /// (radio, callout, Mission Control or intercom) or the countdown runs. Gaps between turns are fine.</summary>
         public bool TelemetryMayStart
         {
-            get { return !VoiceActive && !IntercomAudible && !ScreamOnAir && (host.countdown == null || !host.countdown.Running); }
+            get { return !VoiceActive && !ProbeOnRadio && !IntercomAudible && !ScreamOnAir && (host.countdown == null || !host.countdown.Running); }
+        }
+
+        /// <summary>The probe answers on the radio. A beep in the cabin counts as intercom (IntercomAudible). It goes by the
+        /// beep and not only by the mode, because crew can come aboard while it still sounds.</summary>
+        internal bool ProbeOnRadio
+        {
+            get
+            {
+                if (host.beep.Length < 2 || !host.beep[1].Busy || ReferenceEquals(host.beep[1], cabinBeepCh)) return false;
+                return host.probeMode || host.beep[1].probeBeep;
+            }
         }
 
         /// <summary>
@@ -509,7 +520,7 @@ namespace Lonapse
                 if (host.calloutCh != null && host.calloutCh.Busy) return true;
                 if (host.control.Busy) return true; // the static bed is left out: it only runs under MC, and an orphan loop would block the intercom
                 if (host.keyCh != null && host.keyCh.Busy) return true;
-                if (host.probeMode && host.beep.Length > 1 && host.beep[1].Busy) return true; // the probe answers on the radio
+                if (ProbeOnRadio) return true;
                 BlackoutState bs = host.blackout != null ? host.blackout.state : BlackoutState.Clear;
                 return host.staticCh != null && host.staticCh.Busy && bs != BlackoutState.Static && bs != BlackoutState.Blackout;
             }
@@ -1037,7 +1048,7 @@ namespace Lonapse
             // category toggles: radio (crew <-> MC), intercom (crew <-> crew), beeps are independent
             if (IsRadioItem(u.who) && !cfg.radioEnabled) return StartResult.Skip;
             if (u.who == UttKind.PingPattern && !cfg.beepsEnabled) return StartResult.Skip;
-            if (IsIntercomItem(u.who) && !cfg.intercomEnabled) { abortChat = true; return StartResult.Skip; }
+            if (IsIntercomItem(u.who) && !host.IntercomOn) { abortChat = true; return StartResult.Skip; }
             // the key-up waits for the voice: a squelch or quindar with a second of silence after it sounded broken
             if (OpensTransmission(u) && NextLineRendering()) return StartResult.Wait;
             if (WarpOver(u.entry))
@@ -2453,7 +2464,7 @@ namespace Lonapse
             // With a probe core aboard one kerbal is enough, the probe is the other partner
             bool probeCrew = ProbeCrewPossible;
             int speakable = host.roster.SpeakableCount();
-            intercomEligible = (host.settings.intercomEnabled || SoloOnAir) && !FlightOnly && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
+            intercomEligible = (host.IntercomOn || SoloOnAir) && !FlightOnly && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
                                && s < tu.intercomMaxStress && (speakable >= 2 || (probeCrew && speakable >= 1));
             float lowStressInterval = DcMath.IntercomInterval(tu.intercomInterval, host.stationMode, QuietCoast,
                                                               tu.intercomStationBoost, tu.intercomQuietBoost);
@@ -2583,7 +2594,7 @@ namespace Lonapse
             blackoutIntercomLeft -= dt;
             if (blackoutIntercomLeft > 0f) return;
 
-            if (!host.settings.intercomEnabled || host.evaMode || Somber || AftermathOn || FlightOnly || host.roster.SpeakableCount() < 2)
+            if (!host.IntercomOn || host.evaMode || Somber || AftermathOn || FlightOnly || host.roster.SpeakableCount() < 2)
             {
                 // one kerbal (or intercom off): nobody to talk to, check again after a gap
                 blackoutIntercomLeft = NextBlackoutGap();
@@ -2659,7 +2670,7 @@ namespace Lonapse
 
             if (pick.IsIntercom)
             {
-                if (!host.settings.intercomEnabled) return "not played: intercom disabled, " + tag;
+                if (!host.IntercomOn) return "not played: intercom disabled, " + tag;
                 if (host.roster.SpeakableCount() < 2) return "not played: intercom needs 2 conscious crew, " + tag;
                 // radio chatter fades, the chat starts IntercomStartGap s after the radio is quiet
                 PreemptChatter(false);

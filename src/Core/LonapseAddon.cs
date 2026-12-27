@@ -9,7 +9,7 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour, ISettingsHost
     {
-        public const string Version = "1.3.0";
+        public const string Version = "1.3.1";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
@@ -649,7 +649,7 @@ namespace Lonapse
                 if (ev == null || director == null) return;
                 // The new EVA vessel can still be initializing its situation.
                 Vessel source = a.from != null ? a.from.vessel : null;
-                foreach (ProtoCrewMember pcm in ev.GetVesselCrew()) director.NoteEvaStart(pcm.name, source ?? ev);
+                foreach (ProtoCrewMember pcm in ev.RealCrew()) director.NoteEvaStart(pcm.name, source ?? ev);
             }
             catch (Exception e) { Log.Exception("OnCrewOnEva", e); }
         }
@@ -1224,7 +1224,7 @@ namespace Lonapse
                 // decouple/undock does not always fire a crew event, and onPartCouple fires before the merge,
                 // so compare counts every frame as well
                 ScanEvaGroup(v, dt);
-                try { if (v != null && v.GetCrewCount() + GroupCrew() != roster.GroupCount) roster.dirty = true; }
+                try { if (v != null && v.RealCrewCount() + GroupCrew() != roster.GroupCount) roster.dirty = true; }
                 catch (Exception) { roster.dirty = true; }
                 if (vesselChanged) { probeSleep.Reset(); probeSleepState = ProbeSleepState.Awake; dataBeeps.Reset(); }
                 UpdateProbeScan(v, vesselChanged || roster.dirty, dt);
@@ -1699,8 +1699,8 @@ namespace Lonapse
             if (!v.loaded) return RNotLoaded;
             bool eva = v.isEVA;
             // An EVA kerbal has a suit radio to Mission Control (one kerbal per EVA vessel)
-            if (eva && (!settings.evaRadio || v.GetCrewCount() != 1)) { evaMode = false; return REva; }
-            if (v.GetCrewCount() <= 0)
+            if (eva && (!settings.evaRadio || v.RealCrewCount() != 1)) { evaMode = false; return REva; }
+            if (v.RealCrewCount() <= 0)
             {
                 // No crew but a probe core opens the gate in probe mode. Without one it stays RNoCrew, so
                 // FinalCallAllowed (crew_lost with the gate closed) keeps working for crewed flights.
@@ -1764,7 +1764,7 @@ namespace Lonapse
         {
             try
             {
-                List<ProtoCrewMember> crew = v.GetVesselCrew();
+                List<ProtoCrewMember> crew = v.RealCrew();
                 if (crew == null || crew.Count == 0) return false;
                 foreach (ProtoCrewMember c in crew)
                     if (c == null || Persona.TraitKey(c.trait) != Persona.Tourist) return false;
@@ -1924,13 +1924,16 @@ namespace Lonapse
             }
         }
 
+        /// <summary>The cabin of the ship can be heard. Not from the probe control room, that is at the Space Center.</summary>
+        public bool IntercomOn { get { return settings.intercomEnabled && !ControlRoom.Active; } }
+
         /// <summary>The player looks through the eyes of a kerbal: IVA, or the internal view of a part.</summary>
         private static bool InIva()
         {
             try
             {
                 CameraManager cm = CameraManager.Instance;
-                if (cm == null) return false;
+                if (cm == null || ControlRoom.Active) return false;
                 return cm.currentCameraMode == CameraManager.CameraMode.IVA || cm.currentCameraMode == CameraManager.CameraMode.Internal;
             }
             catch (Exception) { return false; }
@@ -2273,8 +2276,8 @@ namespace Lonapse
             int n = 0;
             try
             {
-                foreach (Vessel o in evaNearby) if (o != null) n += o.GetCrewCount();
-                foreach (Vessel o in radioNearby) if (o != null) n += o.GetCrewCount();
+                foreach (Vessel o in evaNearby) if (o != null) n += o.RealCrewCount();
+                foreach (Vessel o in radioNearby) if (o != null) n += o.RealCrewCount();
             }
             catch (Exception) { }
             return n;
@@ -2304,17 +2307,17 @@ namespace Lonapse
                 for (int i = 0; i < loaded.Count; i++)
                 {
                     Vessel o = loaded[i];
-                    if (o == null || ReferenceEquals(o, v) || o.GetCrewCount() <= 0) continue;
+                    if (o == null || ReferenceEquals(o, v) || o.RealCrewCount() <= 0) continue;
                     double d = Vector3d.Distance(o.GetWorldPos3D(), here);
                     if (d > RadioGroupRange) continue;
-                    if (eva && o.isEVA && o.GetCrewCount() == 1 && d <= EvaGroupRange) evaScan.Add(o);
+                    if (eva && o.isEVA && o.RealCrewCount() == 1 && d <= EvaGroupRange) evaScan.Add(o);
                     else { radioScan.Add(o); dist[o] = d; }
                 }
                 radioScan.Sort((x, y) => dist[x].CompareTo(dist[y]));
                 int crew = 0;
                 for (int i = 0; i < radioScan.Count; i++)
                 {
-                    crew += radioScan[i].GetCrewCount();
+                    crew += radioScan[i].RealCrewCount();
                     if (crew > RadioGroupMax) { radioScan.RemoveRange(i, radioScan.Count - i); break; }
                 }
             }
@@ -2369,6 +2372,16 @@ namespace Lonapse
             return n;
         }
 
+        /// <summary>What a module does in its stage, see stageParts. A docking port only counts when the player let it stage.
+        /// The Procedural Fairings mod has its own module for its fairings.</summary>
+        private static int StageBit(PartModule pm)
+        {
+            if (pm is ModuleDecouplerBase || pm is ModuleProceduralFairing || (pm is ModuleDockingNode && pm.StagingEnabled())
+                || (pm != null && pm.moduleName == "ProceduralFairingDecoupler")) return 1;
+            if (pm is ModuleEngines) return 2;
+            return ChuteReader.IsChute(pm) ? 4 : 0;
+        }
+
         private void ScanStages(Vessel v)
         {
             stageParts.Clear();
@@ -2381,13 +2394,7 @@ namespace Lonapse
                 if (p == null) continue;
                 stageVesselParts.Add(p.flightID);
                 int bits = 0;
-                for (int m = 0; m < p.Modules.Count; m++)
-                {
-                    PartModule pm = p.Modules[m];
-                    if (pm is ModuleDecouplerBase || pm is ModuleProceduralFairing) bits |= 1;
-                    else if (pm is ModuleEngines) bits |= 2;
-                    else if (ChuteReader.IsChute(pm)) bits |= 4;
-                }
+                for (int m = 0; m < p.Modules.Count; m++) bits |= StageBit(p.Modules[m]);
                 if (bits == 0) continue;
                 int st = p.inverseStage, old;
                 stageParts.TryGetValue(st, out old);
@@ -2422,13 +2429,7 @@ namespace Lonapse
                     {
                         Part p = v.parts[i];
                         if (p == null || p.inverseStage != stage) continue;
-                        for (int m = 0; m < p.Modules.Count; m++)
-                        {
-                            PartModule pm = p.Modules[m];
-                            if (pm is ModuleDecouplerBase || pm is ModuleProceduralFairing) bits |= 1;
-                            else if (pm is ModuleEngines) bits |= 2;
-                            else if (ChuteReader.IsChute(pm)) bits |= 4;
-                        }
+                        for (int m = 0; m < p.Modules.Count; m++) bits |= StageBit(p.Modules[m]);
                     }
             }
             catch (Exception e) { Log.WarnOnce("stagecontents", "Stage scan failed: " + e.Message); }
@@ -2492,7 +2493,7 @@ namespace Lonapse
                 breathCh.FadeOutOnce(0.3f);
                 for (int i = 0; i < crew.Length; i++) if (!crew[i].intercom) crew[i].FadeOutOnce(0.3f);
             }
-            if (!settings.intercomEnabled)
+            if (!IntercomOn)
             {
                 clickCh.FadeOutOnce(0.1f);
                 for (int i = 0; i < crew.Length; i++) if (crew[i].intercom) crew[i].FadeOutOnce(0.3f);
@@ -2520,10 +2521,11 @@ namespace Lonapse
             if (window != null && window.CapturingKey) return;
             bool mute = muteKey != KeyCode.None && Input.GetKeyDown(muteKey);
             bool count = countdownKey != KeyCode.None && Input.GetKeyDown(countdownKey);
-            if (!mute && !count) return;
-            try { if (InputLockManager.IsLocked(ControlTypes.KEYBOARDINPUT)) return; } catch (Exception) { }
-            if (mute && (muteModifier == KeyCode.None || ModifierHeld(muteModifier))) ToggleMute();
-            if (count && (countdownModifier == KeyCode.None || ModifierHeld(countdownModifier))) ToggleCountdown();
+            mute = mute && (muteModifier == KeyCode.None || ModifierHeld(muteModifier));
+            count = count && (countdownModifier == KeyCode.None || ModifierHeld(countdownModifier));
+            if ((!mute && !count) || InputLocks.Block(mute ? "mute" : "countdown")) return;
+            if (mute) ToggleMute();
+            if (count) ToggleCountdown();
         }
 
         /// <summary>Countdown hotkey: starts the count on the pad, or stops a running count (with "Launch cancelled.").</summary>

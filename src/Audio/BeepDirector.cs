@@ -156,7 +156,7 @@ namespace Lonapse
         public VoiceChannel PlayPing(bool queued = false)
         {
             if (!host.CanStartAudio || host.director.radioSilent || host.director.mcBlackout || !host.settings.beepsEnabled) return null;
-            if (queued ? host.director.VoiceActive || host.director.IntercomTurnOpen : !host.director.TelemetryMayStart) return null;
+            if (queued ? host.director.VoiceActive || host.director.ProbeOnRadio || host.director.IntercomTurnOpen : !host.director.TelemetryMayStart) return null;
             VoiceChannel b = host.beep[0];
             if (b.Busy) return null; // one ping at a time, and never on top of a descent blip
             AudioClip clip = ClipLibrary.Next("beeps/ping", rng);
@@ -203,8 +203,8 @@ namespace Lonapse
             string why = host.probeMode
                 ? host.director.PlayProbeCallout("staging", kind == StageKind.Ignition ? "ignition" : kind == StageKind.Separation ? "separation" : null, tag)
                 : host.director.PlayCallout("staging", null, 0f, tag, onDrop,
-                    x => PacingRules.StagingSceneKind(x.Id) == kind,
-                    x => PacingRules.StagingSceneKind(x.Id) == StageKind.Any);
+                    x => PacingRules.StagingSceneKind(x.Id, x.Topic) == kind,
+                    x => PacingRules.StagingSceneKind(x.Id, x.Topic) == StageKind.Any);
             bool spoke = why == null;
             if (!spoke) Log.Info("Stage callout not spoken, " + tag + ": " + why + (host.settings.stageTone ? "" : ", using the stage tone"));
             if (!spoke || host.settings.stageTone) PlayStageTone(tag);

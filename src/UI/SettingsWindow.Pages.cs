@@ -369,7 +369,7 @@ namespace Lonapse
             {
                 Vessel v = FlightGlobals.ActiveVessel;
                 if (v == null) return null;
-                List<ProtoCrewMember> crew = v.GetVesselCrew();
+                List<ProtoCrewMember> crew = v.RealCrew();
                 return crew != null && crew.Count > 0 && crew[0] != null ? crew[0].name : null;
             }
             catch (Exception) { return null; }

@@ -45,7 +45,7 @@ namespace Lonapse
             return other != null;
         }
 
-        bool CockpitMayTalk { get { return host.CanStartAudio && host.settings.intercomEnabled && !Somber; } }
+        bool CockpitMayTalk { get { return host.CanStartAudio && host.IntercomOn && !Somber; } }
 
         bool runwayCleared, stoodStill;
 

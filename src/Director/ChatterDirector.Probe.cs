@@ -677,7 +677,7 @@ namespace Lonapse
         /// now (no scene, a chat on the way, the intercom off): the probe then beeps its own callout.</summary>
         private bool FireTouristStage()
         {
-            if (!host.touristCabin || !host.settings.intercomEnabled || HasChatItems() || rng.NextDouble() >= TouristStageChance)
+            if (!host.touristCabin || !host.IntercomOn || HasChatItems() || rng.NextDouble() >= TouristStageChance)
                 return false;
             KerbalVoice a = host.roster.PickWithTrait(Persona.Tourist, rng, null);
             if (a == null) return false;
@@ -753,7 +753,7 @@ namespace Lonapse
         private string DebugPlayProbeCrew()
         {
             if (host.probeCoreKey == null) return "not played: no probe core on this vessel";
-            if (!host.settings.intercomEnabled) return "not played: the intercom is off";
+            if (!host.IntercomOn) return "not played: the intercom is off";
             if (ProbeAsleep) return "not played: the probe is asleep (no power)";
             if (host.roster.SpeakableCount() < 1) return "not played: nobody aboard can talk";
             // a queued or playing chat stays: FireProbeCrew would take over its speakers (chatA, chatB)

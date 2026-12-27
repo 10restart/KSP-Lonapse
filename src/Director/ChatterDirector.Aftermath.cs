@@ -27,7 +27,7 @@ namespace Lonapse
             try
             {
                 if (!v.isEVA) return CraftOf(v) == wreckCraft;
-                foreach (ProtoCrewMember m in v.GetVesselCrew()) if (m != null && wreckCrew.Contains(m.name)) return true;
+                foreach (ProtoCrewMember m in v.RealCrew()) if (m != null && wreckCrew.Contains(m.name)) return true;
             }
             catch (Exception) { }
             return false;
@@ -47,7 +47,7 @@ namespace Lonapse
         bool TowerStays(Vessel v)
         {
             if (!AftermathOn) towerWreck = false;
-            return towerWreck && host.settings.towerRadio && DistanceTo(wreckField, v) < PlaneRadio.ZoneOut;
+            return towerWreck && host.settings.towerRadio && DistanceTo(wreckField, v) < PlaneRadio.ZoneOut * TowerScale;
         }
 
         /// <summary>Something bad happened a short while ago: no normal chatter, jokes or reports.</summary>
@@ -125,7 +125,7 @@ namespace Lonapse
                 Vessel v = FlightGlobals.ActiveVessel;
                 if (aftermath.Kind == AftermathKind.Probe && aftermathCraft != 0 && CraftOf(v) == aftermathCraft) return;
                 if (v != null)
-                    foreach (ProtoCrewMember m in v.GetVesselCrew())
+                    foreach (ProtoCrewMember m in v.RealCrew())
                         if (m != null && aftermathCrew.Contains(m.name)) return;
             }
             catch (Exception e) { Log.Exception("AftermathVesselChanged", e); }
@@ -189,7 +189,7 @@ namespace Lonapse
                 if (now && SplitCrewLine()) return true;
             }
             KerbalVoice pilot, other;
-            bool cabin = CockpitPair(out pilot, out other) && host.settings.intercomEnabled && !host.evaMode;
+            bool cabin = CockpitPair(out pilot, out other) && host.IntercomOn && !host.evaMode;
             if (wreck && HavenLine(pilot, other, cabin)) return true;
             string ev = wreck ? "after_wreck" : aftermath.Kind == AftermathKind.Damage ? "after_damage" : "after_loss";
             PhraseScene sc = null;

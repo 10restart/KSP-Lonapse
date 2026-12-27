@@ -71,6 +71,16 @@ namespace Lonapse
 
         double TowerDistance(Vessel v) { return DistanceTo(field, v); }
 
+        /// <summary>The towers are only on the home planet, so its size counts.</summary>
+        static double TowerScale
+        {
+            get
+            {
+                CelestialBody home = FlightGlobals.GetHomeBody();
+                return home != null ? PlaneRadio.Scale(home.Radius) : 1;
+            }
+        }
+
         /// <summary>The tower of the space center is just "Tower". Another one is called by its name, and between two
         /// towers the space center needs a name too.</summary>
         System.Collections.Generic.List<PhraseEntry> NameTheTower(string ev, System.Collections.Generic.List<PhraseEntry> lines)
@@ -150,6 +160,7 @@ namespace Lonapse
                 PickField(v, w.height, w.onGround);
                 i.towerDist = TowerDistance(v);
                 i.field = field == null ? -1 : field.Id.GetHashCode();
+                i.scale = TowerScale;
             }
             i.runway = s.plane && w.onGround && w.speed < PlaneRadio.StandSpeed && OnTowerRunway(v);
             return i;

@@ -507,7 +507,7 @@ namespace Lonapse
             if (window != null && window.CapturingKey) return;
             KeyCode key = settings.MuteKeyCode, mod = settings.MuteModifierCode;
             if (key == KeyCode.None || !Input.GetKeyDown(key) || (mod != KeyCode.None && !LonapseAddon.ModifierHeld(mod))) return;
-            if (InputLockManager.IsLocked(ControlTypes.KEYBOARDINPUT)) return;
+            if (InputLocks.Block("mute")) return;
             settings.muted = !settings.muted;
             SaveSettings();
             if (settings.muted) StopAll();

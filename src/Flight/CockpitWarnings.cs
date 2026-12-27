@@ -20,7 +20,7 @@ namespace Lonapse
         public readonly PlaneWarnings rules = new PlaneWarnings();
         private readonly PlaneWarnings unheard = new PlaneWarnings();   // with the warnings switched off the crew still feels a stall
         public bool Stalled { get { return rules.Stalled || unheard.Stalled; } }
-        public WarningInput input;
+        public WarningInput input = WarningInput.None;
         private readonly LonapseAddon host;
         private PlaneWarning playing;
         private float holdLeft, boost = 1f;
@@ -49,6 +49,8 @@ namespace Lonapse
             rules.Reset();
             unheard.Reset();
             vessel = null;
+            input = WarningInput.None;
+            lookLeft = 0f;
             partCount = -1;
             playing = PlaneWarning.None;
             holdLeft = 0f;
@@ -69,12 +71,16 @@ namespace Lonapse
             if (!ReferenceEquals(v, vessel)) { Reset(); vessel = v; }
 
             // the radio of the plane (PlaneTick) uses the same readings, so they go on with the warnings switched off
-            if (host.railsWarp || v == null || !s.valid || !(s.plane || (s.planeCraft && !(s.atmDepth > 0))) || !Read(v, ref s, dt)) input = new WarningInput();
+            if (host.railsWarp || v == null || !s.valid || !(s.plane || (s.planeCraft && !(s.atmDepth > 0))) || !Read(v, ref s, dt))
+            {
+                input = WarningInput.None;
+                lookLeft = 0f;   // the next reading looks ahead right away
+            }
             rules.Feet = cfg.heightsInFeet;
             bool on = cfg.cockpitWarnings && host.CanStartAudio && input.plane;
-            PlaneWarning say = rules.Update(on ? input : new WarningInput(), dt, realDt, playing);
+            PlaneWarning say = rules.Update(on ? input : WarningInput.None, dt, realDt, playing);
 
-            unheard.Update(on ? new WarningInput() : input, dt, realDt, PlaneWarning.None);
+            unheard.Update(on ? WarningInput.None : input, dt, realDt, PlaneWarning.None);
 
             // the rules run on outside the cockpit too, so nothing old is said on the way back in
             bool heard = on && (inIva || !cfg.warningsIvaOnly);

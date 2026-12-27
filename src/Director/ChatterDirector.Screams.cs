@@ -71,9 +71,8 @@ namespace Lonapse
             bool dock = gaspHardDock;
             screamPartLost = gaspHardDock = false;
             if (v == null) return;
-            // on short final the steep thing ahead is a hangar or the end of the runway
-            WarningInput w = host.warnings != null ? host.warnings.input : new WarningInput();
-            bool wall = w.plane && w.ready && !w.onGround && w.wallTime < 10 && !(w.gear == GearState.Down && w.height < 30);
+            WarningInput w = host.warnings != null ? host.warnings.input : WarningInput.None;
+            double wall = w.WallAhead;
             bool sky = s.atmDepth > 0;   // without air a parachute does nothing
             if (s.packed || host.railsWarp || !s.valid) chutes.Reset();
             else chutes.Update(sky && s.mainArmed, sky && s.chuteHalf, sky && s.chuteFull, s.vs, dt);
@@ -86,7 +85,7 @@ namespace Lonapse
                 side = s.rover ? 0 : Math.Sqrt(Math.Max(0, s.srfSpeed * s.srfSpeed - s.vs * s.vs)),
                 stopAccel = s.eva ? (s.evaPropFrac > 0.02 ? JetpackAccel : 0) : host.stress.stopAccel,
                 stopSpeed = s.eva ? JetpackSpeed * s.evaPropFrac : host.stress.stopSpeed,
-                wallTime = wall ? Math.Max(0.01, w.wallTime) : 0,
+                wallTime = wall,
                 spinTime = s.eva ? 0 : host.stress.lossOfControlTime,
             };
             Scream kind = screams.Update(i, dt);
@@ -105,7 +104,7 @@ namespace Lonapse
                          + ScreamRules.TimeLeft(i).ToString("0.0") + " s to the ground"
                          + ", brakes " + i.stopAccel.ToString("0.0") + " m/s2, fuel for " + i.stopSpeed.ToString("0") + " m/s"
                          + (i.chuteOpen ? ", a parachute opens" : i.chuteFull ? ", hits at " + ScreamRules.ChuteSpeed(i).ToString("0") + " m/s under the parachute" : "")
-                         + (wall ? ", wall in " + w.wallTime.ToString("0.0") + " s" : ""));
+                         + (wall > 0 ? ", wall in " + wall.ToString("0.0") + " s" : ""));
                 if (host.probeMode) ProbeScream(kind);
                 else CrewScream(kind);
             }
@@ -222,7 +221,7 @@ namespace Lonapse
             else
             {
                 KerbalVoice pilot, other;
-                bool cabin = CockpitPair(out pilot, out other) && cfg.intercomEnabled && !host.evaMode;
+                bool cabin = CockpitPair(out pilot, out other) && host.IntercomOn && !host.evaMode;
                 bool radio = cfg.radioEnabled && !InBlackoutPhase;
                 sc = PickScene("scare_over", null, x => (x.IsIntercom ? cabin : radio) &&
                     x.Id.StartsWith("scare_over_crash_", StringComparison.Ordinal) == survived);
@@ -326,7 +325,7 @@ namespace Lonapse
             // in a blackout only the cabin hears it
             bool small = kind == Scream.Gasp || kind == Scream.Whimper;   // only for the cabin, except after a crash
             bool radio = cfg.radioEnabled && !radioSilent && !InBlackoutPhase && (!small || (kind == Scream.Whimper && gasps.Survivors));
-            if (!radio && (!cfg.intercomEnabled || host.evaMode)) return false;
+            if (!radio && (!host.IntercomOn || host.evaMode)) return false;
             AudioClip clip = ClipLibrary.Next(ScreamRules.Folder(kind, k.isFemale), rng);
             if (clip == null) return false;
             // the own line or the scream before this one ends here

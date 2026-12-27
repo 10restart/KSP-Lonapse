@@ -331,7 +331,7 @@ namespace Lonapse
             Settings cfg = host.settings;
             if (l.IsMc) return cfg.radioEnabled && !radioSilent && !McUnreachable && host.signal.connected;
             if (host.probeMode) return false;
-            if (l.Intercom ? !cfg.intercomEnabled : (!cfg.radioEnabled || radioSilent)) return false;
+            if (l.Intercom ? !host.IntercomOn : (!cfg.radioEnabled || radioSilent)) return false;
             List<KerbalVoice> list = host.roster.voices;
             for (int i = 0; i < list.Count; i++) if (ActionCanSpeak(list[i])) return true;
             return false;

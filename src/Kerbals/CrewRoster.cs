@@ -539,7 +539,7 @@ namespace Lonapse
             List<ProtoCrewMember> crew = null;
             bool eva = false;
             Guid id = Guid.Empty;
-            try { crew = v.GetVesselCrew(); eva = v.isEVA; id = v.id; }
+            try { crew = v.RealCrew(); eva = v.isEVA; id = v.id; }
             catch (Exception e) { Log.Exception("CrewRoster.Rebuild", e); }
             if (crew == null) return false;
             for (int i = 0; i < crew.Count; i++)

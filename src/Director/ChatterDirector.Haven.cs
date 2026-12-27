@@ -132,13 +132,13 @@ namespace Lonapse
         /// <summary>How many have to fit. After a crash everybody who is still out there or in a piece of the wreck.</summary>
         int CrewInNeed(Vessel v)
         {
-            if (!InWreck(v)) return Math.Max(1, v.GetCrewCount());
+            if (!InWreck(v)) return Math.Max(1, v.RealCrewCount());
             int n = 0;
             List<Vessel> loaded = FlightGlobals.VesselsLoaded;
             for (int i = 0; i < loaded.Count; i++)
             {
                 Vessel o = loaded[i];
-                if (o != null && (o.isEVA ? InWreck(o) : ReferenceEquals(o, v) || PieceOfWreck(o))) n += o.GetCrewCount();
+                if (o != null && (o.isEVA ? InWreck(o) : ReferenceEquals(o, v) || PieceOfWreck(o))) n += o.RealCrewCount();
             }
             return Math.Max(1, n);
         }
@@ -307,7 +307,7 @@ namespace Lonapse
             if (wreckCraft != 0) strandDone.Add(WreckKey);
             // they know that they are stuck here
             if (!r.flies) strandDone.Add(v.id.ToString());
-            foreach (ProtoCrewMember m in v.GetVesselCrew()) if (m != null) wreckCrew.Remove(m.name);
+            foreach (ProtoCrewMember m in v.RealCrew()) if (m != null) wreckCrew.Remove(m.name);
             stuckCrew.Clear();
             if (AftermathOn && aftermath.Kind == AftermathKind.Wreck)
             {
@@ -478,7 +478,7 @@ namespace Lonapse
                     if (r.flies || home || !(r.engines || !r.cabin || o.vesselType == VesselType.Rover)) continue;
                 }
                 if (!near) continue;
-                foreach (ProtoCrewMember m in o.GetVesselCrew())
+                foreach (ProtoCrewMember m in o.RealCrew())
                     if (m != null && !greeted.Contains(m.name)) found.Add(m.name);
             }
             // next to a base they are out for a walk, unless they lost their ship
@@ -521,7 +521,7 @@ namespace Lonapse
             {
                 // a probe brought it, so Mission Control talks to the one who waits
                 KerbalVoice own = host.roster.Own;
-                return v.isEVA && own != null && rescueCrew.Contains(own.name) && rescueShip.GetVesselCrew().Count == 0
+                return v.isEVA && own != null && rescueCrew.Contains(own.name) && rescueShip.RealCrew().Count == 0
                     && SayEvent("rescue_empty", ReadSignal ? ReadWay.Control : ReadWay.Alone);
             }
             PhraseScene sc = null;

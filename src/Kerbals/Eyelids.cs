@@ -92,6 +92,7 @@ namespace Lonapse
         readonly Lid[] lids = new Lid[2];
         readonly Pupil[] pupils = new Pupil[2];
         SkinnedMeshRenderer head;
+        Texture face;       // the texture the colour of the lids was picked from
         Kerbal kerbal;
         bool lashes = true;
 
@@ -137,6 +138,7 @@ namespace Lonapse
                 if (r != null) e.pupils[i] = Pupil.Make(r, PupilFront[k], PupilOut[k]);
             }
             e.kerbal = kerbal;
+            e.PickColour();
             e.JoinHead();
             return e;
         }
@@ -210,16 +212,13 @@ namespace Lonapse
             l.skinN = new Vector3[l.skinV.Length];
             l.lashV = new Vector3[l.shape.lash.Length / 3];
             l.lashN = new Vector3[l.lashV.Length];
-            var uv = new Vector2[l.skinV.Length];
-            for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(l.shape.skinUv[i * 2], l.shape.skinUv[i * 2 + 1]);
             l.skin = new Mesh { name = "Lonapse_lid" };
             l.lash = new Mesh { name = "Lonapse_lash" };
             l.skin.MarkDynamic();
             l.lash.MarkDynamic();
             Write(l);
-            l.skin.uv = uv;
             // only a face texture with bumps needs these, and it lies almost flat here
-            var tan = new Vector4[uv.Length];
+            var tan = new Vector4[l.skinV.Length];
             for (int i = 0; i < tan.Length; i++) tan[i] = new Vector4(1f, 0f, 0f, 1f);
             l.skin.tangents = tan;
             l.skin.triangles = l.shape.skinTri;
@@ -360,10 +359,76 @@ namespace Lonapse
             return (r.enabled ? "on" : "off") + (r.gameObject.activeInHierarchy ? "" : " inactive") + (r.isVisible ? " seen" : " not seen") + " layer " + r.gameObject.layer;
         }
 
+        // ---- the colour of the lids ----
+
+        const int FaceSize = 256;       // pixels, enough to tell hair from skin
+        static readonly Dictionary<int, Color32[]> faces = new Dictionary<int, Color32[]>();     // by texture, null when it can not be read
+
+        static Texture FaceOf(SkinnedMeshRenderer head)
+        {
+            Material m = head.sharedMaterial;
+            return m != null && m.HasProperty("_MainTex") ? m.mainTexture : null;
+        }
+
+        /// <summary>A small copy of a face texture. Most of them live on the graphics card only, so it takes a detour.</summary>
+        static Color32[] ReadFace(Texture t)
+        {
+            Color32[] px;
+            int id = t.GetInstanceID();
+            if (faces.TryGetValue(id, out px)) return px;
+            RenderTexture was = RenderTexture.active, small = null;
+            Texture2D copy = null;
+            try
+            {
+                small = RenderTexture.GetTemporary(FaceSize, FaceSize, 0, RenderTextureFormat.ARGB32);
+                Graphics.Blit(t, small);
+                RenderTexture.active = small;
+                copy = new Texture2D(FaceSize, FaceSize, TextureFormat.RGBA32, false);
+                copy.ReadPixels(new Rect(0, 0, FaceSize, FaceSize), 0, 0, false);
+                px = copy.GetPixels32();
+            }
+            catch (Exception e) { Log.Exception("Eyelids.ReadFace", e); px = null; }
+            finally
+            {
+                RenderTexture.active = was;
+                if (small != null) RenderTexture.ReleaseTemporary(small);
+                if (copy != null) UnityEngine.Object.Destroy(copy);
+            }
+            return faces[id] = px;
+        }
+
+        /// <summary>Puts the lids on a piece of the face that is skin. TextureReplacer has faces with hair over the eye.</summary>
+        void PickColour()
+        {
+            face = FaceOf(head);
+            Color32[] px = face != null ? ReadFace(face) : null;
+            Func<float, float, float[]> colour = null;
+            if (px != null)
+                colour = (u, v) =>
+                {
+                    int x = Mathf.Clamp((int)(Mathf.Repeat(u, 1f) * FaceSize), 0, FaceSize - 1), y = Mathf.Clamp((int)(Mathf.Repeat(v, 1f) * FaceSize), 0, FaceSize - 1);
+                    Color32 c = px[y * FaceSize + x];
+                    return new[] { c.r / 255f, c.g / 255f, c.b / 255f };
+                };
+            bool other = false;
+            foreach (Lid l in lids)
+            {
+                float[] from = LidSkin.Uv(l.shape, colour);
+                var uv = new Vector2[l.skinV.Length];
+                for (int i = 0; i < uv.Length; i++) uv[i] = new Vector2(from[i * 2], from[i * 2 + 1]);
+                l.skin.uv = uv;
+                int lid = LidMesh.LidStart * 2;
+                other |= from[lid] != l.shape.skinUv[lid] || from[lid + 1] != l.shape.skinUv[lid + 1];
+            }
+            if (other) Log.Info("Eyelids: hair around the eye on " + face.name + ", the lids take their colour from another place");
+        }
+
         /// <summary>Once a second: another skin (a texture mod) or another layer on the head goes to the lids too.</summary>
         public void Sync()
         {
             if (!Alive || head == null) return;
+            // a mod can put another texture in the same material
+            if (!ReferenceEquals(FaceOf(head), face)) PickColour();
             foreach (Lid l in lids)
             {
                 if (l.ball == null) continue;

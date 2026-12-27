@@ -488,7 +488,7 @@ namespace Lonapse
                 if (!pad) Put(nums, "fuel", fuelOut.Active && ReferenceEquals(v, ActiveVessel) ? 0 : StageFuelPercent(v, log));
                 Put(nums, "ec", ResourcePercent(v, "ElectricCharge"));
                 Put(nums, "mono", ResourcePercent(v, "MonoPropellant"));
-                try { nums["parts"] = v.parts.Count; nums["crew"] = v.GetCrewCount(); } catch (Exception) { }
+                try { nums["parts"] = v.parts.Count; nums["crew"] = v.RealCrewCount(); } catch (Exception) { }
                 // parts a line can name: has_solar, has_rcs and has_legs are 1 or 0 (only for the active vessel,
                 // the part list is cached there)
                 bool active = false;
@@ -851,7 +851,7 @@ namespace Lonapse
             if (v == null || !v.isEVA || seconds > EvaStartWindow || v.situation != Vessel.Situations.ORBITING)
                 return Spacewalk.Routine;
             Spacewalk walk;
-            foreach (ProtoCrewMember pcm in v.GetVesselCrew())
+            foreach (ProtoCrewMember pcm in v.RealCrew())
                 if (pcm != null && openingWalks.TryGetValue(pcm.name, out walk)) return walk;
             return Spacewalk.Routine;
         }
@@ -878,7 +878,7 @@ namespace Lonapse
             if (v == null || !v.isEVA) return double.PositiveInfinity;
             try
             {
-                foreach (ProtoCrewMember pcm in v.GetVesselCrew())
+                foreach (ProtoCrewMember pcm in v.RealCrew())
                 {
                     double t;
                     if (pcm != null && evaStartUT.TryGetValue(pcm.name, out t)) return Math.Max(0, Planetarium.GetUniversalTime() - t);
@@ -1503,7 +1503,7 @@ namespace Lonapse
                     if (--left > 0) return;
                     runtimeChatPending = false;
                     bool ok = !failed && CanChat(a) && CanChat(b) && !Somber && (!CriticalNow || ScienceInBurn) && (ev != null || (!FlightOnly && !TalkTooLate))
-                              && (radio ? host.settings.radioEnabled && !radioSilent : host.settings.intercomEnabled);
+                              && (radio ? host.settings.radioEnabled && !radioSilent : host.IntercomOn);
                     if (ok)
                     {
                         for (int k = 0; k < entries.Count; k++) PhraseClips.SetRuntimeClip(entries[k], clips[k]);
@@ -2030,7 +2030,7 @@ namespace Lonapse
                         || o.vesselType == VesselType.Relay || o.vesselType == VesselType.Rover) ? 1 : 0;
                 if (rank <= best) continue;
                 List<ProtoCrewMember> crew;
-                try { crew = o.loaded ? o.GetVesselCrew() : o.protoVessel.GetVesselCrew(); }
+                try { crew = o.loaded ? o.RealCrew() : o.protoVessel.GetVesselCrew(); }
                 catch (Exception) { continue; }
                 if (crew == null || (rank == 1 ? crew.Count != 0 : crew.Count == 0)) continue;
                 string[] candidate = NamesOfVessel(o);
@@ -2070,7 +2070,7 @@ namespace Lonapse
             arrivalDue = -1f;
             // these lines see a new light in the sky, so not for somebody who already stands next to them
             if (v.LandedOrSplashed) return;
-            if (!host.probeMode && v.GetCrewCount() == 0) return;
+            if (!host.probeMode && v.RealCrewCount() == 0) return;
             string sit = SituationOf(v) ?? "other";
             var nums = new Dictionary<string, double>();
             var names = new Dictionary<string, string[]>();
