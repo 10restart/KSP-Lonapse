@@ -449,6 +449,7 @@ namespace Lonapse
             this.host = host;
             this.rng = rng;
             DominantCause = NoCause;
+            danger.Reset();
             for (int i = 0; i < Capacity; i++) queue[i] = new Utterance();
             target = U(0.6f, 1.4f);
             intercomTarget = U(0.6f, 1.4f);
@@ -1523,6 +1524,9 @@ namespace Lonapse
         /// <summary>Stress cause key for the phrase table: the largest comp*weight, "engine_out" while an engine is out.</summary>
         private string ComputeCause()
         {
+            // no engine aboard: the rows about fuel, the ground and a dead engine do not fit, see below
+            bool thrustRows = !(fuelOut.Active && !enginesAboard);
+            if (danger.On && danger.Cause != null && (thrustRows || danger.Cause == "spin" || danger.Cause == "heat")) return danger.Cause;
             if (host.sample.engineOut) return "engine_out";
             StressModel st = host.stress;
             int best = -1;
@@ -2426,6 +2430,7 @@ namespace Lonapse
             }
             host.sample.phase = CurrentPhase;
             host.sample.classifiedPhase = classifier.Current;
+            DangerTick(dt);
             DominantCause = ComputeCause();
 
             // who has the air (AirRules): the radio, or an intercom chat
@@ -2464,7 +2469,7 @@ namespace Lonapse
             // With a probe core aboard one kerbal is enough, the probe is the other partner
             bool probeCrew = ProbeCrewPossible;
             int speakable = host.roster.SpeakableCount();
-            intercomEligible = (host.IntercomOn || SoloOnAir) && !FlightOnly && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn
+            intercomEligible = (host.IntercomOn || SoloOnAir) && !FlightOnly && !blackoutPhase && !host.evaMode && !Somber && !AftermathOn && !danger.On
                                && s < tu.intercomMaxStress && (speakable >= 2 || (probeCrew && speakable >= 1));
             float lowStressInterval = DcMath.IntercomInterval(tu.intercomInterval, host.stationMode, QuietCoast,
                                                               tu.intercomStationBoost, tu.intercomQuietBoost);

@@ -2191,6 +2191,7 @@ public static class Tests
             Check(PacingRules.VoiceBand("tense", true) == "panic" && PacingRules.VoiceBand("tense", false) == "tense"
                   && PacingRules.VoiceBand("calm", true) == "calm" && PacingRules.VoiceBand("panic", false) == "panic",
                   "panic: a kerbal who panics says a tense line scared, a calm line stays calm", null);
+            DangerTests();
             Escalation many = new Escalation();
             for (int i = 0; i < 10; i++) many.Bump(4f);
             Check(many.Offset(0.04f, Math.Min(0.16f, PacingRules.PanicMaxOffset)) <= PacingRules.PanicMaxOffset + 1e-6f,
@@ -2277,6 +2278,53 @@ public static class Tests
     }
 
     // ---- director rules in probe mode (ProbeRules) ----
+    /// <summary>Runs the watch for some seconds with the same input, true when it ends in danger.</summary>
+    static bool Danger(DangerWatch d, DangerInput i, float seconds)
+    {
+        for (float t = 0; t < seconds; t += 0.1f) d.Update(i, 0.1f);
+        return d.On;
+    }
+
+    static void DangerTests()
+    {
+        var fly = new DangerInput { valid = true, vs = -50 };
+        var d = new DangerWatch();
+        Check(!Danger(d, fly, 5f), "danger: a quiet descent is none", null);
+        DangerInput bumpy = fly; bumpy.spin = 0.1f; bumpy.ground = 0.3f; bumpy.heat = 0.4f;
+        Check(!Danger(d, bumpy, 5f), "danger: a rough ride is none", null);
+        DangerInput tumble = fly; tumble.spin = 0.4f;
+        Check(!Danger(d, tumble, 0.3f) && Danger(d, tumble, 1f) && d.Cause == "spin", "danger: a tumble counts, a short peak does not", null);
+        Check(Danger(d, fly, 4f) && !Danger(d, fly, 3f), "danger: it holds a few seconds after the problem is gone", null);
+        DangerInput all = tumble; all.ground = 0.9f; all.heat = 1f; all.engineOut = true; all.fuelFear = 0.5f;
+        Danger(d, all, 1f);
+        Check(d.Cause == "ground", "danger: the ground goes before everything", d.Cause);
+        all.ground = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "spin", "danger: a spin goes before heat and a dead engine", d.Cause);
+        all.spin = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "heat", "danger: heat goes before a dead engine", d.Cause);
+        all.heat = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "engine_out", "danger: a dead engine goes before the fuel", d.Cause);
+        all.landed = true; Danger(d, all, 0.1f);
+        Check(!d.On && d.Cause == null, "danger: over at once on the ground", null);
+        DangerInput orbit = new DangerInput { valid = true, engineOut = true, vs = 0 };
+        Check(!Danger(d, orbit, 5f), "danger: a dead engine in orbit is none", null);
+        DangerInput scared = fly; scared.panic = true;
+        Check(Danger(d, scared, 1f) && d.Cause == null, "danger: a panicking kerbal is enough, without a cause of its own", null);
+        // the ground part of a landing under a parachute, and of an engine landing with room to spare
+        var tu = new Tuning();
+        bool calm = true;
+        for (double h = 3000; h > 5; h -= 5) calm &= StressModel.GroundComponent(false, -7, h, tu) < DangerWatch.GroundOn;
+        Check(calm, "danger: a landing under a parachute is none", null);
+        calm = true;
+        for (double h = 5000; h > 5; h -= 5)
+        {
+            double vs = -Math.Sqrt(2 * 5 * h) * 0.75;   // slows down in time
+            calm &= StressModel.GroundComponent(false, vs, h, tu) * StressModel.StopDanger(vs, h, 20, 9.81, 2000) < DangerWatch.GroundOn;
+        }
+        Check(calm, "danger: an engine landing with room to spare is none", null);
+        Check(StressModel.GroundComponent(false, -150, 600, tu) >= DangerWatch.GroundOn, "danger: falling at 150 m/s at 600 m counts", null);
+    }
+
     static void ProbeRulesTests()
     {
         var repeat = new ProbeRepeatCooldown();

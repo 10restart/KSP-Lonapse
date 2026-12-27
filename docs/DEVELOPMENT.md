@@ -319,6 +319,10 @@ Nearby suit-to-suit and ship-to-ship conversations use only the normal conversat
 - **No broken record.** Once the crew has talked about a cause (like vibration, spin or heat), they don't bring up the
   same cause again for 45 s (`causeRepeatGap`). This holds at any radio amount, so a high setting at max Q doesn't
   turn into "this is shaking a lot" over and over.
+- **No jokes in danger.** `DangerWatch` tells real danger from a rough ride. In danger, scenes with `danger=0` in `when` and
+  intercom chats don't play, and news about the battery, the signal or science waits. The crew, Mission Control and the probe
+  talk about the worst problem first: the ground, a spin, heat, a dead engine, then fuel. The talk about falling without fuel
+  (`fuel_out_fall`) still has jokes.
 - **Launches are tense, not panicky.** Up to `launchCapAlt` the crew stays at tense at most, unless something is really
   wrong: heat, losing control for 2 s, or an engine flameout with fuel left.
 - **Hard docks.** Touching faster than `dockHardSpeed` gives a stress kick and a warning from Mission Control.

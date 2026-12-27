@@ -400,7 +400,7 @@ namespace Lonapse
                 }
             if (!host.settings.runtimeReports || RuntimeDelivery.TowerOnAir || AftermathOn) return;   // the tower gives no reports
             RuntimeLandCheck();
-            if (CriticalNow || FlightOnly) return;
+            if (CriticalNow || FlightOnly || danger.On) return;
             SunriseTick();
             ArrivalTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps

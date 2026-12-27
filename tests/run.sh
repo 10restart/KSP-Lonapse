@@ -7,7 +7,7 @@ python3 "$REPO/tools/validate_dialogue.py"
 python3 "$REPO/tools/check_dialogue_context.py"
 mkdir -p "$OUT"
 mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/DcTests.exe" \
-    "$REPO/src/Core/DcMath.cs" "$REPO/src/Core/InputLocks.cs" "$REPO/src/Core/StableHash.cs" "$REPO/src/Flight/StressModel.cs" \
+    "$REPO/src/Core/DcMath.cs" "$REPO/src/Core/InputLocks.cs" "$REPO/src/Core/StableHash.cs" "$REPO/src/Flight/StressModel.cs" "$REPO/src/Flight/DangerWatch.cs" \
     "$REPO/src/Flight/FlightSample.cs" "$REPO/src/Kerbals/CrewRoster.cs" "$REPO/src/Core/Settings.cs" "$REPO/src/Flight/DockingWatcher.cs" "$REPO/src/Director/Callouts.cs" \
     "$REPO/src/Flight/StagePoll.cs" "$REPO/src/Director/Pacing.cs" "$REPO/src/Audio/MixMath.cs" "$REPO/src/Flight/SignalMath.cs" "$REPO/src/Audio/RadioProfile.cs" \
     "$REPO/src/Flight/DescentSequence.cs" "$REPO/src/Flight/ThrottleWatch.cs" "$REPO/src/UI/Audit.cs" \

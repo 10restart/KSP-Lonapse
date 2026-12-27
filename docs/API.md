@@ -368,6 +368,8 @@ Flight actions:
   `screamed=1` means somebody aboard really screamed in the last ten minutes, `screamed=0` that nobody did.
   `slope` is the steepest ground in degrees under the ship and along its path down, for example `slope<=5`. It has no value far from the ground.
   `fuel_call=1`, `fast_call=1`, `sunlit=1` and `heat_shield=1` work in `when`.
+  `danger=1` means real danger (falling too fast, tumbling, overheating, a dead engine on the way down, or somebody panics). Give a joke
+  in the tense band `danger=0`, then it still plays in a rough ride but not in a crash.
   `air_hot=1` means the air around the ship glows in an entry. Use it for lines about heat, fire or shaking, because the top of the
   atmosphere is still cold.
 - `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are

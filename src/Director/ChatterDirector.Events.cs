@@ -635,6 +635,8 @@ namespace Lonapse
             if (upbeat && Somber) { why = "somber"; return EvGo.Wait; }
             if (calloutPending) { why = "callout waiting"; return EvGo.Wait; }
             bool preempt = Preempts(ev);
+            // the battery, the signal or an experiment is no news while the ship is about to crash
+            if (danger.On && !preempt) { why = "danger"; return EvGo.Wait; }
             if (preempt)
             {
                 // never cut an event of the same or higher priority that is still queued or on the air
