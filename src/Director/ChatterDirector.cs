@@ -1006,7 +1006,7 @@ namespace Lonapse
         private bool PanicOk(KerbalVoice sp)
         {
             Tuning tu = Tu;
-            bool ready = sp == null || cool.Ready("panic:" + sp.CooldownKey, clock, tu.panicCooldown);
+            bool ready = sp == null || cool.Ready("panic:" + sp.CooldownKey, clock, Math.Min(tu.panicCooldown, PacingRules.PanicMaxCooldown));
             return PacingRules.PanicAllowed(clock, lastPanic, tu.panicMinGap, ready);
         }
 
@@ -2414,7 +2414,7 @@ namespace Lonapse
             if (host.probeMode) currentInterval *= tu.probeRateFactor; // fewer pet talk lines
 
             esc.Decay(dt, tu.panicEscTau);
-            host.roster.panicOffset = esc.Offset(tu.panicEscStep, tu.panicEscCap);
+            host.roster.panicOffset = esc.Offset(tu.panicEscStep, Math.Min(tu.panicEscCap, PacingRules.PanicMaxOffset));
 
             if (s < tu.quietCoastStress) quietTimer += dt; else quietTimer = 0f;
 

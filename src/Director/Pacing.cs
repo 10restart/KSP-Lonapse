@@ -254,7 +254,19 @@ namespace Lonapse
                    + "|" + Math.Round(dv, 1).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        // Req 11: may a panic line start now? Global minimum gap and the per-speaker cooldown.
+        /// <summary>The longest wait between two panic lines of one kerbal, and the most that earlier panic lines raise
+        /// the threshold. A lower value in the settings still counts. With 45 s and 0.16 a kerbal who screamed for help
+        /// said the next lines of the same tumble in a tense voice.</summary>
+        public const float PanicMaxCooldown = 12f, PanicMaxOffset = 0.04f;
+
+        /// <summary>The band that gives a crew line its voice. A tense line of a kerbal who panics is said scared, so
+        /// the voice fits what happens when no panic line is allowed yet.</summary>
+        public static string VoiceBand(string lineBand, bool panicking)
+        {
+            return panicking && lineBand == "tense" ? "panic" : lineBand;
+        }
+
+        // May a panic line start now? Global minimum gap and the per-speaker cooldown.
         public static bool PanicAllowed(float now, float lastPanic, float minGap, bool speakerReady)
         {
             return speakerReady && now - lastPanic >= minGap;

@@ -2188,6 +2188,13 @@ public static class Tests
                   "plan: moving a node or adding one changes the signature", null);
             Check(!PacingRules.PanicAllowed(10f, 5f, 8f, true) && PacingRules.PanicAllowed(14f, 5f, 8f, true) && !PacingRules.PanicAllowed(14f, 5f, 8f, false),
                   "panic: global gap and speaker cooldown both gate a panic line", null);
+            Check(PacingRules.VoiceBand("tense", true) == "panic" && PacingRules.VoiceBand("tense", false) == "tense"
+                  && PacingRules.VoiceBand("calm", true) == "calm" && PacingRules.VoiceBand("panic", false) == "panic",
+                  "panic: a kerbal who panics says a tense line scared, a calm line stays calm", null);
+            Escalation many = new Escalation();
+            for (int i = 0; i < 10; i++) many.Bump(4f);
+            Check(many.Offset(0.04f, Math.Min(0.16f, PacingRules.PanicMaxOffset)) <= PacingRules.PanicMaxOffset + 1e-6f,
+                  "panic: a row of panic lines hardly raises the threshold", null);
 
             // ---- air arbiter: intercom vs radio (intercom over the radio) ----
             Check(!AirRules.IntercomMayStart(true, false, false, 99f) && !AirRules.IntercomMayStart(false, true, false, 99f)
