@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the screams, gasps and whimpers of the crew: Sounds/screams/<kind>_<m|f>/screams_<kind>_<m|f>_000.ogg and up.
+"""Builds the screams, gasps, whimpers and sniffs of the crew: Sounds/screams/<kind>_<m|f>/screams_<kind>_<m|f>_000.ogg and up.
 
 Piper reads a scream as a word, so these come from CC0 recordings in audio/sfx_sources/screams/ (see CREDITS.md).
 The screams are all of men. A recorded woman sounded like a screech, so the women get the same recordings at a higher pitch.
@@ -47,7 +47,11 @@ LENGTH_ST = 7.0
 SMALL = [("gasp", "346213__floydp__women-gasping.wav", [(0.38, 1.25), (2.41, 3.03), (6.16, 7.12), (8.03, 8.71)],
           {"m": (3.0, 1.0), "f": (6.0, 3.0)}),
          ("whimper", "318077__drkvixn91__whimper_gasp_1_male.wav", None, {"m": (3.0, 7.0)}),
-         ("whimper", "318078__drkvixn91__whimper_gasp_1_female.wav", None, {"f": (3.0, 3.0)})]
+         ("whimper", "318078__drkvixn91__whimper_gasp_1_female.wav", None, {"f": (3.0, 3.0)}),
+         # The sniffs go with the sad lines, see SniffRules in src/Kerbals/SniffRules.cs. They keep their recorded length.
+         ("sniff", "467203__thunderquads__sniffles.wav", [(0.42, 1.06), (3.25, 3.91)], {"m": (12.0, 0.0), "f": (12.0, 0.0)}),
+         ("sniff", "346681__deleted_user_2104797__sniffles_07.wav", [(0.22, 1.10)], {"m": (12.0, 0.0), "f": (12.0, 0.0)}),
+         ("sniff", "157163__steveoshore__man-sniffling.mp3", [(2.725, 3.325)], {"m": (12.0, 0.0), "f": (12.0, 0.0)})]
 # When each version plays is decided by ScreamRules in src/Kerbals/ScreamRules.cs.
 KINDS = {"yelp": ["yelp"], "spin": ["shaky", "crack"], "fall": ["held", "held_falling", "held_rising"],
          "impact": ["impact", "impact_higher", "impact_rising"]}
@@ -273,6 +277,10 @@ def main():
         if not (SOURCES / file).is_file():
             bc.die("missing source %s" % (SOURCES / file))
         x = list(bc.ffmpeg_raw(["-i", str(SOURCES / file)]))
+        if kind == "sniff":
+            # shape() cuts what is under a fixed level, and in a quiet recording that is the end of the sniff
+            peak = max(map(abs, x))
+            x = [v * 0.8 / peak for v in x]
         for a, b in parts or [(0, len(x) / SR)]:
             for gender, (pitch, length) in pitches.items():
                 folder = "%s_%s" % (kind, gender)

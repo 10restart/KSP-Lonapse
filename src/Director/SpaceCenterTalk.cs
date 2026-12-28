@@ -78,6 +78,7 @@ namespace Lonapse
             {
                 ProbeLinesetNodes.Load();   // before the settings, as in a flight
                 settings = Settings.Load();
+                RuntimeVoice.Sniffs = settings.screams;
                 subtitles.settings = settings;
                 // before the channels: a voice channel reads its microphone ambience from the clip library once per session
                 ClipLibrary.Build();

@@ -247,6 +247,7 @@ namespace Lonapse
             Card("Character");
             Switch(ref s.personalityEffects, "Personality", "Courage, stupidity, badass and veteran change what a kerbal says and when they panic.");
             Switch(ref s.screams, "Screams and gasps");
+            RuntimeVoice.Sniffs = s.screams;
             EndCard();
 
             Card("Faces and bodies");

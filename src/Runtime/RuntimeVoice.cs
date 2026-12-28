@@ -31,7 +31,7 @@ namespace Lonapse
 
         sealed class Job
         {
-            public string id, spoken, wavPath, cacheKey;
+            public string id, kind, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
             public bool sharpen, exclaims, freshHiss;
             public Action<Result> done;
@@ -304,6 +304,7 @@ namespace Lonapse
                 lock (gate) finished.Enqueue(job);
                 return;
             }
+            job.kind = kind;
             job.cacheKey = kind + "\n" + job.spoken;
             if (done != null)
                 lock (gate)
@@ -572,14 +573,39 @@ namespace Lonapse
                 var r = new Result { error = j.error, spoken = j.spoken, piperMs = j.piperMs };
                 if (j.error == null && j.samples != null && j.done != null) // no clip for a warm-up line
                 {
-                    r.clip = AudioClip.Create(j.id, j.samples.Length, 1, RuntimeSpeech.OutRate, false);
-                    r.clip.SetData(j.samples, 0);
+                    float[] sound = WithSniff(j.kind, j.samples);   // the cache keeps the line without it
+                    r.clip = AudioClip.Create(j.id, sound.Length, 1, RuntimeSpeech.OutRate, false);
+                    r.clip.SetData(sound, 0);
                 }
                 r.queueToReadyMs = (float)j.sw.Elapsed.TotalMilliseconds;
                 if (r.error != null) Log.Warn("Runtime voice: " + r.error);
                 try { if (j.done != null) j.done(r); }
                 catch (Exception e) { Log.Warn("Runtime voice: callback failed: " + e.Message); }
             }
+        }
+
+        /// <summary>The recorded sniffs with sad lines, the setting of the screams and gasps.</summary>
+        public static bool Sniffs = true;
+        readonly SniffRules sniffs = new SniffRules();
+        readonly System.Random sniffRng = new System.Random();
+
+        /// <summary>A sad line of the crew sometimes gets a sniff. It is part of the clip, so the radio, the pitch of the kerbal and
+        /// the time until the next line all count with it.</summary>
+        float[] WithSniff(string kind, float[] line)
+        {
+            if (!Sniffs || !SniffRules.Fits(kind)) return line;
+            try
+            {
+                SniffRules.Sniff where = sniffs.Next(Time.realtimeSinceStartup, sniffRng);
+                if (where == SniffRules.Sniff.None) return line;
+                AudioClip c = ClipLibrary.Next(SniffRules.Folder(kind), sniffRng);
+                if (c == null || c.channels != 1 || c.frequency != RuntimeSpeech.OutRate) return line;
+                var sniff = new float[c.samples];
+                if (!c.GetData(sniff, 0)) return line;
+                Log.Debug("Runtime voice: a sniff " + (where == SniffRules.Sniff.Before ? "before" : "after") + " a sad line");
+                return SniffRules.Join(line, sniff, RuntimeSpeech.OutRate, where);
+            }
+            catch (Exception e) { Log.Warn("Runtime voice: no sniff: " + e.Message); return line; }
         }
 
         static void Stop(Worker w)
