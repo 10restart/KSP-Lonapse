@@ -2890,6 +2890,27 @@ public static class Tests
                   "runtime voice: sharpen pushes the start of a sound more than the held part, and no silence", string.Format("start {0:0.0} dB, held {1:0.0} dB", startUp, heldUp));
         }
         {
+            // fresh hiss: noise that repeats every 256 samples (the buzz of Piper) stops repeating and keeps its loudness, a tone next to it stays as it was
+            var rnd = new Random(3);
+            var bit = new double[256];
+            for (int i = 0; i < 256; i++) bit[i] = rnd.NextDouble() - 0.5;
+            var line = new float[22050];
+            for (int i = 0; i < line.Length; i++) line[i] = (float)(i < 11025 ? 0.3 * Math.Sin(2 * Math.PI * 300 * i / 22050.0) : 0.2 * (bit[i % 256] - bit[(i + 255) % 256]));
+            float[] fresh = RuntimeSpeech.FreshHiss(line, 22050);
+            Func<float[], double> repeat = z => { double ab = 0, aa = 0, bb = 0; for (int i = 13000; i < 20000; i++) { ab += z[i] * z[i + 256]; aa += z[i] * z[i]; bb += z[i + 256] * z[i + 256]; } return ab / Math.Sqrt(aa * bb); };
+            Func<float[], double> loudness = z => { double s = 0; for (int i = 13000; i < 20000; i++) s += z[i] * z[i]; return 10 * Math.Log10(s / 7000); };
+            double off = 0, before = repeat(line), after = repeat(fresh), change = loudness(fresh) - loudness(line);
+            for (int i = 0; i < 10000; i++) off = Math.Max(off, Math.Abs(fresh[i] - line[i]));
+            Check(fresh.Length == line.Length && before > 0.99 && Math.Abs(after) < 0.15 && Math.Abs(change) < 1 && off == 0
+                  && RuntimeSpeech.FreshHiss(new float[0], 22050).Length == 0 && RuntimeSpeech.FreshHiss(null, 22050) == null,
+                  "runtime voice: fresh hiss takes the repeat out of an s, keeps its loudness and leaves a tone alone",
+                  string.Format("repeat {0:0.00} to {1:0.00}, loudness {2:0.0} dB, tone off by {3}", before, after, change, off));
+            bool all = true;
+            foreach (string kind in new[] { "m", "f", "m.tense", "f.tense", "m.panic", "f.panic", "mc", "mc.mc_panic", "tower" })
+                all &= RuntimeDelivery.For(kind, false).FreshHiss && !RuntimeDelivery.For(kind, true).FreshHiss;
+            Check(all, "runtime voice: every loñapsE voice gets fresh hiss, the English voices do not", "");
+        }
+        {
             // the high cut: a 2 kHz tone passes, a 14 kHz tone (the hiss a high kerbal pitch gives) loses more than 15 dB
             Func<double, double> through = toneHz =>
             {

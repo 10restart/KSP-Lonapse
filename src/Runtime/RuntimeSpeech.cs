@@ -480,16 +480,149 @@ namespace Lonapse
             return r;
         }
 
-        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), sharper starts, shape, louderDb over the other lines. Null when it fails.</summary>
-        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false, double louderDb = 0)
+        /// <summary>The whole chain for one Piper WAV: read, fresh hiss, Kerbal shift, high cut (0: none), sharper starts, shape, louderDb over the other lines. Null when it fails.</summary>
+        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false, double louderDb = 0, bool freshHiss = false)
         {
             int rate;
             float[] x = ReadWav(wav, out rate);
             if (x == null || rate <= 0) return null;
+            if (freshHiss) x = FreshHiss(x, rate);
             float[] y = Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0));
             if (highCutHz > 0) y = LowPass(y, OutRate, highCutHz);
             if (sharpen) y = Sharpen(y, OutRate);
             return Shape(y, louderDb);
+        }
+
+        // One piece is as long as one step of Piper, so the repeat does not fit in it and can not survive.
+        const int HissFrame = 256, HissHop = 64, HissLevelWindow = 400;
+        const double HissFromHz = 3500, VoiceFromHz = 90, VoiceToHz = 900;
+
+        /// <summary>Gives every s sound fresh noise. Piper makes a hiss by repeating nearly the same bit of noise 86 times
+        /// per second, most of all when it speaks slowly, and that is heard as a buzz. The new noise keeps the colour and
+        /// the loudness of the hiss. A voiced sound stays as it was. For the voice before the Kerbal shift.</summary>
+        public static float[] FreshHiss(float[] x, int rate)
+        {
+            if (x == null || rate <= 0 || x.Length < HissFrame) return x;
+            int half = HissFrame / 2, frames = x.Length / HissHop + 1;
+            double binHz = rate / (double)HissFrame;
+            var window = new double[HissFrame];
+            for (int i = 0; i < HissFrame; i++) window[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / HissFrame);
+            var re = new double[HissFrame];
+            var im = new double[HissFrame];
+            var noise = new double[x.Length];
+            var weight = new double[x.Length];
+            var hiss = new double[frames];
+            var voiced = new double[frames];
+            uint seed = 2463534242;   // always the same noise, so a line sounds the same each time
+            for (int f = 0; f < frames; f++)
+            {
+                int start = f * HissHop - half;
+                for (int i = 0; i < HissFrame; i++)
+                {
+                    int at = start + i;
+                    re[i] = at >= 0 && at < x.Length ? x[at] * window[i] : 0;
+                    im[i] = 0;
+                }
+                Fft(re, im);
+                double hi = 0, lo = 0;
+                for (int k = 1; k < half; k++)
+                {
+                    double hz = k * binHz, power = re[k] * re[k] + im[k] * im[k], size = Math.Sqrt(power);
+                    if (hz > HissFromHz) hi += power;
+                    else if (hz > VoiceFromHz && hz < VoiceToHz) lo += power;
+                    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+                    double phase = 2 * Math.PI * (seed / 4294967296.0);
+                    // mirrored, so the way back gives a real sound. With random phases the direction does not matter
+                    re[k] = re[HissFrame - k] = size * Math.Cos(phase);
+                    im[k] = size * Math.Sin(phase);
+                    im[HissFrame - k] = -im[k];
+                }
+                re[0] = im[0] = re[half] = im[half] = 0;
+                hiss[f] = Math.Sqrt(hi);
+                voiced[f] = Math.Sqrt(lo);
+                Fft(re, im);
+                for (int i = 0; i < HissFrame; i++)
+                {
+                    int at = start + i;
+                    if (at < 0 || at >= x.Length) continue;
+                    noise[at] += re[i] / HissFrame * window[i];
+                    weight[at] += window[i] * window[i];
+                }
+            }
+            for (int i = 0; i < x.Length; i++) noise[i] /= Math.Max(weight[i], 1e-3);
+
+            // how much of each frame is hiss: 0 when the voice is as loud, 1 from 9 dB over it
+            var loudness = new double[frames];
+            for (int f = 0; f < frames; f++) loudness[f] = hiss[f] + voiced[f];
+            Array.Sort(loudness);
+            double quiet = 0.05 * loudness[(int)(0.9 * (frames - 1))];
+            var part = new double[frames];
+            bool any = false;
+            for (int f = 0; f < frames; f++)
+            {
+                if (hiss[f] <= quiet) continue;
+                double db = 20 * Math.Log10((hiss[f] + 1e-9) / (voiced[f] + 1e-9));
+                part[f] = Math.Max(0, Math.Min(1, (db - 3) / 6));
+                any |= part[f] > 0;
+            }
+            if (!any) return x;
+            var smooth = new double[frames];   // over 5 frames, a switch at once would click
+            for (int f = 0; f < frames; f++)
+                for (int d = -2; d <= 2; d++)
+                    if (f + d >= 0 && f + d < frames) smooth[f] += part[f + d] / 5;
+
+            double[] was = MeanPower(x, null), now = MeanPower(null, noise);
+            var y = new float[x.Length];
+            for (int i = 0; i < x.Length; i++)
+            {
+                int f = i / HissHop;
+                double t = (i % HissHop) / (double)HissHop, m = smooth[f] + (smooth[Math.Min(f + 1, frames - 1)] - smooth[f]) * t;
+                if (m <= 0) { y[i] = x[i]; continue; }
+                double level = Math.Min(4, Math.Sqrt(was[i] / now[i]));
+                y[i] = (float)(x[i] * Math.Sqrt(1 - m) + noise[i] * level * Math.Sqrt(m));
+            }
+            return y;
+        }
+
+        /// <summary>The mean power around every sample, over HissLevelWindow samples. Give one of the two.</summary>
+        static double[] MeanPower(float[] a, double[] b)
+        {
+            int n = a != null ? a.Length : b.Length, half = HissLevelWindow / 2;
+            var sum = new double[n + 1];
+            for (int i = 0; i < n; i++) { double v = a != null ? a[i] : b[i]; sum[i + 1] = sum[i] + v * v; }
+            var r = new double[n];
+            for (int i = 0; i < n; i++)
+                r[i] = Math.Max(0, sum[Math.Min(n, i + half)] - sum[Math.Max(0, i - half)]) / HissLevelWindow + 1e-10;
+            return r;
+        }
+
+        /// <summary>Fourier transform in place. The length has to be a power of two.</summary>
+        static void Fft(double[] re, double[] im)
+        {
+            int n = re.Length;
+            for (int i = 1, j = 0; i < n; i++)
+            {
+                int bit = n >> 1;
+                for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+                j |= bit;
+                if (i >= j) continue;
+                double t = re[i]; re[i] = re[j]; re[j] = t;
+                t = im[i]; im[i] = im[j]; im[j] = t;
+            }
+            for (int size = 2; size <= n; size <<= 1)
+            {
+                int half = size / 2;
+                for (int k = 0; k < half; k++)
+                {
+                    double angle = -2 * Math.PI * k / size, c = Math.Cos(angle), s = Math.Sin(angle);
+                    for (int i = k; i < n; i += size)
+                    {
+                        double a = re[i + half] * c - im[i + half] * s, b = re[i + half] * s + im[i + half] * c;
+                        re[i + half] = re[i] - a; im[i + half] = im[i] - b;
+                        re[i] += a; im[i] += b;
+                    }
+                }
+            }
         }
 
         // Picked by ear on a clip that was sharpened after the radio sound. The radio rounds a part off again, so here it is a bit stronger.
@@ -585,6 +718,8 @@ namespace Lonapse
         public double HighCutHz;
         /// <summary>Sharper starts of sounds (RuntimeSpeech.Sharpen).</summary>
         public bool Sharpen;
+        /// <summary>Fresh noise in every s sound (RuntimeSpeech.FreshHiss). Only for the loñapsE voices, the English ones were not checked for it.</summary>
+        public bool FreshHiss;
 
         public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
@@ -740,6 +875,7 @@ namespace Lonapse
             if (!english)
             {
                 // the pace and the moods are in the training, so every band speaks as it was picked by ear
+                r.FreshHiss = true;
                 r.PitchSt = basis.PitchSt; r.Tempo = 1.0; r.NoiseScale = basis.NoiseScale; r.NoiseW = basis.NoiseW;
                 if (!mc && band == "panic") r.SpeakerId = KerbalScared;
                 if (!mc && band == "tense")

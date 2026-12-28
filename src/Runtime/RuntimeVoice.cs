@@ -33,7 +33,7 @@ namespace Lonapse
         {
             public string id, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
-            public bool sharpen, exclaims;
+            public bool sharpen, exclaims, freshHiss;
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -343,6 +343,7 @@ namespace Lonapse
             job.pitchSt = line.PitchSt;
             job.highCutHz = line.HighCutHz;
             job.sharpen = line.Sharpen || job.exclaims;
+            job.freshHiss = line.FreshHiss;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
                           + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
@@ -498,7 +499,7 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0);
+                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0, job.freshHiss);
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }
