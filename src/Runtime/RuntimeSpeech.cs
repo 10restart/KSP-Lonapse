@@ -720,6 +720,11 @@ namespace Lonapse
         public bool Sharpen;
         /// <summary>Fresh noise in every s sound (RuntimeSpeech.FreshHiss). Only for the loñapsE voices, the English ones were not checked for it.</summary>
         public bool FreshHiss;
+        /// <summary>A line in which the voice breaks is said again (VoiceCracks). Only Seratna needs it. Not for a callout, that has
+        /// to be heard at once.</summary>
+        public bool SayAgain;
+        /// <summary>How often one line is said at most.</summary>
+        public const int MostTakes = 3;
 
         public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
@@ -837,12 +842,6 @@ namespace Lonapse
 
         static bool CrewPanic(string kind) { return kind == "m.panic" || kind == "f.panic"; }
 
-        /// <summary>The kind for the words of a line. The scared mood screams, so a panic line without an exclamation
-        /// mark ("Control, I am alone and need help") is tense.</summary>
-        public static string KindForText(string kind, string spanish)
-        {
-            return CrewPanic(kind) && (spanish == null || spanish.IndexOf('!') < 0) ? BaseKind(kind) + ".tense" : kind;
-        }
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
         /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
         public const double TenseNoise = 0.90;
@@ -906,6 +905,7 @@ namespace Lonapse
             {
                 // the pace and the moods are in the training, so every band speaks as it was picked by ear
                 r.FreshHiss = true;
+                r.SayAgain = b == "f" && band != "callout";
                 r.PitchSt = basis.PitchSt; r.Tempo = 1.0; r.NoiseScale = basis.NoiseScale; r.NoiseW = basis.NoiseW;
                 if (!mc && band == "panic") r.SpeakerId = KerbalScared;
                 int sadSpeaker;

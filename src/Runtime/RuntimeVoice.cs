@@ -33,7 +33,8 @@ namespace Lonapse
         {
             public string id, kind, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
-            public bool sharpen, exclaims, freshHiss;
+            public bool sharpen, exclaims, freshHiss, sayAgain;
+            public int takes, breaks;       // how often it was said, and the breaks in the take that is kept
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -291,7 +292,6 @@ namespace Lonapse
         void Request(string kind, string spanishTemplate, string englishText, Action<Result> done, string warmKind)
         {
             bool en = RuntimeSpeech.English;
-            kind = RuntimeDelivery.KindForText(kind, spanishTemplate);
             var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
                                 spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
                                 done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en,
@@ -353,6 +353,7 @@ namespace Lonapse
             job.highCutHz = line.HighCutHz;
             job.sharpen = line.Sharpen || job.exclaims;
             job.freshHiss = line.FreshHiss;
+            job.sayAgain = line.SayAgain && job.warmKind == null;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
                           + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
@@ -508,11 +509,24 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0, job.freshHiss);
+                        int found = 0;
+                        if (job.sayAgain) { int rate; float[] raw = RuntimeSpeech.ReadWav(wav, out rate); found = VoiceCracks.Count(raw, rate); }
+                        if (job.takes++ == 0 || found < job.breaks)
+                        {
+                            float[] made = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0, job.freshHiss);
+                            if (made != null) { job.samples = made; job.breaks = found; }
+                        }
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }
                     try { File.Delete(job.wavPath); } catch (Exception) { }
+                    if (job.error == null && job.breaks > 0 && job.takes < RuntimeDelivery.MostTakes)
+                    {
+                        // the voice breaks in this line. The dispatcher sends it again, two threads may not write to one process
+                        lock (requests) requests.Enqueue(new KeyValuePair<string, Job>(job.kind, job));
+                        wake.Set();
+                        continue;
+                    }
                     lock (gate) finished.Enqueue(job);
                 }
             }
@@ -558,6 +572,7 @@ namespace Lonapse
             {
                 Job j;
                 lock (gate) { if (finished.Count == 0) return; j = finished.Dequeue(); }
+                if (j.error != null && j.samples != null && j.english == RuntimeSpeech.English) j.error = null;   // only a second try failed, the first one is fine
                 if (j.warmKind != null) { warmPending.Remove(j.warmKind); PumpWarm(); }
                 if (j.generation != generation) j.done = null; // asked by a scene that has ended
                 if (j.error == null && j.samples != null && j.warmKind == null && j.samples.Length <= SpeechCacheSamples)
@@ -570,6 +585,7 @@ namespace Lonapse
                             speechCache[j.cacheKey] = j.samples; speechCacheOrder.Enqueue(j.cacheKey); speechCacheSize += j.samples.Length;
                         }
                     }
+                if (j.takes > 1) Log.Info("Runtime voice: said " + j.takes + " times, " + j.breaks + " breaks left in \"" + j.spoken + "\"");
                 var r = new Result { error = j.error, spoken = j.spoken, piperMs = j.piperMs };
                 if (j.error == null && j.samples != null && j.done != null) // no clip for a warm-up line
                 {

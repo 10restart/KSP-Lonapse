@@ -4435,9 +4435,29 @@ public static class Tests
                 RuntimeDelivery enScared = RuntimeDelivery.For(panic, true), enTense = RuntimeDelivery.For(enProcess, true);
                 Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW && enScared.PitchSt == enTense.PitchSt && !enTense.Sharpen,
                       "voices: English panic still sounds like English tense", "");
-                Check(RuntimeDelivery.KindForText(panic, "¡Control, el motor ha muerto!") == panic && RuntimeDelivery.KindForText(panic, "Control, estoy solo y necesito ayuda.") == "m.tense"
-                      && RuntimeDelivery.KindForText("m", "¡Hola!") == "m" && RuntimeDelivery.KindForText("f.tense", "Hola.") == "f.tense" && RuntimeDelivery.KindForText("f.panic", "¡Fuego!") == "f.panic" && RuntimeDelivery.KindForText("f.panic", "Estoy sola.") == "f.tense",
-                      "voices: only a panic line with an exclamation mark is screamed", "");
+                Check(RuntimeDelivery.KindFor("f", PacingRules.VoiceBand("tense", true), "warning", "chatter") == "f.panic" && RuntimeDelivery.KindFor("m", PacingRules.VoiceBand("tense", false), "warning", "chatter") == "m.tense",
+                      "voices: a kerbal who panics says every tense line scared", "");
+                Check(RuntimeDelivery.For("f", false).SayAgain && RuntimeDelivery.For("f.tense", false).SayAgain && RuntimeDelivery.For("f.panic", false).SayAgain && !RuntimeDelivery.For("f.callout", false).SayAgain
+                      && !RuntimeDelivery.For("m", false).SayAgain && !RuntimeDelivery.For("mc", false).SayAgain && !RuntimeDelivery.For("f", true).SayAgain, "voices: only Seratna says a line with a break again, and never a callout", "");
+                // a vowel of 1.5 s, in the middle 25 ms of it are noise or silence
+                Func<int, float[]> vowel = what =>
+                {
+                    var wave = new float[33075];
+                    var hiss = new Random(3);
+                    double turn = 0;
+                    for (int at = 0; at < wave.Length; at++)
+                    {
+                        bool odd = at > 16000 && at < 16000 + 22050 * 0.025;
+                        turn += 210.0 / 22050;
+                        for (int over = 1; over < 8; over++) wave[at] += (float)(0.2 / over * Math.Sin(2 * Math.PI * over * turn));
+                        if (odd && what == 1) wave[at] = (float)(hiss.NextDouble() - 0.5);
+                        if (odd && what == 2) wave[at] = 0;
+                    }
+                    return wave;
+                };
+                int clean = VoiceCracks.Count(vowel(0), 22050), noisy = VoiceCracks.Count(vowel(1), 22050), pause = VoiceCracks.Count(vowel(2), 22050);
+                Check(clean == 0 && noisy == 1 && pause == 0 && VoiceCracks.Count(null, 22050) == 0 && VoiceCracks.Count(new float[100], 22050) == 0 && VoiceCracks.Count(new float[22050], 22050) == 0,
+                      "voices: a break in a vowel is found, a pause is not one", clean + " " + noisy + " " + pause);
             }
             {
                 RuntimeDelivery fT = RuntimeDelivery.For("f.tense", false), fS = RuntimeDelivery.For("f.panic", false), fC = RuntimeDelivery.For("f", false);
