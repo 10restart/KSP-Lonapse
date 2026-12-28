@@ -84,15 +84,22 @@ namespace Lonapse
         {
             KerbalVoice k = Create(name, courage, stupidity, isBadass);
             k.isFemale = female;
-            if (female)
-            {
-                // The raised range of the women used to end above the ceiling, so about three in ten had the same pitch.
-                // Now it fills the playable range and every name keeps a pitch of its own.
-                float place = (k.basePitch - HashPitchMin) / (HashPitchMax - HashPitchMin);
-                k.basePitch = DcMath.Lerp(DcMath.CrewPitchMinFemale, DcMath.CrewSpreadMax, place) * pitchFemale / DcMath.GenderPitchFemale;
-            }
-            else k.basePitch *= pitchMale;
+            k.pitchPlace = (k.basePitch - HashPitchMin) / (HashPitchMax - HashPitchMin);
+            k.genderFactor = female ? pitchFemale / DcMath.GenderPitchFemale : pitchMale / DcMath.GenderPitchMale;
+            k.PlacePitch();
             return k;
+        }
+
+        float pitchPlace, genderFactor = 1f;
+
+        /// <summary>The own pitch of this kerbal in the range of the voices that speak now. LoñapsE and English have
+        /// different ranges, so this runs again when the crew is read. Every name keeps its place in the range.</summary>
+        public void PlacePitch()
+        {
+            // the men of English mode start a bit above their floor, the G strain needs that room
+            float lo = !isFemale && RuntimeSpeech.English ? HashPitchMin * DcMath.GenderPitchMale : DcMath.CrewFloor(isFemale);
+            float hi = isFemale ? DcMath.CrewTop(true) : HashPitchMax * DcMath.GenderPitchMale;
+            basePitch = DcMath.Lerp(lo, hi, pitchPlace) * genderFactor;
         }
 
         public static KerbalVoice Create(string name, float courage, float stupidity, bool isBadass)
@@ -585,8 +592,8 @@ namespace Lonapse
                 var group = voices.FindAll(k => k.isFemale == f);
                 group.AddRange(radio.FindAll(k => k.isFemale == f));
                 var pitch = new float[group.Count];
-                for (int i = 0; i < group.Count; i++) pitch[i] = group[i].basePitch;
-                float[] mul = DcMath.SpreadPitches(pitch, CrewPitchGap, DcMath.CrewFloor(f), DcMath.CrewSpreadMax);
+                for (int i = 0; i < group.Count; i++) { group[i].PlacePitch(); pitch[i] = group[i].basePitch; }
+                float[] mul = DcMath.SpreadPitches(pitch, CrewPitchGap, DcMath.CrewFloor(f), DcMath.CrewTop(f));
                 for (int i = 0; i < group.Count; i++) group[i].pitchSpread = mul[i];
             }
         }

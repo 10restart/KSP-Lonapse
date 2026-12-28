@@ -14,7 +14,7 @@ namespace Lonapse
         static volatile bool english;
         /// <summary>English mode (the englishVoice setting): lines are spoken in English with the English voices.
         /// Set through RuntimeVoice.SetLanguage, read by the Piper dispatcher thread too.</summary>
-        public static bool English { get { return english; } set { english = value; } }
+        public static bool English { get { return english; } set { english = value; DcMath.EnglishVoices = value; } }
 
         /// <summary>Marks a name in a Spanish template: "‹Jebediah›, aquí Control." The name is spoken as itself,
         /// the rest becomes loñapsE.</summary>
@@ -590,12 +590,13 @@ namespace Lonapse
 
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
-            // one voice with three moods, trained for the crew: speaker 0 calm, 1 tense, 2 scared
-            new RuntimeDelivery { Kind = "m", Voice = "es_ES-kerbal-medium", SpeakerId = 0, PitchSt = 7.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
-            new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 3.0 },
-            new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
+            // Voices trained on loñapsE itself. Noiro and Seratna have three moods: speaker 0 calm, 1 tense, 2 scared.
+            // Lortnoc is always calm.
+            new RuntimeDelivery { Kind = "m", Voice = "lonapse-noiro-medium", SpeakerId = 0, PitchSt = 7.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
+            new RuntimeDelivery { Kind = "f", Voice = "lonapse-seratna-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
+            new RuntimeDelivery { Kind = "mc", Voice = "lonapse-lortnoc-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
             // the tower is the voice of Mission Control, lower and on an airband radio (RadioVoice.Tower)
-            new RuntimeDelivery { Kind = "tower", Voice = "es_MX-ald-medium", PitchSt = 1.5 },
+            new RuntimeDelivery { Kind = "tower", Voice = "lonapse-lortnoc-medium", SpeakerId = 0, PitchSt = 3.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
         };
 
         /// <summary>The voices of English mode (RuntimeVoice.English), picked by ear from sample lines. The men are
@@ -612,7 +613,8 @@ namespace Lonapse
         };
 
         // BAND_DELIVERY, MC_LIVELY_* and PANIC_NOISE_* in build_lonapse.py: a runtime line must sound like the
-        // recorded lines of the same band. Tempo factor and extra semitones per delivery band.
+        // recorded lines of the same band. Tempo factor and extra semitones per delivery band. Only the English voices
+        // use them, the loñapsE voices were trained with their own pace.
         static readonly Dictionary<string, double[]> Bands = new Dictionary<string, double[]> {
             { "calm", new[] { 1.00, 0.0 } }, { "tense", new[] { 1.10, 0.0 } }, { "panic", new[] { 1.10, 0.0 } },
             { "mc_panic", new[] { 0.95, 0.3 } }, { "callout", new[] { 1.08, 0.5 } },
@@ -657,17 +659,19 @@ namespace Lonapse
         public const double KerbalTenseLength = 0.69;
 
         /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
-        /// every line. The scared mood of the men has the speed of the calm one, so it needs no process of its own. The
-        /// English voice has no moods, there panic is the same as tense.</summary>
+        /// every line. The scared mood of the crew has the speed of the calm one, so it needs no process of its own. The
+        /// English voices have no moods, there panic is the same as tense.</summary>
         public static string ProcessKind(string kind) { return ProcessKind(kind, RuntimeSpeech.English); }
 
-        public static string ProcessKind(string kind, bool english) { return kind != "m.panic" ? kind : english ? "m.tense" : "m"; }
+        public static string ProcessKind(string kind, bool english) { return !CrewPanic(kind) ? kind : english ? BaseKind(kind) + ".tense" : BaseKind(kind); }
+
+        static bool CrewPanic(string kind) { return kind == "m.panic" || kind == "f.panic"; }
 
         /// <summary>The kind for the words of a line. The scared mood screams, so a panic line without an exclamation
         /// mark ("Control, I am alone and need help") is tense.</summary>
         public static string KindForText(string kind, string spanish)
         {
-            return kind == "m.panic" && (spanish == null || spanish.IndexOf('!') < 0) ? "m.tense" : kind;
+            return CrewPanic(kind) && (spanish == null || spanish.IndexOf('!') < 0) ? BaseKind(kind) + ".tense" : kind;
         }
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
         /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
@@ -676,8 +680,7 @@ namespace Lonapse
         /// <summary>
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
         /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind.
-        /// Panic of the women speaks as tense: the same tempo and pitch. Panic of the men is a mood of their voice, in
-        /// the calm process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
+        /// Panic of the crew is a mood of their voice, in the calm process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
         /// RuntimeVoice.MaxCrewWorkers (9). A tense flight then stopped one and loaded another, and loading a model
         /// takes all cores for a moment: the audio cut out.
         /// The countdown has fixed recordings and does not request runtime synthesis.
@@ -690,7 +693,7 @@ namespace Lonapse
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";
-            else if (band == "panic" && speaker == "m") b = "panic";
+            else if (band == "panic" && !mc) b = "panic";
             else if (band == "tense" || band == "panic") b = "tense";
             else b = "calm";
             return b == "calm" ? speaker : speaker + "." + b;
@@ -724,15 +727,16 @@ namespace Lonapse
             if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; if (!english) r.NoiseW = McLivelyNoiseW; }
             else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; if (!english) r.NoiseW = PanicNoiseW; }
             if (band == "tense") r.NoiseScale = TenseNoise;
-            if (b == "m" && band == "panic" && english) { r.NoiseScale = TenseNoise; r.NoiseW = basis.NoiseW; }   // the English voice has no moods
-            if (b == "m" && !english && (band == "tense" || band == "panic"))
+            if (!mc && band == "panic" && english) { r.NoiseScale = TenseNoise; r.NoiseW = basis.NoiseW; }   // the English voices have no moods
+            if (!english)
             {
-                r.SpeakerId = band == "panic" ? KerbalScared : KerbalTense;
-                r.Tempo = 1.0; r.NoiseScale = KerbalNoise; r.NoiseW = KerbalNoiseW;
-                if (band == "tense")
+                // the pace and the moods are in the training, so every band speaks as it was picked by ear
+                r.PitchSt = basis.PitchSt; r.Tempo = 1.0; r.NoiseScale = basis.NoiseScale; r.NoiseW = basis.NoiseW;
+                if (!mc && band == "panic") r.SpeakerId = KerbalScared;
+                if (!mc && band == "tense")
                 {
                     // this mood learned the Kerbal pitch itself. Spoken slowly and raised like the others, it cracked
-                    r.PitchSt = 0; r.Tempo = 1.0 / KerbalTenseLength; r.Sharpen = true;
+                    r.SpeakerId = KerbalTense; r.PitchSt = 0; r.Tempo = 1.0 / KerbalTenseLength; r.Sharpen = true;
                 }
             }
             return r;

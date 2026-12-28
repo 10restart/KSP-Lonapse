@@ -577,7 +577,7 @@ public static class Tests
 
         Check(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_final") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "mc"
               && RuntimeDelivery.KindFor("m", "calm", "chatter", "tower_final") == "m" && RuntimeDelivery.For("tower", true).PitchSt == 2.5
-              && RuntimeDelivery.For("tower", false).PitchSt == 1.5, "plane radio: only Mission Control's part gets the tower voice", null);
+              && RuntimeDelivery.For("tower", false).PitchSt == 3.0 && RuntimeDelivery.For("tower", false).Voice == RuntimeDelivery.For("mc", false).Voice, "plane radio: only Mission Control's part gets the tower voice", null);
 
         f = new RadioFlight(10000, false); f.i.height = 5000; f.i.gear = GearState.Up;
         f.Leg(20, 0, 17000); bool edge = f.radio.Zone; f.Leg(20, 0, 19000); bool left = !f.radio.Zone; f.Leg(20, 0, 17000); bool still = !f.radio.Zone; f.Leg(20, 0, 12000);
@@ -2907,7 +2907,7 @@ public static class Tests
             double cutRms = cutLine == null ? -240 : RuntimeSpeech.GatedRmsDb(cutLine);
             Check(cutLine != null && Math.Abs(cutRms + 20.0) < 1.0, "runtime voice: a cut line keeps the -20 dB RMS of the others", cutRms.ToString("0.0") + " dB");
             RuntimeDelivery f = RuntimeDelivery.For("f.tense", true), fes = RuntimeDelivery.For("f", false), m = RuntimeDelivery.For("m", true);
-            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 3.0 && fes.HighCutHz == 0 && m.HighCutHz == 0,
+            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 4.5 && fes.HighCutHz == 0 && m.HighCutHz == 0,
                   "runtime voice: only the English woman has the high cut, in every band", null);
         }
         // pitch: count zero crossings, 220 Hz times the ratio
@@ -4359,13 +4359,13 @@ public static class Tests
             RuntimeDelivery fP = RuntimeDelivery.For(RuntimeDelivery.KindFor("f", "panic", "chatter", "chatter"));
             RuntimeDelivery mC = RuntimeDelivery.For(RuntimeDelivery.KindFor("m", "calm", "callout", "staging"));
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
-                && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
-                && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
+                && mcCalm.Tempo == 1.0 && mcCalm.NoiseScale == RuntimeDelivery.KerbalNoise && mcCalm.PitchSt == 4.5 && mcCalm.SpeakerId == 0
+                && mcPanic.Tempo == 1.0 && mcPanic.PitchSt == 4.5 && mcPanic.SpeakerId == 0 && !mcPanic.Sharpen
                 && Math.Abs(mT.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9 && mT.PitchSt == 0 && mT.Sharpen
-                && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 3.0) < 1e-9
-                && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
+                && fP.Kind == "f.panic" && fP.SpeakerId == RuntimeDelivery.KerbalScared && fP.NoiseScale == RuntimeDelivery.KerbalNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && fP.Tempo == 1.0 && fP.PitchSt == 4.5
+                && mC.Tempo == 1.0 && mC.PitchSt == 7.0 && mC.SpeakerId == 0
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
-            Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
+            Check(same, "voices: the loñapsE voices keep their own pace and pitch in every band, and countdown uses recordings", "");
             {
                 string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic, false), enProcess = RuntimeDelivery.ProcessKind(panic, true);
                 RuntimeDelivery calm = RuntimeDelivery.For("m", false), scared = RuntimeDelivery.For(panic, false), proc = RuntimeDelivery.For(process, false);
@@ -4376,8 +4376,17 @@ public static class Tests
                 Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW && enScared.PitchSt == enTense.PitchSt && !enTense.Sharpen,
                       "voices: English panic still sounds like English tense", "");
                 Check(RuntimeDelivery.KindForText(panic, "¡Control, el motor ha muerto!") == panic && RuntimeDelivery.KindForText(panic, "Control, estoy solo y necesito ayuda.") == "m.tense"
-                      && RuntimeDelivery.KindForText("m", "¡Hola!") == "m" && RuntimeDelivery.KindForText("f.tense", "Hola.") == "f.tense" && RuntimeDelivery.KindFor("f", "panic", "warning", "chatter") == "f.tense",
+                      && RuntimeDelivery.KindForText("m", "¡Hola!") == "m" && RuntimeDelivery.KindForText("f.tense", "Hola.") == "f.tense" && RuntimeDelivery.KindForText("f.panic", "¡Fuego!") == "f.panic" && RuntimeDelivery.KindForText("f.panic", "Estoy sola.") == "f.tense",
                       "voices: only a panic line with an exclamation mark is screamed", "");
+            }
+            {
+                RuntimeDelivery fT = RuntimeDelivery.For("f.tense", false), fS = RuntimeDelivery.For("f.panic", false), fC = RuntimeDelivery.For("f", false);
+                Check(fT.SpeakerId == 1 && fT.PitchSt == 0 && fT.Sharpen && Math.Abs(fT.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9
+                      && RuntimeDelivery.ProcessKind("f.panic", false) == "f" && fS.SpeakerId == 2 && !fS.Sharpen && fS.Voice == fC.Voice && fS.PitchSt == fC.PitchSt
+                      && fS.LengthScale == fC.LengthScale && fS.NoiseScale == fC.NoiseScale && fS.NoiseW == fC.NoiseW, "voices: the women have the same three moods as the men", null);
+                RuntimeDelivery enS = RuntimeDelivery.For("f.panic", true), enT = RuntimeDelivery.For(RuntimeDelivery.ProcessKind("f.panic", true), true);
+                Check(enT.Kind == "f.tense" && enS.SpeakerId == enT.SpeakerId && enS.PitchSt == enT.PitchSt && enS.LengthScale == enT.LengthScale && enS.NoiseScale == enT.NoiseScale
+                      && enS.NoiseW == enT.NoiseW && enS.HighCutHz == enT.HighCutHz, "voices: a scared English woman still sounds like a tense one", null);
             }
             {
                 RuntimeDelivery enM = RuntimeDelivery.For("m.tense", true), enMc = RuntimeDelivery.For("mc", true);
@@ -4386,14 +4395,14 @@ public static class Tests
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
                       && enM.PitchSt == 8.0 && Math.Abs(enM.Tempo - 1.10) < 1e-9
                       && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9
-                      && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
+                      && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.KerbalNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");
                 bool was = RuntimeSpeech.English;
                 RuntimeSpeech.English = true;
                 bool byFlag = RuntimeDelivery.For("mc").Voice == "en_US-libritts-high";
                 RuntimeSpeech.English = false;
-                byFlag &= RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium";
+                byFlag &= RuntimeDelivery.For("mc").Voice == "lonapse-lortnoc-medium";
                 RuntimeSpeech.English = was;
                 Check(byFlag, "voices: the English flag picks the voice set", "");
                 string enSp = RuntimeSpeech.SpokenEnglish("‹Jebediah›, closing at 12 m/s. We're 82 km up, 2.3 km/s. EVA ready, Commander Valentina.");
@@ -4461,7 +4470,7 @@ public static class Tests
         PhraseEntry x1 = mt.Get("x_1");
         Check(mixErr.Count == 0 && mt.Count == 2 && x1 != null && x1.LonapseText == LonapseText.ReverseText(x1.Spanish) && x1.Folder == "control/calm",
               "runtime voice: extra rows in the source format parse after the built table", string.Join(" ; ", mixErr.ToArray()));
-        Check(RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
+        Check(RuntimeDelivery.For("mc").Voice == "lonapse-lortnoc-medium" && RuntimeDelivery.For("f").Voice == "lonapse-seratna-medium" && RuntimeDelivery.For("m").Voice == "lonapse-noiro-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
               && RuntimeDelivery.For("x") == null, "runtime voice: delivery per kind like the build (voice, length scale)", null);
     }
 
@@ -5859,6 +5868,9 @@ public static class Tests
             Check(StressModel.RealFailure(0, 0.92f, false, lc.lossOfControlTime), "loss of control: 2.5 s at 4.5 rad/s is a failure", "time " + lc.lossOfControlTime.ToString("0.00"));
 
             // ---- gender pitch and cooldown key ----
+            // the ranges of the English voices, the loñapsE voices have their own below
+            bool wasEnglish = RuntimeSpeech.English;
+            RuntimeSpeech.English = true;
             KerbalVoice fem = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true);
             KerbalVoice mal = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false, false);
             KerbalVoice val4 = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true);
@@ -5879,8 +5891,25 @@ public static class Tests
             Check(fem.tremRate == val4.tremRate && fem.timbre == val4.timbre && fem.rngSeed == val4.rngSeed,
                   "gender: hash profile (tremolo, timbre, seed) unchanged by gender", null);
             Near(KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true, 1.2f, 0.8f).basePitch, fem.basePitch * 1.2 / 1.06, 1e-5, "gender: custom female factor is applied");
-            Check(KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false).basePitch == KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false, false, 1f, 1f).basePitch,
-                  "gender: factors 1 give the hash pitch", null);
+            Near(KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false, false, 1f, 1f).basePitch, KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false).basePitch, 1e-5,
+                 "gender: factors 1 give the hash pitch");
+            KerbalVoice moved = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true);
+            RuntimeSpeech.English = false;
+            float wLo = 9f, wHi = 0f, mLo = 9f, mHi = 0f;
+            for (int n = 0; n < 300; n++)
+            {
+                float w = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, true).basePitch, g = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, false).basePitch;
+                wLo = Math.Min(wLo, w); wHi = Math.Max(wHi, w); mLo = Math.Min(mLo, g); mHi = Math.Max(mHi, g);
+            }
+            Check(wLo >= 0.925f && wLo < 0.93f && wHi <= 1.0801f && wHi > 1.07f && mLo >= 0.917f && mLo < 0.925f && mHi <= 1.0753f && mHi > 1.065f,
+                  "gender: the loñapsE voices fill the range picked by ear", string.Format("women {0:0.000} to {1:0.000}, men {2:0.000} to {3:0.000}", wLo, wHi, mLo, mHi));
+            Near(DcMath.CrewVoicePitch(0.5f, false, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.917, 1e-5, "gender: Noiro never goes under his floor, also under G");
+            Near(DcMath.CrewVoicePitch(0.5f, true, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.925, 1e-5, "gender: Seratna never goes under her floor, also under G");
+            Check(1.07f * DcMath.CrewPairNudge(1.06f, true, 1.07f, true, 0.05f, 1.12f) <= 1.0801f, "gender: a talk between two women stays under Seratna's ceiling", null);
+            float english = moved.basePitch; moved.PlacePitch();
+            Near(moved.basePitch, KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true).basePitch, 1e-6, "gender: after a language change a kerbal moves to the range of the new voice");
+            Check(moved.basePitch != english, "gender: the two languages have a different range", null);
+            RuntimeSpeech.English = wasEnglish;
             Check(bill4.CooldownKey == "sk:Bill Kerman", "cooldown key: sk:<name>", bill4.CooldownKey);
         }
     }
