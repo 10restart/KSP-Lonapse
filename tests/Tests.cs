@@ -4397,6 +4397,36 @@ public static class Tests
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: the loñapsE voices keep their own pace and pitch in every band, and countdown uses recordings", "");
             {
+                // the sad mood: only for a loss, only when the voice has it, in the calm process with the same settings
+                Func<string, string, string, string> kindOf = (speaker, mood, ev) => RuntimeDelivery.KindFor(speaker, mood, "chatter", ev);
+                bool without = kindOf("m", "tense", "crew_lost") == "m.tense" && kindOf("mc", "calm", "after_loss") == "mc";
+                const string config = "{\"num_speakers\": 5, \"speaker_id_map\": { \"calm\": 0,\n \"tense\": 1, \"scared\": 2, \"joke\": 3, \"sad\": 4 }, \"other\": {\"sad\": 9}}";
+                bool read = RuntimeDelivery.SpeakerNamed(config, "sad") == 4 && RuntimeDelivery.SpeakerNamed("{\"speaker_id_map\": {\"calm\": 0}, \"x\": {\"sad\": 9}}", "sad") == -1 && RuntimeDelivery.SpeakerNamed(null, "sad") == -1;
+                bool wasEnglish = RuntimeSpeech.English, wasTower = RuntimeDelivery.TowerOnAir;
+                try
+                {
+                    RuntimeSpeech.English = false; RuntimeDelivery.TowerOnAir = false;
+                    foreach (RuntimeDelivery d in RuntimeDelivery.All) RuntimeDelivery.SadSpeakers[d.Voice] = d.Kind == "m" || d.Kind == "f" ? 4 : 1;
+                    bool with = kindOf("m", "tense", "crew_lost") == "m.sad" && kindOf("f", "panic", "crew_lost") == "f.sad" && kindOf("mc", "tense", "vessel_lost") == "mc.sad"
+                                && kindOf("mc", "calm", "after_loss") == "mc.sad" && kindOf("mc", "calm", "probe_lost") == "mc.sad" && kindOf("f", "calm", "mate_lost") == "f.sad"
+                                && kindOf("mc", "tense", "part_lost") == "mc.tense" && kindOf("mc", "calm", "lost_crash") == "mc" && kindOf("m", "calm", "chatter") == "m";
+                    RuntimeDelivery.TowerOnAir = true;
+                    with &= kindOf("mc", "tense", "crew_lost") == "tower.sad" && kindOf("mc", "calm", "chatter") == "tower";
+                    bool process = true;
+                    foreach (string who in new[] { "m", "f", "mc", "tower" })
+                    {
+                        RuntimeDelivery calmly = RuntimeDelivery.For(who, false), sad = RuntimeDelivery.For(who + ".sad", false);
+                        process &= RuntimeDelivery.ProcessKind(who + ".sad", false) == who && sad.SpeakerId == (who == "m" || who == "f" ? 4 : 1) && sad.Voice == calmly.Voice && sad.LengthScale == calmly.LengthScale
+                                   && sad.NoiseScale == calmly.NoiseScale && sad.NoiseW == calmly.NoiseW && sad.PitchSt == calmly.PitchSt && !sad.Sharpen;
+                    }
+                    RuntimeSpeech.English = true; RuntimeDelivery.TowerOnAir = false;
+                    bool english = kindOf("m", "tense", "crew_lost") == "m.tense" && kindOf("mc", "calm", "after_loss") == "mc";
+                    Check(without && read && with && process && english, "voices: a loss is sad when the voice learned it, in the calm process, and English stays as it was",
+                          without + " " + read + " " + with + " " + process + " " + english);
+                }
+                finally { RuntimeSpeech.English = wasEnglish; RuntimeDelivery.TowerOnAir = wasTower; RuntimeDelivery.SadSpeakers.Clear(); }
+            }
+            {
                 string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic, false), enProcess = RuntimeDelivery.ProcessKind(panic, true);
                 RuntimeDelivery calm = RuntimeDelivery.For("m", false), scared = RuntimeDelivery.For(panic, false), proc = RuntimeDelivery.For(process, false);
                 Check(panic == "m.panic" && process == "m" && enProcess == "m.tense" && calm.SpeakerId == 0 && RuntimeDelivery.For("m.tense", false).SpeakerId == 1 && scared.SpeakerId == 2 && !scared.Sharpen && !calm.Sharpen

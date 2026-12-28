@@ -297,9 +297,9 @@ namespace Lonapse
             if (s.asked) return;
             s.asked = true;
             if (s.line.Role == "probe") { s.clip = Beep(s.line.Mood); s.shared = true; s.ready = true; return; }
-            string kind = RuntimeDelivery.KindFor(s.kerbal == null ? "mc" : s.kerbal.isFemale ? "f" : "m", s.line.Band, "chatter", "chatter");
+            string kind = RuntimeDelivery.KindFor(s.kerbal == null ? "mc" : s.kerbal.isFemale ? "f" : "m", s.line.Band, "chatter", s.line.Topic);
             // the tower may have been the last voice on the air in the flight before
-            if (s.kerbal == null) kind = "mc";
+            if (s.kerbal == null) kind = kind != null && kind.EndsWith(".sad", StringComparison.Ordinal) ? "mc.sad" : "mc";
             string why = kind == null ? "no voice" : RuntimeVoice.Missing(kind);
             if (why != null) { Log.Warn("Space Center: " + s.line.Id + " has no voice (" + why + ")"); s.ready = true; return; }
             RuntimeVoice.Shared.Request(kind, s.line.Spanish, s.line.English, r =>

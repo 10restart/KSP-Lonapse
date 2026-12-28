@@ -726,7 +726,7 @@ namespace Lonapse
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
             // Voices trained on loñapsE itself. Noiro and Seratna have three moods: speaker 0 calm, 1 tense, 2 scared.
-            // Lortnoc is always calm.
+            // Lortnoc is calm. A sad mood is in the voice file itself, see SadSpeakers.
             new RuntimeDelivery { Kind = "m", Voice = "lonapse-noiro-medium", SpeakerId = 0, PitchSt = 7.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
             new RuntimeDelivery { Kind = "f", Voice = "lonapse-seratna-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
             new RuntimeDelivery { Kind = "mc", Voice = "lonapse-lortnoc-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
@@ -752,7 +752,7 @@ namespace Lonapse
         // use them, the loñapsE voices were trained with their own pace.
         static readonly Dictionary<string, double[]> Bands = new Dictionary<string, double[]> {
             { "calm", new[] { 1.00, 0.0 } }, { "tense", new[] { 1.10, 0.0 } }, { "panic", new[] { 1.10, 0.0 } },
-            { "mc_panic", new[] { 0.95, 0.3 } }, { "callout", new[] { 1.08, 0.5 } },
+            { "mc_panic", new[] { 0.95, 0.3 } }, { "sad", new[] { 1.00, 0.0 } }, { "callout", new[] { 1.08, 0.5 } },
         };
         public const double McLivelyTempo = 1.04, McLivelyNoise = 0.80, McLivelyNoiseW = 0.90;
 
@@ -770,7 +770,7 @@ namespace Lonapse
         public static string PrepareControlVoice(PhraseEntry e)
         {
             string kind = KindFor("mc", e.Band, e.Severity, e.Event);
-            e.PreparedTower = kind == "tower";
+            e.PreparedTower = BaseKind(kind) == "tower";
             return kind;
         }
 
@@ -790,6 +790,30 @@ namespace Lonapse
         /// noise the voice cracked.</summary>
         public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
         public const int KerbalTense = 1, KerbalScared = 2;
+        /// <summary>The speaker number of the sad mood per voice, read from the config of the voice (RuntimeVoice.Init). A voice
+        /// that is not in here never learned it, and then its lines about a loss sound like any other line.</summary>
+        public static readonly Dictionary<string, int> SadSpeakers = new Dictionary<string, int>();
+
+        /// <summary>The number of a mood in the config of a Piper voice, -1 when the voice does not have it.</summary>
+        public static int SpeakerNamed(string config, string mood)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(config ?? "", "\"speaker_id_map\"\\s*:\\s*\\{[^}]*\"" + mood + "\"\\s*:\\s*(\\d+)");
+            return m.Success ? int.Parse(m.Groups[1].Value) : -1;
+        }
+
+        /// <summary>Events about a kerbal, a ship or a probe that is gone, in flight and at the Space Center. A debrief that
+        /// only tells what broke is not one of them.</summary>
+        public static bool Mourns(string ev) { return ev != null && Array.IndexOf(Mourning, ev) >= 0; }
+        static readonly string[] Mourning = { "crew_lost", "vessel_lost", "after_loss",
+                                              "open_sad", "close_sad", "mate_lost", "lost", "lost_at", "probe_lost", "probe_lost_at" };
+
+        static bool SadVoice(string speaker)
+        {
+            if (RuntimeSpeech.English) return false;
+            foreach (RuntimeDelivery d in All) if (d.Kind == speaker) return SadSpeakers.ContainsKey(d.Voice);
+            return false;
+        }
+
         /// <summary>How much louder a calm line is that is one exclamation. Piper and Shape make every line equally loud. Picked by ear.</summary>
         public const double ExclaimDb = 4.0;
 
@@ -803,11 +827,13 @@ namespace Lonapse
         }
 
         /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
-        /// every line. The scared mood of the crew has the speed of the calm one, so it needs no process of its own. The
-        /// English voices have no moods, there panic is the same as tense.</summary>
+        /// every line. The scared mood of the crew and the sad mood have the speed of the calm one, so they need no process
+        /// of their own. The English voices have no moods, there panic is the same as tense.</summary>
         public static string ProcessKind(string kind) { return ProcessKind(kind, RuntimeSpeech.English); }
 
-        public static string ProcessKind(string kind, bool english) { return !CrewPanic(kind) ? kind : english ? BaseKind(kind) + ".tense" : BaseKind(kind); }
+        public static string ProcessKind(string kind, bool english) { return !CrewPanic(kind) && !Sad(kind) ? kind : english ? BaseKind(kind) + ".tense" : BaseKind(kind); }
+
+        static bool Sad(string kind) { return kind != null && kind.EndsWith(".sad", StringComparison.Ordinal); }
 
         static bool CrewPanic(string kind) { return kind == "m.panic" || kind == "f.panic"; }
 
@@ -823,7 +849,8 @@ namespace Lonapse
 
         /// <summary>
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
-        /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind.
+        /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind. A line about a loss is sad in
+        /// every band ("m.sad"), when the voice learned that.
         /// Panic of the crew is a mood of their voice, in the calm process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
         /// RuntimeVoice.MaxCrewWorkers (9). A tense flight then stopped one and loaded another, and loading a model
         /// takes all cores for a moment: the audio cut out.
@@ -833,7 +860,10 @@ namespace Lonapse
         {
             if (ev == "countdown") return null;
             bool mc = speaker == "mc";
-            if (mc && TowerSpeaks(ev)) return "tower";   // always calm, so one Piper process is enough
+            bool sad = Mourns(ev) && severity != "callout";
+            // calm or sad, so one Piper process is enough
+            if (mc && TowerSpeaks(ev)) return sad && SadVoice("tower") ? "tower.sad" : "tower";
+            if (sad && SadVoice(speaker)) return speaker + ".sad";
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";
@@ -878,6 +908,8 @@ namespace Lonapse
                 r.FreshHiss = true;
                 r.PitchSt = basis.PitchSt; r.Tempo = 1.0; r.NoiseScale = basis.NoiseScale; r.NoiseW = basis.NoiseW;
                 if (!mc && band == "panic") r.SpeakerId = KerbalScared;
+                int sadSpeaker;
+                if (band == "sad" && SadSpeakers.TryGetValue(basis.Voice, out sadSpeaker)) r.SpeakerId = sadSpeaker;
                 if (!mc && band == "tense")
                 {
                     // this mood learned the Kerbal pitch and its pace itself. Spoken slowly and raised like the others, it

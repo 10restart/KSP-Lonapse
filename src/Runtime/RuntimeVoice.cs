@@ -90,6 +90,14 @@ namespace Lonapse
             }
             root = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/Lonapse/PluginData/Runtime");
             englishPackDir = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/LonapseEnglishVoices/PluginData/voices");
+            foreach (RuntimeDelivery d in RuntimeDelivery.All)
+                try
+                {
+                    string config = VoicePath(d.Voice) + ".json";
+                    int sad = File.Exists(config) ? RuntimeDelivery.SpeakerNamed(File.ReadAllText(config), "sad") : -1;
+                    if (sad >= 0) RuntimeDelivery.SadSpeakers[d.Voice] = sad;
+                }
+                catch (Exception e) { Log.Warn("Runtime voice: could not read the moods of " + d.Voice + ": " + e.Message); }
         }
 
         public RuntimeVoice() { Init(); }
