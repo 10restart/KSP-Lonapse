@@ -654,7 +654,7 @@ namespace Lonapse
         public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
         public const int KerbalTense = 1, KerbalScared = 2;
         /// <summary>The training lines of the tense mood were acted slowly, about 30% slower than the calm ones. This speed was picked by ear.</summary>
-        public const double KerbalTenseLength = 0.76;
+        public const double KerbalTenseLength = 0.69;
 
         /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
         /// every line. The scared mood of the men has the speed of the calm one, so it needs no process of its own. The
