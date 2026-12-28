@@ -2906,6 +2906,15 @@ public static class Tests
             float[] cutLine = RuntimeSpeech.FromPiperWav(ms.ToArray(), 3.0, 7500);
             double cutRms = cutLine == null ? -240 : RuntimeSpeech.GatedRmsDb(cutLine);
             Check(cutLine != null && Math.Abs(cutRms + 20.0) < 1.0, "runtime voice: a cut line keeps the -20 dB RMS of the others", cutRms.ToString("0.0") + " dB");
+            float[] loud = RuntimeSpeech.FromPiperWav(ms.ToArray(), 3.0, 0, false, RuntimeDelivery.ExclaimDb);
+            double loudRms = loud == null ? -240 : RuntimeSpeech.GatedRmsDb(loud), loudPeak = 0;
+            if (loud != null) foreach (float v in loud) loudPeak = Math.Max(loudPeak, Math.Abs(v));
+            Check(loud != null && Math.Abs(loudRms + 20.0 - RuntimeDelivery.ExclaimDb) < 1.0 && 20 * Math.Log10(loudPeak) <= -1.85,
+                  "runtime voice: an exclamation is 4 dB louder and its peak still stays under -1.9 dBFS", loudRms.ToString("0.0") + " dB");
+            Check(RuntimeDelivery.Exclaims("m", "¡Tenemos empuje!", false) && RuntimeDelivery.Exclaims("mc", "¡Sonda! ¡Ha funcionado!", false) && RuntimeDelivery.Exclaims("tower", "¡Bienvenidos!", false)
+                  && !RuntimeDelivery.Exclaims("m", "Ya está. ¡Tenemos empuje!", false) && !RuntimeDelivery.Exclaims("m", "Tenemos empuje.", false) && !RuntimeDelivery.Exclaims("m", null, false)
+                  && !RuntimeDelivery.Exclaims("m.tense", "¡Bajamos!", false) && !RuntimeDelivery.Exclaims("f.panic", "¡Fuego!", false) && !RuntimeDelivery.Exclaims("m", "¡Tenemos empuje!", true),
+                  "runtime voice: only a calm loñapsE line that is one exclamation is louder", null);
             RuntimeDelivery f = RuntimeDelivery.For("f.tense", true), fes = RuntimeDelivery.For("f", false), m = RuntimeDelivery.For("m", true);
             Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 4.5 && fes.HighCutHz == 0 && m.HighCutHz == 0,
                   "runtime voice: only the English woman has the high cut, in every band", null);
@@ -4361,7 +4370,7 @@ public static class Tests
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
                 && mcCalm.Tempo == 1.0 && mcCalm.NoiseScale == RuntimeDelivery.KerbalNoise && mcCalm.PitchSt == 4.5 && mcCalm.SpeakerId == 0
                 && mcPanic.Tempo == 1.0 && mcPanic.PitchSt == 4.5 && mcPanic.SpeakerId == 0 && !mcPanic.Sharpen
-                && Math.Abs(mT.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9 && mT.PitchSt == 0 && mT.Sharpen
+                && Math.Abs(mT.LengthScale - 1.0) < 1e-9 && mT.PitchSt == 0 && mT.Sharpen
                 && fP.Kind == "f.panic" && fP.SpeakerId == RuntimeDelivery.KerbalScared && fP.NoiseScale == RuntimeDelivery.KerbalNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && fP.Tempo == 1.0 && fP.PitchSt == 4.5
                 && mC.Tempo == 1.0 && mC.PitchSt == 7.0 && mC.SpeakerId == 0
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
@@ -4381,7 +4390,7 @@ public static class Tests
             }
             {
                 RuntimeDelivery fT = RuntimeDelivery.For("f.tense", false), fS = RuntimeDelivery.For("f.panic", false), fC = RuntimeDelivery.For("f", false);
-                Check(fT.SpeakerId == 1 && fT.PitchSt == 0 && fT.Sharpen && Math.Abs(fT.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9
+                Check(fT.SpeakerId == 1 && fT.PitchSt == 0 && fT.Sharpen && Math.Abs(fT.LengthScale - 1.0) < 1e-9
                       && RuntimeDelivery.ProcessKind("f.panic", false) == "f" && fS.SpeakerId == 2 && !fS.Sharpen && fS.Voice == fC.Voice && fS.PitchSt == fC.PitchSt
                       && fS.LengthScale == fC.LengthScale && fS.NoiseScale == fC.NoiseScale && fS.NoiseW == fC.NoiseW, "voices: the women have the same three moods as the men", null);
                 RuntimeDelivery enS = RuntimeDelivery.For("f.panic", true), enT = RuntimeDelivery.For(RuntimeDelivery.ProcessKind("f.panic", true), true);
@@ -4394,7 +4403,7 @@ public static class Tests
                 Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == RuntimeDelivery.KerbalTense
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
                       && enM.PitchSt == 8.0 && Math.Abs(enM.Tempo - 1.10) < 1e-9
-                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - 1.0) < 1e-9
                       && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.KerbalNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");

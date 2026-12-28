@@ -429,7 +429,7 @@ namespace Lonapse
         /// both ends, gain to -20 dB gated RMS with the peak under -1.9 dBFS, then cut long quiet edges. Null when
         /// there is no speech.
         /// </summary>
-        public static float[] Shape(float[] x)
+        public static float[] Shape(float[] x, double louderDb = 0)
         {
             if (x == null) return null;
             double[] fdb = FrameDb(x);
@@ -450,7 +450,7 @@ namespace Lonapse
                 s[pad + i] *= g;
                 s[pad + len - 1 - i] *= g;
             }
-            double gDb = RmsTargetDb - GatedRmsDb(s);
+            double target = RmsTargetDb + louderDb, gDb = target - GatedRmsDb(s);
             float[] y = s;
             for (int it = 0; it < 12; it++)
             {
@@ -458,7 +458,7 @@ namespace Lonapse
                 var t = new float[s.Length];
                 for (int i = 0; i < s.Length; i++) t[i] = s[i] * g;
                 y = Limit(t, PeakBuildDb);
-                double err = RmsTargetDb - GatedRmsDb(y);
+                double err = target - GatedRmsDb(y);
                 if (Math.Abs(err) < 0.2) break;
                 gDb += err;
             }
@@ -480,8 +480,8 @@ namespace Lonapse
             return r;
         }
 
-        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), sharper starts, shape. Null when it fails.</summary>
-        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false)
+        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), sharper starts, shape, louderDb over the other lines. Null when it fails.</summary>
+        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false, double louderDb = 0)
         {
             int rate;
             float[] x = ReadWav(wav, out rate);
@@ -489,7 +489,7 @@ namespace Lonapse
             float[] y = Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0));
             if (highCutHz > 0) y = LowPass(y, OutRate, highCutHz);
             if (sharpen) y = Sharpen(y, OutRate);
-            return Shape(y);
+            return Shape(y, louderDb);
         }
 
         // Picked by ear on a clip that was sharpened after the radio sound. The radio rounds a part off again, so here it is a bit stronger.
@@ -655,8 +655,17 @@ namespace Lonapse
         /// noise the voice cracked.</summary>
         public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
         public const int KerbalTense = 1, KerbalScared = 2;
-        /// <summary>The training lines of the tense mood were acted slowly, about 30% slower than the calm ones. This speed was picked by ear.</summary>
-        public const double KerbalTenseLength = 0.69;
+        /// <summary>How much louder a calm line is that is one exclamation. Piper and Shape make every line equally loud. Picked by ear.</summary>
+        public const double ExclaimDb = 4.0;
+
+        /// <summary>A calm line that is an exclamation from start to end ("¡Tenemos empuje!"). The loñapsE voices learned to say those
+        /// livelier. A line with a normal sentence in it stays as it is, or that sentence would be loud too.</summary>
+        public static bool Exclaims(string kind, string spanish, bool english)
+        {
+            if (english || kind == null || kind != BaseKind(kind) || spanish == null) return false;
+            string t = spanish.Trim();
+            return t.Length > 2 && t[0] == '¡' && t[t.Length - 1] == '!' && t.IndexOf('.') < 0 && t.IndexOf('?') < 0;
+        }
 
         /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
         /// every line. The scared mood of the crew has the speed of the calm one, so it needs no process of its own. The
@@ -735,8 +744,9 @@ namespace Lonapse
                 if (!mc && band == "panic") r.SpeakerId = KerbalScared;
                 if (!mc && band == "tense")
                 {
-                    // this mood learned the Kerbal pitch itself. Spoken slowly and raised like the others, it cracked
-                    r.SpeakerId = KerbalTense; r.PitchSt = 0; r.Tempo = 1.0 / KerbalTenseLength; r.Sharpen = true;
+                    // this mood learned the Kerbal pitch and its pace itself. Spoken slowly and raised like the others, it
+                    // cracked, and slower lines that were sped up here lost their crisp sound
+                    r.SpeakerId = KerbalTense; r.PitchSt = 0; r.Sharpen = true;
                 }
             }
             return r;

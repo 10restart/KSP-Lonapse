@@ -33,7 +33,7 @@ namespace Lonapse
         {
             public string id, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
-            public bool sharpen;
+            public bool sharpen, exclaims;
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -286,7 +286,8 @@ namespace Lonapse
             kind = RuntimeDelivery.KindForText(kind, spanishTemplate);
             var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
                                 spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
-                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en };
+                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en,
+                                exclaims = RuntimeDelivery.Exclaims(kind, spanishTemplate, en) };
             if (disposed) return;
             if (job.spoken.Length == 0)
             {
@@ -341,7 +342,7 @@ namespace Lonapse
             RuntimeDelivery line = RuntimeDelivery.For(kind, job.english);   // the process can speak more than one mood
             job.pitchSt = line.PitchSt;
             job.highCutHz = line.HighCutHz;
-            job.sharpen = line.Sharpen;
+            job.sharpen = line.Sharpen || job.exclaims;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
                           + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
@@ -497,7 +498,7 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen);
+                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0);
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }
