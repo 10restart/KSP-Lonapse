@@ -2880,6 +2880,16 @@ public static class Tests
               "runtime voice: shift by +3 st shortens by the ratio, silence trimmed, -20 dB RMS, peak under -1.9 dBFS",
               string.Format("{0:0.000} s (want about {1:0.000}), rms {2:0.0} dB, peak {3:0.0} dBFS", secs, want, rms, 20 * Math.Log10(Math.Max(peak, 1e-9))));
         {
+            // sharper starts: a tone that begins gets louder at its start only, silence stays silent
+            var burst = new float[44100];
+            for (int i = 22050; i < burst.Length; i++) burst[i] = (float)(0.3 * Math.Sin(2 * Math.PI * 2500 * i / 44100.0));
+            float[] sharp = RuntimeSpeech.Sharpen(burst, 44100);
+            Func<float[], int, double> level = (z, from) => { double s = 0; for (int i = from; i < from + 441; i++) s += z[i] * z[i]; return 10 * Math.Log10(s / 441 + 1e-12); };
+            double startUp = level(sharp, 22100) - level(burst, 22100), heldUp = level(sharp, 40000) - level(burst, 40000);
+            Check(sharp.Length == burst.Length && startUp < 11.5 && startUp > heldUp + 4 && heldUp > -0.5 && heldUp < 5 && level(sharp, 10000) < -100 && RuntimeSpeech.Sharpen(new float[0], 44100).Length == 0,
+                  "runtime voice: sharpen pushes the start of a sound more than the held part, and no silence", string.Format("start {0:0.0} dB, held {1:0.0} dB", startUp, heldUp));
+        }
+        {
             // the high cut: a 2 kHz tone passes, a 14 kHz tone (the hiss a high kerbal pitch gives) loses more than 15 dB
             Func<double, double> through = toneHz =>
             {
@@ -4351,19 +4361,19 @@ public static class Tests
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
                 && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
                 && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
-                && Math.Abs(mT.Tempo - 1.0) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
+                && Math.Abs(mT.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9 && mT.PitchSt == 0 && mT.Sharpen
                 && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 3.0) < 1e-9
                 && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
             Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
             {
-                string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic);
+                string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic, false), enProcess = RuntimeDelivery.ProcessKind(panic, true);
                 RuntimeDelivery calm = RuntimeDelivery.For("m", false), scared = RuntimeDelivery.For(panic, false), proc = RuntimeDelivery.For(process, false);
-                Check(panic == "m.panic" && process == "m.tense" && calm.SpeakerId == 0 && proc.SpeakerId == 1 && scared.SpeakerId == 2
+                Check(panic == "m.panic" && process == "m" && enProcess == "m.tense" && calm.SpeakerId == 0 && RuntimeDelivery.For("m.tense", false).SpeakerId == 1 && scared.SpeakerId == 2 && !scared.Sharpen && !calm.Sharpen
                       && scared.Voice == proc.Voice && scared.LengthScale == proc.LengthScale && scared.NoiseScale == proc.NoiseScale && scared.NoiseW == proc.NoiseW && scared.PitchSt == proc.PitchSt,
-                      "voices: a scared man is a mood in the tense process, with the same Piper settings", "");
-                RuntimeDelivery enScared = RuntimeDelivery.For(panic, true), enTense = RuntimeDelivery.For(process, true);
-                Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW,
+                      "voices: a scared man is a mood in the calm process, with the same Piper settings", "");
+                RuntimeDelivery enScared = RuntimeDelivery.For(panic, true), enTense = RuntimeDelivery.For(enProcess, true);
+                Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW && enScared.PitchSt == enTense.PitchSt && !enTense.Sharpen,
                       "voices: English panic still sounds like English tense", "");
                 Check(RuntimeDelivery.KindForText(panic, "¡Control, el motor ha muerto!") == panic && RuntimeDelivery.KindForText(panic, "Control, estoy solo y necesito ayuda.") == "m.tense"
                       && RuntimeDelivery.KindForText("m", "¡Hola!") == "m" && RuntimeDelivery.KindForText("f.tense", "Hola.") == "f.tense" && RuntimeDelivery.KindFor("f", "panic", "warning", "chatter") == "f.tense",
@@ -4374,8 +4384,8 @@ public static class Tests
                 RuntimeDelivery esM = RuntimeDelivery.For("m.tense", false), esMc = RuntimeDelivery.For("mc", false);
                 Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == RuntimeDelivery.KerbalTense
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
-                      && enM.PitchSt == esM.PitchSt + 1 && Math.Abs(enM.Tempo - 1.10) < 1e-9
-                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
+                      && enM.PitchSt == 8.0 && Math.Abs(enM.Tempo - 1.10) < 1e-9
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - RuntimeDelivery.KerbalTenseLength) < 1e-9
                       && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");

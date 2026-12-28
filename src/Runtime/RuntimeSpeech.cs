@@ -480,15 +480,73 @@ namespace Lonapse
             return r;
         }
 
-        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), shape. Null when it fails.</summary>
-        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0)
+        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), sharper starts, shape. Null when it fails.</summary>
+        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false)
         {
             int rate;
             float[] x = ReadWav(wav, out rate);
             if (x == null || rate <= 0) return null;
             float[] y = Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0));
             if (highCutHz > 0) y = LowPass(y, OutRate, highCutHz);
+            if (sharpen) y = Sharpen(y, OutRate);
             return Shape(y);
+        }
+
+        // Picked by ear on a clip that was sharpened after the radio sound. The radio rounds a part off again, so here it is a bit stronger.
+        const double SharpSplitHz = 1800, SharpAmount = 1.6, SharpLowShare = 0.6, SharpMaxDb = 11;
+
+        /// <summary>Gives the start of every sound a short push, the consonants (above 1.8 kHz) more than the vowels.
+        /// The push is how far a fast level meter is ahead of a slow one. The fast meter also stays a bit ahead in a held
+        /// sound, so that gets about 4 dB and a start up to 11. Shape comes after this and gives the line its loudness back.</summary>
+        public static float[] Sharpen(float[] x, int rate)
+        {
+            if (x == null || x.Length == 0 || rate <= 0) return x;
+            // forward and backward, so the low part does not lag and the two parts add up to the line again
+            float[] low = LowPass(x, rate, SharpSplitHz);
+            Array.Reverse(low);
+            low = LowPass(low, rate, SharpSplitHz);
+            Array.Reverse(low);
+            var high = new float[x.Length];
+            for (int i = 0; i < x.Length; i++) high[i] = x[i] - low[i];
+            float[] a = PushStarts(low, rate, SharpAmount * SharpLowShare), b = PushStarts(high, rate, SharpAmount);
+            for (int i = 0; i < a.Length; i++) a[i] += b[i];
+            return a;
+        }
+
+        static float[] PushStarts(float[] x, int rate, double amount)
+        {
+            float[] fast = Level(x, rate, 0.001), slow = Level(x, rate, 0.025);
+            var sorted = (float[])fast.Clone();
+            Array.Sort(sorted);
+            // the floor keeps the quiet between two words from being pushed
+            double floor = sorted[(int)(0.9 * (sorted.Length - 1))] * 0.02 + 1e-9, sum = 0;
+            int smooth = Math.Max(1, rate / 500);   // 2 ms, a gain that jumps would click
+            var gain = new double[x.Length];
+            for (int i = 0; i < x.Length; i++)
+                gain[i] = Math.Max(0, Math.Min(SharpMaxDb, 20 * Math.Log10((fast[i] + floor) / (slow[i] + floor)) * amount));
+            var y = new float[x.Length];
+            int half = smooth / 2;
+            for (int i = -half; i < x.Length; i++)
+            {
+                if (i + half < x.Length) sum += gain[i + half];
+                if (i + half - smooth >= 0) sum -= gain[i + half - smooth];
+                if (i >= 0) y[i] = (float)(x[i] * Math.Pow(10, sum / smooth / 20));
+            }
+            return y;
+        }
+
+        /// <summary>The level of a sound over time. It rises in riseS seconds and falls in 30 ms.</summary>
+        static float[] Level(float[] x, int rate, double riseS)
+        {
+            double up = Math.Exp(-1.0 / (riseS * rate)), down = Math.Exp(-1.0 / (0.03 * rate)), v = 0;
+            var y = new float[x.Length];
+            for (int i = 0; i < x.Length; i++)
+            {
+                double z = Math.Abs(x[i]), k = z > v ? up : down;
+                v = k * v + (1 - k) * z;
+                y[i] = (float)v;
+            }
+            return y;
         }
 
         /// <summary>Second order low-pass (RBJ biquad, Q 0.707). Before Shape, so the line keeps its loudness.</summary>
@@ -525,6 +583,8 @@ namespace Lonapse
         public double SpeedUp = 1.0;
         /// <summary>Low-pass after the shift in Hz, 0 for none (RuntimeSpeech.LowPass).</summary>
         public double HighCutHz;
+        /// <summary>Sharper starts of sounds (RuntimeSpeech.Sharpen).</summary>
+        public bool Sharpen;
 
         public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
@@ -593,10 +653,15 @@ namespace Lonapse
         /// noise the voice cracked.</summary>
         public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
         public const int KerbalTense = 1, KerbalScared = 2;
+        /// <summary>The training lines of the tense mood were acted slowly, about 30% slower than the calm ones. This speed was picked by ear.</summary>
+        public const double KerbalTenseLength = 0.76;
 
-        /// <summary>The Piper process that speaks a kind. Tense and panic of the men differ only in the speaker, and that
-        /// goes along with every line, so they share one process and the model is in memory once.</summary>
-        public static string ProcessKind(string kind) { return kind == "m.panic" ? "m.tense" : kind; }
+        /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
+        /// every line. The scared mood of the men has the speed of the calm one, so it needs no process of its own. The
+        /// English voice has no moods, there panic is the same as tense.</summary>
+        public static string ProcessKind(string kind) { return ProcessKind(kind, RuntimeSpeech.English); }
+
+        public static string ProcessKind(string kind, bool english) { return kind != "m.panic" ? kind : english ? "m.tense" : "m"; }
 
         /// <summary>The kind for the words of a line. The scared mood screams, so a panic line without an exclamation
         /// mark ("Control, I am alone and need help") is tense.</summary>
@@ -612,7 +677,7 @@ namespace Lonapse
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
         /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind.
         /// Panic of the women speaks as tense: the same tempo and pitch. Panic of the men is a mood of their voice, in
-        /// the tense process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
+        /// the calm process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
         /// RuntimeVoice.MaxCrewWorkers (9). A tense flight then stopped one and loaded another, and loading a model
         /// takes all cores for a moment: the audio cut out.
         /// The countdown has fixed recordings and does not request runtime synthesis.
@@ -662,9 +727,13 @@ namespace Lonapse
             if (b == "m" && band == "panic" && english) { r.NoiseScale = TenseNoise; r.NoiseW = basis.NoiseW; }   // the English voice has no moods
             if (b == "m" && !english && (band == "tense" || band == "panic"))
             {
-                // the training lines of these moods already have the faster pace
                 r.SpeakerId = band == "panic" ? KerbalScared : KerbalTense;
                 r.Tempo = 1.0; r.NoiseScale = KerbalNoise; r.NoiseW = KerbalNoiseW;
+                if (band == "tense")
+                {
+                    // this mood learned the Kerbal pitch itself. Spoken slowly and raised like the others, it cracked
+                    r.PitchSt = 0; r.Tempo = 1.0 / KerbalTenseLength; r.Sharpen = true;
+                }
             }
             return r;
         }

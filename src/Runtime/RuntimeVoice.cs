@@ -33,6 +33,7 @@ namespace Lonapse
         {
             public string id, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
+            public bool sharpen;
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -330,7 +331,7 @@ namespace Lonapse
         {
             string why = job.english != RuntimeSpeech.English ? "the voice language changed" : Missing(kind);
             Worker w = null;
-            if (why == null) why = GetWorker(RuntimeDelivery.ProcessKind(kind), out w);
+            if (why == null) why = GetWorker(RuntimeDelivery.ProcessKind(kind, job.english), out w);
             if (why != null)
             {
                 job.error = why;
@@ -340,6 +341,7 @@ namespace Lonapse
             RuntimeDelivery line = RuntimeDelivery.For(kind, job.english);   // the process can speak more than one mood
             job.pitchSt = line.PitchSt;
             job.highCutHz = line.HighCutHz;
+            job.sharpen = line.Sharpen;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
                           + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
@@ -495,7 +497,7 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz);
+                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen);
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }
