@@ -50,7 +50,7 @@ Only add a sound that you made yourself or that has a license that allows it, an
 | `src/` | The plugin |
 | `GameData/Lonapse/` | What players get, with the dialogue in `Phrases` |
 | `audio/` | The scripts and recordings that the sounds are made from |
-| `docs/` | The guides |
+| `docs/` | The guides for players and mod authors, and `dev` for how everything works |
 | `tests/` | The offline tests, and a small test mod in `ingame` |
 | `tools/` | Checks and generators for the tables, the changelog and the fonts |
 | `runtime/` | The licenses of the speech program and the voices |
