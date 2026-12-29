@@ -1,6 +1,6 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	spanish	english	spanish_rt
 # Launch and ascent: staging, throttle and countdown callouts, serious launch radio. New keys: la_												
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.												
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.												
 staging_01	staging	callout	none	crew	staging_01	1	both	any	any	Separación	Separation | Separation | Separating	
 staging_02	staging	callout	none	crew	staging_02	1	both	any	any	Soltar	Release | Release | Released	
 throttle_full_01	throttle_full	callout	none	crew	throttle_full_01	1	both	any	any	Empuje máximo	Maximum thrust | Maximum thrust | Thrust to max	

@@ -1,7 +1,7 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	trait	persona	topic	core	beep	spanish	english	spanish_rt
 # Probe pet talk: Mission Control and the probe talk on the radio. probe_chat and probe_sleepy:																	
 # MC starts. probe_hail: the probe starts with a beep, MC answers. New keys: pp_																	
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.																	
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.																	
 # probe rows are subtitle only: empty spanish, english like [beeps excitedly], a beep mood. Core holds for the whole scene.																	
 # Cores: stayputnik eager old-timer, okto clever show-off, hecs anxious perfectionist, rovemate lazy dog, snob posh and aloof, generic plain.																	
 pp_stayputnik_chat_01_1	probe_chat	chatter	calm	mc	pp_stayputnik_chat_01	1	m	calm	any	any	any	any	stayputnik		Hola, Stayputnik. ¿Cómo va todo?	Hi, Stayputnik. How's it going? | Hi, Stayputnik. How's it going? | Hello, Stayputnik. All good?	

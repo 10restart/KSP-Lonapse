@@ -120,7 +120,7 @@ makes falls under the GPL is a legal question this project has not settled.
 
 ## Recorded voice clips: Piper
 
-The recorded loñapsE clips, like the countdown (`audio/build_lonapse.py`, phrase table in `audio/lonapse/`) are spoken by Piper
+The recorded loñapsE clips, like the countdown (`audio/build_lonapse.py`, phrase table in `audio/legacy/lonapse/`) are spoken by Piper
 (`piper-tts` 1.8.0, https://github.com/OHF-Voice/piper1-gpl, GPL-3.0-or-later) with these voice models from
 https://huggingface.co/rhasspy/piper-voices. The license of each voice is the one stated on its model card
 (`MODEL_CARD` in the voice folder), checked on 2026-11-02:

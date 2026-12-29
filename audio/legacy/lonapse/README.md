@@ -1,4 +1,4 @@
-> Legacy speech-rendering documentation. Shipped dialogue is now authored directly in `GameData/Lonapse/Phrases/Crew` and `Probe`. See [Unified dialogue](../../docs/API.md#one-alternative-per-row). These sources remain as historical/test fixtures and supply the twelve fixed countdown clips. Other dialogue is synthesized during play.
+> Legacy speech-rendering documentation. Shipped dialogue is now authored directly in `GameData/Lonapse/Phrases/Crew` and `Probe`. See [Unified dialogue](../../../docs/API.md#one-alternative-per-row). These sources remain as historical/test fixtures and supply the twelve fixed countdown clips. Other dialogue is synthesized during play.
 
 # loñapsE: the language of the kerbals
 
@@ -149,7 +149,7 @@ Two things make the sentences less recognisable:
 - **Parts on the vessel.** The conditions also include the parts of the active vessel: `solar`, `antenna`, `legs`, `ladder`, `docking`, `heatshield`, `chute`, `engine`, `strut`, `probe`, and the experiments `goo`, `sciencejr`, `thermometer`, `barometer`, `seismic`, `gravity` and `magnetometer`. They work on versions and on pool values: `[solar] solar panel` in a pool is only used when the vessel has a solar panel. A version is only picked when all its slots can be filled. A scene where a line cannot be filled is not played at all, so "the Mystery Goo moved" never plays without Mystery Goo aboard.
 - **What the crew can reach.** `spot` and `part` are things inside the cabin, so "tape it" and "look behind the X" make sense. `outside_part` is for things they can only see or hear, and every value there needs its part on the vessel.
 
-`python3 audio/slots.py` prints random fills of every template, so I can read them before I play them. A scene name limits it to that scene, `-n 8` gives more fills, and `--spanish` adds the Spanish. `--phase landed --body mun` shows the versions for that situation.
+`python3 audio/legacy/slots.py` prints random fills of every template, so I can read them before I play them. A scene name limits it to that scene, `-n 8` gives more fills, and `--spanish` adds the Spanish. `--phase landed --body mun` shows the versions for that situation.
 
 The rules, checked by the script:
 

@@ -175,7 +175,7 @@ Blank rows and comments are skipped. An empty `when` has no conditions. Other em
 or defaults described above. They do not add a silent turn. Spoken rows need their Spanish and English text.
 Probe beep rows only need the caption.
 
-The old `audio/lonapse/phrases/intercom.tsv` is an archived recording source. Empty pieces in its `spanish_rt`
+The old `audio/legacy/lonapse/phrases/intercom.tsv` is an archived recording source. Empty pieces in its `spanish_rt`
 column reused the main Spanish line. New dialogue goes in `GameData/Lonapse/Phrases/Crew/intercom_chatter.tsv`.
 
 ### Phase and band

@@ -45,11 +45,13 @@ rsync -a --delete --prune-empty-dirs --exclude='/crew/***' --exclude='/control/*
 cp LICENSE "$GD/LICENSE.txt"
 cp LICENSE-CC-BY-4.0 "$GD/LICENSE-CC-BY-4.0.txt"
 cp LICENSE-UNICODE "$GD/LICENSE-UNICODE.txt"
-cp docs/LICENSING.md "$GD/LICENSING.md"
-cp README.md CHANGELOG.md "$GD/"
+cp CHANGELOG.md "$GD/"
+# these link to files that are not in the zip, so their links become full GitHub links
+python3 -I tools/package_doc.py README.md "$GD/README.md"
+python3 -I tools/package_doc.py docs/LICENSING.md "$GD/LICENSING.md"
+python3 -I tools/package_doc.py audio/CREDITS.md "$GD/CREDITS.md"
 # the Kerbal Changelog file, made from CHANGELOG.md
 python3 -I tools/changelog_cfg.py CHANGELOG.md "$GD/Lonapse-Changelog.cfg"
-cp audio/CREDITS.md "$GD/CREDITS.md"
 
 echo "Updated: $GD"
 "$REPO/pack_zip.sh" "$VERSION"

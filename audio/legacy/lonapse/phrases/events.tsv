@@ -1,6 +1,6 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	spanish	english	spanish_rt
 # Event lines: docking, relief, maneuver nodes, station and EVA checks, EVA falls. New keys: ev_												
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.												
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.												
 dock_approach_a_1	dock_approach	chatter	calm	crew	dock_approach_a	1	both	any	any	Nos acercamos despacio al puerto.	Approaching the port slowly. | Approaching the port slowly. | Slow approach to the port.	
 dock_approach_a_2	dock_approach	chatter	calm	mc	dock_approach_a	2	m	any	any	Recibido. Velocidad correcta.	Copy. Speed is good. | Copy. Speed is good. | Copy. Good speed, {vessel}.	 |  | Recibido. Buena velocidad, {vessel}.
 dock_approach_b_1	dock_approach	chatter	calm	crew	dock_approach_b	1	both	any	any	Vamos bien, sin prisa.	Looking good, no rush. | Looking good, no rush. | All good. Taking our time.	

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Lonapse clip builder (reversed spelling only).
 
-Reads the source phrase tables audio/lonapse/phrases/*.tsv (in sorted order) and the body names in
-audio/lonapse/bodies.tsv, validates them, expands {body} rows into one variant per body, computes lonapse_text
-(each letter run reversed after NFC, see audio/lonapse/README.md), speaks that text with Piper
+Reads the source phrase tables audio/legacy/lonapse/phrases/*.tsv (in sorted order) and the body names in
+audio/legacy/lonapse/bodies.tsv, validates them, expands {body} rows into one variant per body, computes lonapse_text
+(each letter run reversed after NFC, see audio/legacy/lonapse/README.md), speaks that text with Piper
 (neural TTS, one voice per role and gender, see VOICES and DELIVERY below), shifts it up into the
 Kerbal register, and writes OGG Vorbis clips into the merged Sounds/ tree, in this folder layout:
 
@@ -52,9 +52,9 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SOURCE_DIR = ROOT / "lonapse" / "phrases"
-BODIES_FILE = ROOT / "lonapse" / "bodies.tsv"
-POOLS_FILE = ROOT / "lonapse" / "pools.tsv"   # experimental (procedural talk): subtitle slot values
+SOURCE_DIR = ROOT / "legacy" / "lonapse" / "phrases"
+BODIES_FILE = ROOT / "legacy" / "lonapse" / "bodies.tsv"
+POOLS_FILE = ROOT / "legacy" / "lonapse" / "pools.tsv"   # experimental (procedural talk): subtitle slot values
 BUILD = ROOT / "build" / "lonapse"
 PHRASES_OUT = BUILD / "phrases.tsv"
 POOLS_OUT = BUILD / "pools.tsv"

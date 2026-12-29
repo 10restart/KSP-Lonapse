@@ -8,7 +8,7 @@ The GPL covers espeak-ng in the runtime voice, not the Lonapse code.
 1. **The code** (except the generated Unicode data listed below, the files under `src/`, `tests/`, the build scripts and the Python scripts under `audio/`) is
    licensed under the MIT License, see [LICENSE](../LICENSE).
 
-2. **The sound clips** (`GameData/Lonapse/Sounds/`) and **the phrase text** (`audio/lonapse/`,
+2. **The sound clips** (`GameData/Lonapse/Sounds/`) and **the phrase text** (`audio/legacy/lonapse/`,
    `GameData/Lonapse/Phrases/`) are licensed under the Creative Commons Attribution 4.0 International License
    (CC BY 4.0), see [LICENSE-CC-BY-4.0](../LICENSE-CC-BY-4.0). Credit: "Lonapse by D3rpyy".
 

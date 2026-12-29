@@ -2158,9 +2158,9 @@ public static class Tests
             Check(PhraseTable.Parse(new List<string> { "clip\tevent" }, errHead).Count == 0 && errHead.Count == 1,
                   "phrase table: wrong header rejected", null);
 
-            // the source tables in audio/lonapse/phrases and, when built, the generated phrases.tsv
+            // the source tables in audio/legacy/lonapse/phrases and, when built, the generated phrases.tsv
             string here = System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
-            V3Tests.SourceTables(System.IO.Path.GetFullPath(System.IO.Path.Combine(here, "../../audio/lonapse/phrases")));
+            V3Tests.SourceTables(System.IO.Path.GetFullPath(System.IO.Path.Combine(here, "../../audio/legacy/lonapse/phrases")));
 
             string builtPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(here, "../../audio/build/lonapse/phrases.tsv"));
             if (System.IO.File.Exists(builtPath))
@@ -3169,7 +3169,7 @@ public static class Tests
             }
         Check(longest.Split(' ').Length <= 6, "runtime voice: no value takes more than 6 words to say", longest);
         // stock body names: the same spelling as bodies.tsv (read forwards), and not changed again by Respell
-        string bodiesPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(here, "../../audio/lonapse/bodies.tsv"));
+        string bodiesPath = System.IO.Path.GetFullPath(System.IO.Path.Combine(here, "../../audio/legacy/lonapse/bodies.tsv"));
         var badBody = new List<string>();
         int bodyRows = 0;
         foreach (string line in System.IO.File.ReadAllLines(bodiesPath, System.Text.Encoding.UTF8))

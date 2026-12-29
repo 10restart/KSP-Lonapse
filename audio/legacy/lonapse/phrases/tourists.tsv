@@ -3,7 +3,7 @@ clip_key	event	severity	band	role	scene	seq	gender	phase	cause	trait	persona	top
 # Mission Control, and callouts for a ship with only tourists aboard. New keys: tu_															
 # trait tourist: a tourist speaks first (an intercom chat goes to a crew member who is not a tourist).															
 # trait to_tourist: a crew member talks to a tourist. trait tourist_pair: two tourists. Both only intercom.															
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.															
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.															
 tu_tc_01_1	chatter	chatter	calm	crew	tu_tc_01	1	both	prelaunch	any	tourist	any	any	¿Esto se mueve mucho al despegar?	Does this shake a lot at liftoff? | Is liftoff bumpy?	
 tu_tc_01_2	chatter	chatter	calm	crew	tu_tc_01	2	both	prelaunch	any	tourist	any	any	Un poco. Agárrate y respira.	A bit. Hold on and breathe.	
 tu_tc_01_3	chatter	chatter	calm	crew	tu_tc_01	3	both	prelaunch	any	tourist	any	any	Vale. ¿Agarrarme a qué?	Okay. Hold on to what?	

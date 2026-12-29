@@ -10,7 +10,7 @@ its code or sounds.
 
 All voices speak loñapsE, the language of the kerbals. That is Spanish with the letters of every word reversed
 ("Separación" becomes "nóicarapeS"). The lines are rendered with the Piper text to speech and pitched up so they sound
-like kerbals. How that works is in [audio/lonapse/README.md](../audio/lonapse/README.md). The credits for the voices
+like kerbals. How that works is in [audio/legacy/lonapse/README.md](../audio/legacy/lonapse/README.md). The credits for the voices
 are in [audio/CREDITS.md](../audio/CREDITS.md).
 
 See [Unified dialogue](API.md#one-alternative-per-row) for the canonical alternative-row category tables and optional structural columns.

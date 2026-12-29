@@ -1,13 +1,13 @@
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/LonapseBannerV2.png">
-  <img src="docs/images/lonapse-logo-light.svg" alt="Lonapse" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/D3rpyy/KSP-Lonapse/main/docs/images/LonapseBannerV2.png">
+  <img src="https://raw.githubusercontent.com/D3rpyy/KSP-Lonapse/main/docs/images/lonapse-logo-light.svg" alt="Lonapse" width="100%">
 </picture>
 
 [![KSP 1.12.x](https://img.shields.io/badge/KSP-1.12.x-blue)](https://www.kerbalspaceprogram.com/)
-[![Version 1.4.0](https://img.shields.io/badge/version-1.4.0-green)](CHANGELOG.md)
-[![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](LICENSE)
-[![Audio: CC BY 4.0](https://img.shields.io/badge/audio-CC%20BY%204.0-lightgrey)](LICENSE-CC-BY-4.0)
-[![Runtime voice: GPL-3.0 and others](https://img.shields.io/badge/runtime%20voice-GPL--3.0%20%2B%20MIT%20%2B%20others-lightgrey)](runtime/licenses/README.md)
+[![Version 1.4.0](https://img.shields.io/badge/version-1.4.0-green)](https://github.com/D3rpyy/KSP-Lonapse/blob/main/CHANGELOG.md)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-lightgrey)](https://github.com/D3rpyy/KSP-Lonapse/blob/main/LICENSE)
+[![Audio: CC BY 4.0](https://img.shields.io/badge/audio-CC%20BY%204.0-lightgrey)](https://github.com/D3rpyy/KSP-Lonapse/blob/main/LICENSE-CC-BY-4.0)
+[![Runtime voice: GPL-3.0 and others](https://img.shields.io/badge/runtime%20voice-GPL--3.0%20%2B%20MIT%20%2B%20others-lightgrey)](https://github.com/D3rpyy/KSP-Lonapse/blob/main/runtime/licenses/README.md)
 [![CKAN](https://img.shields.io/badge/CKAN-Indexed-green.svg)](https://github.com/KSP-CKAN/CKAN)
 [![SpaceDock](https://img.shields.io/badge/SpaceDock-Available-blue.svg)](https://spacedock.info/mod/4786/Lonapse#stats)
 [![Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FKSP-CKAN%2FCKAN-meta%2Fmaster%2Fdownload_counts.json&query=%24.Lonapse&label=downloads&color=blue)](https://github.com/D3rpyy/KSP-Lonapse/releases)
@@ -37,7 +37,7 @@ Everybody speaks loñapsE, the language of the kerbals. Under the hood it is Spa
 - **Director Mode.** Write a custom dialogue scene and play it line by line.
 - **Your own lines** for action groups, contracts, probes and other mods.
 
-Check out [Everything Lonapse does](docs/FEATURES.md) for the full list.
+Check out [Everything Lonapse does](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/FEATURES.md) for the full list.
 
 ## Install
 
@@ -69,14 +69,14 @@ You can change all of these keys in the window.
 
 | Guide                                             | Description                                                     |
 | ------------------------------------------------- | --------------------------------------------------------------- |
-| [Director Mode](docs/DIRECTOR.md)                 | Write your own scene before flight or in-game                   |
-| [Action groups and contracts](docs/VOICELINES.md) | Lines for the gear, the lights, an abort or finished contract   |
-| [Probe voices](docs/PROBE_VOICES.md)              | Change how a probe beeps or make a new voice                    |
-| [Writing your own lines](docs/WRITING_LINES.md)   | How the `.tsv` tables work, with the examples explained         |
-| [API and dialogue format](docs/API.md)            | Every column, trigger and condition and how a mod calls Lonapse |
-| [ModuleLonapse](docs/ModuleLonapse.md)            | Give a part a voice with Module Manager                         |
-| [Runtime voice files](docs/RUNTIME_VOICE.md)      | The speech program that Lonapse ships, with hashes              |
-| [Developer notes](docs/DEVELOPMENT.md)            | Building from source and how everything works                   |
+| [Director Mode](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/DIRECTOR.md)                 | Write your own scene before flight or in-game                   |
+| [Action groups and contracts](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/VOICELINES.md) | Lines for the gear, the lights, an abort or finished contract   |
+| [Probe voices](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/PROBE_VOICES.md)              | Change how a probe beeps or make a new voice                    |
+| [Writing your own lines](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/WRITING_LINES.md)   | How the `.tsv` tables work, with the examples explained         |
+| [API and dialogue format](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/API.md)            | Every column, trigger and condition and how a mod calls Lonapse |
+| [ModuleLonapse](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/ModuleLonapse.md)            | Give a part a voice with Module Manager                         |
+| [Runtime voice files](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/RUNTIME_VOICE.md)      | The speech program that Lonapse ships, with hashes              |
+| [Developer notes](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/DEVELOPMENT.md)            | Building from source and how everything works                   |
 
 ## Compatibility and known limits
 
@@ -91,22 +91,22 @@ You can change all of these keys in the window.
 - Subtitles are English only.
 
 - Lonapse starts `piper.exe` for the voices, and that file is not signed. If your virus scanner blocks it, check the
-  [hashes](docs/RUNTIME_VOICE.md).
+  [hashes](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/RUNTIME_VOICE.md).
 
 Does something sound wrong? Please open an issue and attach your `KSP.log`. Lines from this mod start with `[Lonapse]`.
 
-Want to help with code, lines or sounds? See [CONTRIBUTING.md](CONTRIBUTING.md).
+Want to help with code, lines or sounds? See [CONTRIBUTING.md](https://github.com/D3rpyy/KSP-Lonapse/blob/main/CONTRIBUTING.md).
 
 ## Credits and license
 
 Inspired by [Chatterer](https://github.com/Athlonic/Chatterer). Lonapse contains none of its code or sounds.
 
 The voices are made with [Piper](https://github.com/rhasspy/piper) by Michael Hansen. I trained the voicemodels myself from a Spanish model base. Everybody else who made them possible
-is in [audio/CREDITS.md](audio/CREDITS.md).
+is in [audio/CREDITS.md](https://github.com/D3rpyy/KSP-Lonapse/blob/main/audio/CREDITS.md).
 
 I wrote the mod with help from Claude (an AI assistant) for code and documentation. The design, the testing in game
 and the decisions are my own.
 
-The code is MIT licensed ([LICENSE](LICENSE)). The sounds, the phrase text and the loñapsE voices are CC BY 4.0
-([LICENSE-CC-BY-4.0](LICENSE-CC-BY-4.0)). Piper and the parts it needs keep their own licenses, MIT and
-GPL-3.0-or-later. [docs/LICENSING.md](docs/LICENSING.md) says which part has which license.
+The code is MIT licensed ([LICENSE](https://github.com/D3rpyy/KSP-Lonapse/blob/main/LICENSE)). The sounds, the phrase text and the loñapsE voices are CC BY 4.0
+([LICENSE-CC-BY-4.0](https://github.com/D3rpyy/KSP-Lonapse/blob/main/LICENSE-CC-BY-4.0)). Piper and the parts it needs keep their own licenses, MIT and
+GPL-3.0-or-later. [docs/LICENSING.md](https://github.com/D3rpyy/KSP-Lonapse/blob/main/docs/LICENSING.md) says which part has which license.

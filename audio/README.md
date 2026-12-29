@@ -2,9 +2,10 @@
 
 Lonapse combines synthesized beeps and radio noise with edited sound recordings credited in [CREDITS.md](CREDITS.md). This
 page explains how the beeps and static are built and how you can check or change them. The voices have their own page:
-[lonapse/README.md](lonapse/README.md).
+[legacy/lonapse/README.md](legacy/lonapse/README.md).
 
-These scripts build the audio assets.
+These scripts build the audio assets. `legacy/` holds the phrase tables and check scripts of the recorded voices from
+before the runtime voice. `build_lonapse.py` stays here, because the countdown, the screams and the tests still use it.
 
 | Folder | Built by |
 |---|---|
@@ -50,11 +51,11 @@ There are thousands of voice clips, way too many to listen to one by one. `qa_lo
 and picks a small sample for you to listen to.
 
 ```bash
-python3 -I audio/qa_lonapse.py                       # checks audio/build
-python3 -I audio/qa_lonapse.py --build DIR --seed 3  # another build folder, another sample
+python3 -I audio/legacy/qa_lonapse.py                       # checks audio/build
+python3 -I audio/legacy/qa_lonapse.py --build DIR --seed 3  # another build folder, another sample
 ```
 
-It reads `lonapse/phrases.tsv` and the OGG files under `Sounds/crew` and `Sounds/control`, decodes every
+It reads `audio/build/lonapse/phrases.tsv` and the OGG files under `Sounds/crew` and `Sounds/control`, decodes every
 clip with ffmpeg and reports these as errors (exit code 1):
 
 - a clip the table needs is missing, or an OGG is not in the table

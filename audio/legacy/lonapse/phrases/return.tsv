@@ -1,6 +1,6 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	topic	spanish	english	spanish_rt
 # Return: reentry, descent, chutes, touchdown and splashdown. New keys: re_													
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.													
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.													
 chute_semi_01	chute_semi	callout	none	crew	chute_semi_01	1	both	any	any	any	Semiabierto	Semi-deployed | Semi-deployed | Partly open	
 chute_semi_02	chute_semi	callout	none	crew	chute_semi_02	1	both	any	any	any	Paracaídas a medias	Chutes halfway out | Chutes halfway out | Halfway open	
 chute_full_01	chute_full	callout	none	crew	chute_full_01	1	both	any	any	any	Desplegado	Deployed | Deployed | Fully deployed	

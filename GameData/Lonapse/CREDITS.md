@@ -91,7 +91,7 @@ part of Lonapse. Each part keeps its own licence. The texts are in `PluginData/R
 
 The program files are unchanged from the Piper release. The voices are changed: their weights are quantized to int8
 and the decoder is kept at float32 (`audio/quantize_runtime_voices.py`). The source code of Piper, piper-phonemize
-and espeak-ng is on GitHub at the commits listed in [runtime/licenses](../runtime/licenses/README.md#source-code).
+and espeak-ng is on GitHub at the commits listed in [runtime/licenses](https://github.com/D3rpyy/KSP-Lonapse/blob/main/runtime/licenses/README.md#source-code).
 
 ## The loñapsE voices: Noiro, Seratna and Lortnoc
 
@@ -120,7 +120,7 @@ makes falls under the GPL is a legal question this project has not settled.
 
 ## Recorded voice clips: Piper
 
-The recorded loñapsE clips, like the countdown (`audio/build_lonapse.py`, phrase table in `audio/lonapse/`) are spoken by Piper
+The recorded loñapsE clips, like the countdown (`audio/build_lonapse.py`, phrase table in `audio/legacy/lonapse/`) are spoken by Piper
 (`piper-tts` 1.8.0, https://github.com/OHF-Voice/piper1-gpl, GPL-3.0-or-later) with these voice models from
 https://huggingface.co/rhasspy/piper-voices. The license of each voice is the one stated on its model card
 (`MODEL_CARD` in the voice folder), checked on 2026-11-02:

@@ -58,10 +58,19 @@ jobs:
         run: |
           # package.sh copies these into GameData/Lonapse. A difference means it was not run before the commit.
           fail=0
-          for pair in "README.md:README.md" "CHANGELOG.md:CHANGELOG.md" "LICENSE:LICENSE.txt" "LICENSE-CC-BY-4.0:LICENSE-CC-BY-4.0.txt" "LICENSE-UNICODE:LICENSE-UNICODE.txt" "docs/LICENSING.md:LICENSING.md" "audio/CREDITS.md:CREDITS.md"; do
+          for pair in "CHANGELOG.md:CHANGELOG.md" "LICENSE:LICENSE.txt" "LICENSE-CC-BY-4.0:LICENSE-CC-BY-4.0.txt" "LICENSE-UNICODE:LICENSE-UNICODE.txt"; do
             src="${pair%%:*}"; dst="GameData/Lonapse/${pair##*:}"
             if ! cmp -s "$src" "$dst"; then
               echo "::error::$dst differs from $src. Run ./package.sh locally and commit GameData/Lonapse."
+              fail=1
+            fi
+          done
+          # these get full GitHub links on the way into GameData, so compare them with a fresh copy
+          for src in README.md docs/LICENSING.md audio/CREDITS.md; do
+            name="$(basename "$src")"
+            python3 -I tools/package_doc.py "$src" "$RUNNER_TEMP/$name"
+            if ! cmp -s "$RUNNER_TEMP/$name" "GameData/Lonapse/$name"; then
+              echo "::error::GameData/Lonapse/$name is older than $src. Run ./package.sh locally and commit GameData/Lonapse."
               fail=1
             fi
           done

@@ -1,6 +1,6 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	trait	persona	topic	core	beep	spanish	english	spanish_rt
 # Probe variants of science, power_low, power_ok, soi_enter, part_lost, signal_back, touchdown, splashdown, docked and burn_soon. New keys: pe_																	
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.																	
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.																	
 # Every scene has a core or a probe-mode role, so crew mode never picks it. Explosion words only in part_lost.																	
 # signal_lost has no rows here: Mission Control cannot reach the probe, so nobody talks.																	
 pe_sci_stayputnik_a_1	science	chatter	calm	mc	pe_sci_stayputnik_a	1	m	any	any	any	any	any	stayputnik		¡Datos nuevos del Stayputnik!	New data from the Stayputnik! | New data from the Stayputnik! | The Stayputnik sent data!	

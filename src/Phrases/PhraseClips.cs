@@ -17,7 +17,7 @@ namespace Lonapse
         /// <summary>Empty vocabulary for legacy mod subtitle adapters. Shipped dialogue has paired alternatives.</summary>
         public static SlotPools pools = new SlotPools();
 
-        /// <summary>Experimental (runtime voice): extra rows, in the source format of audio/lonapse/phrases. They have
+        /// <summary>Experimental (runtime voice): extra rows, in the source format of audio/legacy/lonapse/phrases. They have
         /// no clips, so they only play when Piper can speak them (runtimeCanSpeak).</summary>
         public const string ProbeRuntimeRel = "GameData/Lonapse/Phrases/Probe";
         public const string ExtraRel = "GameData/Lonapse/Phrases/Extra";

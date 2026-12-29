@@ -3,7 +3,7 @@
 
 Run after build_lonapse.py, against a build folder (default audio/build):
 
-    python3 -I audio/qa_lonapse.py [--build DIR] [--seed N] [--per-stratum N] [--jobs N]
+    python3 -I audio/legacy/qa_lonapse.py [--build DIR] [--seed N] [--per-stratum N] [--jobs N]
 
 It reads <build>/lonapse/phrases.tsv (columns by name, an old table without phase, cause, body, trait, persona or
 topic still loads, the missing columns default to any)
@@ -47,8 +47,8 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))  # -I drops the script folder from sys.path, build_lonapse.py lives next to this file
+HERE = Path(__file__).resolve().parent.parent   # audio/
+sys.path.insert(0, str(HERE))  # -I drops the script folder from sys.path, build_lonapse.py is in audio/
 import build_lonapse as bl  # noqa: E402
 
 SR = bl.SR
@@ -119,7 +119,7 @@ def strata_keys(c):
 
 
 def source_files():
-    """clip_key -> source file name, from audio/lonapse/phrases/*.tsv. Empty when the sources cannot be read."""
+    """clip_key -> source file name, from audio/legacy/lonapse/phrases/*.tsv. Empty when the sources cannot be read."""
     out = {}
     for p in sorted(bl.SOURCE_DIR.glob("*.tsv")):
         try:

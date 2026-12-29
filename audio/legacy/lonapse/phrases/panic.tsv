@@ -1,6 +1,6 @@
 clip_key	event	severity	band	role	scene	seq	gender	phase	cause	topic	spanish	english	spanish_rt
 # Stress radio (tense and panic bands), one cause per scene. New keys: pa_													
-# Columns and values: audio/lonapse/README.md. UTF-8, tab separated, # starts a comment line.													
+# Columns and values: audio/legacy/lonapse/README.md. UTF-8, tab separated, # starts a comment line.													
 chatter_tense_01	chatter	chatter	tense	crew	chatter_tense_01	1	both	any	impulse	any	Ese tirón no me ha gustado.	I didn't like that jolt. | That jolt was not nice. | I didn't like that bump.	
 chatter_tense_02	chatter	chatter	tense	crew	chatter_tense_02	1	both	any	fuel	any	Vigilad el combustible.	Watch the fuel. | Keep an eye on the fuel. | Mind the fuel.	
 chatter_tense_03	chatter	chatter	tense	mc	chatter_tense_03	1	m	any	any	any	Atentos a los datos.	Keep an eye on the data. | Watch the data. | Eyes on the data, {vessel}.	 |  | Atentos a los datos, {vessel}.

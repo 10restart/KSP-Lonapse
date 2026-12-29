@@ -179,10 +179,11 @@ done
 cp -f "$REPO/LICENSE" "$GD/LICENSE.txt"
 cp -f "$REPO/LICENSE-CC-BY-4.0" "$GD/LICENSE-CC-BY-4.0.txt"
 cp -f "$REPO/LICENSE-UNICODE" "$GD/LICENSE-UNICODE.txt"
-cp -f "$REPO/docs/LICENSING.md" "$GD/LICENSING.md"
-cp -f "$REPO/README.md" "$REPO/CHANGELOG.md" "$GD/"
+cp -f "$REPO/CHANGELOG.md" "$GD/"
+python3 -I "$REPO/tools/package_doc.py" "$REPO/README.md" "$GD/README.md"
+python3 -I "$REPO/tools/package_doc.py" "$REPO/docs/LICENSING.md" "$GD/LICENSING.md"
+python3 -I "$REPO/tools/package_doc.py" "$REPO/audio/CREDITS.md" "$GD/CREDITS.md"
 python3 -I "$REPO/tools/changelog_cfg.py" "$REPO/CHANGELOG.md" "$GD/Lonapse-Changelog.cfg" >/dev/null
-cp -f "$REPO/audio/CREDITS.md" "$GD/CREDITS.md"
 cp -f "$REPO/GameData/Lonapse/Lonapse.version" "$GD/Lonapse.version"
 echo "Installed: LICENSE.txt, LICENSE-CC-BY-4.0.txt, LICENSE-UNICODE.txt, LICENSING.md, README.md, CHANGELOG.md, Lonapse-Changelog.cfg, CREDITS.md, Lonapse.version"
 

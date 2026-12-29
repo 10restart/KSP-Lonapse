@@ -3,18 +3,20 @@
 read how they come out before I play them in game. Same fill rules as SubtitleSlots.Fill in C#: one value per slot
 in a scene, {pool:2} another value, pool values with slots inside, a capital at the start of a sentence.
 
-  python3 audio/slots.py               3 fills of every template scene
-  python3 audio/slots.py tp_lost -n 8  8 fills of one scene
-  python3 audio/slots.py --spanish     with the spanish (and the spanish_rt) under each line
-  python3 audio/slots.py --phase landed --body kerbin   the versions for that situation ([landed], [kerbin])
-  python3 audio/slots.py --has solar,legs              the vessel parts there are (default: a typical lander)
+  python3 audio/legacy/slots.py               3 fills of every template scene
+  python3 audio/legacy/slots.py tp_lost -n 8  8 fills of one scene
+  python3 audio/legacy/slots.py --spanish     with the spanish (and the spanish_rt) under each line
+  python3 audio/legacy/slots.py --phase landed --body kerbin   the versions for that situation ([landed], [kerbin])
+  python3 audio/legacy/slots.py --has solar,legs              the vessel parts there are (default: a typical lander)
 """
 import argparse
 import random
 import re
 import sys
+from pathlib import Path
 
-import build_lonapse as b
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # build_lonapse.py is in audio/
+import build_lonapse as b  # noqa: E402
 
 SLOT = re.compile(r"\{([a-z_]+)(?::([1-9]))?\}")
 FAKE_FLIGHT = {"day": ["1", "3", "12", "47"], "here": ["Kerbin", "Mun", "Minmus", "Duna", "Jool"],
