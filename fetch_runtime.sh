@@ -16,7 +16,7 @@
 # Usage: ./fetch_runtime.sh [--python <python with runtime/requirements.txt>]
 #   The python is only needed when a voice in audio/build/runtime_voices is missing or differs and has to be made again
 #   from the original in audio/voices. The English originals are downloaded from Hugging Face (pinned sha256) when missing.
-#   The loñapsE voices are trained for Lonapse (audio/CREDITS.md). They are not in git, see OWN_URL.
+#   The loñapsE voices are trained for Lonapse (audio/CREDITS.md). They are not in git and come from OWN_URL when missing.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -58,9 +58,9 @@ declare -A JSON_SHA=(
   [en_US-libritts-high]=2efdc6d7f954588b8180132cbd9b8001933fdd00932c92bc92fd0d2028a9eb3d
   [en_US-ljspeech-high]=7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14
 )
-# The folder on the internet with the finished loñapsE voices, for a computer that does not have them, like the release
-# workflow. Empty: they are not online yet, so a release can only be packed on a computer that has the files.
-OWN_URL=""
+# The finished loñapsE voices, for a computer that does not have them, like the release workflow. The address holds the exact
+# commit of the page. New voices need the new commit here and their new sha256 above.
+OWN_URL="https://huggingface.co/D3rpyy/lonapse-voices/resolve/bba68c3a5adc79c74d673e20f25b8540a3d46a18"
 OWN=(lonapse-noiro-medium lonapse-seratna-medium lonapse-lortnoc-medium)
 # the original English voices (audio/CREDITS.md), only downloaded when the runtime voices have to be made
 HF_EN="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en"

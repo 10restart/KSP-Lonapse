@@ -324,7 +324,7 @@ own computer. Lonapse does not download anything.
 | Piper | `piper.exe`, `piper_phonemize.dll` | 1.2.0, release [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) of [rhasspy/piper](https://github.com/rhasspy/piper) and [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | MIT |
 | espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` (one copy for both platforms, only Spanish and English) | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
 | ONNX Runtime | `onnxruntime.dll`, `onnxruntime_providers_shared.dll` | the build in that Piper release, [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
-| Voices | `voices/*.onnx`, `voices/*.onnx.json` | Noiro, Seratna and Lortnoc, trained for Lonapse on loñapsE (how is in [audio/CREDITS.md](audio/CREDITS.md)), with smaller weights (see below) | CC BY 4.0 |
+| Voices | `voices/*.onnx`, `voices/*.onnx.json` | Noiro, Seratna and Lortnoc, trained for Lonapse on loñapsE (how is in [audio/CREDITS.md](audio/CREDITS.md)), also on [Hugging Face](https://huggingface.co/D3rpyy/lonapse-voices), with smaller weights (see below) | CC BY 4.0 |
 
 The program files for Windows and Linux are unchanged from the official Piper release. On Linux the libraries are
 stored under the name Piper loads, so there are no symlinks in the zip. You can check the files yourself, or look the

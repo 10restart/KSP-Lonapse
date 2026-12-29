@@ -96,7 +96,7 @@ and espeak-ng is on GitHub at the commits listed in [runtime/licenses](../runtim
 ## The loñapsE voices: Noiro, Seratna and Lortnoc
 
 The crew and Mission Control speak with three Piper voices that are trained for Lonapse on loñapsE itself. They ship in
-`PluginData/Runtime/voices` under CC BY 4.0. This is what they were made with:
+`PluginData/Runtime/voices` under CC BY 4.0, and the originals are on [Hugging Face](https://huggingface.co/D3rpyy/lonapse-voices). This is what they were made with:
 
 | Part | Used for | License |
 |---|---|---|

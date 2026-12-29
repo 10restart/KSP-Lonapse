@@ -4,8 +4,8 @@ name: Release workflow
 # release. That is the only file on the release, so CKAN always takes the right zip. The source of Piper,
 # piper-phonemize and espeak-ng is linked at its pinned commits in runtime/licenses/README.md.
 # The DLL, sounds and phrase table are built locally with ./package.sh and committed. The workflow checks that they
-# belong to the release version. The runtime voice is not in git: fetch_runtime.sh downloads Piper and the original
-# voices, makes the int8 voices and checks every file against the pinned sha256, so the zip holds the tested files.
+# belong to the release version. The runtime voice is not in git: fetch_runtime.sh downloads Piper, the
+# finished loñapsE voices and the original English voices, makes the int8 English voices and checks every file against the pinned sha256, so the zip holds the tested files.
 
 on:
   release:
