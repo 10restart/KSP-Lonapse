@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+### New
+
+- **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. It is off by default, you turn it on with "Cabin stereo (IVA)" in the Sound tab.
+
 ## 1.3.1
 
 ### Changed

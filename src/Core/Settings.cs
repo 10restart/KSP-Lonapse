@@ -69,6 +69,9 @@ namespace Lonapse
         // small-room reverb, attenuations in millibels (applied as negative values)
         public float intercomRoomAtten = 600f, intercomReverbAtten = 200f, intercomReflAtten = 400f, intercomDecay = 0.4f;
         public float intercomMinPitchGap = 0.05f;
+        // Cabin stereo: how much the far ear loses next to you and far away, and what the distance does. From
+        // cabinFarDistance (m) on a voice is cabinFarDb softer and cut above about cabinFarHz, and it gets no worse than that.
+        public float cabinPanNear = 0.65f, cabinPanFar = 0.4f, cabinFarDistance = 20f, cabinFarDb = 6f, cabinFarHz = 1500f;
 
         // --- Blackout ---
         public float plasmaTau = 0.5f, blackoutEnter = 0.35f, blackoutEnterTime = 1.0f, blackoutDeep = 0.65f;
@@ -285,6 +288,11 @@ namespace Lonapse
             if (intercomReflAtten > 10000f) intercomReflAtten = 10000f;
             intercomDecay = DcMath.Clamp(intercomDecay, 0.1f, 20f);
             intercomMinPitchGap = DcMath.Clamp(intercomMinPitchGap, 0f, 0.3f);
+            cabinPanNear = DcMath.Clamp01(cabinPanNear);
+            cabinPanFar = DcMath.Clamp01(cabinPanFar);
+            cabinFarDistance = DcMath.Clamp(cabinFarDistance, 3f, 200f);
+            cabinFarDb = DcMath.Clamp(cabinFarDb, 0f, 18f);
+            cabinFarHz = DcMath.Clamp(cabinFarHz, 500f, 8000f);
             intercomStressMin = DcMath.Clamp(intercomStressMin, 5f, 3600f);
             intercomStressPeak = DcMath.Clamp(intercomStressPeak, 0.05f, 1f);
             if (stationRateFactor < 0.05f) stationRateFactor = 0.05f;
@@ -528,6 +536,7 @@ namespace Lonapse
         public bool jetpackLoopSfx = true;          // a gas hiss under the radio for as long as the EVA jetpack thrusts
         public bool jetpackSfx = true;              // a gas click and hiss when a kerbal switches the EVA jetpack on or off
         public bool soiSfx = true;                  // a soft ping when the ship enters a new sphere of influence
+        public bool cabinStereo = false;            // in IVA a crew voice comes from the seat of the speaker
         public bool cabinSfx = true;                // fans and hum of the cabin in IVA, a power down when the batteries run flat
         public float cabinVolume = SfxVolumeDefault;     // cabin fans and power down in IVA
         public float cabinThrustVolume = SfxVolumeDefault;
@@ -1014,6 +1023,7 @@ namespace Lonapse
                 n.TryGetValue("masterAlarm", ref s.masterAlarm);
                 n.TryGetValue("dockingSfx", ref s.dockingSfx);
                 n.TryGetValue("soiSfx", ref s.soiSfx);
+                n.TryGetValue("cabinStereo", ref s.cabinStereo);
                 n.TryGetValue("cabinSfx", ref s.cabinSfx);
                 n.TryGetValue("hatchSfx", ref s.hatchSfx);
                 n.TryGetValue("flagSfx", ref s.flagSfx);
@@ -1218,6 +1228,7 @@ namespace Lonapse
                 n.AddValue("masterAlarm", masterAlarm);
                 n.AddValue("dockingSfx", dockingSfx);
                 n.AddValue("soiSfx", soiSfx);
+                n.AddValue("cabinStereo", cabinStereo);
                 n.AddValue("cabinSfx", cabinSfx);
                 n.AddValue("hatchSfx", hatchSfx);
                 n.AddValue("flagSfx", flagSfx);

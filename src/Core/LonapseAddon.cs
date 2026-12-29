@@ -88,6 +88,7 @@ namespace Lonapse
         public VoiceChannel cabinRattleCh;
         public VoiceChannel cabinSeparationCh;
         private readonly CabinAmbience cabin = new CabinAmbience();
+        private readonly CabinStereo cabinStereo = new CabinStereo();
         private readonly List<ModuleEngines> cabinEngines = new List<ModuleEngines>();
         private Vessel cabinVessel;
         private int cabinPartCount = -1;
@@ -1380,10 +1381,12 @@ namespace Lonapse
             if (!gateOpen && silenced) { globalMul = 0f; sfxMul = 0f; }
             // crew_lost final call with the gate closed: only the control channel, at full gate gain
             bool finalCall = !gateOpen && director != null && director.FinalCallActive;
+            cabinStereo.Begin(settings.cabinStereo && !evaMode && InIva());
             for (int i = 0; i < allChannels.Length; i++)
             {
                 VoiceChannel c = allChannels[i];
                 c.SetDsp(settings.useDsp);
+                if (c.kind == ChannelKind.Crew) cabinStereo.Place(c, settings.tuning);
                 c.pickupGain = c.kind == ChannelKind.Crew && !cabin.Powered ? 0f : 1f;
                 if (c.kind == ChannelKind.Beep) c.userGain = c.probeBeep ? Math.Max(1f, settings.beepVolume) : 1f;   // the slider above 100% is linear gain
                 float mul = finalCall && ReferenceEquals(c, control) ? settings.masterVolume * gameGain : globalMul;

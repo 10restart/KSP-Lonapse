@@ -158,6 +158,15 @@ the Unity filters without the microphone pickup.
 independently. Both follow Sound effects. The rattle follows actual engine thrust,
 including solid motors, and fades out after shutdown or leaving IVA. "Cabin separation noise (IVA)" controls
 the metal clunk on separation stages. It plays independently of radio callouts and stops on leaving IVA. Microphone pickup has its own quieter level.
+
+"Cabin stereo (IVA)" (`cabinStereo`, off by default) puts crew voices at their seat. `CabinStereo` takes the head of the speaker
+relative to `InternalCamera` every frame, `CabinPan` turns that into a gain per ear and a high cut, and `PanDsp` applies
+them as the last filter of the channel. Before the compressor and the saturation most of the difference would be evened out.
+FreeIva keeps KSP in IVA mode and moves the same camera after you unbuckle, so it needs no code of its own. Your own kerbal,
+kerbals on EVA or in another ship, and a speaker without a `KerbalRef` stay in the middle. Mission Control, the tower, the
+countdown and probes never use it. The amounts are `cabinPanNear`, `cabinPanFar`, `cabinFarDistance`, `cabinFarDb` and
+`cabinFarHz` in the tuning part of settings.cfg. With debug logging on, every placed line writes its distance and gains.
+
 Lonapse observes the game's listener volume but never changes it when speech starts or stops.
 
 Audio volume sliders display 0 to 100% over a saved linear gain of 0 to 2. Old saved gains are retained, so

@@ -146,6 +146,7 @@ namespace Lonapse
             EndCard();
 
             Card("In the cabin");
+            Switch(ref s.cabinStereo, "Cabin stereo (IVA)", "In IVA you hear the crew from where they sit, softer when they are far away. Also while you float around with FreeIva. Best with headphones.");
             SwitchVolume(ref s.cabinSfx, ref s.cabinVolume, "Fans and hum (IVA)", "The sound of the cabin from the inside. When the batteries run flat the fans power down.");
             GUI.enabled = s.cabinSfx;
             s.cabinThrustVolume = Volume("Rattle of the engines (IVA)", s.cabinThrustVolume);
