@@ -151,7 +151,8 @@ namespace Lonapse
             bool mc = e.Role == "mc";
             if (!mc && speaker == null) return null;
             // the delivery of the line's band, as in the build (tense and panic faster and higher, MC calm in a panic)
-            string kind = RuntimeDelivery.KindFor(mc ? "mc" : KindFor(speaker), e.Band, e.Severity, e.Event);
+            string band = mc ? e.Band : PacingRules.VoiceBand(e.Band, speaker.band == Band.Panic);
+            string kind = RuntimeDelivery.KindFor(mc ? "mc" : KindFor(speaker), band, e.Severity, e.Event);
             if (kind == null || RuntimeVoice.Missing(kind) != null) return null;
             bool required = true;
             // a subtitle template with its runtime Spanish (spanish_rt): the voice says what the subtitle shows
@@ -399,7 +400,7 @@ namespace Lonapse
                 }
             if (!host.settings.runtimeReports || RuntimeDelivery.TowerOnAir || AftermathOn) return;   // the tower gives no reports
             RuntimeLandCheck();
-            if (CriticalNow || FlightOnly) return;
+            if (CriticalNow || FlightOnly || danger.On) return;
             SunriseTick();
             ArrivalTick();
             if (host.probeMode) return; // probe reports share the pet/hail scheduler and answer with beeps

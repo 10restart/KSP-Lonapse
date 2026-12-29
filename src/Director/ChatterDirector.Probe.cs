@@ -312,12 +312,13 @@ namespace Lonapse
             // Let a requested runtime stress exchange finish rather than racing a recorded scene against it.
             if (probeContextPending) return true;
             if (ProbeTense && cfg.probeStressTalk && TryRuntimeProbeStress()) return true;
-            if (!ProbeTense && TryContextProbe(false)) return true;
+            if (!ProbeTense && !danger.On && TryContextProbe(false)) return true;
             string ev = ProbeDrowsy ? "probe_sleepy" : "probe_chat";
             PhraseScene sc = null;
             // Under stress Mission Control calms the probe about the main cause (heat, spin, g, ...)
             if (ProbeTense && cfg.probeStressTalk) sc = PickProbeCause(ProbeRules.StressEvent, DominantCause, fits);
             if (sc == null && ProbeTense) sc = PickProbe(ev, x => fits(x) && HasProbeMood(x, ProbeRules.ScaredMood));
+            if (sc == null && danger.On) return true;   // no pet talk in danger
             // what happened to the probe a while ago still colours its beeps
             string wish = sc == null && ev == "probe_chat" && host.face != null ? host.face.ProbeBeepMood(rng.NextDouble()) : null;
             if (wish != null) sc = PickProbe(ev, x => fits(x) && HasProbeMood(x, wish));
@@ -539,6 +540,7 @@ namespace Lonapse
             if (upbeat && FlightPhase.IsSerious(CurrentPhase)) { why = "serious phase"; return EvGo.Wait; }
             if (calloutPending) { why = "callout waiting"; return EvGo.Wait; }
             bool preempt = Preempts(ev);
+            if (danger.On && !preempt) { why = "danger"; return EvGo.Wait; }
             if (preempt) { if (airEventPrio >= r.priority) { why = "event on the air"; return EvGo.Wait; } }
             else if (HasRadioItems() || Holding || airEventPrio > 0) { why = "radio busy"; return EvGo.Wait; }
             if (count + 16 > Capacity && !preempt) { why = "queue full"; return EvGo.Wait; }

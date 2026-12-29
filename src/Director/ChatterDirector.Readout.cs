@@ -542,7 +542,7 @@ namespace Lonapse
                     AudioClip clip = clips.Length == 1 ? clips[0] : Spaced(clips, k != null ? k.Pitch : 1f, c.Lead);
                     if (clip == null) return;
                     int start = count;
-                    PlayFixed(c, clip, k, (way == ReadWay.Pair || way == ReadWay.Control) && CrewOnAir, kind == "tower");
+                    PlayFixed(c, clip, k, (way == ReadWay.Pair || way == ReadWay.Control) && CrewOnAir, RuntimeDelivery.BaseKind(kind) == "tower");
                     if (c.Cutoff || c.EarlyCut > 0)
                     {
                         for (int q = start; q < count; q++)

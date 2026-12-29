@@ -32,8 +32,10 @@ namespace Lonapse
 
         sealed class Job
         {
-            public string id, spoken, wavPath, cacheKey;
+            public string id, kind, spoken, wavPath, cacheKey;
             public double pitchSt, highCutHz;
+            public bool sharpen, exclaims, freshHiss, sayAgain;
+            public int takes, breaks;       // how often it was said, and the breaks in the take that is kept
             public Action<Result> done;
             public Stopwatch sw;
             public float piperMs;
@@ -91,6 +93,14 @@ namespace Lonapse
             }
             root = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/Lonapse/PluginData/Runtime");
             englishPackDir = Path.Combine(KSPUtil.ApplicationRootPath, "GameData/LonapseEnglishVoices/PluginData/voices");
+            foreach (RuntimeDelivery d in RuntimeDelivery.All)
+                try
+                {
+                    string config = VoicePath(d.Voice) + ".json";
+                    int sad = File.Exists(config) ? RuntimeDelivery.SpeakerNamed(File.ReadAllText(config), "sad") : -1;
+                    if (sad >= 0) RuntimeDelivery.SadSpeakers[d.Voice] = sad;
+                }
+                catch (Exception e) { Log.Warn("Runtime voice: could not read the moods of " + d.Voice + ": " + e.Message); }
         }
 
         public RuntimeVoice() { Init(); }
@@ -148,6 +158,7 @@ namespace Lonapse
         /// <summary>The Piper process of a kind runs (or its warm-up line is on the way).</summary>
         public bool Loaded(string kind)
         {
+            kind = RuntimeDelivery.ProcessKind(kind);
             if (warmPending.Contains(kind)) return true;
             lock (workers)
             {
@@ -240,6 +251,7 @@ namespace Lonapse
         /// crackled. A line for a voice that is still waiting starts that voice itself.</summary>
         public void Warm(string kind)
         {
+            kind = RuntimeDelivery.ProcessKind(kind);
             if (Missing(kind) != null || Loaded(kind) || warmQueue.Contains(kind)) return;
             int at = warmQueue.Count;
             // a calm voice ("mc", "m", "f") goes before the band voices, so the common lines are ready first
@@ -290,7 +302,8 @@ namespace Lonapse
             bool en = RuntimeSpeech.English;
             var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
                                 spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
-                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en, kept = kept };
+                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en,
+                                exclaims = RuntimeDelivery.Exclaims(kind, spanishTemplate, en), kept = kept };
             if (disposed) return;
             if (job.spoken.Length == 0)
             {
@@ -299,6 +312,7 @@ namespace Lonapse
                 lock (gate) finished.Enqueue(job);
                 return;
             }
+            job.kind = kind;
             job.cacheKey = kind + "\n" + job.spoken;
             if (done != null)
                 lock (gate)
@@ -335,18 +349,22 @@ namespace Lonapse
         {
             string why = job.english != RuntimeSpeech.English ? "the voice language changed" : Missing(kind);
             Worker w = null;
-            if (why == null) why = GetWorker(kind, out w);
+            if (why == null) why = GetWorker(RuntimeDelivery.ProcessKind(kind, job.english), out w);
             if (why != null)
             {
                 job.error = why;
                 lock (gate) finished.Enqueue(job);
                 return;
             }
-            job.pitchSt = w.delivery.PitchSt;
-            job.highCutHz = w.delivery.HighCutHz;
+            RuntimeDelivery line = RuntimeDelivery.For(kind, job.english);   // the process can speak more than one mood
+            job.pitchSt = line.PitchSt;
+            job.highCutHz = line.HighCutHz;
+            job.sharpen = line.Sharpen || job.exclaims;
+            job.freshHiss = line.FreshHiss;
+            job.sayAgain = line.SayAgain && job.warmKind == null;
             job.wavPath = Path.Combine(TempDir, job.id + "_" + kind + ".wav").Replace('\\', '/');
             string json = "{\"text\": " + RuntimeSpeech.Json(job.spoken)
-                          + (w.delivery.SpeakerId >= 0 ? ", \"speaker_id\": " + w.delivery.SpeakerId : "")
+                          + (line.SpeakerId >= 0 ? ", \"speaker_id\": " + line.SpeakerId : "")
                           + ", \"output_file\": " + RuntimeSpeech.Json(job.wavPath) + "}\n";
             byte[] bytes = new UTF8Encoding(false).GetBytes(json);
             try
@@ -499,11 +517,24 @@ namespace Lonapse
                     try
                     {
                         byte[] wav = ReadWhenClosed(job.wavPath);
-                        job.samples = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz);
+                        int found = 0;
+                        if (job.sayAgain) { int rate; float[] raw = RuntimeSpeech.ReadWav(wav, out rate); found = VoiceCracks.Count(raw, rate); }
+                        if (job.takes++ == 0 || found < job.breaks)
+                        {
+                            float[] made = RuntimeSpeech.FromPiperWav(wav, job.pitchSt, job.highCutHz, job.sharpen, job.exclaims ? RuntimeDelivery.ExclaimDb : 0, job.freshHiss);
+                            if (made != null) { job.samples = made; job.breaks = found; }
+                        }
                         if (job.samples == null) job.error = "Piper WAV had no speech";
                     }
                     catch (Exception e) { job.error = "reading the Piper WAV failed: " + e.Message; }
                     try { File.Delete(job.wavPath); } catch (Exception) { }
+                    if (job.error == null && job.breaks > 0 && job.takes < RuntimeDelivery.MostTakes)
+                    {
+                        // the voice breaks in this line. The dispatcher sends it again, two threads may not write to one process
+                        lock (requests) requests.Enqueue(new KeyValuePair<string, Job>(job.kind, job));
+                        wake.Set();
+                        continue;
+                    }
                     lock (gate) finished.Enqueue(job);
                 }
             }
@@ -549,6 +580,7 @@ namespace Lonapse
             {
                 Job j;
                 lock (gate) { if (finished.Count == 0) return; j = finished.Dequeue(); }
+                if (j.error != null && j.samples != null && j.english == RuntimeSpeech.English) j.error = null;   // only a second try failed, the first one is fine
                 if (j.warmKind != null) { warmPending.Remove(j.warmKind); PumpWarm(); }
                 if (j.generation != generation && !j.kept) j.done = null; // asked by a scene that has ended
                 if (j.error == null && j.samples != null && j.warmKind == null && j.samples.Length <= SpeechCacheSamples)
@@ -561,18 +593,44 @@ namespace Lonapse
                             speechCache[j.cacheKey] = j.samples; speechCacheOrder.Enqueue(j.cacheKey); speechCacheSize += j.samples.Length;
                         }
                     }
+                if (j.takes > 1) Log.Info("Runtime voice: said " + j.takes + " times, " + j.breaks + " breaks left in \"" + j.spoken + "\"");
                 var r = new Result { error = j.error, spoken = j.spoken, piperMs = j.piperMs };
                 if (j.error == null && j.samples != null && j.done != null) // no clip for a warm-up line
                 {
-                    r.clip = AudioClip.Create(j.id, j.samples.Length, 1, RuntimeSpeech.OutRate, false);
-                    r.clip.SetData(j.samples, 0);
-                    r.samples = j.samples;
+                    float[] sound = WithSniff(j.kind, j.samples);   // the cache keeps the line without it
+                    r.clip = AudioClip.Create(j.id, sound.Length, 1, RuntimeSpeech.OutRate, false);
+                    r.clip.SetData(sound, 0);
+                    r.samples = sound;
                 }
                 r.queueToReadyMs = (float)j.sw.Elapsed.TotalMilliseconds;
                 if (r.error != null) Log.Warn("Runtime voice: " + r.error);
                 try { if (j.done != null) j.done(r); }
                 catch (Exception e) { Log.Warn("Runtime voice: callback failed: " + e.Message); }
             }
+        }
+
+        /// <summary>The recorded sniffs with sad lines, the setting of the screams and gasps.</summary>
+        public static bool Sniffs = true;
+        readonly SniffRules sniffs = new SniffRules();
+        readonly System.Random sniffRng = new System.Random();
+
+        /// <summary>A sad line of the crew sometimes gets a sniff. It is part of the clip, so the radio, the pitch of the kerbal and
+        /// the time until the next line all count with it.</summary>
+        float[] WithSniff(string kind, float[] line)
+        {
+            if (!Sniffs || !SniffRules.Fits(kind)) return line;
+            try
+            {
+                SniffRules.Sniff where = sniffs.Next(Time.realtimeSinceStartup, sniffRng);
+                if (where == SniffRules.Sniff.None) return line;
+                AudioClip c = ClipLibrary.Next(SniffRules.Folder(kind), sniffRng);
+                if (c == null || c.channels != 1 || c.frequency != RuntimeSpeech.OutRate) return line;
+                var sniff = new float[c.samples];
+                if (!c.GetData(sniff, 0)) return line;
+                Log.Debug("Runtime voice: a sniff " + (where == SniffRules.Sniff.Before ? "before" : "after") + " a sad line");
+                return SniffRules.Join(line, sniff, RuntimeSpeech.OutRate, where);
+            }
+            catch (Exception e) { Log.Warn("Runtime voice: no sniff: " + e.Message); return line; }
         }
 
         static void Stop(Worker w)

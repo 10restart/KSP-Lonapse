@@ -313,7 +313,7 @@ public static class Tests
         {
             foreach (bool want in new[] { false, true })
             {
-                var nums = new Dictionary<string, double>();
+                var nums = new Dictionary<string, double> { { "danger", 0 } };   // the game always gives it, 0 on a quiet flight
                 foreach (string pair in (want ? yes : no).Split(' '))
                 {
                     if (pair.Length == 0) continue;
@@ -692,7 +692,7 @@ public static class Tests
 
         Check(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_final") == "tower" && RuntimeDelivery.KindFor("mc", "calm", "chatter", "plane_landed") == "mc"
               && RuntimeDelivery.KindFor("m", "calm", "chatter", "tower_final") == "m" && RuntimeDelivery.For("tower", true).PitchSt == 2.5
-              && RuntimeDelivery.For("tower", false).PitchSt == 1.5, "plane radio: only Mission Control's part gets the tower voice", null);
+              && RuntimeDelivery.For("tower", false).PitchSt == 3.0 && RuntimeDelivery.For("tower", false).Voice == RuntimeDelivery.For("mc", false).Voice, "plane radio: only Mission Control's part gets the tower voice", null);
 
         f = new RadioFlight(10000, false); f.i.height = 5000; f.i.gear = GearState.Up;
         f.Leg(20, 0, 17000); bool edge = f.radio.Zone; f.Leg(20, 0, 19000); bool left = !f.radio.Zone; f.Leg(20, 0, 17000); bool still = !f.radio.Zone; f.Leg(20, 0, 12000);
@@ -2305,6 +2305,14 @@ public static class Tests
                   "plan: moving a node or adding one changes the signature", null);
             Check(!PacingRules.PanicAllowed(10f, 5f, 8f, true) && PacingRules.PanicAllowed(14f, 5f, 8f, true) && !PacingRules.PanicAllowed(14f, 5f, 8f, false),
                   "panic: global gap and speaker cooldown both gate a panic line", null);
+            Check(PacingRules.VoiceBand("tense", true) == "panic" && PacingRules.VoiceBand("tense", false) == "tense"
+                  && PacingRules.VoiceBand("calm", true) == "calm" && PacingRules.VoiceBand("panic", false) == "panic",
+                  "panic: a kerbal who panics says a tense line scared, a calm line stays calm", null);
+            DangerTests();
+            Escalation many = new Escalation();
+            for (int i = 0; i < 10; i++) many.Bump(4f);
+            Check(many.Offset(0.04f, Math.Min(0.16f, PacingRules.PanicMaxOffset)) <= PacingRules.PanicMaxOffset + 1e-6f,
+                  "panic: a row of panic lines hardly raises the threshold", null);
 
             // ---- air arbiter: intercom vs radio (intercom over the radio) ----
             Check(!AirRules.IntercomMayStart(true, false, false, 99f) && !AirRules.IntercomMayStart(false, true, false, 99f)
@@ -2387,6 +2395,53 @@ public static class Tests
     }
 
     // ---- director rules in probe mode (ProbeRules) ----
+    /// <summary>Runs the watch for some seconds with the same input, true when it ends in danger.</summary>
+    static bool Danger(DangerWatch d, DangerInput i, float seconds)
+    {
+        for (float t = 0; t < seconds; t += 0.1f) d.Update(i, 0.1f);
+        return d.On;
+    }
+
+    static void DangerTests()
+    {
+        var fly = new DangerInput { valid = true, vs = -50 };
+        var d = new DangerWatch();
+        Check(!Danger(d, fly, 5f), "danger: a quiet descent is none", null);
+        DangerInput bumpy = fly; bumpy.spin = 0.1f; bumpy.ground = 0.3f; bumpy.heat = 0.4f;
+        Check(!Danger(d, bumpy, 5f), "danger: a rough ride is none", null);
+        DangerInput tumble = fly; tumble.spin = 0.4f;
+        Check(!Danger(d, tumble, 0.3f) && Danger(d, tumble, 1f) && d.Cause == "spin", "danger: a tumble counts, a short peak does not", null);
+        Check(Danger(d, fly, 4f) && !Danger(d, fly, 3f), "danger: it holds a few seconds after the problem is gone", null);
+        DangerInput all = tumble; all.ground = 0.9f; all.heat = 1f; all.engineOut = true; all.fuelFear = 0.5f;
+        Danger(d, all, 1f);
+        Check(d.Cause == "ground", "danger: the ground goes before everything", d.Cause);
+        all.ground = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "spin", "danger: a spin goes before heat and a dead engine", d.Cause);
+        all.spin = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "heat", "danger: heat goes before a dead engine", d.Cause);
+        all.heat = 0f; Danger(d, all, 0.2f);
+        Check(d.Cause == "engine_out", "danger: a dead engine goes before the fuel", d.Cause);
+        all.landed = true; Danger(d, all, 0.1f);
+        Check(!d.On && d.Cause == null, "danger: over at once on the ground", null);
+        DangerInput orbit = new DangerInput { valid = true, engineOut = true, vs = 0 };
+        Check(!Danger(d, orbit, 5f), "danger: a dead engine in orbit is none", null);
+        DangerInput scared = fly; scared.panic = true;
+        Check(Danger(d, scared, 1f) && d.Cause == null, "danger: a panicking kerbal is enough, without a cause of its own", null);
+        // the ground part of a landing under a parachute, and of an engine landing with room to spare
+        var tu = new Tuning();
+        bool calm = true;
+        for (double h = 3000; h > 5; h -= 5) calm &= StressModel.GroundComponent(false, -7, h, tu) < DangerWatch.GroundOn;
+        Check(calm, "danger: a landing under a parachute is none", null);
+        calm = true;
+        for (double h = 5000; h > 5; h -= 5)
+        {
+            double vs = -Math.Sqrt(2 * 5 * h) * 0.75;   // slows down in time
+            calm &= StressModel.GroundComponent(false, vs, h, tu) * StressModel.StopDanger(vs, h, 20, 9.81, 2000) < DangerWatch.GroundOn;
+        }
+        Check(calm, "danger: an engine landing with room to spare is none", null);
+        Check(StressModel.GroundComponent(false, -150, 600, tu) >= DangerWatch.GroundOn, "danger: falling at 150 m/s at 600 m counts", null);
+    }
+
     static void ProbeRulesTests()
     {
         var repeat = new ProbeRepeatCooldown();
@@ -2942,6 +2997,37 @@ public static class Tests
               "runtime voice: shift by +3 st shortens by the ratio, silence trimmed, -20 dB RMS, peak under -1.9 dBFS",
               string.Format("{0:0.000} s (want about {1:0.000}), rms {2:0.0} dB, peak {3:0.0} dBFS", secs, want, rms, 20 * Math.Log10(Math.Max(peak, 1e-9))));
         {
+            // sharper starts: a tone that begins gets louder at its start only, silence stays silent
+            var burst = new float[44100];
+            for (int i = 22050; i < burst.Length; i++) burst[i] = (float)(0.3 * Math.Sin(2 * Math.PI * 2500 * i / 44100.0));
+            float[] sharp = RuntimeSpeech.Sharpen(burst, 44100);
+            Func<float[], int, double> level = (z, from) => { double s = 0; for (int i = from; i < from + 441; i++) s += z[i] * z[i]; return 10 * Math.Log10(s / 441 + 1e-12); };
+            double startUp = level(sharp, 22100) - level(burst, 22100), heldUp = level(sharp, 40000) - level(burst, 40000);
+            Check(sharp.Length == burst.Length && startUp < 11.5 && startUp > heldUp + 4 && heldUp > -0.5 && heldUp < 5 && level(sharp, 10000) < -100 && RuntimeSpeech.Sharpen(new float[0], 44100).Length == 0,
+                  "runtime voice: sharpen pushes the start of a sound more than the held part, and no silence", string.Format("start {0:0.0} dB, held {1:0.0} dB", startUp, heldUp));
+        }
+        {
+            // fresh hiss: noise that repeats every 256 samples (the buzz of Piper) stops repeating and keeps its loudness, a tone next to it stays as it was
+            var rnd = new Random(3);
+            var bit = new double[256];
+            for (int i = 0; i < 256; i++) bit[i] = rnd.NextDouble() - 0.5;
+            var line = new float[22050];
+            for (int i = 0; i < line.Length; i++) line[i] = (float)(i < 11025 ? 0.3 * Math.Sin(2 * Math.PI * 300 * i / 22050.0) : 0.2 * (bit[i % 256] - bit[(i + 255) % 256]));
+            float[] fresh = RuntimeSpeech.FreshHiss(line, 22050);
+            Func<float[], double> repeat = z => { double ab = 0, aa = 0, bb = 0; for (int i = 13000; i < 20000; i++) { ab += z[i] * z[i + 256]; aa += z[i] * z[i]; bb += z[i + 256] * z[i + 256]; } return ab / Math.Sqrt(aa * bb); };
+            Func<float[], double> loudness = z => { double s = 0; for (int i = 13000; i < 20000; i++) s += z[i] * z[i]; return 10 * Math.Log10(s / 7000); };
+            double off = 0, before = repeat(line), after = repeat(fresh), change = loudness(fresh) - loudness(line);
+            for (int i = 0; i < 10000; i++) off = Math.Max(off, Math.Abs(fresh[i] - line[i]));
+            Check(fresh.Length == line.Length && before > 0.99 && Math.Abs(after) < 0.15 && Math.Abs(change) < 1 && off == 0
+                  && RuntimeSpeech.FreshHiss(new float[0], 22050).Length == 0 && RuntimeSpeech.FreshHiss(null, 22050) == null,
+                  "runtime voice: fresh hiss takes the repeat out of an s, keeps its loudness and leaves a tone alone",
+                  string.Format("repeat {0:0.00} to {1:0.00}, loudness {2:0.0} dB, tone off by {3}", before, after, change, off));
+            bool all = true;
+            foreach (string kind in new[] { "m", "f", "m.tense", "f.tense", "m.panic", "f.panic", "mc", "mc.mc_panic", "tower" })
+                all &= RuntimeDelivery.For(kind, false).FreshHiss && !RuntimeDelivery.For(kind, true).FreshHiss;
+            Check(all, "runtime voice: every loñapsE voice gets fresh hiss, the English voices do not", "");
+        }
+        {
             // the high cut: a 2 kHz tone passes, a 14 kHz tone (the hiss a high kerbal pitch gives) loses more than 15 dB
             Func<double, double> through = toneHz =>
             {
@@ -2958,8 +3044,17 @@ public static class Tests
             float[] cutLine = RuntimeSpeech.FromPiperWav(ms.ToArray(), 3.0, 7500);
             double cutRms = cutLine == null ? -240 : RuntimeSpeech.GatedRmsDb(cutLine);
             Check(cutLine != null && Math.Abs(cutRms + 20.0) < 1.0, "runtime voice: a cut line keeps the -20 dB RMS of the others", cutRms.ToString("0.0") + " dB");
+            float[] loud = RuntimeSpeech.FromPiperWav(ms.ToArray(), 3.0, 0, false, RuntimeDelivery.ExclaimDb);
+            double loudRms = loud == null ? -240 : RuntimeSpeech.GatedRmsDb(loud), loudPeak = 0;
+            if (loud != null) foreach (float v in loud) loudPeak = Math.Max(loudPeak, Math.Abs(v));
+            Check(loud != null && Math.Abs(loudRms + 20.0 - RuntimeDelivery.ExclaimDb) < 1.0 && 20 * Math.Log10(loudPeak) <= -1.85,
+                  "runtime voice: an exclamation is 4 dB louder and its peak still stays under -1.9 dBFS", loudRms.ToString("0.0") + " dB");
+            Check(RuntimeDelivery.Exclaims("m", "¡Tenemos empuje!", false) && RuntimeDelivery.Exclaims("mc", "¡Sonda! ¡Ha funcionado!", false) && RuntimeDelivery.Exclaims("tower", "¡Bienvenidos!", false)
+                  && !RuntimeDelivery.Exclaims("m", "Ya está. ¡Tenemos empuje!", false) && !RuntimeDelivery.Exclaims("m", "Tenemos empuje.", false) && !RuntimeDelivery.Exclaims("m", null, false)
+                  && !RuntimeDelivery.Exclaims("m.tense", "¡Bajamos!", false) && !RuntimeDelivery.Exclaims("f.panic", "¡Fuego!", false) && !RuntimeDelivery.Exclaims("m", "¡Tenemos empuje!", true),
+                  "runtime voice: only a calm loñapsE line that is one exclamation is louder", null);
             RuntimeDelivery f = RuntimeDelivery.For("f.tense", true), fes = RuntimeDelivery.For("f", false), m = RuntimeDelivery.For("m", true);
-            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 3.0 && fes.HighCutHz == 0 && m.HighCutHz == 0,
+            Check(f != null && f.HighCutHz == 7500 && f.PitchSt == 3.0 && fes.PitchSt == 4.5 && fes.HighCutHz == 0 && m.HighCutHz == 0,
                   "runtime voice: only the English woman has the high cut, in every band", null);
         }
         // pitch: count zero crossings, 220 Hz times the ratio
@@ -4412,28 +4507,100 @@ public static class Tests
             RuntimeDelivery fP = RuntimeDelivery.For(RuntimeDelivery.KindFor("f", "panic", "chatter", "chatter"));
             RuntimeDelivery mC = RuntimeDelivery.For(RuntimeDelivery.KindFor("m", "calm", "callout", "staging"));
             bool same = RuntimeDelivery.KindFor("m", "calm", "chatter", "chatter") == "m" && RuntimeDelivery.KindFor("f", "none", "chatter", "x") == "f"
-                && Math.Abs(mcCalm.Tempo - 1.04) < 1e-9 && mcCalm.NoiseScale == 0.80 && mcCalm.PitchSt == 3.0
-                && Math.Abs(mcPanic.Tempo - 0.95) < 1e-9 && Math.Abs(mcPanic.PitchSt - 3.3) < 1e-9 && mcPanic.NoiseScale == 0.667
-                && Math.Abs(mT.Tempo - 1.10) < 1e-9 && Math.Abs(mT.PitchSt - 7.0) < 1e-9
-                && fP.Kind == "f.tense" && fP.NoiseScale == RuntimeDelivery.TenseNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && Math.Abs(fP.Tempo - 1.10) < 1e-9 && Math.Abs(fP.PitchSt - 3.0) < 1e-9
-                && Math.Abs(mC.Tempo - 1.08) < 1e-9 && Math.Abs(mC.PitchSt - 7.5) < 1e-9
+                && mcCalm.Tempo == 1.0 && mcCalm.NoiseScale == RuntimeDelivery.KerbalNoise && mcCalm.PitchSt == 4.5 && mcCalm.SpeakerId == 0
+                && mcPanic.Tempo == 1.0 && mcPanic.PitchSt == 4.5 && mcPanic.SpeakerId == 0 && !mcPanic.Sharpen
+                && Math.Abs(mT.LengthScale - 1.0) < 1e-9 && mT.PitchSt == 0 && mT.Sharpen
+                && fP.Kind == "f.panic" && fP.SpeakerId == RuntimeDelivery.KerbalScared && fP.NoiseScale == RuntimeDelivery.KerbalNoise && RuntimeDelivery.For("m.tense", true).NoiseScale == RuntimeDelivery.TenseNoise && fP.Tempo == 1.0 && fP.PitchSt == 4.5
+                && mC.Tempo == 1.0 && mC.PitchSt == 7.0 && mC.SpeakerId == 0
                 && RuntimeDelivery.KindFor("mc", "calm", "chatter", "countdown") == null && RuntimeDelivery.BaseKind("m.tense") == "m";
-            Check(same, "voices: runtime lines use the build's delivery per band and countdown uses recordings", "");
+            Check(same, "voices: the loñapsE voices keep their own pace and pitch in every band, and countdown uses recordings", "");
+            {
+                // the sad mood: only for a loss, only when the voice has it, in the calm process with the same settings
+                Func<string, string, string, string> kindOf = (speaker, mood, ev) => RuntimeDelivery.KindFor(speaker, mood, "chatter", ev);
+                bool without = kindOf("m", "tense", "crew_lost") == "m.tense" && kindOf("mc", "calm", "after_loss") == "mc";
+                const string config = "{\"num_speakers\": 5, \"speaker_id_map\": { \"calm\": 0,\n \"tense\": 1, \"scared\": 2, \"joke\": 3, \"sad\": 4 }, \"other\": {\"sad\": 9}}";
+                bool read = RuntimeDelivery.SpeakerNamed(config, "sad") == 4 && RuntimeDelivery.SpeakerNamed("{\"speaker_id_map\": {\"calm\": 0}, \"x\": {\"sad\": 9}}", "sad") == -1 && RuntimeDelivery.SpeakerNamed(null, "sad") == -1;
+                bool wasEnglish = RuntimeSpeech.English, wasTower = RuntimeDelivery.TowerOnAir;
+                try
+                {
+                    RuntimeSpeech.English = false; RuntimeDelivery.TowerOnAir = false;
+                    foreach (RuntimeDelivery d in RuntimeDelivery.All) RuntimeDelivery.SadSpeakers[d.Voice] = d.Kind == "m" || d.Kind == "f" ? 4 : 1;
+                    bool with = kindOf("m", "tense", "crew_lost") == "m.sad" && kindOf("f", "panic", "crew_lost") == "f.sad" && kindOf("mc", "tense", "vessel_lost") == "mc.sad"
+                                && kindOf("mc", "calm", "after_loss") == "mc.sad" && kindOf("mc", "calm", "probe_lost") == "mc.sad" && kindOf("f", "calm", "mate_lost") == "f.sad"
+                                && kindOf("mc", "tense", "part_lost") == "mc.tense" && kindOf("mc", "calm", "lost_crash") == "mc" && kindOf("m", "calm", "chatter") == "m";
+                    RuntimeDelivery.TowerOnAir = true;
+                    with &= kindOf("mc", "tense", "crew_lost") == "tower.sad" && kindOf("mc", "calm", "chatter") == "tower";
+                    bool process = true;
+                    foreach (string who in new[] { "m", "f", "mc", "tower" })
+                    {
+                        RuntimeDelivery calmly = RuntimeDelivery.For(who, false), sad = RuntimeDelivery.For(who + ".sad", false);
+                        process &= RuntimeDelivery.ProcessKind(who + ".sad", false) == who && sad.SpeakerId == (who == "m" || who == "f" ? 4 : 1) && sad.Voice == calmly.Voice && sad.LengthScale == calmly.LengthScale
+                                   && sad.NoiseScale == calmly.NoiseScale && sad.NoiseW == calmly.NoiseW && sad.PitchSt == calmly.PitchSt && !sad.Sharpen;
+                    }
+                    RuntimeSpeech.English = true; RuntimeDelivery.TowerOnAir = false;
+                    bool english = kindOf("m", "tense", "crew_lost") == "m.tense" && kindOf("mc", "calm", "after_loss") == "mc";
+                    Check(without && read && with && process && english, "voices: a loss is sad when the voice learned it, in the calm process, and English stays as it was",
+                          without + " " + read + " " + with + " " + process + " " + english);
+                }
+                finally { RuntimeSpeech.English = wasEnglish; RuntimeDelivery.TowerOnAir = wasTower; RuntimeDelivery.SadSpeakers.Clear(); }
+            }
+            {
+                string panic = RuntimeDelivery.KindFor("m", "panic", "warning", "chatter"), process = RuntimeDelivery.ProcessKind(panic, false), enProcess = RuntimeDelivery.ProcessKind(panic, true);
+                RuntimeDelivery calm = RuntimeDelivery.For("m", false), scared = RuntimeDelivery.For(panic, false), proc = RuntimeDelivery.For(process, false);
+                Check(panic == "m.panic" && process == "m" && enProcess == "m.tense" && calm.SpeakerId == 0 && RuntimeDelivery.For("m.tense", false).SpeakerId == 1 && scared.SpeakerId == 2 && !scared.Sharpen && !calm.Sharpen
+                      && scared.Voice == proc.Voice && scared.LengthScale == proc.LengthScale && scared.NoiseScale == proc.NoiseScale && scared.NoiseW == proc.NoiseW && scared.PitchSt == proc.PitchSt,
+                      "voices: a scared man is a mood in the calm process, with the same Piper settings", "");
+                RuntimeDelivery enScared = RuntimeDelivery.For(panic, true), enTense = RuntimeDelivery.For(enProcess, true);
+                Check(enScared.SpeakerId == 410 && enScared.LengthScale == enTense.LengthScale && enScared.NoiseScale == enTense.NoiseScale && enScared.NoiseW == enTense.NoiseW && enScared.PitchSt == enTense.PitchSt && !enTense.Sharpen,
+                      "voices: English panic still sounds like English tense", "");
+                Check(RuntimeDelivery.KindFor("f", PacingRules.VoiceBand("tense", true), "warning", "chatter") == "f.panic" && RuntimeDelivery.KindFor("m", PacingRules.VoiceBand("tense", false), "warning", "chatter") == "m.tense",
+                      "voices: a kerbal who panics says every tense line scared", "");
+                Check(RuntimeDelivery.For("f", false).SayAgain && RuntimeDelivery.For("f.tense", false).SayAgain && RuntimeDelivery.For("f.panic", false).SayAgain && !RuntimeDelivery.For("f.callout", false).SayAgain
+                      && !RuntimeDelivery.For("m", false).SayAgain && !RuntimeDelivery.For("mc", false).SayAgain && !RuntimeDelivery.For("f", true).SayAgain, "voices: only Seratna says a line with a break again, and never a callout", "");
+                // a vowel of 1.5 s, in the middle 25 ms of it are noise or silence
+                Func<int, float[]> vowel = what =>
+                {
+                    var wave = new float[33075];
+                    var hiss = new Random(3);
+                    double turn = 0;
+                    for (int at = 0; at < wave.Length; at++)
+                    {
+                        bool odd = at > 16000 && at < 16000 + 22050 * 0.025;
+                        turn += 210.0 / 22050;
+                        for (int over = 1; over < 8; over++) wave[at] += (float)(0.2 / over * Math.Sin(2 * Math.PI * over * turn));
+                        if (odd && what == 1) wave[at] = (float)(hiss.NextDouble() - 0.5);
+                        if (odd && what == 2) wave[at] = 0;
+                    }
+                    return wave;
+                };
+                int clean = VoiceCracks.Count(vowel(0), 22050), noisy = VoiceCracks.Count(vowel(1), 22050), pause = VoiceCracks.Count(vowel(2), 22050);
+                Check(clean == 0 && noisy == 1 && pause == 0 && VoiceCracks.Count(null, 22050) == 0 && VoiceCracks.Count(new float[100], 22050) == 0 && VoiceCracks.Count(new float[22050], 22050) == 0,
+                      "voices: a break in a vowel is found, a pause is not one", clean + " " + noisy + " " + pause);
+            }
+            {
+                RuntimeDelivery fT = RuntimeDelivery.For("f.tense", false), fS = RuntimeDelivery.For("f.panic", false), fC = RuntimeDelivery.For("f", false);
+                Check(fT.SpeakerId == 1 && fT.PitchSt == 0 && fT.Sharpen && Math.Abs(fT.LengthScale - 1.0) < 1e-9
+                      && RuntimeDelivery.ProcessKind("f.panic", false) == "f" && fS.SpeakerId == 2 && !fS.Sharpen && fS.Voice == fC.Voice && fS.PitchSt == fC.PitchSt
+                      && fS.LengthScale == fC.LengthScale && fS.NoiseScale == fC.NoiseScale && fS.NoiseW == fC.NoiseW, "voices: the women have the same three moods as the men", null);
+                RuntimeDelivery enS = RuntimeDelivery.For("f.panic", true), enT = RuntimeDelivery.For(RuntimeDelivery.ProcessKind("f.panic", true), true);
+                Check(enT.Kind == "f.tense" && enS.SpeakerId == enT.SpeakerId && enS.PitchSt == enT.PitchSt && enS.LengthScale == enT.LengthScale && enS.NoiseScale == enT.NoiseScale
+                      && enS.NoiseW == enT.NoiseW && enS.HighCutHz == enT.HighCutHz, "voices: a scared English woman still sounds like a tense one", null);
+            }
             {
                 RuntimeDelivery enM = RuntimeDelivery.For("m.tense", true), enMc = RuntimeDelivery.For("mc", true);
                 RuntimeDelivery esM = RuntimeDelivery.For("m.tense", false), esMc = RuntimeDelivery.For("mc", false);
-                Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == -1
+                Check(enM.Voice == "en_US-libritts-high" && enM.SpeakerId == 410 && enMc.SpeakerId == 400 && esM.SpeakerId == RuntimeDelivery.KerbalTense
                       && RuntimeDelivery.For("f", true).Voice == "en_US-ljspeech-high" && RuntimeDelivery.For("f", true).SpeakerId == -1
-                      && enM.PitchSt == esM.PitchSt + 1 && enM.Tempo == esM.Tempo
-                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - Math.Pow(2, 7 / 12.0) / 1.10) < 1e-9
-                      && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.McLivelyNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
+                      && enM.PitchSt == 8.0 && Math.Abs(enM.Tempo - 1.10) < 1e-9
+                      && Math.Abs(enM.LengthScale - Math.Pow(2, 8 / 12.0) / 1.15 / 1.10) < 1e-9 && Math.Abs(esM.LengthScale - 1.0) < 1e-9
+                      && enMc.NoiseW == 0.5 && esMc.NoiseW == RuntimeDelivery.KerbalNoiseW && enMc.NoiseScale == RuntimeDelivery.McLivelyNoise
                       && RuntimeDelivery.AllEnglish.Length == RuntimeDelivery.All.Length,
                       "voices: English mode has a voice and speaker for every kind, a little stretch, its own rhythm in every band", "");
                 bool was = RuntimeSpeech.English;
                 RuntimeSpeech.English = true;
                 bool byFlag = RuntimeDelivery.For("mc").Voice == "en_US-libritts-high";
                 RuntimeSpeech.English = false;
-                byFlag &= RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium";
+                byFlag &= RuntimeDelivery.For("mc").Voice == "lonapse-lortnoc-medium";
                 RuntimeSpeech.English = was;
                 Check(byFlag, "voices: the English flag picks the voice set", "");
                 string enSp = RuntimeSpeech.SpokenEnglish("‹Jebediah›, closing at 12 m/s. We're 82 km up, 2.3 km/s. EVA ready, Commander Valentina.");
@@ -4454,7 +4621,7 @@ public static class Tests
             foreach (string who in new[] { "m", "f", "mc" })
                 foreach (string band in new[] { "calm", "tense", "panic", "none" })
                     foreach (string sev in new[] { "chatter", "warning", "callout" })
-                        kinds.Add(RuntimeDelivery.KindFor(who, band, sev, "chatter"));
+                        kinds.Add(RuntimeDelivery.ProcessKind(RuntimeDelivery.KindFor(who, band, sev, "chatter")));
             kinds.Add(RuntimeDelivery.KindFor("mc", "calm", "chatter", "tower_ready"));
             bool covered = true;
             foreach (string k in kinds) if (Array.IndexOf(RuntimeDelivery.Kinds, k) < 0) covered = false;
@@ -4501,7 +4668,7 @@ public static class Tests
         PhraseEntry x1 = mt.Get("x_1");
         Check(mixErr.Count == 0 && mt.Count == 2 && x1 != null && x1.LonapseText == LonapseText.ReverseText(x1.Spanish) && x1.Folder == "control/calm",
               "runtime voice: extra rows in the source format parse after the built table", string.Join(" ; ", mixErr.ToArray()));
-        Check(RuntimeDelivery.For("mc").Voice == "es_MX-ald-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
+        Check(RuntimeDelivery.For("mc").Voice == "lonapse-lortnoc-medium" && RuntimeDelivery.For("f").Voice == "lonapse-seratna-medium" && RuntimeDelivery.For("m").Voice == "lonapse-noiro-medium" && Math.Abs(RuntimeDelivery.For("m").LengthScale - Math.Pow(2, 7 / 12.0)) < 1e-9
               && RuntimeDelivery.For("x") == null, "runtime voice: delivery per kind like the build (voice, length scale)", null);
     }
 
@@ -5899,6 +6066,9 @@ public static class Tests
             Check(StressModel.RealFailure(0, 0.92f, false, lc.lossOfControlTime), "loss of control: 2.5 s at 4.5 rad/s is a failure", "time " + lc.lossOfControlTime.ToString("0.00"));
 
             // ---- gender pitch and cooldown key ----
+            // the ranges of the English voices, the loñapsE voices have their own below
+            bool wasEnglish = RuntimeSpeech.English;
+            RuntimeSpeech.English = true;
             KerbalVoice fem = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true);
             KerbalVoice mal = KerbalVoice.Create("Bill Kerman", 0.5f, 0.5f, false, false);
             KerbalVoice val4 = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true);
@@ -5919,8 +6089,25 @@ public static class Tests
             Check(fem.tremRate == val4.tremRate && fem.timbre == val4.timbre && fem.rngSeed == val4.rngSeed,
                   "gender: hash profile (tremolo, timbre, seed) unchanged by gender", null);
             Near(KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true, 1.2f, 0.8f).basePitch, fem.basePitch * 1.2 / 1.06, 1e-5, "gender: custom female factor is applied");
-            Check(KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false).basePitch == KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false, false, 1f, 1f).basePitch,
-                  "gender: factors 1 give the hash pitch", null);
+            Near(KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false, false, 1f, 1f).basePitch, KerbalVoice.Create("Bob Kerman", 0.5f, 0.5f, false).basePitch, 1e-5,
+                 "gender: factors 1 give the hash pitch");
+            KerbalVoice moved = KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true);
+            RuntimeSpeech.English = false;
+            float wLo = 9f, wHi = 0f, mLo = 9f, mHi = 0f;
+            for (int n = 0; n < 300; n++)
+            {
+                float w = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, true).basePitch, g = KerbalVoice.Create("Test" + n + " Kerman", 0.5f, 0.5f, false, false).basePitch;
+                wLo = Math.Min(wLo, w); wHi = Math.Max(wHi, w); mLo = Math.Min(mLo, g); mHi = Math.Max(mHi, g);
+            }
+            Check(wLo >= 0.925f && wLo < 0.93f && wHi <= 1.0801f && wHi > 1.07f && mLo >= 0.917f && mLo < 0.925f && mHi <= 1.0753f && mHi > 1.065f,
+                  "gender: the loñapsE voices fill the range picked by ear", string.Format("women {0:0.000} to {1:0.000}, men {2:0.000} to {3:0.000}", wLo, wHi, mLo, mHi));
+            Near(DcMath.CrewVoicePitch(0.5f, false, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.917, 1e-5, "gender: Noiro never goes under his floor, also under G");
+            Near(DcMath.CrewVoicePitch(0.5f, true, 0f, 1f, 0f, 1.12f, DcMath.GenderPitchFemale, DcMath.GenderPitchMale, 1f, false), 0.925, 1e-5, "gender: Seratna never goes under her floor, also under G");
+            Check(1.07f * DcMath.CrewPairNudge(1.06f, true, 1.07f, true, 0.05f, 1.12f) <= 1.0801f, "gender: a talk between two women stays under Seratna's ceiling", null);
+            float english = moved.basePitch; moved.PlacePitch();
+            Near(moved.basePitch, KerbalVoice.Create("Valentina Kerman", 0.5f, 0.5f, true, true).basePitch, 1e-6, "gender: after a language change a kerbal moves to the range of the new voice");
+            Check(moved.basePitch != english, "gender: the two languages have a different range", null);
+            RuntimeSpeech.English = wasEnglish;
             Check(bill4.CooldownKey == "sk:Bill Kerman", "cooldown key: sk:<name>", bill4.CooldownKey);
         }
     }

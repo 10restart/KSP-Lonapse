@@ -268,6 +268,7 @@ namespace Lonapse
                 settings = Settings.Load();
                 if (settings.migrated) { settings.migrated = false; settings.Save(); } // write the new keys once
                 RuntimeVoiceHost.NoticeEnglishPack(settings);
+                RuntimeVoice.Sniffs = settings.screams;
                 RuntimeVoice.SetLanguage(EnglishActive); // nothing happens when the Space Center already set it
                 Log.verbose = settings.verboseLog;
                 RefreshKeys();

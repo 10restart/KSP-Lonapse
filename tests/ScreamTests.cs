@@ -491,5 +491,38 @@ static class ScreamTests
         check(new ScreamRules().Update(part, 0.02) == Scream.None, "scream: silent when it may not play", null);
         check(ScreamRules.Folder(Scream.Fall, true) == "screams/fall_f" && Array.IndexOf(new[] { ScreamRules.Subtitle(Scream.Yelp), ScreamRules.Subtitle(Scream.Spin),
               ScreamRules.Subtitle(Scream.Fall), ScreamRules.Subtitle(Scream.Impact) }, null) < 0, "scream: every kind has a folder and a subtitle", null);
+
+        // the sniffs with sad lines
+        int sniffed = 0, lines = 0, most = 0, pairs = 0;
+        var dice = new Random(5);
+        for (int talk = 0; talk < 400; talk++)
+        {
+            var rules = new SniffRules();
+            int here = 0;
+            bool last = false;
+            for (int n = 0; n < 10; n++)
+            {
+                bool now = rules.Next(100 + n * 4, dice) != SniffRules.Sniff.None;
+                if (now && last) pairs++;
+                last = now;
+                if (now) here++;
+                if (n == 0) { lines++; if (now) sniffed++; }
+            }
+            most = Math.Max(most, here);
+        }
+        check(most == SniffRules.MostPerTalk && pairs == 0 && sniffed > lines / 4 && sniffed < lines * 5 / 12, "sniff: about one in three sad lines, two at most in a talk, never two in a row",
+              most + " " + pairs + " " + sniffed + "/" + lines);
+        check(SniffRules.Fits("m.sad") && SniffRules.Fits("f.sad") && !SniffRules.Fits("mc.sad") && !SniffRules.Fits("tower.sad") && !SniffRules.Fits("m") && !SniffRules.Fits("f.tense")
+              && SniffRules.Folder("f.sad") == "screams/sniff_f" && SniffRules.Folder("m.sad") == "screams/sniff_m", "sniff: only the sad crew", null);
+        var words = new float[44100]; var nose = new float[22050];
+        for (int n = 0; n < words.Length; n++) words[n] = 0.2f * (float)Math.Sin(n * 0.1);
+        for (int n = 0; n < nose.Length; n++) nose[n] = 0.7f * (float)Math.Sin(n * 0.3);
+        float[] before = SniffRules.Join(words, nose, 44100, SniffRules.Sniff.Before), after = SniffRules.Join(words, nose, 44100, SniffRules.Sniff.After);
+        float loudest = 0;
+        for (int n = 0; n < nose.Length; n++) loudest = Math.Max(loudest, Math.Abs(before[n]));
+        bool whole = true;
+        for (int n = 0; n < words.Length; n++) whole &= before[before.Length - words.Length + n] == words[n] && after[n] == words[n];
+        check(whole && before.Length == 44100 + 22050 + 11025 && after.Length == 44100 + 22050 + (int)(44100 * SniffRules.GapAfter) && Math.Abs(loudest - 0.0796f) < 0.002f
+              && ReferenceEquals(SniffRules.Join(words, new float[100], 44100, SniffRules.Sniff.After), words), "sniff: quieter than the words, and it never touches them", loudest.ToString());
     }
 }

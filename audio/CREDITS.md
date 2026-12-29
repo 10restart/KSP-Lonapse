@@ -55,7 +55,7 @@ The screams of the crew (`Sounds/screams/`) are made by `build_screams.py` from 
 
 Their pitch, length and loudness are changed, and each one is made into nine versions for the men and nine for the women.
 
-The gasps and whimpers in the same folder are made by the same script, also from CC0 recordings on Freesound. Their pitch,
+The gasps, whimpers and sniffs in the same folder are made by the same script, also from CC0 recordings on Freesound. Their pitch,
 length and loudness are changed.
 
 | Recording | Author |
@@ -63,6 +63,9 @@ length and loudness are changed.
 | ["women gasping"](https://freesound.org/people/floydp/sounds/346213/) | floydp |
 | ["whimper gasp 1 male"](https://freesound.org/people/drkvixn91/sounds/318077/) | drkvixn91 |
 | ["whimper gasp 1 female"](https://freesound.org/people/drkvixn91/sounds/318078/) | drkvixn91 |
+| ["Sniffles.wav"](https://freesound.org/people/ThunderQuads/sounds/467203/) | ThunderQuads |
+| ["Sniffles_07.wav"](https://freesound.org/s/346681/) | deleted_user_2104797 |
+| ["Man Sniffling"](https://freesound.org/people/SteveOShore/sounds/157163/) | SteveOShore |
 
 No audio from the Chatterer mod or any other mod was used.
 

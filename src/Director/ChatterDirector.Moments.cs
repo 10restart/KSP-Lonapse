@@ -41,6 +41,7 @@ namespace Lonapse
             nums["air_hot"] = PacingRules.AirHot(host.stress.plasma) ? 1 : 0;
             nums["after_burn"] = AfterBurn ? 1 : 0;
             nums["from_pad"] = fromPad ? 1 : 0;
+            nums["danger"] = danger.On ? 1 : 0;
             RoverValues(nums);
             HavenValues(nums);
             FlightSample s = host.sample;

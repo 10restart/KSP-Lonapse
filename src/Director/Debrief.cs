@@ -12,6 +12,8 @@ namespace Lonapse
     public sealed class CenterLine
     {
         public string Id, Band, Mood = "";
+        /// <summary>What the line is about, the trigger without "center.": lost, mate_lost.</summary>
+        public string Topic;
         /// <summary>mc, crew or probe.</summary>
         public string Role;
         /// <summary>The roster name of the kerbal who says it, null for Mission Control and a probe.</summary>
@@ -669,7 +671,7 @@ namespace Lonapse
                     string role = l.Get("role");
                     into.Add(new CenterLine
                     {
-                        Id = alt.Id, Role = role == "partner" ? "crew" : role, Kerbal = role == "crew" ? a : role == "partner" ? b : null,
+                        Id = alt.Id, Topic = topic, Role = role == "partner" ? "crew" : role, Kerbal = role == "crew" ? a : role == "partner" ? b : null,
                         Band = l.Get("band"), Mood = l.Get("beep"), Spanish = es, English = SentenceStart.Replace(en, "$1The ")
                     });
                 }

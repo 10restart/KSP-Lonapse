@@ -180,7 +180,22 @@ namespace Lonapse
         /// <summary>The same for women. Lower than this they stop sounding like women.</summary>
         public const float CrewPitchMinFemale = 0.95f;
 
-        public static float CrewFloor(bool female) { return female ? CrewPitchMinFemale : CrewPitchMin; }
+        /// <summary>The range of the loñapsE voices, picked by ear. Noiro sounds too deep lower than 1.5 semitones down. Seratna
+        /// is raised more than the old voice, so high up she would sound like a chipmunk.</summary>
+        public const float NoiroPitchMin = 0.917f, SeratnaPitchMin = 0.925f, SeratnaPitchMax = 1.08f;
+
+        /// <summary>The English voices speak. RuntimeSpeech.English sets it, this file knows nothing about voices.</summary>
+        public static volatile bool EnglishVoices;
+
+        /// <summary>Lowest pitch of a gender, for the voices that speak now (loñapsE or English).</summary>
+        public static float CrewFloor(bool female)
+        {
+            if (EnglishVoices) return female ? CrewPitchMinFemale : CrewPitchMin;
+            return female ? SeratnaPitchMin : NoiroPitchMin;
+        }
+
+        /// <summary>Highest pitch the spread of a gender uses, for the voices that speak now.</summary>
+        public static float CrewTop(bool female) { return female && !EnglishVoices ? SeratnaPitchMax : CrewSpreadMax; }
 
         /// <summary>Highest pitch the crew spread uses: the default crewPitchMax, above it the voices clamp together.</summary>
         public const float CrewSpreadMax = 1.12f;
@@ -398,6 +413,7 @@ namespace Lonapse
         public static float CrewPairNudge(float pitchA, bool femaleA, float pitchB, bool femaleB, float minGap, float maxPitch)
         {
             if (femaleA != femaleB || pitchB <= 0.01f) return 1f;
+            if (femaleB && !EnglishVoices) maxPitch = Math.Min(maxPitch, SeratnaPitchMax);
             if (femaleB && Math.Abs(pitchB - pitchA) < minGap && pitchA + minGap <= maxPitch) return (pitchA + minGap) / pitchB;
             return PairPitchNudge(pitchA, pitchB, minGap, CrewFloor(femaleB), maxPitch);
         }

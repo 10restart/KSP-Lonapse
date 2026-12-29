@@ -14,7 +14,7 @@ namespace Lonapse
         static volatile bool english;
         /// <summary>English mode (the englishVoice setting): lines are spoken in English with the English voices.
         /// Set through RuntimeVoice.SetLanguage, read by the Piper dispatcher thread too.</summary>
-        public static bool English { get { return english; } set { english = value; } }
+        public static bool English { get { return english; } set { english = value; DcMath.EnglishVoices = value; } }
 
         /// <summary>Marks a name in a Spanish template: "‹Jebediah›, aquí Control." The name is spoken as itself,
         /// the rest becomes loñapsE.</summary>
@@ -429,7 +429,7 @@ namespace Lonapse
         /// both ends, gain to -20 dB gated RMS with the peak under -1.9 dBFS, then cut long quiet edges. Null when
         /// there is no speech.
         /// </summary>
-        public static float[] Shape(float[] x)
+        public static float[] Shape(float[] x, double louderDb = 0)
         {
             if (x == null) return null;
             double[] fdb = FrameDb(x);
@@ -450,7 +450,7 @@ namespace Lonapse
                 s[pad + i] *= g;
                 s[pad + len - 1 - i] *= g;
             }
-            double gDb = RmsTargetDb - GatedRmsDb(s);
+            double target = RmsTargetDb + louderDb, gDb = target - GatedRmsDb(s);
             float[] y = s;
             for (int it = 0; it < 12; it++)
             {
@@ -458,7 +458,7 @@ namespace Lonapse
                 var t = new float[s.Length];
                 for (int i = 0; i < s.Length; i++) t[i] = s[i] * g;
                 y = Limit(t, PeakBuildDb);
-                double err = RmsTargetDb - GatedRmsDb(y);
+                double err = target - GatedRmsDb(y);
                 if (Math.Abs(err) < 0.2) break;
                 gDb += err;
             }
@@ -480,15 +480,206 @@ namespace Lonapse
             return r;
         }
 
-        /// <summary>The whole chain for one Piper WAV: read, Kerbal shift, high cut (0: none), shape. Null when it fails.</summary>
-        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0)
+        /// <summary>The whole chain for one Piper WAV: read, fresh hiss, Kerbal shift, high cut (0: none), sharper starts, shape, louderDb over the other lines. Null when it fails.</summary>
+        public static float[] FromPiperWav(byte[] wav, double pitchSemitones, double highCutHz = 0, bool sharpen = false, double louderDb = 0, bool freshHiss = false)
         {
             int rate;
             float[] x = ReadWav(wav, out rate);
             if (x == null || rate <= 0) return null;
+            if (freshHiss) x = FreshHiss(x, rate);
             float[] y = Shift(x, rate, Math.Pow(2.0, pitchSemitones / 12.0));
             if (highCutHz > 0) y = LowPass(y, OutRate, highCutHz);
-            return Shape(y);
+            if (sharpen) y = Sharpen(y, OutRate);
+            return Shape(y, louderDb);
+        }
+
+        // One piece is as long as one step of Piper, so the repeat does not fit in it and can not survive.
+        const int HissFrame = 256, HissHop = 64, HissLevelWindow = 400;
+        const double HissFromHz = 3500, VoiceFromHz = 90, VoiceToHz = 900;
+
+        /// <summary>Gives every s sound fresh noise. Piper makes a hiss by repeating nearly the same bit of noise 86 times
+        /// per second, most of all when it speaks slowly, and that is heard as a buzz. The new noise keeps the colour and
+        /// the loudness of the hiss. A voiced sound stays as it was. For the voice before the Kerbal shift.</summary>
+        public static float[] FreshHiss(float[] x, int rate)
+        {
+            if (x == null || rate <= 0 || x.Length < HissFrame) return x;
+            int half = HissFrame / 2, frames = x.Length / HissHop + 1;
+            double binHz = rate / (double)HissFrame;
+            var window = new double[HissFrame];
+            for (int i = 0; i < HissFrame; i++) window[i] = 0.5 - 0.5 * Math.Cos(2 * Math.PI * i / HissFrame);
+            var re = new double[HissFrame];
+            var im = new double[HissFrame];
+            var noise = new double[x.Length];
+            var weight = new double[x.Length];
+            var hiss = new double[frames];
+            var voiced = new double[frames];
+            uint seed = 2463534242;   // always the same noise, so a line sounds the same each time
+            for (int f = 0; f < frames; f++)
+            {
+                int start = f * HissHop - half;
+                for (int i = 0; i < HissFrame; i++)
+                {
+                    int at = start + i;
+                    re[i] = at >= 0 && at < x.Length ? x[at] * window[i] : 0;
+                    im[i] = 0;
+                }
+                Fft(re, im);
+                double hi = 0, lo = 0;
+                for (int k = 1; k < half; k++)
+                {
+                    double hz = k * binHz, power = re[k] * re[k] + im[k] * im[k], size = Math.Sqrt(power);
+                    if (hz > HissFromHz) hi += power;
+                    else if (hz > VoiceFromHz && hz < VoiceToHz) lo += power;
+                    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+                    double phase = 2 * Math.PI * (seed / 4294967296.0);
+                    // mirrored, so the way back gives a real sound. With random phases the direction does not matter
+                    re[k] = re[HissFrame - k] = size * Math.Cos(phase);
+                    im[k] = size * Math.Sin(phase);
+                    im[HissFrame - k] = -im[k];
+                }
+                re[0] = im[0] = re[half] = im[half] = 0;
+                hiss[f] = Math.Sqrt(hi);
+                voiced[f] = Math.Sqrt(lo);
+                Fft(re, im);
+                for (int i = 0; i < HissFrame; i++)
+                {
+                    int at = start + i;
+                    if (at < 0 || at >= x.Length) continue;
+                    noise[at] += re[i] / HissFrame * window[i];
+                    weight[at] += window[i] * window[i];
+                }
+            }
+            for (int i = 0; i < x.Length; i++) noise[i] /= Math.Max(weight[i], 1e-3);
+
+            // how much of each frame is hiss: 0 when the voice is as loud, 1 from 9 dB over it
+            var loudness = new double[frames];
+            for (int f = 0; f < frames; f++) loudness[f] = hiss[f] + voiced[f];
+            Array.Sort(loudness);
+            double quiet = 0.05 * loudness[(int)(0.9 * (frames - 1))];
+            var part = new double[frames];
+            bool any = false;
+            for (int f = 0; f < frames; f++)
+            {
+                if (hiss[f] <= quiet) continue;
+                double db = 20 * Math.Log10((hiss[f] + 1e-9) / (voiced[f] + 1e-9));
+                part[f] = Math.Max(0, Math.Min(1, (db - 3) / 6));
+                any |= part[f] > 0;
+            }
+            if (!any) return x;
+            var smooth = new double[frames];   // over 5 frames, a switch at once would click
+            for (int f = 0; f < frames; f++)
+                for (int d = -2; d <= 2; d++)
+                    if (f + d >= 0 && f + d < frames) smooth[f] += part[f + d] / 5;
+
+            double[] was = MeanPower(x, null), now = MeanPower(null, noise);
+            var y = new float[x.Length];
+            for (int i = 0; i < x.Length; i++)
+            {
+                int f = i / HissHop;
+                double t = (i % HissHop) / (double)HissHop, m = smooth[f] + (smooth[Math.Min(f + 1, frames - 1)] - smooth[f]) * t;
+                if (m <= 0) { y[i] = x[i]; continue; }
+                double level = Math.Min(4, Math.Sqrt(was[i] / now[i]));
+                y[i] = (float)(x[i] * Math.Sqrt(1 - m) + noise[i] * level * Math.Sqrt(m));
+            }
+            return y;
+        }
+
+        /// <summary>The mean power around every sample, over HissLevelWindow samples. Give one of the two.</summary>
+        static double[] MeanPower(float[] a, double[] b)
+        {
+            int n = a != null ? a.Length : b.Length, half = HissLevelWindow / 2;
+            var sum = new double[n + 1];
+            for (int i = 0; i < n; i++) { double v = a != null ? a[i] : b[i]; sum[i + 1] = sum[i] + v * v; }
+            var r = new double[n];
+            for (int i = 0; i < n; i++)
+                r[i] = Math.Max(0, sum[Math.Min(n, i + half)] - sum[Math.Max(0, i - half)]) / HissLevelWindow + 1e-10;
+            return r;
+        }
+
+        /// <summary>Fourier transform in place. The length has to be a power of two.</summary>
+        static void Fft(double[] re, double[] im)
+        {
+            int n = re.Length;
+            for (int i = 1, j = 0; i < n; i++)
+            {
+                int bit = n >> 1;
+                for (; (j & bit) != 0; bit >>= 1) j ^= bit;
+                j |= bit;
+                if (i >= j) continue;
+                double t = re[i]; re[i] = re[j]; re[j] = t;
+                t = im[i]; im[i] = im[j]; im[j] = t;
+            }
+            for (int size = 2; size <= n; size <<= 1)
+            {
+                int half = size / 2;
+                for (int k = 0; k < half; k++)
+                {
+                    double angle = -2 * Math.PI * k / size, c = Math.Cos(angle), s = Math.Sin(angle);
+                    for (int i = k; i < n; i += size)
+                    {
+                        double a = re[i + half] * c - im[i + half] * s, b = re[i + half] * s + im[i + half] * c;
+                        re[i + half] = re[i] - a; im[i + half] = im[i] - b;
+                        re[i] += a; im[i] += b;
+                    }
+                }
+            }
+        }
+
+        // Picked by ear on a clip that was sharpened after the radio sound. The radio rounds a part off again, so here it is a bit stronger.
+        const double SharpSplitHz = 1800, SharpAmount = 1.6, SharpLowShare = 0.6, SharpMaxDb = 11;
+
+        /// <summary>Gives the start of every sound a short push, the consonants (above 1.8 kHz) more than the vowels.
+        /// The push is how far a fast level meter is ahead of a slow one. The fast meter also stays a bit ahead in a held
+        /// sound, so that gets about 4 dB and a start up to 11. Shape comes after this and gives the line its loudness back.</summary>
+        public static float[] Sharpen(float[] x, int rate)
+        {
+            if (x == null || x.Length == 0 || rate <= 0) return x;
+            // forward and backward, so the low part does not lag and the two parts add up to the line again
+            float[] low = LowPass(x, rate, SharpSplitHz);
+            Array.Reverse(low);
+            low = LowPass(low, rate, SharpSplitHz);
+            Array.Reverse(low);
+            var high = new float[x.Length];
+            for (int i = 0; i < x.Length; i++) high[i] = x[i] - low[i];
+            float[] a = PushStarts(low, rate, SharpAmount * SharpLowShare), b = PushStarts(high, rate, SharpAmount);
+            for (int i = 0; i < a.Length; i++) a[i] += b[i];
+            return a;
+        }
+
+        static float[] PushStarts(float[] x, int rate, double amount)
+        {
+            float[] fast = Level(x, rate, 0.001), slow = Level(x, rate, 0.025);
+            var sorted = (float[])fast.Clone();
+            Array.Sort(sorted);
+            // the floor keeps the quiet between two words from being pushed
+            double floor = sorted[(int)(0.9 * (sorted.Length - 1))] * 0.02 + 1e-9, sum = 0;
+            int smooth = Math.Max(1, rate / 500);   // 2 ms, a gain that jumps would click
+            var gain = new double[x.Length];
+            for (int i = 0; i < x.Length; i++)
+                gain[i] = Math.Max(0, Math.Min(SharpMaxDb, 20 * Math.Log10((fast[i] + floor) / (slow[i] + floor)) * amount));
+            var y = new float[x.Length];
+            int half = smooth / 2;
+            for (int i = -half; i < x.Length; i++)
+            {
+                if (i + half < x.Length) sum += gain[i + half];
+                if (i + half - smooth >= 0) sum -= gain[i + half - smooth];
+                if (i >= 0) y[i] = (float)(x[i] * Math.Pow(10, sum / smooth / 20));
+            }
+            return y;
+        }
+
+        /// <summary>The level of a sound over time. It rises in riseS seconds and falls in 30 ms.</summary>
+        static float[] Level(float[] x, int rate, double riseS)
+        {
+            double up = Math.Exp(-1.0 / (riseS * rate)), down = Math.Exp(-1.0 / (0.03 * rate)), v = 0;
+            var y = new float[x.Length];
+            for (int i = 0; i < x.Length; i++)
+            {
+                double z = Math.Abs(x[i]), k = z > v ? up : down;
+                v = k * v + (1 - k) * z;
+                y[i] = (float)v;
+            }
+            return y;
         }
 
         /// <summary>Second order low-pass (RBJ biquad, Q 0.707). Before Shape, so the line keeps its loudness.</summary>
@@ -525,16 +716,27 @@ namespace Lonapse
         public double SpeedUp = 1.0;
         /// <summary>Low-pass after the shift in Hz, 0 for none (RuntimeSpeech.LowPass).</summary>
         public double HighCutHz;
+        /// <summary>Sharper starts of sounds (RuntimeSpeech.Sharpen).</summary>
+        public bool Sharpen;
+        /// <summary>Fresh noise in every s sound (RuntimeSpeech.FreshHiss). Only for the loñapsE voices, the English ones were not checked for it.</summary>
+        public bool FreshHiss;
+        /// <summary>A line in which the voice breaks is said again (VoiceCracks). Only Seratna needs it. Not for a callout, that has
+        /// to be heard at once.</summary>
+        public bool SayAgain;
+        /// <summary>How often one line is said at most.</summary>
+        public const int MostTakes = 3;
 
         public double LengthScale { get { return Math.Max(1.0, Math.Pow(2.0, PitchSt / 12.0) / SpeedUp) / Tempo; } }
 
         /// <summary>DELIVERY in build_lonapse.py: the voice and the Kerbal shift per speaker.</summary>
         public static readonly RuntimeDelivery[] All = {
-            new RuntimeDelivery { Kind = "m", Voice = "es_ES-davefx-medium", PitchSt = 7.0 },
-            new RuntimeDelivery { Kind = "f", Voice = "es_MX-claude-high", PitchSt = 3.0 },
-            new RuntimeDelivery { Kind = "mc", Voice = "es_MX-ald-medium", PitchSt = 3.0 },
+            // Voices trained on loñapsE itself. Noiro and Seratna have three moods: speaker 0 calm, 1 tense, 2 scared.
+            // Lortnoc is calm. A sad mood is in the voice file itself, see SadSpeakers.
+            new RuntimeDelivery { Kind = "m", Voice = "lonapse-noiro-medium", SpeakerId = 0, PitchSt = 7.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
+            new RuntimeDelivery { Kind = "f", Voice = "lonapse-seratna-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
+            new RuntimeDelivery { Kind = "mc", Voice = "lonapse-lortnoc-medium", SpeakerId = 0, PitchSt = 4.5, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
             // the tower is the voice of Mission Control, lower and on an airband radio (RadioVoice.Tower)
-            new RuntimeDelivery { Kind = "tower", Voice = "es_MX-ald-medium", PitchSt = 1.5 },
+            new RuntimeDelivery { Kind = "tower", Voice = "lonapse-lortnoc-medium", SpeakerId = 0, PitchSt = 3.0, NoiseScale = KerbalNoise, NoiseW = KerbalNoiseW },
         };
 
         /// <summary>The voices of English mode (RuntimeVoice.English), picked by ear from sample lines. The men are
@@ -551,10 +753,11 @@ namespace Lonapse
         };
 
         // BAND_DELIVERY, MC_LIVELY_* and PANIC_NOISE_* in build_lonapse.py: a runtime line must sound like the
-        // recorded lines of the same band. Tempo factor and extra semitones per delivery band.
+        // recorded lines of the same band. Tempo factor and extra semitones per delivery band. Only the English voices
+        // use them, the loñapsE voices were trained with their own pace.
         static readonly Dictionary<string, double[]> Bands = new Dictionary<string, double[]> {
             { "calm", new[] { 1.00, 0.0 } }, { "tense", new[] { 1.10, 0.0 } }, { "panic", new[] { 1.10, 0.0 } },
-            { "mc_panic", new[] { 0.95, 0.3 } }, { "callout", new[] { 1.08, 0.5 } },
+            { "mc_panic", new[] { 0.95, 0.3 } }, { "sad", new[] { 1.00, 0.0 } }, { "callout", new[] { 1.08, 0.5 } },
         };
         public const double McLivelyTempo = 1.04, McLivelyNoise = 0.80, McLivelyNoiseW = 0.90;
 
@@ -572,7 +775,7 @@ namespace Lonapse
         public static string PrepareControlVoice(PhraseEntry e)
         {
             string kind = KindFor("mc", e.Band, e.Severity, e.Event);
-            e.PreparedTower = kind == "tower";
+            e.PreparedTower = BaseKind(kind) == "tower";
             return kind;
         }
 
@@ -588,15 +791,66 @@ namespace Lonapse
 
         public static bool IsTowerEvent(string ev) { return ev != null && ev.StartsWith("tower_", StringComparison.Ordinal); }
         public const double PanicNoise = 0.90, PanicNoiseW = 1.10;
+        /// <summary>Noise of the kerbal voice in every mood, picked by ear. Its moods are in the training, and with more
+        /// noise the voice cracked.</summary>
+        public const double KerbalNoise = 0.50, KerbalNoiseW = 0.333;
+        public const int KerbalTense = 1, KerbalScared = 2;
+        /// <summary>The speaker number of the sad mood per voice, read from the config of the voice (RuntimeVoice.Init). A voice
+        /// that is not in here never learned it, and then its lines about a loss sound like any other line.</summary>
+        public static readonly Dictionary<string, int> SadSpeakers = new Dictionary<string, int>();
+
+        /// <summary>The number of a mood in the config of a Piper voice, -1 when the voice does not have it.</summary>
+        public static int SpeakerNamed(string config, string mood)
+        {
+            var m = System.Text.RegularExpressions.Regex.Match(config ?? "", "\"speaker_id_map\"\\s*:\\s*\\{[^}]*\"" + mood + "\"\\s*:\\s*(\\d+)");
+            return m.Success ? int.Parse(m.Groups[1].Value) : -1;
+        }
+
+        /// <summary>Events about a kerbal, a ship or a probe that is gone, in flight and at the Space Center. A debrief that
+        /// only tells what broke is not one of them.</summary>
+        public static bool Mourns(string ev) { return ev != null && Array.IndexOf(Mourning, ev) >= 0; }
+        static readonly string[] Mourning = { "crew_lost", "vessel_lost", "after_loss",
+                                              "open_sad", "close_sad", "mate_lost", "lost", "lost_at", "probe_lost", "probe_lost_at" };
+
+        static bool SadVoice(string speaker)
+        {
+            if (RuntimeSpeech.English) return false;
+            foreach (RuntimeDelivery d in All) if (d.Kind == speaker) return SadSpeakers.ContainsKey(d.Voice);
+            return false;
+        }
+
+        /// <summary>How much louder a calm line is that is one exclamation. Piper and Shape make every line equally loud. Picked by ear.</summary>
+        public const double ExclaimDb = 4.0;
+
+        /// <summary>A calm line that is an exclamation from start to end ("¡Tenemos empuje!"). The loñapsE voices learned to say those
+        /// livelier. A line with a normal sentence in it stays as it is, or that sentence would be loud too.</summary>
+        public static bool Exclaims(string kind, string spanish, bool english)
+        {
+            if (english || kind == null || kind != BaseKind(kind) || spanish == null) return false;
+            string t = spanish.Trim();
+            return t.Length > 2 && t[0] == '¡' && t[t.Length - 1] == '!' && t.IndexOf('.') < 0 && t.IndexOf('?') < 0;
+        }
+
+        /// <summary>The Piper process that speaks a kind. The speed is fixed per process and the speaker goes along with
+        /// every line. The scared mood of the crew and the sad mood have the speed of the calm one, so they need no process
+        /// of their own. The English voices have no moods, there panic is the same as tense.</summary>
+        public static string ProcessKind(string kind) { return ProcessKind(kind, RuntimeSpeech.English); }
+
+        public static string ProcessKind(string kind, bool english) { return !CrewPanic(kind) && !Sad(kind) ? kind : english ? BaseKind(kind) + ".tense" : BaseKind(kind); }
+
+        static bool Sad(string kind) { return kind != null && kind.EndsWith(".sad", StringComparison.Ordinal); }
+
+        static bool CrewPanic(string kind) { return kind == "m.panic" || kind == "f.panic"; }
+
         /// <summary>noise_scale of a tense line, crew and Mission Control, both languages: the intonation varies more,
         /// so a tense line sounds less like it is read out. Picked by ear over 0.667 and 1.1.</summary>
         public const double TenseNoise = 0.90;
 
         /// <summary>
         /// The kind for one line, like delivery() in build_lonapse.py: "m", "f" or "mc" with the delivery band after a
-        /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind.
-        /// Crew panic speaks with the tense process: the same tempo and pitch, only a little more noise. Every kind
-        /// is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
+        /// dot ("m.tense", "mc.mc_panic", "f.callout"). Calm and none give the plain kind. A line about a loss is sad in
+        /// every band ("m.sad"), when the voice learned that.
+        /// Panic of the crew is a mood of their voice, in the calm process (ProcessKind). Every other kind is a Piper process of its own, and with m.panic and f.panic there were 11 crew kinds for
         /// RuntimeVoice.MaxCrewWorkers (9). A tense flight then stopped one and loaded another, and loading a model
         /// takes all cores for a moment: the audio cut out.
         /// The countdown has fixed recordings and does not request runtime synthesis.
@@ -605,10 +859,14 @@ namespace Lonapse
         {
             if (ev == "countdown") return null;
             bool mc = speaker == "mc";
-            if (mc && TowerSpeaks(ev)) return "tower";   // always calm, so one Piper process is enough
+            bool sad = Mourns(ev) && severity != "callout";
+            // calm or sad, so one Piper process is enough
+            if (mc && TowerSpeaks(ev)) return sad && SadVoice("tower") ? "tower.sad" : "tower";
+            if (sad && SadVoice(speaker)) return speaker + ".sad";
             string b;
             if (severity == "callout") b = "callout";
             else if (band == "panic" && mc) b = "mc_panic";
+            else if (band == "panic" && !mc) b = "panic";
             else if (band == "tense" || band == "panic") b = "tense";
             else b = "calm";
             return b == "calm" ? speaker : speaker + "." + b;
@@ -642,6 +900,23 @@ namespace Lonapse
             if (mc && band != "mc_panic") { r.Tempo *= McLivelyTempo; r.NoiseScale = McLivelyNoise; if (!english) r.NoiseW = McLivelyNoiseW; }
             else if (!mc && band == "panic") { r.NoiseScale = PanicNoise; if (!english) r.NoiseW = PanicNoiseW; }
             if (band == "tense") r.NoiseScale = TenseNoise;
+            if (!mc && band == "panic" && english) { r.NoiseScale = TenseNoise; r.NoiseW = basis.NoiseW; }   // the English voices have no moods
+            if (!english)
+            {
+                // the pace and the moods are in the training, so every band speaks as it was picked by ear
+                r.FreshHiss = true;
+                r.SayAgain = b == "f" && band != "callout";
+                r.PitchSt = basis.PitchSt; r.Tempo = 1.0; r.NoiseScale = basis.NoiseScale; r.NoiseW = basis.NoiseW;
+                if (!mc && band == "panic") r.SpeakerId = KerbalScared;
+                int sadSpeaker;
+                if (band == "sad" && SadSpeakers.TryGetValue(basis.Voice, out sadSpeaker)) r.SpeakerId = sadSpeaker;
+                if (!mc && band == "tense")
+                {
+                    // this mood learned the Kerbal pitch and its pace itself. Spoken slowly and raised like the others, it
+                    // cracked, and slower lines that were sped up here lost their crisp sound
+                    r.SpeakerId = KerbalTense; r.PitchSt = 0; r.Sharpen = true;
+                }
+            }
             return r;
         }
     }
