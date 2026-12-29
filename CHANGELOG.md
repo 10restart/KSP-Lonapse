@@ -5,7 +5,7 @@
 ### New
 
 - **Three new voices, made for loñapsE.** Noiro speaks for the men, Seratna for the women and Lortnoc for Mission Control and the tower. The old voices were normal Spanish voices reading words backwards. The new ones learned loñapsE itself, so it sounds more natural. English mode keeps its own voices.
-- **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
+- **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Calm lines that are one big exclamation are louder and livelier. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
 - **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
 - **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
 - **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. You can turn it off with "Cabin stereo (IVA)" in the Sound tab.
@@ -21,7 +21,6 @@
 ### Fixed
 
 - Tourists got questions for the crew in a debrief, like how the docking went. Their answers could also be missing when their contract was done.
-
 - Small talk could claim things that were not true. The crew counted "lots of days" an hour into the flight, called a roll, max Q or a lost signal that was not there, praised a heat shield the ship did not have, or talked about space while still parked. Mission Control also mentioned a next maneuver or arrival during time warp without one. The crew bragged about a soft landing after a hard one, and about a first try after an aborted one. These lines now wait until they fit the flight.
 - Mission Control told a probe to line up and slow down after it had already docked. Those lines now come during the approach.
 - Mission Control could ask for a deorbit maneuver in any orbit, also with another burn planned. That line is gone, a real deorbit burn has its own calls.
