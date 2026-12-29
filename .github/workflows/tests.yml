@@ -1,0 +1,38 @@
+name: Tests
+
+# Runs the offline tests and the check of the dialogue tables on every pull request and every push to main.
+# They need Mono and Python, not KSP. The plugin itself is not compiled here, because that needs the DLLs of the game.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a new push to the same pull request stops the older run
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Offline tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Mono
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends mono-devel
+
+      - name: Run the tests
+        run: bash tests/run.sh

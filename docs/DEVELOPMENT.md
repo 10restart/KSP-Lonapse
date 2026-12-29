@@ -129,7 +129,8 @@ everything the mod logs in `KSP.log` on lines starting with `[Lonapse]`.
 
 `tests/run.sh` compiles the logic that doesn't need the game and runs it with plain Mono. You don't need KSP or Unity
 for it. It covers the stress model, the kerbal profiles, the settings and their migration, the fuel rules, docking,
-warp, the intercom, the phrase table, probe mode, the subtitles and more.
+warp, the intercom, the phrase table, probe mode, the subtitles and more. `.github/workflows/tests.yml` runs it on every
+pull request and every push to `main`. It does not compile the plugin, because that needs the DLLs of the game.
 
 `tests/ShipTests.cs` runs the code that reads a real ship (parachutes, stages, joints, nodes and docking ports) against a
 small stand-in for KSP, RealChute and FAR. It also reads our own source, for example to check that everything that cuts off

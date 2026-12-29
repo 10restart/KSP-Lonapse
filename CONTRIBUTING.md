@@ -12,7 +12,7 @@ Open an [issue](https://github.com/D3rpyy/KSP-Lonapse/issues/new/choose) and pic
 - Planning something big? Open an issue first, so we can talk about it before you put a lot of time in it.
 - Keep a pull request to one thing and branch from `main`.
 - Tell me what you changed, and whether you tried it in the game.
-- Run the tests before you send it.
+- Run the tests before you send it. GitHub also runs them on every pull request.
 - A change for the crew often needs the same change for probes, so check both.
 - You don't have to change the version, the DLL or anything else that `package.sh` makes. I do that for a release.
 
