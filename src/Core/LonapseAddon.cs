@@ -42,6 +42,7 @@ namespace Lonapse
         public FlightLogWatcher flightLog; // writes the trip of the crew into the save
         public GameEventHub events;       // game events to director.PlayEvent
         private DeepFreezeBridge deepFreeze;   // DeepFreeze freeze and thaw as mod events, when it is installed
+        public MechJebBridge mechJeb;          // MechJeb autopilots as mod events and mechjeb=1, when it is installed
         /// <summary>A DeepFreeze freeze or thaw is running or its line waits, or a cockpit warning sounds: the director
         /// starts no other talk.</summary>
         public bool ModHoldsAir { get { return deepFreeze != null && deepFreeze.Busy || warnings != null && warnings.HoldsAir; } }
@@ -340,6 +341,8 @@ namespace Lonapse
                 flightLog = new FlightLogWatcher(this);
                 deepFreeze = new DeepFreezeBridge();
                 deepFreeze.Init(this);
+                mechJeb = new MechJebBridge();
+                mechJeb.Init(this);
 
                 LogGainInputs();
                 Subscribe();
@@ -1376,6 +1379,7 @@ namespace Lonapse
         {
             if (events == null) return;
             try { if (deepFreeze != null) deepFreeze.Tick(dt); } catch (Exception e) { Log.Exception("DeepFreezeBridge.Tick", e); }
+            try { if (mechJeb != null) mechJeb.Tick(dt); } catch (Exception e) { Log.Exception("MechJebBridge.Tick", e); }
             try { events.Tick(dt, sample); }
             catch (Exception e)
             {
