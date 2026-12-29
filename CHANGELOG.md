@@ -4,6 +4,7 @@
 
 ### New
 
+- **Director Mode.** Write a custom dialogue scene and play it line by line, with buttons, hotkeys or autoplay. You pick who talks, the emotion on the face, the voice and when a line starts. In a flight you choose from Mission Control, your probe and the kerbals on your ship or close by. All other talk is quiet while a scene is on. You find it in the new Director tab, with an example to start from.
 - **Three new voices, made for loñapsE.** Noiro speaks for the men, Seratna for the women and Lortnoc for Mission Control and the tower. The old voices were normal Spanish voices reading words backwards. The new ones learned loñapsE itself, so it sounds more natural. English mode keeps its own voices.
 - **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Calm lines that are one big exclamation are louder and livelier. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
 - **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
@@ -17,6 +18,7 @@
 - No more jokes in real danger. When you fall too fast, tumble, overheat or lose your engine on the way down, small talk stops and news about the battery, the signal or science waits. The crew, Mission Control and the probe talk about the worst problem first.
 - A kerbal who panics keeps sounding scared until it is over. Before, the next lines were often only tense.
 - More faces. Every emotion now has four to six mouths with slightly other eyes, so a crew with the same mood looks less alike. Doubtful got small, mostly crooked smiles instead of a big crooked grin.
+- The crew voice modifier moved from the Sound tab to the modifiers in the Kerbals tab. The tabs of the settings window now also say what is in them when you point at them.
 
 ### Fixed
 

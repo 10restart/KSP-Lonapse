@@ -16,18 +16,14 @@ mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/DcTests.exe" \
     "$REPO/src/Phrases/ChinesePronunciation.cs" "$REPO/src/Phrases/ChinesePronunciation.Data.cs" \
     "$REPO/src/Compat/RpmUnicodeText.cs" "$REPO/src/Compat/RpmUnicodeFontData.cs" "$REPO/src/Compat/RpmShaderLoader.cs" \
     "$REPO/src/Phrases/DialogueTable.cs" "$REPO/src/Phrases/LoneWords.cs" "$REPO/src/Runtime/RuntimeSceneTable.cs" "$REPO/src/Probe/ProbeRuntimeTable.cs" "$REPO/src/Probe/ProbeContext.cs" "$REPO/src/Audio/RadioDsp.cs" "$REPO/src/Audio/RadioNoise.cs" "$REPO/tests/RadioDspTests.cs" \
-    "$REPO/src/Director/ActionVoicelines.cs" "$REPO/src/Phrases/EnglishSpanish.cs" "$REPO/src/Director/ContractLines.cs" "$REPO/tests/ActionVoicelineTests.cs" "$REPO/tests/Tests.cs"
+    "$REPO/src/Director/ActionVoicelines.cs" "$REPO/src/Phrases/EnglishSpanish.cs" "$REPO/src/Director/ContractLines.cs" "$REPO/tests/ActionVoicelineTests.cs" \
+    "$REPO/src/Studio/SceneScript.cs" "$REPO/src/Studio/SceneTiming.cs" "$REPO/tests/SceneTimingTests.cs" "$REPO/tests/Tests.cs"
 mono "$OUT/DcTests.exe"
 
 # Scenario lifecycle regression: compile the real module against a small KSP contract stub.
 mcs -sdk:4.x -warn:4 -out:"$OUT/ProbeHistoryTests.exe" \
     "$REPO/src/Probe/ProbeHistory.cs" "$REPO/tests/ProbeHistoryTests.cs"
 mono "$OUT/ProbeHistoryTests.exe"
-
-# When the cues of a Director Mode scene start.
-mcs -sdk:4.x -warn:4 -out:"$OUT/SceneTimingTests.exe" \
-    "$REPO/src/Studio/SceneTiming.cs" "$REPO/tests/SceneTimingTests.cs"
-mono "$OUT/SceneTimingTests.exe"
 
 # Exercise the production sample gain stage without the Unity runtime.
 mcs -sdk:4.x -warn:4 -out:"$OUT/GainDspTests.exe" \

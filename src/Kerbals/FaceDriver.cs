@@ -121,6 +121,7 @@ namespace Lonapse
             public Emotion showing;            // for how long the face shows this one
             public float showT;
             public PhraseEntry feelLine;       // that line, for the Debug tab
+            public bool directed;              // the writer of a scene chose this emotion, so nothing of the flight changes it
             // head
             public Face lookAt;                // face to turn toward this frame, null = straight
             public float lookScale;            // 1 listener, GlanceScale speaker
@@ -413,14 +414,15 @@ namespace Lonapse
             {
                 // who came aboard or became the active crew after it did not get the news yet
                 if (!f.mourns) { f.mourns = true; if (f.feels.Shown != Emotion.Sad) moods.Happened(f.name, EventWatchers.CrewLost, p); }
-                if (Emotions.Good(f.emotion)) { f.emotion = Emotion.None; f.hearsLine = false; f.feelLine = null; }
-                if (Emotions.Good(f.held)) f.heldLeft = 0f;
+                if (!f.directed && Emotions.Good(f.emotion)) { f.emotion = Emotion.None; f.hearsLine = false; f.feelLine = null; }
+                if (!f.directed && Emotions.Good(f.held)) f.heldLeft = 0f;
             }
             bool holds = !test && f.heldLeft > 0f && !f.speaking && f.scream == Scream.None && !f.outCold;
             // the own line goes before what they think of the answer
             if (holds && !f.heldHears && f.hearsLine) { f.emotion = Emotion.None; f.hearsLine = false; f.feelLine = null; }
-            if (!test && f.lastSaid != Emotion.None && f.lastSaid != f.emotion) f.feels.Line(f.lastSaid, f.lastHeard, p);
-            f.lastSaid = test ? Emotion.None : f.emotion;
+            // what a kerbal acts in a scene is not how the flight makes them feel
+            if (!test && !f.directed && f.lastSaid != Emotion.None && f.lastSaid != f.emotion) f.feels.Line(f.lastSaid, f.lastHeard, p);
+            f.lastSaid = test || f.directed ? Emotion.None : f.emotion;
             f.lastHeard = f.hearsLine;
             if (f.emotion != Emotion.None && !test)
             {
@@ -679,6 +681,8 @@ namespace Lonapse
                 f.lookAt = null;
                 f.lookScale = 0f;
                 f.exprWritten = false;
+                // it stays for as long as the face holds the emotion after the line
+                f.directed = f.directed && f.heldLeft > 0f && SceneStage.Active;
             }
             TickScreams(dt);
 
@@ -690,6 +694,7 @@ namespace Lonapse
                 sp.moodTarget = speakerMoods[i];
                 sp.emotion = speakerEmotions[i];
                 sp.feelLine = speakerLines[i];
+                sp.directed = SceneStage.Directs(speakerLines[i]);
             }
             // Mission Control has no face, but everybody aboard hears it
             VoiceChannel mc = SceneStage.Active ? SceneStage.Control : host.control;
@@ -767,18 +772,24 @@ namespace Lonapse
                 f.stress = kv != null ? kv.sk : 0f;
                 f.calmStress = Math.Min(f.stress, host.stress != null ? host.stress.stress : 0f);
                 // smoothed for the face, so a short stress jump does not make it twitch (about 0.7 s to follow)
-                f.faceStress = FaceMath.Follow(f.faceStress, f.stress, dt, 1.5f);
-                f.badass = kv != null && kv.BadassEffective;
+                float shown = f.stress;
+                if (f.directed)
+                {
+                    // the emotion of a scene goes first: no smile that fades in a rough flight, and real fear on a quiet pad
+                    shown = f.calmStress = (f.speaking ? f.emotion : f.held) == Emotion.Scared ? 1f : 0f;
+                }
+                f.faceStress = FaceMath.Follow(f.faceStress, shown, dt, f.directed ? 8f : 1.5f);
+                f.badass = kv != null && kv.BadassEffective && !f.directed;
                 f.man = kv != null && !kv.isFemale;
                 TickMood(f, kv, test || show != Emotion.None, dt);
-                f.outCold = kv != null && kv.outDueToG;
+                f.outCold = kv != null && kv.outDueToG && !f.directed;
                 f.stupidity = kv != null && kv.personaEffects ? kv.stupidity : 0f;
                 f.tenseAt = kv != null ? kv.tenseAt : 0.3f;
                 // the own panicAt, not the escalated one: escalation keeps panic lines from repeating, the face should
                 // not look calmer for it
                 f.panicAt = kv != null ? kv.panicAt : 0.7f;
                 bool feels = f.emotion != Emotion.None && !test, mooded = f.mood != Emotion.None && (f.speaking || !f.feels.Breather || !Emotions.Good(f.mood));
-                float share = feels ? tu.emotionStrength * LineShare(f) : mooded ? tu.moodStrength * Mathf.Min(1f, MoodLevel(f) * 1.2f) : 0f;
+                float share = f.directed && feels ? 1f : feels ? tu.emotionStrength * LineShare(f) : mooded ? tu.moodStrength * Mathf.Min(1f, MoodLevel(f) * 1.2f) : 0f;
                 bool mouthOn = feels || mooded || f.speaking && !test;   // a line without an emotion only keeps the mouth straight
                 f.mouth.Update(mouthOn, mouthOn ? MouthOf(f, show != Emotion.None) : f.mouth.Pose, share, dt, Eases(f));
                 f.noGrin = FaceMath.Ramp(f.noGrin, share > 0f && !Emotions.Good(f.showing), dt, MouthState.Rise, MouthState.Fall);
@@ -804,7 +815,7 @@ namespace Lonapse
             bool wide = !f.speaking && f.showT < Mood.BurstTime && (test || (f.mood != Emotion.None && f.feels.Burst));
             // KSP only has the idle state inside, so that tells which of the two Animators it is
             MouthPose m = f.style.Mouth(f.showing, wide ? MouthKind.Wide : f.speaking ? MouthKind.Talk : MouthKind.Quiet, Math.Max(0, f.mouthNo), f.hasIdle, f.badass);
-            if (test) return m;
+            if (test || f.directed) return m;
             m.expression = Math.Min(m.expression, FaceMath.StressCap(f.faceStress, f.tenseAt, f.panicAt));
             m.expression = Math.Max(m.expression, Math.Min(-0.5f, FaceMath.LimitFear(-1f, f.calmStress)));
             return m;
@@ -924,7 +935,7 @@ namespace Lonapse
                 Face f = GetFace(c.speaker.name, now);
                 if (f == null || speakers.Contains(f)) continue;
                 speakers.Add(f);
-                speakerMoods.Add(MoodOf(c));
+                speakerMoods.Add(MoodOf(c, c.line != null && c.line.Event == "scene" && host.roster != null ? host.roster.Find(c.speaker.name) : null));
                 speakerScreams.Add(c.scream);
                 speakerLines.Add(c.line);
                 speakerEmotions.Add(c.emotion);
@@ -955,9 +966,10 @@ namespace Lonapse
         /// Mood of the playing line. The emotion of the line decides, and without one its band, event and phase do. Clips
         /// without a line (or band "none") use the speaker's current stress band.
         /// </summary>
-        private static float MoodOf(VoiceChannel c)
+        private static float MoodOf(VoiceChannel c, KerbalVoice aboard)
         {
-            KerbalVoice k = c.speaker;
+            // the voice in a scene is a copy that doesn't know how tense the flight is, the one of the crew does
+            KerbalVoice k = aboard ?? c.speaker;
             if (c.scream != Scream.None) return ScreamPose.Mood(c.scream, k.BadassEffective);
             string band = null, ev = null, phase = null;
             if (c.emotion != Emotion.None) return Emotions.Mood(c.emotion, k.BadassEffective);
@@ -1126,12 +1138,12 @@ namespace Lonapse
                 float stock = f.kes != null ? FaceMath.NoGrin(exprSign * f.kes.expression, FaceMath.Smooth01(f.noGrin)) : 0f;
                 LidInput i = new LidInput
                 {
-                    outCold = f.outCold, scream = f.scream, screamW = f.screamW, gStrain = aboard && host.stress != null ? host.stress.gStrain : 0f,
+                    outCold = f.outCold, scream = f.scream, screamW = f.screamW, gStrain = aboard && !f.directed && host.stress != null ? host.stress.gStrain : 0f,
                     mood = FaceMath.FaceMood(f.moodTarget, FaceMath.Smooth01(f.moodW), stock, f.faceStress, f.tenseAt, f.panicAt),
-                    stress = f.faceStress, tenseAt = f.tenseAt, panicAt = f.panicAt, badass = f.badass, somber = somber, stupidity = f.stupidity,
-                    flinch = aboard && jolt, cue = (f.wasTalking && !talking) || Math.Abs(f.yawTarget - f.lidYaw) > 8f, busy = talking,
+                    stress = f.faceStress, tenseAt = f.tenseAt, panicAt = f.panicAt, badass = f.badass, somber = somber && !f.directed, stupidity = f.stupidity,
+                    flinch = aboard && jolt && !f.directed, cue = (f.wasTalking && !talking) || Math.Abs(f.yawTarget - f.lidYaw) > 8f, busy = talking,
                     glare = f.glare, rest = activeTuning.lidCalm, emotion = f.showing, own = FaceStyle.Eyes(f.showing, f.mouthNo), hears = f.hearsLine, lasting = f.mood != Emotion.None, slow = Eases(f), tired = f.mood != Emotion.None ? f.feels.Tired : 0f,
-                    emotionW = f.mood != Emotion.None ? activeTuning.moodStrength * MoodLevel(f) : activeTuning.emotionStrength * LineShare(f)
+                    emotionW = f.mood != Emotion.None ? activeTuning.moodStrength * MoodLevel(f) : f.directed ? 1f : activeTuning.emotionStrength * LineShare(f)
                 };
                 if (f.evaBody != null && f.bumps != null)
                 {

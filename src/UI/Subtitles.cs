@@ -212,6 +212,12 @@ namespace Lonapse
             }
         }
 
+        /// <summary>The time stands still for the lines on the screen, for a pause that only stops our own sound.</summary>
+        public void Hold(float dt)
+        {
+            foreach (Entry e in entries) if (e.active) { e.start += dt; e.end += dt; }
+        }
+
         public void Draw()
         {
             Draw(settings);

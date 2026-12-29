@@ -448,6 +448,11 @@ namespace Lonapse
         public string muteModifier = "LeftAlt";
         public string countdownKey = "C";           // launch countdown hotkey (start, or stop with "Launch cancelled"), "None" = off
         public string countdownModifier = "LeftAlt";
+        // keys of Director Mode, as HotKey text
+        public string directorNext = "LeftAlt+O", directorPrevious = "None", directorRepeat = "None", directorPause = "None", directorStop = "None", directorAuto = "None";
+        public float directorGap = 0.5f;            // seconds of silence between the steps of autoplay
+        public bool directorSubtitles = false;      // subtitles of a scene stay on with F2
+        public string directorScene = "";           // the folder of the scene that was open last
         public bool useGameVolume = true;
         public bool useDsp = true;
         public int maxCrewVoices = 2;
@@ -796,6 +801,7 @@ namespace Lonapse
             if (string.IsNullOrEmpty(muteModifier)) muteModifier = "None";
             if (string.IsNullOrEmpty(countdownKey)) countdownKey = "None";
             if (string.IsNullOrEmpty(countdownModifier)) countdownModifier = "None";
+            directorGap = DcMath.Clamp(DcMath.Finite(directorGap), 0f, 10f);
             calloutVolume = MixMath.ClampVolume(calloutVolume);
             screamVolume = MixMath.ClampVolume(screamVolume);
             voiceBoostDb = DcMath.Clamp(DcMath.Finite(voiceBoostDb), 0f, 12f);
@@ -975,6 +981,15 @@ namespace Lonapse
                 n.TryGetValue("muteKey", ref s.muteKey);
                 n.TryGetValue("countdownKey", ref s.countdownKey);
                 n.TryGetValue("countdownModifier", ref s.countdownModifier);
+                n.TryGetValue("directorNext", ref s.directorNext);
+                n.TryGetValue("directorPrevious", ref s.directorPrevious);
+                n.TryGetValue("directorRepeat", ref s.directorRepeat);
+                n.TryGetValue("directorPause", ref s.directorPause);
+                n.TryGetValue("directorStop", ref s.directorStop);
+                n.TryGetValue("directorAuto", ref s.directorAuto);
+                n.TryGetValue("directorGap", ref s.directorGap);
+                n.TryGetValue("directorSubtitles", ref s.directorSubtitles);
+                n.TryGetValue("directorScene", ref s.directorScene);
                 n.TryGetValue("muteModifier", ref s.muteModifier);
                 n.TryGetValue("useGameVolume", ref s.useGameVolume);
                 n.TryGetValue("useDsp", ref s.useDsp);
@@ -1182,6 +1197,15 @@ namespace Lonapse
                 n.AddValue("muteKey", muteKey);
                 n.AddValue("countdownKey", countdownKey);
                 n.AddValue("countdownModifier", countdownModifier);
+                n.AddValue("directorNext", directorNext);
+                n.AddValue("directorPrevious", directorPrevious);
+                n.AddValue("directorRepeat", directorRepeat);
+                n.AddValue("directorPause", directorPause);
+                n.AddValue("directorStop", directorStop);
+                n.AddValue("directorAuto", directorAuto);
+                n.AddValue("directorGap", directorGap);
+                n.AddValue("directorSubtitles", directorSubtitles);
+                n.AddValue("directorScene", directorScene);
                 n.AddValue("muteModifier", muteModifier);
                 n.AddValue("useGameVolume", useGameVolume);
                 n.AddValue("useDsp", useDsp);

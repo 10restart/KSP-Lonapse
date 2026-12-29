@@ -2285,7 +2285,7 @@ namespace Lonapse
         private readonly List<Vessel> radioScan = new List<Vessel>();
         private float evaScanLeft;
         private const double EvaGroupRange = 150.0;    // m
-        private const double RadioGroupRange = 2300.0; // m, inside the physics range
+        internal const double RadioGroupRange = 2300.0; // m, inside the physics range
         private const int RadioGroupMax = 6;           // kerbals, the nearest first
 
         /// <summary>Crew count of the scanned group vessels (for the roster count check).</summary>

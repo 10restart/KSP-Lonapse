@@ -1,11 +1,21 @@
-// When the cues of a scene start. A cue waits for the key of the player, or it starts from the cue before it. The cues from one
-// key to the next are a block. Pure rules, so a timeline can use the same times later.
+// When the lines of a scene start. A line waits for the key of the player, or it starts from the lines before it. The lines from
+// one key to the next are a block. Pure rules, so a timeline can use the same times later.
+using System;
 using System.Collections.Generic;
 
 namespace Lonapse
 {
-    /// <summary>Key waits for the player. After counts from the end of the cue before it, With from its start.</summary>
+    /// <summary>Key waits for the player. After comes when everybody is silent, With counts from the start of the line before it.</summary>
     public enum CueStart { Key, After, With }
+
+    /// <summary>What the times depend on.</summary>
+    public struct CueTime
+    {
+        public CueStart start;
+        public float delay, length;
+        public string mouth;       // who says it
+        public bool cut;           // everybody else stops when it starts
+    }
 
     public static class SceneTiming
     {
@@ -26,17 +36,26 @@ namespace Lonapse
         }
 
         /// <summary>
-        /// Seconds from the start of the playback to the start of each cue, from first to the end of its block. The first one
-        /// starts at once, also when it is in the middle of a block. A negative offset overlaps, but no cue starts before 0.
+        /// Seconds from the first cue to the start of each one, never lower than the one before it. After never talks through
+        /// anybody. With does, but nobody talks through their own line.
         /// </summary>
-        public static float[] Times(IList<CueStart> starts, IList<float> offsets, IList<float> lengths, int first)
+        public static float[] Times(IList<CueTime> cues)
         {
-            var t = new float[BlockEnd(starts, first) - first];
-            for (int i = 1; i < t.Length; i++)
+            var t = new float[cues.Count];
+            var end = new float[cues.Count];
+            for (int i = 0; i < t.Length; i++)
             {
-                int cue = first + i;
-                float from = t[i - 1] + (starts[cue] == CueStart.After ? lengths[cue - 1] : 0f);
-                t[i] = System.Math.Max(0f, from + offsets[cue]);
+                CueTime c = cues[i];
+                bool with = c.start == CueStart.With;
+                if (i > 0)
+                {
+                    t[i] = t[i - 1];
+                    if (!with) for (int j = 0; j < i; j++) t[i] = Math.Max(t[i], end[j]);
+                    t[i] += Math.Max(0f, c.delay);
+                    for (int j = 0; j < i; j++) if (cues[j].mouth == c.mouth) t[i] = Math.Max(t[i], end[j]);
+                    if (with && c.cut) for (int j = 0; j < i; j++) end[j] = Math.Min(end[j], t[i]);
+                }
+                end[i] = t[i] + Math.Max(0f, c.length);
             }
             return t;
         }

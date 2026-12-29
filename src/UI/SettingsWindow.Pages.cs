@@ -122,7 +122,6 @@ namespace Lonapse
 
         private void DrawSound(Settings s)
         {
-            Tuning tu = s.tuning;
             Card("Volume");
             s.masterVolume = Volume("Everything", s.masterVolume, 1f);
             s.controlVolume = Volume("Mission Control", s.controlVolume);
@@ -169,21 +168,6 @@ namespace Lonapse
             Switch(ref s.flagSfx, "Planting a flag");
             EndCard();
             Hint("For the sounds in the cabin and on EVA 80% is the normal loudness. Above that, loud hits can distort a little.");
-
-            if (Folded("Crew voice modifier", "mixer"))
-            {
-                tu.genderPitchMale = Mathf.Round(Row("Pitch of the men", tu.genderPitchMale, 0.8f, 1.3f, tu.genderPitchMale, "0.00'x'", "Every kerbal keeps a voice of their own, this moves all the men.") * 100f) / 100f;
-                tu.genderPitchFemale = Mathf.Round(Row("Pitch of the women", tu.genderPitchFemale, 0.8f, 1.3f, tu.genderPitchFemale, "0.00'x'", "Every kerbal keeps a voice of their own, this moves all the women.") * 100f) / 100f;
-                tu.crewPlaybackSpeed = Mathf.Round(Row("Speed", tu.crewPlaybackSpeed, 0.75f, 1.25f, tu.crewPlaybackSpeed, "0.00'x'", "Changes the speed and the pitch together. Use the pitch sliders to balance it.") * 100f) / 100f;
-                tu.crewStressSemitones = Mathf.Round(Row("Higher under stress", tu.crewStressSemitones, 0f, 6f, tu.crewStressSemitones, "0.0' st'", "How many semitones a voice goes up under stress.") * 10f) / 10f;
-                tu.crewPitchMax = Mathf.Round(Row("Highest pitch", tu.crewPitchMax, DcMath.CrewSpreadMax, 1.6f, tu.crewPitchMax, "0.00'x'", "Stress never makes a voice higher than this. The pitch and speed sliders come on top.") * 100f) / 100f;
-                tu.crewGritMix = Mathf.Round(Row("Grit under stress", tu.crewGritMix, 0f, 2f, tu.crewGritMix * 100f, "0'%'", "A rough edge that follows stress and G forces.") * 20f) / 20f;
-                tu.crewWobbleMix = Mathf.Round(Row("Wobble under stress", tu.crewWobbleMix, 0f, 2f, tu.crewWobbleMix * 100f, "0'%'", "A shake in the voice that follows stress and G forces.") * 20f) / 20f;
-                tu.crewLpCalm = Mathf.Round(Row("Brightness", tu.crewLpCalm, 1800f, 8000f, tu.crewLpCalm, "0' Hz'", "How clear the crew sounds on the radio. Lower is more muffled.") / 100f) * 100f;
-                Switch(ref s.voiceCompressor, "Even out loud and quiet speech");
-                s.voiceBoostDb = Mathf.Round(Row("Louder voices", s.voiceBoostDb, 0f, 12f, s.voiceBoostDb, "0' dB'"));
-            }
-            EndCard();
         }
 
         private void DrawCrew(Settings s)
@@ -267,11 +251,23 @@ namespace Lonapse
 
             if (Folded("Modifiers", "faces"))
             {
+                GUILayout.Label("Faces", Look.Header);
                 tu.emotionStrength = Mathf.Round(Row("Feelings from a line", tu.emotionStrength, 0f, 1.5f, Mathf.Round(tu.emotionStrength * 100f), "0'%'", "How strongly a face shows the feeling of a line.") * 20f) / 20f;
                 tu.moodStrength = Mathf.Round(Row("Moods from the flight", tu.moodStrength, 0f, 1f, Mathf.Round(tu.moodStrength * 100f), "0'%'", "How strongly a face shows the longer feelings, like the worry after a crash.") * 20f) / 20f;
                 tu.lidCalm = Mathf.Round(Row("Eyes at rest", tu.lidCalm, 0f, 1f, Mathf.Round(tu.lidCalm * 100f), "0'%'", "How far the lids are down on a calm face. Lower is wider open.") * 20f) / 20f;
                 tu.mouthOpenDeg = Mathf.Round(Row("Mouth", tu.mouthOpenDeg, 0f, 45f, tu.mouthOpenDeg, "0' deg'", "How far the mouth opens while they talk.") * 2f) / 2f;
                 tu.headTurnMaxDeg = Mathf.Round(Row("Head", tu.headTurnMaxDeg, 0f, 60f, tu.headTurnMaxDeg, "0' deg'", "How far a head turns to who is talking."));
+                GUILayout.Label("Voices", Look.Header);
+                tu.genderPitchMale = Mathf.Round(Row("Pitch of the men", tu.genderPitchMale, 0.8f, 1.3f, tu.genderPitchMale, "0.00'x'", "Every kerbal keeps a voice of their own, this moves all the men.") * 100f) / 100f;
+                tu.genderPitchFemale = Mathf.Round(Row("Pitch of the women", tu.genderPitchFemale, 0.8f, 1.3f, tu.genderPitchFemale, "0.00'x'", "Every kerbal keeps a voice of their own, this moves all the women.") * 100f) / 100f;
+                tu.crewPlaybackSpeed = Mathf.Round(Row("Speed", tu.crewPlaybackSpeed, 0.75f, 1.25f, tu.crewPlaybackSpeed, "0.00'x'", "Changes the speed and the pitch together. Use the pitch sliders to balance it.") * 100f) / 100f;
+                tu.crewStressSemitones = Mathf.Round(Row("Higher under stress", tu.crewStressSemitones, 0f, 6f, tu.crewStressSemitones, "0.0' st'", "How many semitones a voice goes up under stress.") * 10f) / 10f;
+                tu.crewPitchMax = Mathf.Round(Row("Highest pitch", tu.crewPitchMax, DcMath.CrewSpreadMax, 1.6f, tu.crewPitchMax, "0.00'x'", "Stress never makes a voice higher than this. The pitch and speed sliders come on top.") * 100f) / 100f;
+                tu.crewGritMix = Mathf.Round(Row("Grit under stress", tu.crewGritMix, 0f, 2f, tu.crewGritMix * 100f, "0'%'", "A rough edge that follows stress and G forces.") * 20f) / 20f;
+                tu.crewWobbleMix = Mathf.Round(Row("Wobble under stress", tu.crewWobbleMix, 0f, 2f, tu.crewWobbleMix * 100f, "0'%'", "A shake in the voice that follows stress and G forces.") * 20f) / 20f;
+                tu.crewLpCalm = Mathf.Round(Row("Brightness", tu.crewLpCalm, 1800f, 8000f, tu.crewLpCalm, "0' Hz'", "How clear the crew sounds on the radio. Lower is more muffled.") / 100f) * 100f;
+                Switch(ref s.voiceCompressor, "Even out loud and quiet speech");
+                s.voiceBoostDb = Mathf.Round(Row("Louder voices", s.voiceBoostDb, 0f, 12f, s.voiceBoostDb, "0' dB'"));
             }
             EndCard();
         }

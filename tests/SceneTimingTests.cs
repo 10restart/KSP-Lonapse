@@ -1,15 +1,9 @@
-// When the cues of a Director Mode scene start: blocks, overlap and starting in the middle of a block.
+// The rules of a Director Mode scene: when its lines start, who may talk through whom, and what a line may hold.
 using System;
 using Lonapse;
 
-class SceneTimingTests
+static class SceneTimingTests
 {
-    static void Check(bool value, string message)
-    {
-        if (!value) throw new Exception(message);
-        Console.WriteLine("PASS  " + message);
-    }
-
     static bool Same(float[] a, params float[] b)
     {
         if (a.Length != b.Length) return false;
@@ -17,23 +11,45 @@ class SceneTimingTests
         return true;
     }
 
-    static void Main()
+    static CueTime Cue(string mouth, CueStart start, float delay, float length, bool cut = false)
+    {
+        return new CueTime { mouth = mouth, start = start, delay = delay, length = length, cut = cut };
+    }
+
+    public static void Run(Action<bool, string, string> ok)
     {
         CueStart key = CueStart.Key, after = CueStart.After, with = CueStart.With;
-        var starts = new[] { key, with, after, key, after, key };
-        var offsets = new[] { 0f, 1f, -0.5f, 0f, -9f, 0f };
-        var lengths = new[] { 4f, 2f, 3f, 5f, 1f, 2f };
+        Action<string, float[], float[]> times = (name, got, want) =>
+            ok(Same(got, want), "scene: " + name, string.Join(" ", Array.ConvertAll(got, x => x.ToString())));
 
-        Check(SceneTiming.BlockEnd(starts, 0) == 3 && SceneTiming.BlockEnd(starts, 3) == 5 && SceneTiming.BlockEnd(starts, 5) == 6,
-              "a block ends at the next key cue or at the end of the scene");
-        Check(SceneTiming.BlockStart(starts, 2) == 0 && SceneTiming.BlockStart(starts, 3) == 3 && SceneTiming.BlockStart(starts, 4) == 3,
-              "a cue finds the start of its block");
-        Check(Same(SceneTiming.Times(starts, offsets, lengths, 0), 0f, 1f, 2.5f), "with counts from the start and after from the end, and a negative offset overlaps");
-        Check(Same(SceneTiming.Times(starts, offsets, lengths, 1), 0f, 1.5f), "playing from the middle of a block starts at once and keeps the rest in step");
-        Check(Same(SceneTiming.Times(starts, offsets, lengths, 3), 0f, 0f), "a big negative offset doesn't start before the block");
-        Check(Same(SceneTiming.Times(starts, offsets, lengths, 5), 0f), "the last block has one cue");
-        var odd = new[] { after, with };
-        Check(SceneTiming.BlockStart(odd, 1) == 0 && Same(SceneTiming.Times(odd, new[] { 3f, 0f }, new[] { 1f, 1f }, 0), 0f, 0f),
-              "the first cue of a scene starts a block, whatever it says");
+        var starts = new[] { key, with, after, key, after, key };
+        ok(SceneTiming.BlockEnd(starts, 0) == 3 && SceneTiming.BlockEnd(starts, 3) == 5 && SceneTiming.BlockEnd(starts, 5) == 6,
+           "scene: a block ends at the next key line or at the end", "");
+        ok(SceneTiming.BlockStart(starts, 2) == 0 && SceneTiming.BlockStart(starts, 3) == 3 && SceneTiming.BlockStart(new[] { after, with }, 1) == 0,
+           "scene: a line finds the start of its block", "");
+
+        times("one after another, with the silence between them", SceneTiming.Times(new[] { Cue("a", key, 9f, 4f), Cue("b", after, 0.5f, 2f), Cue("a", after, 0f, 1f) }), new[] { 0f, 4.5f, 6.5f });
+        times("after waits for the longest line and not only for the last one",
+              SceneTiming.Times(new[] { Cue("a", key, 0f, 5f), Cue("b", with, 1f, 1f), Cue("mc", after, 0f, 1f) }), new[] { 0f, 1f, 5f });
+        times("after an interruption the wait is for the one who interrupts",
+              SceneTiming.Times(new[] { Cue("a", key, 0f, 5f), Cue("b", with, 1f, 2f, true), Cue("mc", after, 0f, 1f) }), new[] { 0f, 1f, 3f });
+        times("nobody talks through their own line", SceneTiming.Times(new[] { Cue("a", key, 0f, 5f), Cue("a", with, 1f, 2f) }), new[] { 0f, 5f });
+        times("a negative wait never overlaps", SceneTiming.Times(new[] { Cue("a", key, 0f, 5f), Cue("b", after, -3f, 2f) }), new[] { 0f, 5f });
+        times("a line without a sound doesn't stop the rest", SceneTiming.Times(new[] { Cue("a", key, 0f, 0f), Cue("b", after, 0.3f, 2f) }), new[] { 0f, 0.3f });
+
+        ok(new SceneLine { emotion = "scared" }.Sounds == "scared" && new SceneLine { emotion = "worried" }.Sounds == "tense" && new SceneLine { emotion = "happy" }.Sounds == "calm"
+           && new SceneLine { emotion = "happy", voice = "sad" }.Sounds == "sad", "scene: the voice goes along with the emotion until the writer picks one", "");
+        ok(SceneLine.Filter("a // b {c}\n|d") == "a / b c d" && SceneLine.Filter(new string('x', 999)).Length == SceneLine.MaxText, "scene: a text can't break the scene file", SceneLine.Filter("a // b {c}\n|d"));
+        var odd = new SceneLine { speaker = "dog", emotion = "purple", voice = "x", mood = "y", key = "", delay = float.NaN, shake = 7f, text = null, kerbal = null };
+        odd.Normalise();
+        ok(odd.speaker == SceneLine.Control && odd.emotion == "" && odd.voice == "auto" && odd.mood == "happy" && odd.key == "None" && odd.delay == 0f && odd.shake == 1f && odd.text == "",
+           "scene: values that make no sense become normal ones", "");
+
+        var s = new SceneScript();
+        SceneLine a = new SceneLine(), b = new SceneLine();
+        s.lines.Add(a); s.lines.Add(b);
+        ok(s.Move(b, -1) && s.lines[0] == b && s.version == 1 && !s.Move(b, -1) && !s.Move(a, 1) && s.version == 1, "scene: a line moves, but not out of the scene", "");
+        ok(SceneScript.FolderFor("../Mun: landing!", f => f == "Scene Mun landing") == "Scene Mun landing 2" && SceneScript.FolderFor("***", f => false) == "Scene",
+           "scene: a title gives a safe folder name that is free", SceneScript.FolderFor("../Mun: landing!", f => false));
     }
 }

@@ -113,8 +113,6 @@ namespace Lonapse
                 return;
             }
 
-            DrawScene();
-
             Card("Hear a line");
             testKind = Cycle("What", testKind, TestKinds);
             GUI.enabled = testKind == TestKinds[0];
@@ -167,36 +165,6 @@ namespace Lonapse
             EndCard();
 
             DrawStatus(d);
-        }
-
-        private string sceneStatus = "";
-
-        /// <summary>The fixed scene that tests Director Mode in the game.</summary>
-        private void DrawScene()
-        {
-            Card("Director Mode test");
-            Hint("Two kerbals, Mission Control and a probe talk through each other. All other talk is off while the scene is loaded.");
-            SceneStage stage = SceneStage.Current;
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Load"))
-            {
-                stage = SceneStage.Ensure();
-                string why = stage.Load(flight);
-                sceneStatus = why != null ? "Can't load: " + why : "";
-            }
-            GUI.enabled = SceneStage.Active;
-            if (GUILayout.Button("Next") && stage != null) stage.Next();
-            if (GUILayout.Button("Repeat") && stage != null) stage.Repeat();
-            if (GUILayout.Button("Pause") && stage != null) stage.TogglePause();
-            if (GUILayout.Button("Stop") && stage != null) stage.StopTake();
-            if (GUILayout.Button("Close") && stage != null) stage.Close();
-            GUILayout.EndHorizontal();
-            Tip("Alt+O is Next too, also with F2. Pause again to go on. Stop goes back to where the take began.");
-            bool keep = Look.Toggle(stage != null && stage.SubtitlesWithoutUi, "Keep subtitles with F2");
-            if (stage != null) stage.SubtitlesWithoutUi = keep;
-            GUI.enabled = true;
-            GUILayout.Label(sceneStatus.Length > 0 ? sceneStatus : stage != null ? stage.Status : "No scene loaded.", Look.Hint);
-            EndCard();
         }
 
         private void DrawStatus(ChatterDirector d)

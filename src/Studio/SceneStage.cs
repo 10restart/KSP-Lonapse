@@ -1,7 +1,6 @@
-// Director Mode, the part that proves it works in the game: one fixed scene with two kerbals, Mission Control and a probe.
+// The player of Director Mode. It makes the voices of a scene and plays its lines when the player says so.
 // The stage lives outside the flight addon. A quickload, a revert and a switch to a ship far away load the flight scene again,
 // and that destroys the addon with all its channels. The scene, its voices and its place in the script have to survive that.
-// Not tested in game yet.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,29 +9,26 @@ namespace Lonapse
 {
     public sealed class SceneStage : MonoBehaviour
     {
+        /// <summary>A line with its sound. The sound is kept, so every take sounds the same and a lost clip can be made again.</summary>
         sealed class Cue
         {
-            public string role, spanish, english;
-            public CueStart start;
-            public float offset, stress;
-            public string voice = "calm", face = "none", cut, mood;
-            public bool intercom;
-            public float[] samples;       // kept, so every take sounds the same and a lost clip can be made again
+            public SceneLine line;
+            public string made;           // what the sound was made from, another text or voice needs a new one
+            public float[] samples;
             public AudioClip clip;
             public bool shared, asked;    // shared: the clip belongs to the clip library or the probe voices
+            public bool gone;             // not in the scene any more
             public string error;
-            public float pitch = 1f;
         }
 
-        const string RoleA = "a", RoleB = "b", RoleMc = "mc", RoleProbe = "probe";
         const float SkipFade = 0.12f, CutFade = 0.08f;
         const float RewindSeconds = 1f;      // game time that goes back this much is a quickload or a revert
-        const KeyCode NextKey = KeyCode.O;
+        const float EditQuiet = 0.8f;        // seconds without a change before a new text gets a voice
 
         static SceneStage instance;
 
-        /// <summary>A scene is loaded: the automatic talk stays quiet.</summary>
-        public static bool Active { get { return instance != null && instance.loaded; } }
+        /// <summary>A scene is on: the automatic talk stays quiet.</summary>
+        public static bool Active { get { return instance != null && instance.script != null; } }
         public static SceneStage Current { get { return instance; } }
         static readonly VoiceChannel[] None = new VoiceChannel[0];
         /// <summary>The channels with kerbals, for the mouths and the faces.</summary>
@@ -41,28 +37,48 @@ namespace Lonapse
         /// <summary>Mission Control of the scene, so the crew hears it. Null without a scene.</summary>
         public static VoiceChannel Control { get { return Active ? instance.control : null; } }
 
-        public bool SubtitlesWithoutUi;
+        /// <summary>The line of a scene with an emotion that the writer chose. It goes before everything the flight does to a face.</summary>
+        public static bool Directs(PhraseEntry line) { return line != null && line.Event == "scene" && Emotions.Of(line) != Emotion.None; }
+
+        public SceneScript Script { get { return script; } }
         public bool Paused { get; private set; }
 
-        bool loaded, ready, playing, takeOpen, uiHidden, gamePaused;
-        List<Cue> cues = new List<Cue>();
-        readonly List<CueStart> starts = new List<CueStart>();
-        readonly List<float> offsets = new List<float>(), lengths = new List<float>();
+        SceneScript script;
+        int seenVersion = -1, changedVersion = -1;
+        float changedAt;
+        bool seenEnglish;
+        string seenProbe = "";               // the voice of the probe core on the ship, empty without one
+        bool uiHidden, gamePaused;
+        readonly Dictionary<SceneLine, Cue> cues = new Dictionary<SceneLine, Cue>();
+        readonly List<Cue> old = new List<Cue>();
         readonly Dictionary<string, KerbalVoice> cast = new Dictionary<string, KerbalVoice>();
         VoiceChannel[] crew = None;
         VoiceChannel control, beep;
         VoiceChannel[] all = None;
-        readonly Dictionary<VoiceChannel, string> roleOn = new Dictionary<VoiceChannel, string>();
+        readonly Dictionary<VoiceChannel, Cue> cueOn = new Dictionary<VoiceChannel, Cue>();
         readonly Subtitles subtitles = new Subtitles();
         Settings settings;
         LonapseAddon lastHost;
         double lastUt;
-        int generation;                      // a render for a scene that is closed is thrown away
 
-        int block, next, takeStart;          // cue numbers: the block that played last, what Next plays, where this take began
-        int started;                         // how many cues of the block have started
-        float clock;
+        // the place in the script. Lines and no numbers, because the player can move them while the scene is on
+        SceneLine now, next, takeStart;      // the first line of what played last, what Next plays, where this take began
+        int nextAt;
+        bool takeOpen;
+
+        // what the player asked for. It starts when it is quiet and its voices are ready
+        SceneLine wanted;
+        bool wantedOnly;
+
+        // what plays
+        readonly List<Cue> run = new List<Cue>();
+        readonly HashSet<SceneLine> played = new HashSet<SceneLine>();   // the lines of the last block, a preview doesn't count
         float[] times = new float[0];
+        int started;
+        float clock;
+        bool playing;
+        bool auto;                           // the scene goes on by itself after every step
+        float quiet;                         // seconds of silence since the last step
 
         public static SceneStage Ensure()
         {
@@ -93,137 +109,179 @@ namespace Lonapse
 
         // ---------------- the scene ----------------
 
-        /// <summary>Two voices through each other, an interruption and a long line to switch or quickload in.</summary>
-        static List<Cue> TestScene()
+        /// <summary>Puts a scene on and makes its voices. Gives null, or why it can't.</summary>
+        public string Load(LonapseAddon host, SceneScript s)
         {
-            return new List<Cue>
-            {
-                new Cue { role = RoleA, voice = "tense", face = "focused", stress = 0.4f,
-                          english = "We are coming in too fast, I need more thrust from the engines right now.",
-                          spanish = "Vamos demasiado rápido, necesito más empuje de los motores ahora mismo." },
-                new Cue { role = RoleB, start = CueStart.With, offset = 1.2f, face = "happy",
-                          english = "No, no, we are fine. Keep it steady, there is plenty of fuel left.",
-                          spanish = "No, no, vamos bien. Mantén el rumbo, todavía queda mucho combustible." },
-                new Cue { role = RoleMc, start = CueStart.After, offset = -0.8f, voice = "tense",
-                          english = "Quiet, both of you. Read me your altitude.",
-                          spanish = "Silencio los dos. Díganme la altitud." },
-
-                new Cue { role = RoleA, intercom = true, face = "happy",
-                          english = "Look at that view. I could sit here all day and just watch the mountains go by.",
-                          spanish = "Mira qué vista. Podría quedarme aquí todo el día mirando pasar las montañas." },
-                new Cue { role = RoleB, start = CueStart.After, offset = -1.6f, cut = RoleA, voice = "tense", face = "scared", stress = 0.9f, intercom = true,
-                          english = "Never mind the mountains, watch the ground!",
-                          spanish = "¡Olvida las montañas, cuidado con el suelo!" },
-                new Cue { role = RoleProbe, start = CueStart.With, offset = 0.4f, mood = "scared", english = "[beeps nervously]" },
-
-                new Cue { role = RoleMc,
-                          english = "Listen carefully. We have looked at the numbers three times, and everybody here agrees. You can land, but only if you start the burn when I tell you.",
-                          spanish = "Escuchen con atención. Hemos revisado los números tres veces y aquí todos están de acuerdo. Pueden aterrizar, pero solo si encienden los motores cuando yo lo diga." },
-                new Cue { role = RoleA, start = CueStart.After, offset = 0.4f, face = "relieved",
-                          english = "Understood. We are ready when you are.",
-                          spanish = "Entendido. Estamos listos cuando ustedes digan." },
-                new Cue { role = RoleProbe, start = CueStart.After, offset = 0.1f, mood = "happy", english = "[beeps happily]" },
-            };
-        }
-
-        /// <summary>Loads the test scene and makes its voices. Gives null, or why it can't.</summary>
-        public string Load(LonapseAddon host)
-        {
-            if (host == null || !host.Started) return "only in a flight";
+            if (s == null) return "there is no scene";
+            if (host == null || !host.Started) return "that only works in a flight";
             string why = RuntimeVoice.Missing("mc") ?? RuntimeVoice.Missing("m") ?? RuntimeVoice.Missing("f");
             if (why != null) return why;
             Close();
             settings = host.settings;
             subtitles.settings = settings;
             if (crew.Length == 0) MakeChannels();
-            Cast();
-            if (!cast.ContainsKey(RoleA) || !cast.ContainsKey(RoleB)) return "this save needs two kerbals";
-            cues = TestScene();
-            starts.Clear(); offsets.Clear(); lengths.Clear();
-            foreach (Cue c in cues) { starts.Add(c.start); offsets.Add(c.offset); lengths.Add(0f); }
-            block = next = takeStart = 0;
             lastHost = host;
             lastUt = Planetarium.GetUniversalTime();
-            loaded = true;
-            generation++;
-            foreach (Cue c in cues) Prepare(c, host);
-            Log.Info("Director Mode: scene loaded, " + cast[RoleA].displayName + " and " + cast[RoleB].displayName + ", " + cues.Count + " cues");
+            script = s;
+            Sync(host);
+            next = takeStart = s.lines.Count > 0 ? s.lines[0] : null;
+            nextAt = 0;
+            Log.Info("Director Mode: scene \"" + s.title + "\" is on, " + s.lines.Count + " lines");
             return null;
         }
 
         public void Close()
         {
-            if (loaded) Log.Info("Director Mode: scene closed");
+            if (script != null) Log.Info("Director Mode: scene off");
             Silence(0f);
-            loaded = ready = takeOpen = Paused = false;
-            generation++;
-            foreach (Cue c in cues) if (!c.shared && c.clip != null) Destroy(c.clip);
+            script = null;
+            now = next = takeStart = wanted = null;
+            takeOpen = Paused = auto = false;
+            foreach (Cue c in cues.Values) Drop(c);
             cues.Clear();
             cast.Clear();
+            Sweep();
         }
 
-        /// <summary>Two kerbals: from the active ship first, then from ships nearby, then anybody in the save. The last one is a
-        /// voice without a face, which is normal in a film. The cast and its pitches stay the same after a switch.</summary>
+        void Drop(Cue c)
+        {
+            c.gone = true;
+            old.Add(c);
+        }
+
+        /// <summary>Frees the sounds that nobody uses any more. A line that still plays keeps its sound until it is done.</summary>
+        void Sweep()
+        {
+            for (int i = old.Count - 1; i >= 0; i--)
+            {
+                Cue c = old[i];
+                if (c.asked) continue;
+                bool used = playing && run.Contains(c);
+                foreach (VoiceChannel ch in all) { Cue on; if (ch.Busy && cueOn.TryGetValue(ch, out on) && on == c) used = true; }
+                if (used) continue;
+                if (!c.shared && c.clip != null) Destroy(c.clip);
+                old.RemoveAt(i);
+            }
+        }
+
+        /// <summary>Follows the script after a change: new voices for new texts, and a place in the script that still exists.</summary>
+        void Sync(LonapseAddon host)
+        {
+            seenVersion = script.version;
+            seenEnglish = RuntimeSpeech.English;
+            seenProbe = ProbeOf(host);
+            Cast();
+            foreach (SceneLine l in new List<SceneLine>(cues.Keys)) if (!script.lines.Contains(l)) { Drop(cues[l]); cues.Remove(l); }
+            foreach (SceneLine l in script.lines)
+            {
+                string kind = l.IsProbe ? null : KindOf(l);
+                string from = l.IsProbe ? "beep " + seenProbe + " " + l.mood : kind == null ? "nobody " + l.kerbal : (seenEnglish ? "en " : "es ") + kind + " " + l.text.Trim();
+                Cue c;
+                if (cues.TryGetValue(l, out c)) { if (c.made == from) continue; Drop(c); }
+                cues[l] = c = new Cue { line = l, made = from };
+                Prepare(c, kind, host);
+            }
+            if (now != null && script.lines.Contains(now)) SetNext(AfterPlayed());
+            else
+            {
+                now = null;
+                if (next != null || nextAt == 0) SetNext(next != null && script.lines.Contains(next) ? script.lines.IndexOf(next) : nextAt);
+            }
+            if (takeStart != null && !script.lines.Contains(takeStart)) takeStart = null;
+            if (wanted != null && !script.lines.Contains(wanted)) wanted = null;
+            Sweep();
+        }
+
+        int BlockAfter(SceneLine l) { return SceneTiming.BlockEnd(script.Starts(), script.lines.IndexOf(l)); }
+
+        /// <summary>What comes after the lines that played. A line that was added at the end of a block while it played did not play
+        /// yet, so that one is next.</summary>
+        int AfterPlayed()
+        {
+            int at = script.lines.IndexOf(now), end = BlockAfter(now), last = at;
+            for (int i = at + 1; i < end; i++) if (played.Contains(script.lines[i])) last = i;
+            return last + 1;
+        }
+
+        void SetNext(int at)
+        {
+            nextAt = at;
+            next = at >= 0 && at < script.lines.Count ? script.lines[at] : null;
+        }
+
+        /// <summary>The voices of every kerbal in the scene. They come from the save, so somebody who isn't here talks off-screen.
+        /// The pitches are spread over this cast and not over a crew, so they stay the same after a switch.</summary>
         void Cast()
         {
             cast.Clear();
-            var names = new List<string>();
-            Vessel v = FlightGlobals.ActiveVessel;
-            if (v != null) foreach (ProtoCrewMember p in v.RealCrew()) AddName(names, p);
-            foreach (Vessel o in FlightGlobals.VesselsLoaded) if (o != null) foreach (ProtoCrewMember p in o.RealCrew()) AddName(names, p);
-            Game g = HighLogic.CurrentGame;
-            if (g != null && g.CrewRoster != null) foreach (ProtoCrewMember p in g.CrewRoster.Crew) AddName(names, p);
-            foreach (string n in names)
+            foreach (SceneLine l in script.lines)
             {
-                KerbalVoice k = SpaceCenterTalk.VoiceOf(n, settings.personalityEffects);
-                if (k == null) continue;
-                cast[cast.Count == 0 ? RoleA : RoleB] = k;
-                if (cast.Count == 2) break;
+                if (!l.IsKerbal || l.kerbal.Length == 0 || cast.ContainsKey(l.kerbal)) continue;
+                KerbalVoice k = SpaceCenterTalk.VoiceOf(l.kerbal, settings.personalityEffects);
+                if (k != null) cast[l.kerbal] = k;
             }
             foreach (bool female in new[] { false, true })
             {
                 var group = new List<KerbalVoice>();
                 foreach (KerbalVoice k in cast.Values) if (k.isFemale == female) group.Add(k);
+                if (group.Count == 0) continue;
                 float[] mul = DcMath.SpreadPitches(group.ConvertAll(k => k.basePitch).ToArray(), CrewRoster.CrewPitchGap,
                                                    DcMath.CrewFloor(female), DcMath.CrewSpreadMax);
                 for (int i = 0; i < group.Count; i++) group[i].pitchSpread = mul[i];
             }
         }
 
-        static void AddName(List<string> names, ProtoCrewMember p)
+        KerbalVoice VoiceOf(SceneLine l)
         {
-            if (p != null && !names.Contains(p.name)) names.Add(p.name);
+            KerbalVoice k;
+            return l.IsKerbal && cast.TryGetValue(l.kerbal, out k) ? k : null;
         }
 
         // ---------------- voices ----------------
 
-        void Prepare(Cue c, LonapseAddon host)
+        /// <summary>The voice kind of a line, null for a kerbal who is not in this save.</summary>
+        string KindOf(SceneLine l)
         {
-            if (c.role == RoleProbe) { c.clip = Beep(host, c.mood); c.shared = true; if (c.clip == null) c.error = "no beep"; return; }
-            KerbalVoice k;
-            cast.TryGetValue(c.role, out k);
-            string who = k == null ? "mc" : k.isFemale ? "f" : "m";
+            KerbalVoice k = VoiceOf(l);
+            if (l.IsKerbal && k == null) return null;
             // KindFor gives the tower for Mission Control near a runway, and a scene says itself who talks
-            string kind = c.voice == "calm" ? who : who + "." + c.voice;
-            if (k != null) c.pitch = ChatterDirector.CrewPlaybackPitch(settings.tuning, k, k.Pitch, c.stress, 0f, false);
-            int asked = generation;
-            c.asked = true;
-            RuntimeVoice.Shared.RequestKept(kind, c.spanish, c.english, r =>
+            string who = k == null ? "mc" : k.isFemale ? "f" : "m";
+            switch (l.Sounds)
             {
-                if (asked != generation) { if (r.clip != null) Destroy(r.clip); return; }
+                case "tense": return who + ".tense";
+                case "scared": return k == null ? "mc.mc_panic" : who + ".panic";
+                case "sad":
+                    RuntimeDelivery d = RuntimeDelivery.For(who);
+                    return !RuntimeSpeech.English && d != null && RuntimeDelivery.SadSpeakers.ContainsKey(d.Voice) ? who + ".sad" : who;
+            }
+            return who;
+        }
+
+        void Prepare(Cue c, string kind, LonapseAddon host)
+        {
+            SceneLine l = c.line;
+            if (l.IsProbe && host.probeVoice == null) { c.shared = true; c.error = "there is no probe core on this ship"; return; }
+            if (l.IsProbe) { c.shared = true; c.clip = Beep(host, l.mood); if (c.clip == null) c.error = "this probe has no beep for that mood"; return; }
+            if (kind == null) { c.error = l.kerbal.Length == 0 ? "nobody is picked" : Names.Localize(l.kerbal) + " is not in this save"; return; }
+            string text = l.text.Trim();
+            if (text.Length == 0) { c.error = "there is no text yet"; return; }
+            c.asked = true;
+            RuntimeVoice.Shared.RequestKept(kind, ActionVoiceDefaults.Dictionary.Translate(text), text, r =>
+            {
                 c.asked = false;
                 c.clip = r.clip;
                 c.samples = r.samples;
-                if (r.clip == null) c.error = r.error ?? "Piper gave no clip";
+                if (r.clip == null) { c.error = r.error ?? "Piper gave no sound"; if (!c.gone) Log.Warn("Director Mode: a line has no sound, " + c.error); }
             });
         }
+
+        static string ProbeOf(LonapseAddon host) { return host.probeVoice != null ? host.probeVoice.Name ?? "" : ""; }
 
         AudioClip Beep(LonapseAddon host, string mood)
         {
             var rng = new System.Random(1);
             ProbeVoiceRegistry voices = ProbeVoiceRegistry.Build(LonapseAddon.ReadConfigVoices(), settings.probeVoices);
-            ProbeVoiceSpec v = host.probeVoice ?? voices.Get(ProbeCores.Keys[0]);
-            if (v == null) return null;
+            ProbeVoiceSpec v = host.probeVoice;
             if (voices.UsesStockClips(v)) return ClipLibrary.Next(ProbeCores.Folder(v.Name, mood), rng);
             return ProbeVoiceBank.Next(v, mood, rng) ?? ClipLibrary.Next(ProbeCores.Folder(v.Lines, mood), rng);
         }
@@ -242,60 +300,110 @@ namespace Lonapse
 
         // ---------------- the controls ----------------
 
-        /// <summary>Plays the next block. While a block plays, it skips the rest of it.</summary>
-        public void Next()
+        /// <summary>Plays the next line with everything that follows it by itself. Whoever still talks is cut off.</summary>
+        public void Next() { if (script != null && next != null) Want(next, false); }
+
+        public bool Auto { get { return auto; } }
+
+        /// <summary>Plays the whole scene from the first line, without a key. Again: the line that plays is the last one.</summary>
+        public void ToggleAuto()
         {
-            if (!loaded || !ready) return;
-            if (next >= cues.Count) { if (playing) Silence(SkipFade); return; }
-            if (!takeOpen) { takeOpen = true; takeStart = next; }
-            Begin(next);
+            if (script == null || script.lines.Count == 0) return;
+            auto = !auto;
+            Log.Info("Director Mode: autoplay " + (auto ? "on" : "off"));
+            if (!auto) return;
+            takeOpen = false;
+            Want(script.lines[0], false);
         }
+
+        /// <summary>Plays from this line, for a button or the key of the line.</summary>
+        public void PlayFrom(SceneLine l) { if (script != null && script.lines.Contains(l)) { auto = false; Want(l, false); } }
+
+        /// <summary>Plays one line to hear it. The place in the scene stays where it is.</summary>
+        public void Preview(SceneLine l) { if (script != null && script.lines.Contains(l)) { auto = false; Want(l, true); } }
 
         public void Repeat()
         {
-            if (loaded && ready) Begin(block);
+            if (script != null && (now ?? next) != null) Want(now ?? next, false);
+        }
+
+        public void Previous()
+        {
+            if (script == null || script.lines.Count == 0) return;
+            int at = now != null ? script.lines.IndexOf(now) : next != null ? nextAt : script.lines.Count;
+            Want(script.lines[at > 0 ? SceneTiming.BlockStart(script.Starts(), at - 1) : 0], false);
         }
 
         /// <summary>Stops and goes back to where this take began.</summary>
         public void StopTake()
         {
-            if (!loaded) return;
+            if (script == null) return;
             Silence(SkipFade);
+            Paused = false;
+            HoldChannels();
             Rewind();
         }
 
         public void TogglePause()
         {
-            if (!loaded) return;
+            if (script == null) return;
             Paused = !Paused;
             HoldChannels();
         }
 
         void Rewind()
         {
-            block = next = takeStart;
+            auto = false;
+            now = wanted = null;
+            SetNext(takeStart != null ? Math.Max(0, script.lines.IndexOf(takeStart)) : 0);
             takeOpen = false;
         }
 
-        void Begin(int cue)
+        /// <summary>Asks for a line. What plays now stops, and the line starts after that short fade, so they never overlap.</summary>
+        void Want(SceneLine l, bool only)
         {
+            if (Paused) { Paused = false; HoldChannels(); }
             Silence(SkipFade);
-            Paused = false;
-            HoldChannels();
-            block = cue;
-            next = SceneTiming.BlockEnd(starts, cue);
-            for (int i = cue; i < next; i++) lengths[i] = LengthOf(cues[i]);
-            times = SceneTiming.Times(starts, offsets, lengths, cue);
+            wanted = l;
+            wantedOnly = only;
+        }
+
+        void Begin()
+        {
+            SceneLine first = wanted;
+            bool only = wantedOnly;
+            wanted = null;
+            int at = script.lines.IndexOf(first), end = only ? at + 1 : BlockAfter(first);
+            if (at < 0) return;
+            run.Clear();
+            var plan = new List<CueTime>();
+            for (int i = at; i < end; i++)
+            {
+                Cue c = cues[script.lines[i]];
+                run.Add(c);
+                plan.Add(new CueTime { start = c.line.start, delay = c.line.delay, cut = c.line.cut, mouth = c.line.Mouth, length = LengthOf(c) });
+            }
+            times = SceneTiming.Times(plan);
             started = 0;
             clock = 0f;
             playing = true;
-            Log.Info("Director Mode: cues " + (cue + 1) + " to " + next + " play");
+            if (!only)
+            {
+                if (!takeOpen) { takeOpen = true; takeStart = first; }
+                now = first;
+                played.Clear();
+                foreach (Cue c in run) played.Add(c.line);
+                SetNext(end);
+            }
+            Log.Info("Director Mode: line " + (at + 1) + (end > at + 1 ? " to " + end : "") + " plays");
         }
 
         /// <summary>Stops every line. A short fade, because a hard stop clicks.</summary>
         void Silence(float fade)
         {
             playing = false;
+            started = times.Length;
+            wanted = null;
             foreach (VoiceChannel c in all) if (fade > 0f && !c.paused) c.FadeOutOnce(fade); else c.Stop();
             subtitles.Clear();
         }
@@ -309,7 +417,7 @@ namespace Lonapse
 
         private void Update()
         {
-            if (!loaded) return;
+            if (script == null) return;
             try { Tick(Mathf.Max(0f, Time.unscaledDeltaTime)); }
             catch (Exception e) { Log.Exception("SceneStage.Update", e); Close(); }
         }
@@ -320,37 +428,89 @@ namespace Lonapse
             LonapseAddon host = LonapseAddon.Instance;
             if (host == null || !host.Started || !FlightGlobals.ready)
             {
-                if (playing || Busy()) { Log.Info("Director Mode: the flight scene goes away while cues " + (block + 1) + " to " + next + " play"); Silence(0f); next = block; }
+                auto = false;
+                if (playing || Sounding() || wanted != null)
+                {
+                    Log.Info("Director Mode: the flight scene goes away while a line plays, it plays again on Next");
+                    if (playing && now != null) { SetNext(script.lines.IndexOf(now)); now = null; }
+                    Silence(0f);
+                }
                 return;
             }
             if (!ReferenceEquals(host, lastHost)) CameBack(host);
             // never lower: a quickload may set the clock back just before the old flight scene goes
             lastUt = Math.Max(lastUt, Planetarium.GetUniversalTime());
 
-            if (!ready && cues.TrueForAll(c => !c.asked))
+            if (script.version != seenVersion || RuntimeSpeech.English != seenEnglish || ProbeOf(host) != seenProbe)
             {
-                ready = true;
-                int bad = 0;
-                foreach (Cue c in cues) if (c.error != null) { bad++; Log.Warn("Director Mode: a cue has no sound, " + c.error); }
-                Log.Info("Director Mode: voices ready" + (bad > 0 ? ", " + bad + " missing" : ""));
+                if (changedVersion != script.version) { changedVersion = script.version; changedAt = Time.unscaledTime; }
+                if (Time.unscaledTime >= changedAt + EditQuiet || wanted != null && !cues.ContainsKey(wanted)) Sync(host);
             }
+            else if (old.Count > 0) Sweep();
 
             if (host.paused != gamePaused) { gamePaused = host.paused; HoldChannels(); }
-            bool alt = LonapseAddon.ModifierHeld(KeyCode.LeftAlt);
-            if (alt && Input.GetKeyDown(NextKey) && !InputLocks.Block("next cue")) Next();
+            if (!gamePaused && Input.anyKeyDown) Keys();
 
-            if (playing && !Paused && !gamePaused)
+            bool still = Paused || gamePaused;
+            if (still) subtitles.Hold(dt);
+            else if (wanted != null && !Sounding() && Ready()) Begin();
+            else if (playing)
             {
                 // the real time of the frame and no limit on it, because the sound goes on during a hitch too
                 clock += dt;
-                while (started < times.Length && StartNow()) { }
-                if (started == times.Length && !Busy())
+                while (started < times.Length && times[started] <= clock)
+                {
+                    Cue c = run[started];
+                    // the sound can be a frame behind the clock, and nobody may lose the last bit of a line
+                    if (started > 0 && c.line.start != CueStart.With && Sounding()) { clock = times[started]; break; }
+                    float late = clock - times[started++];
+                    Play(c, late);
+                }
+                if (started >= times.Length && !Sounding())
                 {
                     playing = false;
-                    Log.Info("Director Mode: " + (next < cues.Count ? "waits for the key" : "end of the scene"));
+                    quiet = 0f;
+                    if (next == null) { auto = false; Log.Info("Director Mode: end of the scene"); }
                 }
             }
+            else if (auto && !Sounding())
+            {
+                quiet += dt;
+                if (next == null) auto = false;
+                else if (quiet >= settings.directorGap) Want(next, false);
+            }
             UpdateChannels(host, dt);
+        }
+
+        void Keys()
+        {
+            Settings s = settings;
+            Action act = null;
+            string name = null;
+            if (HotKey.Of(s.directorNext).Down()) { act = Next; name = "next line"; }
+            else if (HotKey.Of(s.directorPrevious).Down()) { act = Previous; name = "previous line"; }
+            else if (HotKey.Of(s.directorRepeat).Down()) { act = Repeat; name = "repeat"; }
+            else if (HotKey.Of(s.directorAuto).Down()) { act = ToggleAuto; name = "autoplay"; }
+            else if (HotKey.Of(s.directorPause).Down()) { act = TogglePause; name = "scene pause"; }
+            else if (HotKey.Of(s.directorStop).Down()) { act = StopTake; name = "scene stop"; }
+            else
+                foreach (SceneLine l in script.lines)
+                    if (HotKey.Of(l.key).Down()) { act = () => PlayFrom(l); name = "line"; break; }
+            if (act != null && !InputLocks.Block(name)) act();
+        }
+
+        /// <summary>The voices of what the player asked for are there, or they will never come.</summary>
+        bool Ready()
+        {
+            if (script.version != seenVersion && changedAt + EditQuiet > Time.unscaledTime) return false;   // typed a moment ago
+            int at = script.lines.IndexOf(wanted), end = wantedOnly ? at + 1 : BlockAfter(wanted);
+            if (at < 0) return false;
+            for (int i = at; i < end; i++)
+            {
+                Cue c;
+                if (!cues.TryGetValue(script.lines[i], out c) || c.asked) return false;
+            }
+            return true;
         }
 
         /// <summary>The flight scene is new. Time that went back means the player does the shot again.</summary>
@@ -364,41 +524,34 @@ namespace Lonapse
             uiHidden = Paused = gamePaused = false;
             if (again) Rewind();
             int lost = 0;
-            foreach (Cue c in cues) if (!c.shared && c.samples != null && c.clip == null) lost++;
+            foreach (Cue c in cues.Values) if (!c.shared && c.samples != null && c.clip == null) lost++;
             Log.Info("Director Mode: back in flight, game time " + lastUt.ToString("0.0") + " to " + ut.ToString("0.0") + " s, "
-                     + (again ? "back to the start of the take" : "same place") + ", next is cue " + (next + 1) + ", " + lost + " clip(s) lost");
+                     + (again ? "back to the start of the take" : "same place") + ", next is line " + (nextAt + 1) + ", " + lost + " clip(s) lost");
             lastUt = ut;
         }
 
-        /// <summary>Starts every cue that is due. False when the first one that waits is not. A later cue can be due before it,
-        /// because of a negative offset, so this picks the earliest.</summary>
-        bool StartNow()
+        /// <summary>Anything can still be heard, also a line that fades out.</summary>
+        bool Sounding()
         {
-            int at = -1;
-            for (int i = 0; i < times.Length; i++)
-                if (times[i] >= 0f && (at < 0 || times[i] < times[at])) at = i;
-            if (at < 0 || times[at] > clock) return false;
-            float late = clock - times[at];
-            times[at] = -1f;
-            started++;
-            Play(cues[block + at], late);
-            return true;
-        }
-
-        bool Busy()
-        {
-            foreach (VoiceChannel c in all) if (c.Busy && !c.FadingOut) return true;
+            foreach (VoiceChannel c in all) if (c.Busy) return true;
             return false;
         }
 
-        static float LengthOf(Cue c)
+        float PitchOf(SceneLine l)
         {
-            if (c.clip != null) return c.clip.length / c.pitch;
-            return c.samples != null ? c.samples.Length / (float)RuntimeSpeech.OutRate / c.pitch : 0f;
+            KerbalVoice k = VoiceOf(l);
+            return k != null ? ChatterDirector.CrewPlaybackPitch(settings.tuning, k, k.Pitch, l.shake, 0f, false) : 1f;
+        }
+
+        float LengthOf(Cue c)
+        {
+            float s = c.clip != null ? c.clip.length : c.samples != null ? c.samples.Length / (float)RuntimeSpeech.OutRate : 0f;
+            return s / Math.Max(0.05f, PitchOf(c.line));
         }
 
         void Play(Cue c, float late)
         {
+            SceneLine l = c.line;
             if (c.clip == null && c.samples != null)
             {
                 Log.Info("Director Mode: a clip was gone, made again from its samples");
@@ -406,50 +559,48 @@ namespace Lonapse
                 c.clip.SetData(c.samples, 0);
             }
             if (c.clip == null) return;
-            // one role has one mouth, so its new line ends the old one
-            foreach (VoiceChannel o in all)
-            {
-                string role;
-                if (o.Busy && roleOn.TryGetValue(o, out role) && (role == c.cut || role == c.role)) o.FadeOutOnce(CutFade);
-            }
-            VoiceChannel ch = c.role == RoleProbe ? beep : c.role == RoleMc ? control : Free();
-            if (ch == null) { Log.Warn("Director Mode: no free channel for " + c.english); return; }
+            if (l.start == CueStart.With && l.cut && started > 1)
+                foreach (VoiceChannel o in all) o.FadeOutOnce(CutFade);
+            VoiceChannel ch = l.IsProbe ? beep : l.IsKerbal ? Free() : control;
+            if (ch == null) { Log.Warn("Director Mode: more than " + crew.Length + " kerbals at once, a line is skipped"); return; }
             Tuning tu = settings.tuning;
-            KerbalVoice k;
-            cast.TryGetValue(c.role, out k);
-            var entry = new PhraseEntry { ClipKey = "scene", Event = "scene", Severity = "chatter", Band = c.voice, Role = k != null ? "crew" : c.role,
-                                          Emotion = c.face, English = c.english, Spanish = c.spanish };
+            KerbalVoice k = VoiceOf(l);
+            string shown = l.text.Trim();
+            if (l.IsProbe && shown.Length == 0) shown = ProbeRules.BeepSubtitle(l.mood);
+            // band none: a line without an emotion has the face that the flight gives
+            var entry = new PhraseEntry { ClipKey = "scene", Event = "scene", Severity = "chatter", Band = "none", Role = k != null ? "crew" : l.IsProbe ? "probe" : "mc",
+                                          Emotion = l.emotion.Length == 0 ? "none" : l.emotion, English = shown, Spanish = shown };
             if (k != null)
             {
-                k.sk = c.stress;
-                ch.SetPreset(c.intercom, tu, false, k.isFemale);
-                ch.Play(c.clip, DcMath.CrewVolume(c.stress), c.pitch, false, 0f);
+                k.sk = l.shake;
+                ch.SetPreset(l.intercom, tu, false, k.isFemale);
+                ch.Play(c.clip, DcMath.CrewVolume(l.shake), PitchOf(l), false, 0f);
                 ch.speaker = k;
                 ch.tremRate = k.tremRate;
-                if (c.intercom) ch.SetIntercomFilters(k.timbre, 0f, tu);
+                if (l.intercom) ch.SetIntercomFilters(k.timbre, 0f, tu);
                 else
                 {
-                    ch.SetCrewFilters(c.stress, k.timbre, 0f, tu);
+                    ch.SetCrewFilters(l.shake, k.timbre, 0f, tu);
                     ch.SetRadioVoice(OnEva(k.name) ? RadioVoice.Helmet : RadioVoice.Headset);
                 }
             }
-            else if (c.role == RoleMc)
-            {
-                ch.Play(c.clip, DcMath.McVolume, c.pitch, false, 0f);
-                ch.SetRadioVoice(RadioVoice.Control);
-                ch.baseDistortion = tu.controlDistortion;
-            }
-            else
+            else if (l.IsProbe)
             {
                 ch.Play(c.clip, 0.7f, 1f, false, 0f);
                 ch.probeBeep = true;
                 ch.baseDistortion = 0f;
             }
-            if (c.role != RoleProbe) { ch.boost = MixMath.DbToLin(settings.voiceBoostDb); ch.compressor = settings.voiceCompressor; }
+            else
+            {
+                ch.Play(c.clip, DcMath.McVolume, 1f, false, 0f);
+                ch.SetRadioVoice(RadioVoice.Control);
+                ch.baseDistortion = tu.controlDistortion;
+            }
+            if (!l.IsProbe) { ch.boost = MixMath.DbToLin(settings.voiceBoostDb); ch.compressor = settings.voiceCompressor; }
             ch.SetLine(entry, entry);
-            roleOn[ch] = c.role;
-            string who = k != null ? k.displayName : c.role == RoleMc ? "MC" : "Probe";
-            subtitles.Show(who, c.english, ch.duration);
+            cueOn[ch] = c;
+            string who = k != null ? k.displayName : l.IsProbe ? LonapseAddon.Instance.ProbeDisplayName : "MC";
+            subtitles.Show(who, shown, ch.duration);
             int talking = 0;
             foreach (VoiceChannel o in all) if (o.Busy && !o.FadingOut) talking++;
             Log.Info("Director Mode: " + who + " at " + clock.ToString("0.00") + " s, " + (late * 1000f).ToString("0") + " ms late, "
@@ -485,21 +636,44 @@ namespace Lonapse
 
         private void OnGUI()
         {
-            if (!loaded || settings == null || !settings.subtitles || uiHidden && !SubtitlesWithoutUi) return;
+            if (script == null || settings == null || !settings.subtitles || uiHidden && !settings.directorSubtitles) return;
             if (LonapseAddon.Instance == null) return;
             try { subtitles.Draw(); }
             catch (Exception e) { Log.WarnOnce("stage-subtitles", "Director Mode subtitles: " + e.Message); }
+        }
+
+        // ---------------- for the window ----------------
+
+        public bool Speaks(SceneLine l)
+        {
+            foreach (VoiceChannel c in all) { Cue on; if (c.Busy && !c.FadingOut && cueOn.TryGetValue(c, out on) && on.line == l) return true; }
+            return false;
+        }
+
+        /// <summary>What there is to say about a line now: that it plays, that its voice is being made, or what is wrong.</summary>
+        public string StateOf(SceneLine l)
+        {
+            Cue c;
+            if (script == null || !cues.TryGetValue(l, out c)) return "";
+            if (Speaks(l)) return Paused ? "paused" : "playing";
+            if (c.asked) return "making the voice";
+            if (c.error != null) return c.error;
+            return LengthOf(c).ToString("0.0") + " s" + (l == next ? ", next" : "");
         }
 
         public string Status
         {
             get
             {
-                if (!loaded) return "No scene loaded.";
-                if (!ready) return "The voices are being made.";
-                string what = Paused ? "Paused" : playing ? "Cues " + (block + 1) + " to " + next + " play" : next < cues.Count ? "Waits for Next" : "End of the scene";
-                return what + ". Next is " + (next < cues.Count ? "cue " + (next + 1) + " of " + cues.Count : "nothing") + ". "
-                       + cast[RoleA].displayName + " and " + cast[RoleB].displayName + ".";
+                if (script == null) return "The scene is off.";
+                if (script.lines.Count == 0) return "The scene is on, but it has no lines yet.";
+                string after = next != null ? "Next is line " + (nextAt + 1) + " of " + script.lines.Count + "." : "That was the last line. Stop goes back to the start.";
+                if (Paused) return "Paused.";
+                if (wanted != null)
+                    return "Line " + (script.lines.IndexOf(wanted) + 1) + " waits for its voice.";
+                if (auto) return "Autoplay. " + after;
+                if (playing) return "Playing. " + after;
+                return next != null ? "Waiting for you. " + after : after;
             }
         }
     }

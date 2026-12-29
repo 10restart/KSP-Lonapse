@@ -21,8 +21,9 @@ namespace Lonapse
 
         /// <summary>A group of options, the title of one, the title of a page, the smaller text, a warning, a value at
         /// the right of a row, a value between two arrows, a button of the page list, the bar with the explanation, the
-        /// title of a card that opens and closes, and a line that is switched off.</summary>
-        public static GUIStyle Card, Header, Title, Hint, Problem, Value, Picked, Page, Help, Fold, Off;
+        /// title of a card that opens and closes, a line that is switched off, a text field of more than one
+        /// row, one item of a list in a card, and a button that has to stand out.</summary>
+        public static GUIStyle Card, Header, Title, Hint, Problem, Value, Picked, Page, Help, Fold, Off, Area, Line, Big;
 
         /// <summary>Our skin from here on. Call it at the start of OnGUI, and End when the windows are drawn.</summary>
         public static void Begin()
@@ -62,7 +63,7 @@ namespace Lonapse
             ledOff = ksp != null ? ksp.toggle.normal.background : null;
             ledOn = ksp != null ? ksp.toggle.hover.background : null;     // KSP shows its orange LED under the mouse, here it means on
             Texture2D card = Panel(new Color(0.07f, 0.08f, 0.10f, 0.72f)), help = Panel(new Color(0.04f, 0.045f, 0.055f, 0.95f)),
-                      over = Panel(new Color(1f, 1f, 1f, 0.10f));
+                      over = Panel(new Color(1f, 1f, 1f, 0.10f)), line = Panel(new Color(0.45f, 0.50f, 0.58f, 0.28f));
             probe = card;
 
             GUIStyle s = skin.window;
@@ -94,6 +95,10 @@ namespace Lonapse
 
             Card = new GUIStyle { padding = new RectOffset(10, 10, 6, 8), margin = new RectOffset(0, 4, 0, 7), border = Even(6), stretchWidth = true };
             Card.normal.background = card;
+            Line = new GUIStyle(Card) { padding = new RectOffset(8, 6, 5, 6), margin = new RectOffset(0, 0, 0, 8) };
+            Line.normal.background = line;
+            Big = new GUIStyle(skin.button) { fontSize = 15, fontStyle = FontStyle.Bold, fixedHeight = 34f };
+            Big.normal.textColor = Orange;
             Header = new GUIStyle(skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
             Header.normal.textColor = Orange;
             Title = new GUIStyle(skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, wordWrap = false };
@@ -104,6 +109,7 @@ namespace Lonapse
             Value = new GUIStyle(skin.label) { alignment = TextAnchor.MiddleRight, wordWrap = false };
             Value.normal.textColor = Light;
             Picked = new GUIStyle(skin.textField) { alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip };
+            Area = new GUIStyle(skin.textField) { wordWrap = true, alignment = TextAnchor.UpperLeft, fixedHeight = 0f, stretchHeight = false };
             Off = new GUIStyle(skin.label);
             Off.normal.textColor = Dim;
             Help = new GUIStyle(skin.label) { fontSize = 13, alignment = TextAnchor.UpperLeft, padding = new RectOffset(10, 10, 6, 6), border = Even(6), clipping = TextClipping.Clip };

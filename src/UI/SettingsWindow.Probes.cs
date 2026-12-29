@@ -68,8 +68,9 @@ namespace Lonapse
         private void UpdateTypingLock()
         {
             if (page != Pages.General) capturing = false;   // the Cancel button is out of sight there
+            if (page != Pages.Director) pickingKey = null;
             string f = GUI.GetNameOfFocusedControl();
-            bool typing = visible && (capturing || f == NameField || f == NewNameField || (f != null && f.StartsWith(ContractField, StringComparison.Ordinal)));
+            bool typing = visible && (CapturingKey || f == NameField || f == NewNameField || (f != null && (f.StartsWith(ContractField, StringComparison.Ordinal) || f.StartsWith(DirectorField, StringComparison.Ordinal))));
             if (typing == typingLock) return;
             try
             {

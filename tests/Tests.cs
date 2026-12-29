@@ -2126,6 +2126,7 @@ public static class Tests
             FlightLogTests.Run((ok, name, detail) => Check(ok, name, detail));
             DebriefTests.Run((ok, name, detail) => Check(ok, name, detail));
             TouristTests.Run((ok, name, detail) => Check(ok, name, detail));
+            SceneTimingTests.Run((ok, name, detail) => Check(ok, name, detail));
             RoverTests.Run((ok, name, detail) => Check(ok, name, detail));
 
             // generated file: lonapse_text column is read as written

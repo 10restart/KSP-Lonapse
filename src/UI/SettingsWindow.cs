@@ -30,7 +30,7 @@ namespace Lonapse
         private Texture2D icon;
         private bool capturing;   // "Change" for the countdown: the next key press becomes the hotkey
 
-        public bool CapturingKey { get { return capturing; } }
+        public bool CapturingKey { get { return capturing || pickingKey != null; } }
 
         private const float WindowWidth = 680f, ListWidth = 112f, HelpHeight = 62f;
         private const float NameWidth = 200f;     // name column of a row
@@ -67,6 +67,7 @@ namespace Lonapse
             catch (Exception e) { Log.Exception("RemoveButton", e); }
             button = null;
             visible = false;
+            SceneLibrary.Flush();
             ReleaseLock();
             uiBlocker.Destroy();
         }
@@ -152,8 +153,11 @@ namespace Lonapse
         public void Draw()
         {
             if (host.subtitles != null && host.subtitles.settings != host.settings) host.subtitles.settings = host.settings;
-            if (!visible) { capturing = false; if (typingLock) ReleaseLock(); return; }
-            if (capturing) CaptureKey();
+            if (!visible) { capturing = false; pickingKey = null; SceneLibrary.Flush(); if (typingLock) ReleaseLock(); return; }
+            if (CapturingKey) CaptureKey();
+            // a click next to the window ends the typing, so the game and the hotkeys get their keys back
+            if (typingLock && Event.current.type == EventType.MouseDown && !rect.Contains(Event.current.mousePosition)) GUIUtility.keyboardControl = 0;
+            SceneLibrary.Tick(scene);
             Look.Begin();
             Rect r;
             try { r = GUILayout.Window(WindowId, rect, DrawWindow, "Lonapse", GUILayout.Width(WindowWidth)); }
@@ -184,7 +188,14 @@ namespace Lonapse
             if (k == KeyCode.LeftAlt || k == KeyCode.RightAlt || k == KeyCode.AltGr || k == KeyCode.LeftControl ||
                 k == KeyCode.RightControl || k == KeyCode.LeftShift || k == KeyCode.RightShift) return;
             Settings s = host.settings;
-            if (k == KeyCode.Escape) { capturing = false; ev.Use(); return; }
+            if (k == KeyCode.Escape) { capturing = false; pickingKey = null; ev.Use(); return; }
+            if (pickingKey != null)
+            {
+                bool none = k == KeyCode.Backspace || k == KeyCode.Delete;
+                PickKey(none ? KeyCode.None : k, ev.alt ? KeyCode.LeftAlt : ev.control ? KeyCode.LeftControl : ev.shift ? KeyCode.LeftShift : KeyCode.None);
+                ev.Use();
+                return;
+            }
             if (k == KeyCode.Backspace || k == KeyCode.Delete) { s.countdownKey = "None"; s.countdownModifier = "None"; }
             else
             {
@@ -200,8 +211,24 @@ namespace Lonapse
 
         // ------------------------------------------------ tabs
 
-        private enum Pages { General, Sound, Crew, Kerbals, Planes, Probes, Signal, Subtitles, Contracts, Mods, Debug }
+        private enum Pages { General, Sound, Crew, Kerbals, Planes, Probes, Signal, Subtitles, Contracts, Director, Mods, Debug }
         private static readonly string[] PageNames = Enum.GetNames(typeof(Pages));
+        /// <summary>What is in each tab, in the order of Pages.</summary>
+        private static readonly string[] PageTips =
+        {
+            "Switch Lonapse on or off, mute it, pick the language, and set who talks and how much. The launch countdown is here too.",
+            "How loud everything is, and which sounds you hear on the radio, in the cabin and on EVA.",
+            "What the crew talks about, and the lines for action groups.",
+            "The personality of the kerbals, their faces and bodies, and the pitch and speed of their voices.",
+            "The tower, the calls and the cockpit warnings for planes.",
+            "What a probe talks about, and the voice of its beeps.",
+            "How the connection with the KSC changes the radio, like static, delay and blackouts.",
+            "How the subtitles look and how long they stay.",
+            "Write what Mission Control says when a contract is finished or fails.",
+            "Write a custom dialogue scene and play it line by line.",
+            "How Lonapse works together with other mods.",
+            "Tests and information for when something doesn't work."
+        };
         private Pages page;
         private int pendingPage = -1;  // applied on the next Layout event
         private readonly Vector2[] scrolls = new Vector2[PageNames.Length];
@@ -235,6 +262,7 @@ namespace Lonapse
                 {
                     if (i == (int)Pages.Debug) GUILayout.FlexibleSpace();
                     if (GUILayout.Toggle((int)page == i, PageNames[i], Look.Page) && (int)page != i) pendingPage = i;
+                    if (e.type == EventType.Repaint && GUILayoutUtility.GetLastRect().Contains(e.mousePosition)) help = PageTips[i];
                 }
                 if (GUILayout.Button("Close"))
                 {
@@ -248,7 +276,7 @@ namespace Lonapse
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(PageNames[(int)page], Look.Title);
                 GUILayout.FlexibleSpace();
-                GUILayout.Label(!s.enabled ? "Lonapse is switched off" : s.muted ? "Lonapse is muted" : " ", Look.Problem);
+                GUILayout.Label(!s.enabled ? "Lonapse is switched off" : s.muted ? "Lonapse is muted" : SceneStage.Active ? "A Director scene is on" : page == Pages.Director && scene != null ? "This scene is off" : " ", Look.Problem);
                 GUILayout.EndHorizontal();
                 mouseOnPage = pageRect.Contains(e.mousePosition);
                 // no horizontal scrollbar: nothing in a tab may be wider than the window, or the value at the right of a
@@ -266,6 +294,7 @@ namespace Lonapse
                     case Pages.Signal: DrawSignal(s); break;
                     case Pages.Subtitles: DrawSubtitles(s); break;
                     case Pages.Contracts: DrawContracts(s); break;
+                    case Pages.Director: DrawDirector(s); break;
                     case Pages.Mods: DrawMods(s); break;
                     default: DrawDebug(s); break;
                 }
