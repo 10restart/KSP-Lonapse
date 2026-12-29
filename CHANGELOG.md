@@ -6,6 +6,7 @@
 
 - **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
 - **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
+- **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. It is off by default, you turn it on with "Cabin stereo (IVA)" in the Sound tab.
 
 ### Changed
 

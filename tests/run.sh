@@ -34,6 +34,11 @@ mcs -sdk:4.x -warn:4 -out:"$OUT/GainDspTests.exe" \
     "$REPO/src/Audio/GainDsp.cs" "$REPO/tests/GainDspTests.cs"
 mono "$OUT/GainDspTests.exe"
 
+# Cabin stereo: the place of a voice, and the filter that applies it.
+mcs -sdk:4.x -define:DC_OFFLINE_TEST -warn:4 -out:"$OUT/CabinPanTests.exe" \
+    "$REPO/src/Audio/CabinPan.cs" "$REPO/src/Audio/PanDsp.cs" "$REPO/src/Audio/MixMath.cs" "$REPO/src/Core/DcMath.cs" "$REPO/tests/CabinPanTests.cs"
+mono "$OUT/CabinPanTests.exe"
+
 # The countdown uses loaded recordings and must not depend on a runtime voice implementation.
 mcs -sdk:4.x -warn:4 -out:"$OUT/CountdownPlayerTests.exe" \
     "$REPO/src/Director/Countdown.cs" "$REPO/src/Director/CountdownPlayer.cs" "$REPO/tests/CountdownPlayerTests.cs"

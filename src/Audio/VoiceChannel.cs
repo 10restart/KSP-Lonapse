@@ -23,6 +23,8 @@ namespace Lonapse
         public bool keySound;             // the clip playing is a radio key sound (squelch, roger beep): the Sound effects slider, set by the caller after Play
         public bool probeBeep;            // the clip playing is a probe beep (the Probe beeps slider), set by the caller after Play
         public float userGain = 1f;       // linear, from a sound effect volume slider (slider / 0.8). Above 1 the boost runs in GainDsp
+        private PanDsp panDsp;            // crew channels only: the place of the speaker in the cabin
+        private bool panFresh;            // the next SetPan is the first one of this line
         private VoiceDsp dsp;             // crew and control: presence EQ, compressor, voice boost
         public float boost = 1f;          // linear voice gain (voiceBoostDb, calloutVolume), applied in VoiceDsp
         public bool compressor = true;
@@ -135,6 +137,11 @@ namespace Lonapse
                 LoadPickup();
             }
             gainDsp = go.AddComponent<GainDsp>();
+            if (kind == ChannelKind.Crew)
+            {
+                panDsp = go.AddComponent<PanDsp>();
+                try { panDsp.sampleRate = AudioSettings.outputSampleRate; } catch (Exception) { panDsp.sampleRate = 48000f; }
+            }
         }
 
         private static void LoadPickup()
@@ -255,6 +262,7 @@ namespace Lonapse
             duration = clip.length / Math.Max(0.05f, Math.Abs(src.pitch));
             paused = false;
             hasClip = true;
+            panFresh = true;
             // a reused channel must not inherit the previous speaker's live filters or tremolo
             speaker = null;
             tremDepth = 0f;
@@ -264,6 +272,16 @@ namespace Lonapse
             if (dsp != null) { dsp.radioVoice = RadioVoice.Off; dsp.radioGeneration++; dsp.active = true; }
             src.volume = 0f; // real volume is applied in Update before the next audio frame
             src.Play();
+        }
+
+        /// <summary>Where the speaker sits in the cabin, for crew channels. True on the first call of a line.</summary>
+        public bool SetPan(CabinPan pan, float farHz)
+        {
+            if (panDsp == null) return false;
+            bool first = panFresh;
+            panFresh = false;
+            panDsp.Set(pan.left, pan.right, CabinPan.CutCoefficient(pan.far, farHz, panDsp.sampleRate), first);
+            return first;
         }
 
         /// <summary>The gain of the pickup and hiss the radio filter adds, -1 when this channel is not a radio voice now.</summary>
