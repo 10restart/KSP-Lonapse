@@ -450,6 +450,7 @@ namespace Lonapse
             nums["is_station"] = v.vesselType == VesselType.Station ? 1 : 0;
             nums["wreck"] = InWreck(v) ? 1 : 0;
             MomentValues(nums);
+            FactValues(v, nums);
             nums["home_tower"] = field == null || field.Home ? 1 : 0;
             nums["eva_thrusting"] = 0;
             nums["eva_grounded"] = 0;
@@ -526,7 +527,7 @@ namespace Lonapse
                     double ut = Planetarium.GetUniversalTime();
                     ManeuverNode n = v.patchedConicSolver.maneuverNodes.Find(x => x != null && x.UT > ut);
                     double dt = n != null ? n.UT - ut : 0;
-                    if (dt > 0) { nums["node_min"] = dt / 60.0; nums["node_h"] = dt / 3600.0; nums["node_dv"] = n.DeltaV.magnitude; }
+                    if (dt > 0) { nums["has_node"] = 1; nums["node_min"] = dt / 60.0; nums["node_h"] = dt / 3600.0; nums["node_dv"] = n.DeltaV.magnitude; }
                 }
             }
             catch (Exception) { }

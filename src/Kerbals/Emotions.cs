@@ -31,7 +31,7 @@ namespace Lonapse
             Add(Emotion.Sad, "crew_lost vessel_lost after_loss contract_failed");
             Add(Emotion.Scared, "fuel_out_last");
             Add(Emotion.Worried, "after_wreck after_split after_damage stranded stranded_open signal_lost power_low part_lost crash fuel_low fuel_short " +
-                                 "fuel_out fuel_out_fall eva_low eva_empty eva_far engine_out");
+                                 "fuel_out fuel_out_fall eva_low eva_empty eva_far engine_out tour_part_lost");
             // the road shows what they think of it by itself
             Add(Emotion.Worried, "rover_wheel rover_rolled");
             Add(Emotion.Excited, "rover_jump");
@@ -42,7 +42,8 @@ namespace Lonapse
             Add(Emotion.Relieved, "relief scare_over touchdown land_done land_late_done land_slope_done signal_back power_ok mayday_down entry_ease entry_chute_safe chute_full eva_in eva_fall dock_good");
             Add(Emotion.Happy, "land_party land_home welcome_home docked burn_done refuel_done sci_done land_body orbit_done rocket_space landing_rating contract_done contract_funds sunrise " +
                                "rocket_clear flag eva_feet science science_pts sci_sample sci_value");
-            Add(Emotion.Excited, "liftoff orbit_reached soi_enter splashdown");
+            Add(Emotion.Excited, "liftoff orbit_reached soi_enter splashdown tour_liftoff tour_space tour_orbit tour_arrive tour_splashed");
+            Add(Emotion.Happy, "tour_docked tour_landed");
             Add(Emotion.Bored, "warp");
             // jokes about a ship on its side or about the wait for a rescue. The mood shows how they really feel (tipped and stranded in moods.tsv)
             Add(Emotion.None, "land_tipped stranded_bridge");

@@ -370,6 +370,13 @@ Flight actions:
   `fuel_call=1`, `fast_call=1`, `sunlit=1` and `heat_shield=1` work in `when`.
   `air_hot=1` means the air around the ship glows in an entry. Use it for lines about heat, fire or shaking, because the top of the
   atmosphere is still cold.
+- These are for lines that claim something about the flight, and work in `when` of every crew and probe line. As 1 or 0: `has_node` (a planned
+  burn is still to come), `prograde` (the nose points along the orbit), `spinning`, `supersonic`, `blackout_soon`, `blackout_over` (the radio
+  came back in the last two minutes), `part_lost` (in the last 30 seconds), `flag_near` (a flag within 3 km), `low_g` (the body pulls with less
+  than 0.6 g) and `rookies` (nobody aboard has come back from a flight before). `rolling` is 1 during a roll and 2 just after it. `max_q` is 1
+  just before the highest air pressure of a launch and 2 after it. `turn_deg` is how far the path leans away from straight up and `flight_min`
+  the length of the flight in minutes. After a landing `land_ms` is the speed down at the contact in m/s, `land_bounces` the number of bounces
+  and `land_tries` the number of approaches, 1 when it worked the first time. They have no value without a landing that was seen.
 - `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are
   talk about the flight itself, with the same `_alone` and `probe_` names. One kerbal aboard says the `_alone` lines on an open radio
   microphone, the channel stays `intercom` in the table. These all work in `when`, as 1 or 0: `has_air` (the body has an atmosphere), `in_air` (the ship is
@@ -469,6 +476,9 @@ Probe dialogue:
   drives. Scenes on the `radio` need a signal. Scenes on the `intercom` are for two kerbals, or for one when they have a single line.
 - `flight.rover_fall` is somebody who was thrown out of a command seat. `kerbal_a` is the one who fell. `fell` is how many went off together
   and `falls` which fall of this flight it is. `rover_seat` is getting back in. A probe rover has `probe_rover_fall`.
+- `flight.tour_liftoff`, `tour_space`, `tour_orbit`, `tour_arrive`, `tour_docked`, `tour_part_lost`, `tour_landed` and `tour_splashed` are what
+  tourists say about their flight, always on the `intercom`. `job=tourist` is a tourist who talks to the crew, `to_tourist` the other way around
+  and `tourist_pair` two tourists. A ship with only tourists and a probe also uses `flight.probe_crew` with the same name as `topic`.
 - `flight.haven_ride`, `haven_base` and `haven_dark` are a crew that lost its ship with something else in reach. `haven_in_ride`, `haven_in` and
   `haven_in_dark` are for getting inside. `haven` is 0 for nothing, 1 for a cabin without power, 2 with power and 3 for a ship that can fly.
   `haven_km` is the distance, 0 below 1 km. `haven_base` is 1 for a base and `wreck_rover` is 1 when they lost a rover.

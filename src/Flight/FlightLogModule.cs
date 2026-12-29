@@ -252,6 +252,18 @@ namespace Lonapse
             return s == ProtoCrewMember.RosterStatus.Dead || s == ProtoCrewMember.RosterStatus.Missing;
         }
 
+        /// <summary>Writes down who this is, once.</summary>
+        internal static void Person(Trip t, ProtoCrewMember pcm)
+        {
+            if (t == null || pcm == null || t.probe || t.job.Length > 0) return;
+            t.job = Persona.TraitKey(pcm.trait);
+            t.female = pcm.gender == ProtoCrewMember.Gender.Female;
+            t.courage = pcm.courage;
+            t.stupidity = pcm.stupidity;
+            t.badass = pcm.isBadass;
+            t.veteran = pcm.veteran;
+        }
+
         internal Trip End(string key, TripEnd how, string group)
         {
             Trip t = book.Finish(key, Now(), how, group);
@@ -267,7 +279,12 @@ namespace Lonapse
                 bool home = HighLogic.LoadedScene == GameScenes.SPACECENTER || HighLogic.LoadedScene == GameScenes.TRACKSTATION;
                 TripEnd how = home ? TripEnd.Recovered : TripEnd.Cleared;
                 string group = pv.vesselID.ToString("N");
-                foreach (ProtoCrewMember pcm in pv.GetVesselCrew()) if (pcm != null) End(pcm.name, how, group);
+                foreach (ProtoCrewMember pcm in pv.GetVesselCrew())
+                {
+                    if (pcm == null) continue;
+                    Person(book.Find(Trip.Clean(pcm.name)), pcm);
+                    End(pcm.name, how, group);
+                }
                 End(ProbeKey + pv.vesselID, how, group);
             }
             catch (Exception e) { Log.Exception("FlightLogModule.OnRecovered", e); }

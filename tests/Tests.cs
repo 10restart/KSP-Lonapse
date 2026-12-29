@@ -243,6 +243,121 @@ public static class Tests
         Check(PhraseTable.IsSpaceScene("im_052") && !PhraseTable.IsSpaceScene("im_001"), "plane: space scenes are known by their id", null);
     }
 
+    // Lines that claim something about the flight only fit when it is true.
+    static void ClaimTests()
+    {
+        var f = new FlightFacts();
+        var i = new FactInput { radio = true, plasmaEnter = 0.35 };
+        Action<double> fly = t => { for (double d = 0; d < t; d += 0.02) f.Update(i, 0.02); };
+        fly(5);
+        Check(f.Rolling == 0 && !f.BlackoutSoon && !f.BlackoutOver && !f.PartLost, "facts: a quiet flight claims nothing", null);
+        i.rollRate = 0.3; fly(0.5);
+        bool early = f.Rolling != 0;
+        fly(2);
+        bool rolls = f.Rolling == 1;
+        i.rollRate = 0; fly(1);
+        bool done = f.Rolling == 2;
+        fly(15);
+        Check(!early && rolls && done && f.Rolling == 0, "facts: a roll starts, ends and is forgotten", null);
+        for (int n = 0; n < 200; n++) { i.plasma = n * 0.0015; f.Update(i, 0.02); }
+        bool soon = f.BlackoutSoon;
+        fly(30);
+        bool steady = f.BlackoutSoon;
+        i.plasma = 0.2; fly(1);
+        Check(soon && !steady && !f.BlackoutSoon, "facts: a blackout is only near while the plasma grows", null);
+        i.recovering = true; fly(1); i.recovering = false; fly(60);
+        bool back = f.BlackoutOver;
+        fly(80);
+        Check(back && !f.BlackoutOver, "facts: the radio is back for two minutes", null);
+        f.PartBroke(); fly(5);
+        bool lost = f.PartLost;
+        fly(40);
+        Check(lost && !f.PartLost, "facts: a lost part is news for a short time", null);
+
+        var g = new LandingFacts();
+        Action<double, double, double> air = (secs, vs, h) => { for (double d = 0; d < secs; d += 0.02) g.Update(false, vs, h, 0.02); };
+        g.Update(true, 0, 0, 0.02); air(1, -3, 1); g.Update(true, 0, 0, 0.02);
+        Check(!g.Landed, "facts: a hop on the ground is no landing", null);
+        air(20, 50, 2000); air(5, -20, 400); air(3, 10, 300); air(5, -1.2, 5); g.Update(true, 0, 0, 0);
+        Check(g.Landed && g.Tries == 2 && g.Bounces == 0 && Math.Abs(g.Sink - 1.2) < 0.01, "facts: a soft landing at the second try", g.Tries + " " + g.Sink);
+        g.Update(true, 0, 0, 0.02); air(1, -4, 1); g.Update(true, 0, 0, 0.02);
+        Check(g.Bounces == 1 && Math.Abs(g.Sink - 4) < 0.01 && g.Tries == 2, "facts: a bounce makes it a harder landing", g.Bounces + " " + g.Sink);
+        air(12, 50, 3000); bool gone = !g.Landed; air(5, -6, 100); g.Update(true, 0, 0, 0.02);
+        Check(gone && g.Landed && g.Tries == 1 && g.Bounces == 0 && Math.Abs(g.Sink - 6) < 0.01, "facts: the next landing starts over", g.Tries + " " + g.Sink);
+
+        var calls = new LaunchCalls();
+        var l = new LaunchInput { onPad = true, height = 5, atmDepth = 70000 };
+        calls.Update(l, 0.1);
+        l.onPad = false; l.vs = 100; l.height = l.alt = 500; l.q = 3; l.mach = 0.4; calls.Update(l, 0.1);
+        bool low = calls.MaxQ == 0;
+        l.mach = 0.9; l.q = 15; calls.Update(l, 0.1);
+        bool near = calls.MaxQ == 1;
+        l.mach = 1.5; l.q = 20; calls.Update(l, 0.1);
+        l.q = 12; for (int n = 0; n < 30; n++) calls.Update(l, 0.1);
+        Check(low && near && calls.MaxQ == 2, "facts: max Q comes and goes", null);
+
+        // the shipped rows, with the values that make each claim false and true
+        var lines = new Dictionary<string, List<DialogueLine>>();
+        var errors = new List<string>();
+        foreach (string dir in new[] { "Crew", "Probe" })
+            foreach (string path in System.IO.Directory.GetFiles("GameData/Lonapse/Phrases/" + dir, "*.tsv"))
+                foreach (DialogueLine line in DialogueTable.Parse(System.IO.File.ReadAllLines(path), path, errors).Lines)
+                {
+                    List<DialogueLine> own;
+                    if (!lines.TryGetValue(line.Get("scene"), out own)) lines[line.Get("scene")] = own = new List<DialogueLine>();
+                    own.Add(line);
+                }
+        Check(errors.Count == 0 && !lines.ContainsKey("re_orb_s1"), "claims: the deorbit call is no small talk", string.Join(", ", errors.ToArray()));
+        string bad = "";
+        Action<string, string, string> claim = (scene, no, yes) =>
+        {
+            foreach (bool want in new[] { false, true })
+            {
+                var nums = new Dictionary<string, double>();
+                foreach (string pair in (want ? yes : no).Split(' '))
+                {
+                    if (pair.Length == 0) continue;
+                    string[] kv = pair.Split('=');
+                    nums[kv[0]] = double.Parse(kv[1], System.Globalization.CultureInfo.InvariantCulture);
+                }
+                var names = new Dictionary<string, string[]> { { "other", new[] { "Bob", "Bob" } }, { "vessel", new[] { "Nave", "Ship" } }, { "body", new[] { "Mun", "the Mun" } } };
+                List<DialogueLine> own;
+                if (!lines.TryGetValue(scene, out own) || own.TrueForAll(x => x.Matching(nums, names).Count > 0) != want) bad += " " + scene + (want ? " never plays" : " plays too early");
+            }
+        };
+        claim("im_039", "day=1", "day=3");
+        claim("tp_days", "day=1", "day=2");
+        claim("cm_120", "sunrises=3", "sunrises=4");
+        claim("im_060", "rookies=0", "rookies=1");
+        claim("px_okto_chat_01", "has_node=0", "has_node=1");
+        claim("ct_pil_06", "prograde=0", "prograde=1");
+        claim("la_asc_s1", "turn_deg=1", "turn_deg=8");
+        claim("re_ent_s7", "blackout_over=0", "blackout_over=1");
+        claim("rx_tense_11", "part_lost=0", "part_lost=1");
+        claim("rx_tense_02", "air_hot=1 heat_shield=0", "air_hot=1 heat_shield=1");
+        claim("tu_ct_08", "wreck=0 at_home=1", "wreck=0 at_home=0");
+        claim("sp_jump", "on_eva=1 low_g=0", "on_eva=1 low_g=1");
+        claim("ct_pil_02", "wreck=0 touch_ms=0 bounces=0", "wreck=0 touch_ms=1.5 bounces=0");
+        claim("lx_pad_12", "crew=1", "crew=2");
+        claim("cm_228", "tag_landed=1", "tag_orbit=1");
+        claim("px_hecs_chat_01", "tag_landed=1", "tag_orbit=1");
+        claim("pp_okto_hail_03", "has_node=0", "has_node=1");
+        claim("pp_stress_heat_hecs", "heat_shield=0", "heat_shield=1");
+        claim("rd_land_leave_alone_s20", "flag_near=0", "flag_near=1");
+        claim("rd_eva_in_c12", "tag_orbit=1 splashed=0", "tag_landed=1 splashed=0");
+        claim("af_after_wreck_61", "tag_flight=1 has_chute=0", "tag_flight=1 has_chute=1");
+        claim("scare_over_04", "screamed=0", "screamed=1");
+        claim("rd_land_done_k05", "crew=2 land_tries=2", "crew=2 land_tries=1");
+        claim("rd_land_done_k19", "crew=2 land_ms=5 land_bounces=0", "crew=2 land_ms=1 land_bounces=0");
+        claim("rd_land_party_c43", "", "land_ms=1 land_bounces=0");
+        claim("warp_maneuver_checklist", "has_node=0", "has_node=1");
+        claim("warp_checking_arrival_date", "day=2", "soi_h=0.5");
+        Check(bad.Length == 0, "claims: a line about the flight waits until it is true", bad);
+        // a scene with a second wording that names no shield still plays without one
+        List<int> heat = lines["rh_heat_05"][0].Matching(new Dictionary<string, double> { { "heat_shield", 0 } }, new Dictionary<string, string[]>());
+        Check(heat.Count == 1 && heat[0] == 1, "claims: without a shield the other wording is chosen", null);
+    }
+
     // Flies a plane through PlaneWarnings. Each leg changes the input per step, a sound takes 1.2 s.
     sealed class WarningFlight
     {
@@ -639,6 +754,7 @@ public static class Tests
         Check(critical, "plane radio: no small talk from short final until the plane has slowed down", f.Said + " " + f.i.height);
 
         LaunchTests();
+        ClaimTests();
         MomentTests();
 
         // two airfields, 28 km apart
@@ -2009,6 +2125,7 @@ public static class Tests
             MoodTests.Run(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse/Phrases/moods.tsv"), Check);
             FlightLogTests.Run((ok, name, detail) => Check(ok, name, detail));
             DebriefTests.Run((ok, name, detail) => Check(ok, name, detail));
+            TouristTests.Run((ok, name, detail) => Check(ok, name, detail));
             RoverTests.Run((ok, name, detail) => Check(ok, name, detail));
 
             // generated file: lonapse_text column is read as written
@@ -4023,7 +4140,7 @@ public static class Tests
             var worldErr = new List<string>(); var worldBad = new List<string>(); int worldLines = 0;
             var airIds = new List<string> { "la_lau_s6_1", "la_lau_s7_1", "lx_calm_06_1", "lx_tense_02_1", "lx_tense_12_1", "re_des_s1_1", "re_des_s2_1", "re_des_s3_1", "re_dten_s3_1", "re_dten_s4_1", "sr_012", "sr_013_1", "im_011_1" };
             var homeIds = new List<string> { "re_des_s5_1", "re_des_08", "cm_007_1", "sr_032_2", "sr_033", "sr_023_2", "sr_024", "re_sd_s1_2", "re_sd_s3_2", "em_079_2", "em_081_2", "rx_calm_07_1", "rx_calm_19_1", "im_068_1" };
-            var worldVals = new Dictionary<string, string> { { "vessel", "Kerbal X" }, { "air_hot", "1" } };
+            var worldVals = new Dictionary<string, string> { { "vessel", "Kerbal X" }, { "air_hot", "1" }, { "supersonic", "0" }, { "engine_on", "1" } };
             var worldPer = new Dictionary<string, string> { { "other", "Bob" }, { "self", "Bill" } };
             foreach (string path in System.IO.Directory.GetFiles(rtDir, "*.tsv"))
                 foreach (DialogueLine line in DialogueTable.Parse(System.IO.File.ReadAllLines(path), path, worldErr).Lines)
@@ -4031,6 +4148,7 @@ public static class Tests
                     bool air = airIds.Contains(line.Id);
                     if (!air && !homeIds.Contains(line.Id)) continue;
                     worldLines++;
+                    worldVals["max_q"] = line.Id == "la_lau_s7_1" ? "2" : "1";   // before and after the peak
                     Dictionary<string, double> wNums; Dictionary<string, string[]> wNames;
                     int without = DialogueTable.Resolve(line, worldVals, worldPer, null, air ? new[] { "away", "chute" } : new[] { "away", "air", "chute" }, out wNums, out wNames).Count;
                     int with = DialogueTable.Resolve(line, worldVals, worldPer, null, air ? new[] { "away", "air", "chute" } : new[] { "kerbin" }, out wNums, out wNames).Count;

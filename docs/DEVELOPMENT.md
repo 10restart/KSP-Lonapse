@@ -387,7 +387,7 @@ have a thin smooth line with very short lashes.
 | Emotion of a line | see below, for the speaker. Who hears it has an own reaction or none (`Emotions.Reaction`) |
 | Mood of the face (lines, stress, stock grin) | a smile changes little, fear pulls the outer corners down |
 | Mourning | sad, slow blinks |
-| Sun in the face on EVA, an orbital sunrise | squint with both lids, not behind a lowered visor |
+| Sun in the face on EVA, an orbital sunrise | squint with both lids. On EVA not behind a lowered visor, and not when a planet, a hill, a building or a part blocks the sun |
 | Badass | normal in rest, but only half as scared |
 | Three to seven minutes without talk or stress | drowsy, any news or jolt wakes them up |
 
@@ -481,6 +481,11 @@ quits after the talk hears it again.
 the lines. A talk has at most two topics, ten lines and one number. Everybody who came home in one recovery shares one talk. A probe
 without a crew gets topics of its own (`probe_...`). When somebody of the crew died, the talk is only about them. A loss without a
 recovery gets two lines of Mission Control, and it waits as long as crew mates still fly.
+
+Tourists did not fly the ship, so they never get a question for the crew. The crew talk leaves them out, and one tourist gets a word
+instead of the second topic (`tour_guest`, or `tour_faint` and `tour_panic`). A flight with only tourists uses the `tour_...` topics.
+What only a crew does, like an experiment or a record, has no version for them. KSP takes a tourist off the roster when the contract is
+done, and the talk comes after that. So the trip keeps the job, gender and character of a kerbal, and the voice comes from there.
 
 `Judge` gives everything that happened a score:
 
@@ -1013,6 +1018,17 @@ small stand-in for KSP, RealChute and FAR. It also reads our own source, for exa
 talk looks for a mayday first. It can't show that KSP behaves like the stand-in, only a test flight
 does that.
 
+### Tourists about their flight
+
+[TouristWatch.cs](../src/Flight/TouristWatch.cs) picks the moments: a liftoff, space, an orbit, another world, a docking, a lost part and a
+landing or splashdown. [ChatterDirector.Tourists.cs](../src/Director/ChatterDirector.Tourists.cs) plays one `tour_...` scene for it.
+
+- One moment waits at a time and the newest one wins. The same kind of moment rests 180 s, and the radio amount does not change that.
+- The calls of the crew come first. A moment that waits too long, or that is no longer true, is dropped with a line in the log.
+- After a landing the scene takes the place of one celebration, so there is not more talk with tourists aboard.
+- With a crew aboard a tourist talks to the crew, or the other way around. Two tourists can also talk to each other.
+- A ship with only tourists and a probe uses `probe_crew` with the name of the event as topic. A probe without tourists says nothing extra.
+
 ## What is untested
 
 The offline tests pass and the plugin compiles against the KSP 1.12.5 DLLs. I play-test in game, but I haven't tried
@@ -1021,6 +1037,7 @@ these yet:
 - RemoteTech.
 - Rough driving with a rover, see [Rovers](#rovers).
 - Debriefs with OPM, RSS or another planet pack.
+- What tourists say about their flight, and whether it comes at a good moment.
 - The crew that reads the numbers. Open questions are whether the numbers come in time on a slower computer, whether left, right, up
   and down fit while docking, and whether a number every 2.5 s is too busy.
 

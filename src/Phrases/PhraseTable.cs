@@ -95,6 +95,8 @@ namespace Lonapse
             "plane_checkin", "plane_takeoff", "plane_approach", "plane_go_around", "plane_touch_go", "plane_landed",
             "crew_ready", "crew_ready_alone", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane", "landing_rating", "mayday", "mayday_down",
             "rocket_ready", "rocket_ready_alone", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            // tourists about what just happened to their ship, same as TouristWatch.Events
+            "tour_liftoff", "tour_space", "tour_orbit", "tour_arrive", "tour_docked", "tour_part_lost", "tour_landed", "tour_splashed",
             // the crew of a rover on its drive
             "haven_ride", "haven_base", "haven_dark", "haven_in_ride", "haven_in", "haven_in_dark", "rescue", "rescue_empty", "rover_go", "rover_bump", "rover_jump", "rover_slope", "rover_fast", "rover_slide", "rover_wheel", "rover_fixed", "rover_rolled", "rover_upright", "rover_mark", "rover_arrive", "rover_back", "rover_fall", "rover_seat", "rover_talk",
             // the crew reads the numbers, the probe events are the same calls without a crew
@@ -365,7 +367,9 @@ namespace Lonapse
         public static readonly string[] RoverTopics = { "any", "fast", "air", "tilt", "bump", "slide", "idle" };
         // probe_crew topic staging: a tourist calls the stage, the probe reacts (only tourists aboard, at a staging)
         public const string StagingJokeTopic = "staging";
-        public static readonly string[] ProbeCrewTopics = { "any", StagingJokeTopic };
+        // The other topics are the moments of TouristWatch, also for a ship with only tourists.
+        public static readonly string[] ProbeCrewTopics = { "any", StagingJokeTopic,
+            "tour_liftoff", "tour_space", "tour_orbit", "tour_arrive", "tour_docked", "tour_part_lost", "tour_landed", "tour_splashed" };
         // A scene about solar panels (chatter, power_low, power_ok) only plays on a ship that has one.
         // Chatter also has part topics: prechute (a chute is still packed and none is open), chuteopen (a chute
         // is open) and heatshield (the ship has a heat shield).

@@ -217,7 +217,7 @@ pe_td_generic_2	pe_td_generic_2	pe_td_generic	2	probe	flight.touchdown	radio				
 pe_td_hecs_1	pe_td_hecs_1	pe_td_hecs	1	probe	flight.touchdown	radio				0		[beeps shakily]	none	chatter	both	any	any	any	any	any	hecs	scared					
 pe_td_hecs_2	pe_td_hecs_2	pe_td_hecs	2	mission_control	flight.touchdown	radio				0	HECS, has aterrizado. Puedes dejar de temblar.	HECS, you landed. You can stop shaking.	none	chatter	m	any	any	any	any	any	hecs						
 pe_td_hecs_3	pe_td_hecs_3	pe_td_hecs	3	probe	flight.touchdown	radio				0		[beeps with relief]	none	chatter	both	any	any	any	any	any	hecs	happy					
-pe_td_okto_1	pe_td_okto_1	pe_td_okto	1	mission_control	flight.touchdown	radio				0	Aterrizaje confirmado. Muy limpio, Okto.	Touchdown confirmed. Very clean, Okto.	none	chatter	m	any	any	any	any	any	okto						
+pe_td_okto_1	pe_td_okto_1	pe_td_okto	1	mission_control	flight.touchdown	radio			land_ms<=3.5 land_bounces=0	0	Aterrizaje confirmado. Muy limpio, Okto.	Touchdown confirmed. Very clean, Okto.	none	chatter	m	any	any	any	any	any	okto						
 pe_td_okto_2	pe_td_okto_2	pe_td_okto	2	probe	flight.touchdown	radio				0		[beeps smugly]	none	chatter	both	any	any	any	any	any	okto	proud					
 pe_td_rovemate_1	pe_td_rovemate_1	pe_td_rovemate	1	probe	flight.touchdown	radio				0		[beeps excitedly]	none	chatter	both	any	any	any	any	any	rovemate	happy					
 pe_td_rovemate_2	pe_td_rovemate_2	pe_td_rovemate	2	mission_control	flight.touchdown	radio				0	¡Quieto, Rovemate! Primero el informe.	Stay, Rovemate! Report first.	none	chatter	m	any	any	any	any	any	rovemate						

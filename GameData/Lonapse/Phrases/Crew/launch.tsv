@@ -64,23 +64,23 @@ la_lau_s1_1	la_lau_s1_1	la_lau_s1	1	mission_control	flight.chatter	radio				0	De
 la_lau_s1_2	la_lau_s1_2	la_lau_s1	2	kerbal_a	flight.chatter	radio				0	Subiendo. Todo estable.	Climbing. All stable.	calm	chatter	both	launch	any	any	any	any	any							focused
 la_lau_s2_1	la_lau_s2_1	la_lau_s2	1	kerbal_a	flight.chatter	radio			from_pad=1	0	Libres de la torre.	Clear of the tower.	calm	chatter	both	launch	any	any	any	any	any							
 la_lau_s2_2	la_lau_s2_2	la_lau_s2	2	mission_control	flight.chatter	radio			from_pad=1	0	Recibido, libres de la torre.	Copy, clear of the tower.	calm	chatter	m	launch	any	any	any	any	any							
-la_lau_s3_1	la_lau_s3_1	la_lau_s3	1	kerbal_a	flight.chatter	radio				0	Iniciando programa de alabeo.	Starting roll program.	calm	chatter	both	launch	any	any	any	any	any							
+la_lau_s3_1	la_lau_s3_1	la_lau_s3	1	kerbal_a	flight.chatter	radio			rolling=1	0	Iniciando programa de alabeo.	Starting roll program.	calm	chatter	both	launch	any	any	any	any	any							
 la_lau_s3_2	la_lau_s3_2	la_lau_s3	2	mission_control	flight.chatter	radio				0	Recibido, alabeo en curso.	Copy, roll in progress.	calm	chatter	m	launch	any	any	any	any	any							
-la_lau_s4_1	la_lau_s4_1	la_lau_s4	1	kerbal_a	flight.chatter	radio				0	Alabeo completo.	Roll complete.	calm	chatter	both	launch	any	any	any	any	any							
+la_lau_s4_1	la_lau_s4_1	la_lau_s4	1	kerbal_a	flight.chatter	radio			rolling=2	0	Alabeo completo.	Roll complete.	calm	chatter	both	launch	any	any	any	any	any							
 la_lau_s4_2	la_lau_s4_2	la_lau_s4	2	mission_control	flight.chatter	radio				0	Confirmado, rumbo correcto.	Confirmed, heading good.	calm	chatter	m	launch	any	any	any	any	any							
-la_lau_s6_1	la_lau_s6_1	la_lau_s6	1	mission_control	flight.chatter	radio			air	0	Llegando a presión máxima.	Approaching max Q.	calm	chatter	m	launch	any	any	any	any	any							
+la_lau_s6_1	la_lau_s6_1	la_lau_s6	1	mission_control	flight.chatter	radio			air max_q=1	0	Llegando a presión máxima.	Approaching max Q.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_s6_2	la_lau_s6_2	la_lau_s6	2	kerbal_a	flight.chatter	radio				0	Recibido, nos agarramos.	Copy, holding on.	calm	chatter	both	launch	any	any	any	any	any							focused
-la_lau_s7_1	la_lau_s7_1	la_lau_s7	1	kerbal_a	flight.chatter	radio			air	0	Presión máxima superada.	Through max Q.	calm	chatter	both	launch	any	any	any	any	any							
+la_lau_s7_1	la_lau_s7_1	la_lau_s7	1	kerbal_a	flight.chatter	radio			air max_q=2	0	Presión máxima superada.	Through max Q.	calm	chatter	both	launch	any	any	any	any	any							
 la_lau_s7_2	la_lau_s7_2	la_lau_s7	2	mission_control	flight.chatter	radio				0	Recibido. Subid el empuje.	Copy. Throttle back up.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_s8_1	la_lau_s8_1	la_lau_s8	1	mission_control	flight.chatter	radio				0	Buena velocidad, buena altura.	Good speed, good altitude.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_s8_2	la_lau_s8_2	la_lau_s8	2	kerbal_a	flight.chatter	radio				0	Todo según el plan.	All on plan.	calm	chatter	both	launch	any	any	any	any	any							focused
-la_lau_s9_1	la_lau_s9_1	la_lau_s9	1	mission_control	flight.chatter	radio				0	Superáis la velocidad del sonido.	You are going supersonic.	calm	chatter	m	launch	any	any	any	any	any							
+la_lau_s9_1	la_lau_s9_1	la_lau_s9	1	mission_control	flight.chatter	radio			supersonic=1	0	Superáis la velocidad del sonido.	You are going supersonic.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_s9_2	la_lau_s9_2	la_lau_s9	2	kerbal_a	flight.chatter	radio				0	Recibido, más suave ahora.	Copy, smoother now.	calm	chatter	both	launch	any	any	any	any	any							relieved
 la_lau_01	la_lau_01	la_lau_01	1	kerbal_a	flight.chatter	radio				0	Vibración dentro de lo normal.	Vibration within limits.	calm	chatter	both	launch	any	any	any	any	any							focused
 la_lau_02	la_lau_02	la_lau_02	1	mission_control	flight.chatter	radio				0	Trayectoria nominal.	Trajectory nominal.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_02__v02	la_lau_02	la_lau_02	1	mission_control	flight.chatter	radio				0	Buena trayectoria, {vessel}.	Good trajectory, {vessel}.	calm	chatter	m	launch	any	any	any	any	any							
 la_lau_04	la_lau_04	la_lau_04	1	mission_control	flight.chatter	radio			climb_ms>0	0	Ascenso limpio.	Clean climb.	calm	chatter	m	launch	any	any	any	any	any							
-la_asc_s1_1	la_asc_s1_1	la_asc_s1	1	kerbal_a	flight.chatter	radio				0	Iniciando giro gravitatorio.	Starting gravity turn.	calm	chatter	both	ascent	any	any	any	any	any							
+la_asc_s1_1	la_asc_s1_1	la_asc_s1	1	kerbal_a	flight.chatter	radio			turn_deg>=3 turn_deg<=20	0	Iniciando giro gravitatorio.	Starting gravity turn.	calm	chatter	both	ascent	any	any	any	any	any							
 la_asc_s1_2	la_asc_s1_2	la_asc_s1	2	mission_control	flight.chatter	radio				0	Recibido, buen perfil.	Copy, good profile.	calm	chatter	m	ascent	any	any	any	any	any							
 la_asc_s2_1	la_asc_s2_1	la_asc_s2	1	mission_control	flight.chatter	radio			climb_ms>0	0	El apoapsis sube bien.	Apoapsis rising nicely.	calm	chatter	m	ascent	any	any	any	any	any							
 la_asc_s2_2	la_asc_s2_2	la_asc_s2	2	kerbal_a	flight.chatter	radio				0	Lo vemos. Seguimos.	We see it. Continuing.	calm	chatter	both	ascent	any	any	any	any	any							focused
@@ -384,8 +384,8 @@ or_orbit_11_1	or_orbit_11_1	or_orbit_11	1	mission_control	flight.orbit_reached	r
 or_orbit_11_1__v02	or_orbit_11_1	or_orbit_11	1	mission_control	flight.orbit_reached	radio				0	Órbita confirmada. Tenéis tiempo para mirar por la ventana.	Orbit confirmed. You have time to look out the window.	calm	chatter	m	any	any	any	any	any	any							
 or_orbit_11_2	or_orbit_11_2	or_orbit_11	2	kerbal_a	flight.orbit_reached	radio				0	Recibido. Ya estamos todos pegados al cristal.	Copy. We're all glued to the glass already.	calm	chatter	both	any	any	any	any	any	any							
 or_orbit_11_2__v02	or_orbit_11_2	or_orbit_11	2	kerbal_a	flight.orbit_reached	radio				0	Todos flotando. Nadie quiere volver al asiento.	Everyone is floating. Nobody wants to go back to their seat.	calm	chatter	both	any	any	any	any	any	any							
-or_orbit_12_1	or_orbit_12_1	or_orbit_12	1	kerbal_a	flight.orbit_reached	radio				0	Control, alguien aquí dentro está llorando de alegría.	Control, someone in here is crying with joy.	calm	chatter	both	any	any	any	any	any	any							
-or_orbit_12_1__v02	or_orbit_12_1	or_orbit_12	1	kerbal_a	flight.orbit_reached	radio				0	Control, aquí dentro nadie deja de sonreír.	Control, nobody in here can stop smiling.	calm	chatter	both	any	any	any	any	any	any							
+or_orbit_12_1	or_orbit_12_1	or_orbit_12	1	kerbal_a	flight.orbit_reached	radio			crew>=2	0	Control, alguien aquí dentro está llorando de alegría.	Control, someone in here is crying with joy.	calm	chatter	both	any	any	any	any	any	any							
+or_orbit_12_1__v02	or_orbit_12_1	or_orbit_12	1	kerbal_a	flight.orbit_reached	radio			crew>=2	0	Control, aquí dentro nadie deja de sonreír.	Control, nobody in here can stop smiling.	calm	chatter	both	any	any	any	any	any	any							
 or_orbit_12_2	or_orbit_12_2	or_orbit_12	2	mission_control	flight.orbit_reached	radio				0	Aquí también. No se lo digáis a nadie.	Same here. Don't tell anyone.	calm	chatter	m	any	any	any	any	any	any							
 or_orbit_12_2__v02	or_orbit_12_2	or_orbit_12	2	mission_control	flight.orbit_reached	radio				0	Os entendemos. Disfrutad el momento.	We understand. Enjoy the moment.	calm	chatter	m	any	any	any	any	any	any							
 or_orbit_13_1	or_orbit_13_1	or_orbit_13	1	mission_control	flight.orbit_reached	radio				0	{vessel}, órbita confirmada. Repartid las tareas y revisad la nave.	{vessel}, orbit confirmed. Split the chores and check the ship.	calm	chatter	m	any	any	any	any	any	any							
@@ -493,8 +493,8 @@ lx_pad_11_1	lx_pad_11_1	lx_pad_11	1	mission_control	flight.chatter	radio				0	La
 lx_pad_11_1__v02	lx_pad_11_1	lx_pad_11	1	mission_control	flight.chatter	radio				0	Torre confirma. Todo en orden.	Tower confirms. Everything in order.	calm	chatter	m	prelaunch	any	any	any	any	any							
 lx_pad_11_2	lx_pad_11_2	lx_pad_11	2	kerbal_a	flight.chatter	radio				0	Recibido. Cuando quieras, control.	Copy. Whenever you're ready, control.	calm	chatter	both	prelaunch	any	any	any	any	any							focused
 lx_pad_11_2__v02	lx_pad_11_2	lx_pad_11	2	kerbal_a	flight.chatter	radio				0	Entendido. Por mi parte, todo listo.	Understood. All set on my end.	calm	chatter	both	prelaunch	any	any	any	any	any							focused
-lx_pad_12_1	lx_pad_12_1	lx_pad_12	1	kerbal_a	flight.chatter	radio				0	Control, aquí dentro alguien ya está nervioso.	Control, someone in here is already nervous.	calm	chatter	both	prelaunch	any	any	any	any	any							
-lx_pad_12_1__v02	lx_pad_12_1	lx_pad_12	1	kerbal_a	flight.chatter	radio				0	Control, mi compañero no para de mover la pierna.	Control, my crewmate won't stop bouncing a leg.	calm	chatter	both	prelaunch	any	any	any	any	any							
+lx_pad_12_1	lx_pad_12_1	lx_pad_12	1	kerbal_a	flight.chatter	radio			crew>=2	0	Control, aquí dentro alguien ya está nervioso.	Control, someone in here is already nervous.	calm	chatter	both	prelaunch	any	any	any	any	any							
+lx_pad_12_1__v02	lx_pad_12_1	lx_pad_12	1	kerbal_a	flight.chatter	radio			crew>=2	0	Control, mi compañero no para de mover la pierna.	Control, my crewmate won't stop bouncing a leg.	calm	chatter	both	prelaunch	any	any	any	any	any							
 lx_pad_12_2	lx_pad_12_2	lx_pad_12	2	mission_control	flight.chatter	radio				0	Decidle que respire. Todo irá bien.	Tell them to breathe. It'll all be fine.	calm	chatter	m	prelaunch	any	any	any	any	any							
 lx_pad_12_2__v02	lx_pad_12_2	lx_pad_12	2	mission_control	flight.chatter	radio				0	Normal. Que cuente hasta diez.	Normal. Have them count to ten.	calm	chatter	m	prelaunch	any	any	any	any	any							
 lx_pad_13_1	lx_pad_13_1	lx_pad_13	1	kerbal_a	flight.chatter	radio				0	Estamos todos atados y preparados.	We're all strapped in and set.	calm	chatter	both	prelaunch	any	any	any	any	any							
@@ -505,8 +505,8 @@ lx_calm_01_1	lx_calm_01_1	lx_calm_01	1	mission_control	flight.chatter	radio				0
 lx_calm_01_1__v02	lx_calm_01_1	lx_calm_01	1	mission_control	flight.chatter	radio				0	Todo nominal. Gran comienzo.	All nominal. Great start.	calm	chatter	m	launch	any	any	any	any	any							
 lx_calm_01_2	lx_calm_01_2	lx_calm_01	2	kerbal_a	flight.chatter	radio				0	Recibido. Esto empuja de verdad.	Copy. This thing really pushes.	calm	chatter	both	launch	any	any	any	any	any							excited
 lx_calm_01_2__v02	lx_calm_01_2	lx_calm_01	2	kerbal_a	flight.chatter	radio				0	Recibido. Qué fuerza tiene.	Copy. It's so powerful.	calm	chatter	both	launch	any	any	any	any	any							excited
-lx_calm_02_1	lx_calm_02_1	lx_calm_02	1	kerbal_a	flight.chatter	radio				0	Control, empiezo el giro.	Control, starting the turn.	calm	chatter	both	launch	any	any	any	any	any							
-lx_calm_02_1__v02	lx_calm_02_1	lx_calm_02	1	kerbal_a	flight.chatter	radio				0	Control, inclino la nariz.	Control, tipping the nose over.	calm	chatter	both	launch	any	any	any	any	any							
+lx_calm_02_1	lx_calm_02_1	lx_calm_02	1	kerbal_a	flight.chatter	radio			turn_deg>=3 turn_deg<=20	0	Control, empiezo el giro.	Control, starting the turn.	calm	chatter	both	launch	any	any	any	any	any							
+lx_calm_02_1__v02	lx_calm_02_1	lx_calm_02	1	kerbal_a	flight.chatter	radio			turn_deg>=3 turn_deg<=20	0	Control, inclino la nariz.	Control, tipping the nose over.	calm	chatter	both	launch	any	any	any	any	any							
 lx_calm_02_2	lx_calm_02_2	lx_calm_02	2	mission_control	flight.chatter	radio				0	Lo vemos. Suave y constante.	We see it. Smooth and steady.	calm	chatter	m	launch	any	any	any	any	any							
 lx_calm_02_2__v02	lx_calm_02_2	lx_calm_02	2	mission_control	flight.chatter	radio				0	Perfecto. Despacio y sin prisa.	Perfect. Slow and easy.	calm	chatter	m	launch	any	any	any	any	any							
 lx_calm_03_1	lx_calm_03_1	lx_calm_03	1	mission_control	flight.chatter	radio				0	Todos los motores en verde.	All engines green.	calm	chatter	m	launch	any	any	any	any	any							
@@ -553,10 +553,10 @@ lx_tense_01_1	lx_tense_01_1	lx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡C
 lx_tense_01_1__v02	lx_tense_01_1	lx_tense_01	1	kerbal_a	flight.chatter	radio				0	¡Control, el cohete se sacude entero!	Control, the whole rocket is shaking!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_01_2	lx_tense_01_2	lx_tense_01	2	mission_control	flight.chatter	radio				0	Lo vemos. Aguanta, pronto se calma.	We see it. Hang on, it settles soon.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_01_2__v02	lx_tense_01_2	lx_tense_01	2	mission_control	flight.chatter	radio				0	Normal en esta fase. Aguanta.	Normal in this phase. Hold on.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_02_1	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air	0	Presión dinámica alta. Cuidado con el acelerador.	High dynamic pressure. Careful with the throttle.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_02_1__v02	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air	0	Mucha presión del aire. Baja un poco el empuje.	Lots of air pressure. Ease off the thrust a little.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_02_2	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Recibido! ¡Bajo un poco!	Copy! Easing off!	tense	chatter	both	launch	any	any	any	any	any							focused
-lx_tense_02_2__v02	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Entendido! ¡Reduciendo!	Understood! Throttling down!	tense	chatter	both	launch	any	any	any	any	any							focused
+lx_tense_02_1	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air engine_on=1	0	Presión dinámica alta. Cuidado con el acelerador.	High dynamic pressure. Careful with the throttle.	tense	chatter	m	launch	any	any	any	any	any							
+lx_tense_02_1__v02	lx_tense_02_1	lx_tense_02	1	mission_control	flight.chatter	radio			air engine_on=1	0	Mucha presión del aire. Baja un poco el empuje.	Lots of air pressure. Ease off the thrust a little.	tense	chatter	m	launch	any	any	any	any	any							
+lx_tense_02_2	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Recibido! ¡Ojo al acelerador!	Copy! Watching the throttle!	tense	chatter	both	launch	any	any	any	any	any							focused
+lx_tense_02_2__v02	lx_tense_02_2	lx_tense_02	2	kerbal_a	flight.chatter	radio				0	¡Entendido! ¡Con cuidado!	Understood! Careful it is!	tense	chatter	both	launch	any	any	any	any	any							focused
 lx_tense_03_1	lx_tense_03_1	lx_tense_03	1	kerbal_a	flight.chatter	radio				0	¡La nave se inclina sola!	The ship is tilting on its own!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_03_1__v02	lx_tense_03_1	lx_tense_03	1	kerbal_a	flight.chatter	radio				0	¡El cohete se va de lado!	The rocket is drifting sideways!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_03_2	lx_tense_03_2	lx_tense_03	2	mission_control	flight.chatter	radio				0	Corrige suave. No luches contra ella.	Correct gently. Don't fight it.	tense	chatter	m	launch	any	any	any	any	any							
@@ -577,8 +577,8 @@ lx_tense_07_1	lx_tense_07_1	lx_tense_07	1	mission_control	flight.chatter	radio		
 lx_tense_07_1__v02	lx_tense_07_1	lx_tense_07	1	mission_control	flight.chatter	radio				0	La estructura sufre. Con cuidado.	The structure is straining. Easy.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_07_2	lx_tense_07_2	lx_tense_07	2	kerbal_a	flight.chatter	radio				0	¡Siento cómo cruje!	I can feel it creaking!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_07_2__v02	lx_tense_07_2	lx_tense_07	2	kerbal_a	flight.chatter	radio				0	¡Lo oigo crujir!	I can hear it creak!	tense	chatter	both	launch	any	any	any	any	any							
-lx_tense_08_1	lx_tense_08_1	lx_tense_08	1	kerbal_a	flight.chatter	radio				0	¡Control, esto gira!	Control, it's rolling!	tense	chatter	both	launch	any	any	any	any	any							
-lx_tense_08_1__v02	lx_tense_08_1	lx_tense_08	1	kerbal_a	flight.chatter	radio				0	¡Estoy dando vueltas!	I'm spinning!	tense	chatter	both	launch	any	any	any	any	any							
+lx_tense_08_1	lx_tense_08_1	lx_tense_08	1	kerbal_a	flight.chatter	radio			spinning=1	0	¡Control, esto gira!	Control, it's rolling!	tense	chatter	both	launch	any	any	any	any	any							
+lx_tense_08_1__v02	lx_tense_08_1	lx_tense_08	1	kerbal_a	flight.chatter	radio			spinning=1	0	¡Estoy dando vueltas!	I'm spinning!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_08_2	lx_tense_08_2	lx_tense_08	2	mission_control	flight.chatter	radio				0	Activa el SAS y aguanta.	Turn on SAS and hang on.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_08_2__v02	lx_tense_08_2	lx_tense_08	2	mission_control	flight.chatter	radio				0	Estabiliza. Usa el SAS.	Stabilize. Use SAS.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_09_1	lx_tense_09_1	lx_tense_09	1	kerbal_a	flight.chatter	radio				0	¿Es normal que tiemble tanto?	Is it normal for it to shake this much?	tense	chatter	both	launch	any	any	any	any	any							
@@ -613,10 +613,10 @@ lx_tense_16_1	lx_tense_16_1	lx_tense_16	1	kerbal_a	flight.chatter	radio				0	¡E
 lx_tense_16_1__v02	lx_tense_16_1	lx_tense_16	1	kerbal_a	flight.chatter	radio				0	¡Esto no me obedece!	This thing won't listen to me!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_16_2	lx_tense_16_2	lx_tense_16	2	mission_control	flight.chatter	radio				0	Pues convéncelo. Con suavidad.	Then convince it. Gently.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_16_2__v02	lx_tense_16_2	lx_tense_16	2	mission_control	flight.chatter	radio				0	Paciencia. Correcciones pequeñas.	Patience. Small corrections.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_17_1	lx_tense_17_1	lx_tense_17	1	mission_control	flight.chatter	radio				0	Estructura al límite. Reduce un poco el empuje.	Structure at its limit. Reduce thrust a little.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_17_1__v02	lx_tense_17_1	lx_tense_17	1	mission_control	flight.chatter	radio				0	Demasiada fuerza. Baja el acelerador.	Too much force. Pull the throttle back.	tense	chatter	m	launch	any	any	any	any	any							
-lx_tense_17_2	lx_tense_17_2	lx_tense_17	2	kerbal_a	flight.chatter	radio				0	¡Reduciendo! ¡Ya!	Reducing! Now!	tense	chatter	both	launch	any	any	any	any	any							focused
-lx_tense_17_2__v02	lx_tense_17_2	lx_tense_17	2	kerbal_a	flight.chatter	radio				0	¡Hecho! ¡Ya bajé!	Done! Throttled back!	tense	chatter	both	launch	any	any	any	any	any							focused
+lx_tense_17_1	lx_tense_17_1	lx_tense_17	1	mission_control	flight.chatter	radio			engine_on=1	0	Estructura al límite. Reduce un poco el empuje.	Structure at its limit. Reduce thrust a little.	tense	chatter	m	launch	any	any	any	any	any							
+lx_tense_17_1__v02	lx_tense_17_1	lx_tense_17	1	mission_control	flight.chatter	radio			engine_on=1	0	Demasiada fuerza. Baja el acelerador.	Too much force. Pull the throttle back.	tense	chatter	m	launch	any	any	any	any	any							
+lx_tense_17_2	lx_tense_17_2	lx_tense_17	2	kerbal_a	flight.chatter	radio				0	¡Recibido! ¡Lo noto!	Copy! I feel it!	tense	chatter	both	launch	any	any	any	any	any							focused
+lx_tense_17_2__v02	lx_tense_17_2	lx_tense_17	2	kerbal_a	flight.chatter	radio				0	¡Recibido! ¡Mano en el acelerador!	Roger! Hand on the throttle!	tense	chatter	both	launch	any	any	any	any	any							focused
 lx_tense_18_1	lx_tense_18_1	lx_tense_18	1	kerbal_a	flight.chatter	radio				0	¡Los tornillos suenan como una orquesta!	The bolts sound like an orchestra!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_18_1__v02	lx_tense_18_1	lx_tense_18	1	kerbal_a	flight.chatter	radio				0	¡Todo tintinea aquí dentro!	Everything is rattling in here!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_18_2	lx_tense_18_2	lx_tense_18	2	mission_control	flight.chatter	radio				0	Mientras toquen juntos, todo bien.	As long as they play together, it's fine.	tense	chatter	m	launch	any	any	any	any	any							
@@ -637,8 +637,8 @@ lx_tense_22_1	lx_tense_22_1	lx_tense_22	1	mission_control	flight.chatter	radio		
 lx_tense_22_1__v02	lx_tense_22_1	lx_tense_22	1	mission_control	flight.chatter	radio				0	Atención todos, viene un tramo movido.	Heads up, everyone, bumpy stretch ahead.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_22_2	lx_tense_22_2	lx_tense_22	2	kerbal_a	flight.chatter	radio				0	¡Un poco! ¡Nos estamos sacudiendo!	A bit?! We're being shaken around!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_22_2__v02	lx_tense_22_2	lx_tense_22	2	kerbal_a	flight.chatter	radio				0	¡Ya nos movemos bastante!	We're moving plenty already!	tense	chatter	both	launch	any	any	any	any	any							
-lx_tense_23_1	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1	0	¡Alguien aquí detrás está gritando!	Someone back here is screaming!	tense	chatter	both	launch	any	any	any	any	any							
-lx_tense_23_1__v02	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1	0	¡Mi compañero no para de gritar!	My crewmate won't stop screaming!	tense	chatter	both	launch	any	any	any	any	any							
+lx_tense_23_1	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1 crew>=2	0	¡Alguien aquí detrás está gritando!	Someone back here is screaming!	tense	chatter	both	launch	any	any	any	any	any							
+lx_tense_23_1__v02	lx_tense_23_1	lx_tense_23	1	kerbal_a	flight.chatter	radio			screamed=1 crew>=2	0	¡Mi compañero no para de gritar!	My crewmate won't stop screaming!	tense	chatter	both	launch	any	any	any	any	any							
 lx_tense_23_2	lx_tense_23_2	lx_tense_23	2	mission_control	flight.chatter	radio				0	Que grite. Mientras el cohete suba, todo bien.	Let them. As long as the rocket climbs, all is well.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_23_2__v02	lx_tense_23_2	lx_tense_23	2	mission_control	flight.chatter	radio				0	Normal. Decidle que respire.	Normal. Tell them to breathe.	tense	chatter	m	launch	any	any	any	any	any							
 lx_tense_24_1	lx_tense_24_1	lx_tense_24	1	kerbal_a	flight.chatter	radio				0	¡Estamos temblando como hojas!	We're shaking like leaves!	tense	chatter	both	launch	any	any	any	any	any							

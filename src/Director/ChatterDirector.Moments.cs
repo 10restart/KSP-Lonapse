@@ -20,7 +20,7 @@ namespace Lonapse
         bool partBroke, partBrokeBig;
 
         /// <summary>From the events: a part of the active vessel broke off or was destroyed.</summary>
-        public void PlanePartBroke(bool big) { partBroke = true; partBrokeBig |= big; }
+        public void PlanePartBroke(bool big) { partBroke = true; partBrokeBig |= big; facts.PartBroke(); TouristsSawPartLost(); }
 
         /// <summary>This landing ends an emergency. It has its own exchange in place of the normal one.</summary>
         bool EmergencyLanding { get { return moments.Emergency || (moments.WasEmergency && clock - momentAt < 5f); } }

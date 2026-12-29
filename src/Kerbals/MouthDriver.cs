@@ -373,11 +373,13 @@ namespace Lonapse
         {
             speakingCount = 0;
             VoiceChannel[] crew = host.crew;
-            int need = (crew != null ? crew.Length : 0) + 1;
+            VoiceChannel[] stage = SceneStage.Speakers;
+            int need = (crew != null ? crew.Length : 0) + stage.Length + 1;
             if (speakingCh.Length < need) speakingCh = new VoiceChannel[need];
             if (crew != null)
                 for (int i = 0; i < crew.Length; i++) AddSpeaker(crew[i]);
             AddSpeaker(host.calloutCh);
+            for (int i = 0; i < stage.Length; i++) AddSpeaker(stage[i]);
         }
 
         private void AddSpeaker(VoiceChannel c)

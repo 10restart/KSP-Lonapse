@@ -17,6 +17,9 @@ static class DebriefTests
 
     static string Ids(List<CenterLine> l) { return string.Join(" ", l.Select(x => x.Id).ToArray()); }
 
+    /// <summary>open out of sc_open_12_1__v02.</summary>
+    static string TopicOf(CenterLine l) { return System.Text.RegularExpressions.Regex.Match(l.Id, @"^sc_(.+?)_\d\d_").Groups[1].Value; }
+
     public static void Run(Action<bool, string, string> check)
     {
         string path = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse/Phrases/SpaceCenter/debrief.tsv"));
@@ -123,7 +126,7 @@ static class DebriefTests
                 most = Math.Max(most, l.Count); least = Math.Min(least, l.Count);
                 foreach (CenterLine c in l)
                 {
-                    seen.Add(c.Id.Substring(3, c.Id.IndexOf('_', c.Id.Length - 6 > 0 ? c.Id.LastIndexOf("_0", StringComparison.Ordinal) : 0) - 3));
+                    seen.Add(TopicOf(c));
                     if (c.English.IndexOf('{') >= 0 || c.Spanish.IndexOf('{') >= 0) bad = c.Id;
                     if (c.English.StartsWith("the ")) bad = c.Id + " starts small";
                     if (crew == 1 && c.Role == "crew" && !LoneWords.Fits("crew", c.English)) bad = c.Id + " says we alone";
@@ -135,6 +138,47 @@ static class DebriefTests
             check(missing.Length == 0 && bad.Length == 0, "debrief: every topic can come up, crew of " + crew, "missing " + missing + ", bad " + bad);
             check(most <= Debrief.MaxLines && least >= 4, "debrief: the talk keeps its maximum, crew of " + crew, least + " to " + most + " lines");
         }
+
+        // ---- tourists ----
+        Trip guest = T("Lodmy Kerman", "a", TripEnd.Recovered, 1000, all), pilot = T("Jebediah Kerman", "a", TripEnd.Recovered, 1000, all), friend = T("Shelsy Kerman", "a", TripEnd.Recovered, 1000, all);
+        guest.job = friend.job = "tourist"; friend.female = true; friend.courage = 0.3f; friend.veteran = true; pilot.job = "pilot";
+        Trip read = Trip.FromValues(friend.ToValues());
+        check(read.Tourist && read.female && !read.badass && read.veteran && read.courage == 0.3f && !Trip.FromValues(new Dictionary<string, string> { { "key", "a" }, { "person", "tourist|f|x" } }).Tourist,
+              "tourists: the save keeps who they are, KSP takes them off the roster", "");
+        foreach (Trip t in new[] { guest, friend, pilot }) { t.Max("max_g", 8.4); t.start = -30 * 21600; }
+        foreach (Trip[] trips in new[] { new[] { guest }, new[] { guest, friend } })
+        {
+            var ids = new HashSet<string>(); int most = 0, least = 99; string bad = "";
+            var mem = new SceneMemory();
+            for (int i = 0; i < 400; i++)
+            {
+                foreach (Trip t in trips) t.told = false;
+                List<CenterLine> l = Debrief.Write(table, Debrief.Next(Book(trips), 1010), world, null, mem, new Random(i));
+                most = Math.Max(most, l.Count); least = Math.Min(least, l.Count);
+                foreach (CenterLine c in l)
+                {
+                    ids.Add(TopicOf(c));
+                    if (!c.Id.StartsWith("sc_tour_") && !c.Id.StartsWith("sc_turn_") || c.English.Contains("{") || c.Spanish.Contains("{")) bad = c.Id;
+                }
+            }
+            string absent = string.Join(" ", new[] { "open", "land", "g", "long", "faint", "panic", "part_lost", "dock", "close" }.Where(w => !ids.Any(x => x.StartsWith("tour_" + w))).ToArray());
+            check(bad.Length == 0 && absent.Length == 0 && most <= Debrief.MaxLines && least >= 4, "tourists: they never get the lines of the crew, " + trips.Length + " aboard", "bad " + bad + ", missing " + absent + ", " + least + " to " + most + " lines");
+        }
+        string misfit = ""; int asked = 0, longest = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            foreach (Trip t in new[] { guest, friend, pilot }) t.told = false;
+            List<CenterLine> l = Debrief.Write(table, Debrief.Next(Book(guest, friend, pilot), 1010), world, null, null, new Random(i));
+            longest = Math.Max(longest, l.Count);
+            if (l.Exists(c => c.Id.StartsWith("sc_tour_") && c.Kerbal != null && c.Kerbal != "Jebediah Kerman")) asked++;
+            foreach (CenterLine c in l) if (!c.Id.StartsWith("sc_tour_") && (c.Role == "crew" && c.Kerbal != "Jebediah Kerman" || c.English.Contains("Lodmy") || c.English.Contains("Shelsy"))) misfit = c.Id;
+        }
+        check(misfit.Length == 0 && asked == 400 && longest <= Debrief.MaxLines, "tourists: the pilot tells about the flight, and then a tourist gets a word", "wrong " + misfit + ", asked " + asked + ", at most " + longest + " lines");
+        Trip[] plainTrip = { T("Lodmy Kerman", "a", TripEnd.Recovered, 1000, "experiment Goo", "flag Mun") };
+        plainTrip[0].job = "tourist"; plainTrip[0].Goal("g", 1, 3, "failed");
+        check(count(plainTrip, "tour_quiet") > 50, "tourists: what only a crew does leaves a quiet trip", "" + count(plainTrip, "tour_quiet"));
+        Trip poor = T("Lodmy Kerman", "", TripEnd.Lost, 900); poor.job = "tourist";
+        check(Debrief.Write(table, Debrief.Next(Book(poor), 1000), world, null, null, new Random(1)).All(l => l.Id.StartsWith("sc_tour_lost")), "tourists: a loss has its own words", "");
 
         // ---- probes ----
         Trip probe = T("Test Ship", "a", TripEnd.Recovered, 1000, "space Kerbin", "arrive Mun", "land Mun", "part_lost", "dock Station One", "experiment Goo");
@@ -272,7 +316,7 @@ static class DebriefTests
                     if (numbers > 1) wrong += Ids(l) + " has more numbers ";
                     foreach (CenterLine c in l)
                     {
-                        ids2.Add(c.Id.Substring(3, c.Id.IndexOf("_0") - 3));
+                        ids2.Add(TopicOf(c));
                         if (c.English.Contains("{") || c.Spanish.Contains("{") || one.probe != c.Id.StartsWith("sc_probe_")) wrong += c.Id + " ";
                         if (c.Role == "crew" && !LoneWords.Fits("crew", c.English)) wrong += c.Id + " says we alone ";
                     }

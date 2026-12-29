@@ -81,6 +81,7 @@ namespace Lonapse
             bool first = whole && (celebrates || !home) && partied.Add(ShipAndBody(v));
             // also for planes and rovers
             if (first && !home) bodyTalk.Start(clock, U(1.5f, 3f));
+            if (whole && !s.rover) tourists.Happened(v.situation == Vessel.Situations.SPLASHED ? TouristMoment.Splashed : TouristMoment.Landed);
             if (whole && celebrates)
             {
                 partyHome = home;

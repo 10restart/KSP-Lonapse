@@ -21,17 +21,21 @@ namespace Lonapse
         public const double MinMaxQ = 6;         // kPa, a lower peak is too gentle to talk about
         public const double PastPeak = 0.92;     // of the highest pressure, held for PeakTime
         public const double PeakTime = 1.5;
+        public const double NearMach = 0.8;      // from here on the peak is not far away, as long as the pressure still grows
         public const double LeaveTime = 12;      // s after the liftoff without small talk, also when the rocket is slow
 
-        private bool armed, clear, mach, maxQ;
+        private bool armed, clear, mach, maxQ, near;
         private double padHeight, flown, peak, below, falling;
 
         /// <summary>The rocket has just left the pad.</summary>
         public bool Leaving { get { return armed && flown > 0 && !clear && flown < LeaveTime; } }
 
+        /// <summary>1 when the highest air pressure is close, 2 when it is behind the rocket, otherwise 0.</summary>
+        public int MaxQ { get { return !armed ? 0 : maxQ ? 2 : near ? 1 : 0; } }
+
         public void Reset()
         {
-            armed = clear = mach = maxQ = false;
+            armed = clear = mach = maxQ = near = false;
             padHeight = flown = peak = below = falling = 0;
         }
 
@@ -51,6 +55,7 @@ namespace Lonapse
             falling = i.vs < -5 ? falling + dt : 0;
             if (falling > 3 || flown > 1200) { Reset(); return LaunchCall.None; }
 
+            near = i.vs > 0 && i.mach >= NearMach && i.q >= MinMaxQ && i.q >= peak;
             peak = Math.Max(peak, i.q);
             below = peak >= MinMaxQ && i.q < peak * PastPeak ? below + dt : 0;
             if (!clear && i.vs > 5 && i.height - padHeight > ClearHeight) { clear = true; return LaunchCall.Clear; }

@@ -24,6 +24,7 @@ namespace Lonapse
         public sealed class Result
         {
             public AudioClip clip;
+            public float[] samples;   // of the clip. They are shared with the cache, so nobody may change them
             public string error;
             public float queueToReadyMs, piperMs;
             public string spoken;
@@ -41,6 +42,7 @@ namespace Lonapse
             public int generation;
             public string warmKind;   // a warm-up line: the kind it loads
             public bool english;      // the language the line was made for
+            public bool kept;         // DropCallbacks leaves it alone
         }
 
         sealed class Worker
@@ -270,6 +272,12 @@ namespace Lonapse
             Request(kind, spanishTemplate, englishText, done, null);
         }
 
+        /// <summary>Request for something that lives longer than a flight: done is also called after DropCallbacks.</summary>
+        public void RequestKept(string kind, string spanishTemplate, string englishText, Action<Result> done)
+        {
+            Request(kind, spanishTemplate, englishText, done, null, true);
+        }
+
         // Cache processed PCM, not AudioClips: each request owns its playback clip, so one scene cannot
         // destroy a clip still used by another. Bound to 16 MiB of samples and 128 sentences.
         const int SpeechCacheSamples = 4 * 1024 * 1024;
@@ -277,12 +285,12 @@ namespace Lonapse
         readonly Queue<string> speechCacheOrder = new Queue<string>();
         int speechCacheSize;
 
-        void Request(string kind, string spanishTemplate, string englishText, Action<Result> done, string warmKind)
+        void Request(string kind, string spanishTemplate, string englishText, Action<Result> done, string warmKind, bool kept = false)
         {
             bool en = RuntimeSpeech.English;
             var job = new Job { id = "rt" + Interlocked.Increment(ref counter),
                                 spoken = en ? RuntimeSpeech.SpokenEnglish(englishText) : RuntimeSpeech.Spoken(spanishTemplate),
-                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en };
+                                done = done, sw = Stopwatch.StartNew(), generation = generation, warmKind = warmKind, english = en, kept = kept };
             if (disposed) return;
             if (job.spoken.Length == 0)
             {
@@ -542,7 +550,7 @@ namespace Lonapse
                 Job j;
                 lock (gate) { if (finished.Count == 0) return; j = finished.Dequeue(); }
                 if (j.warmKind != null) { warmPending.Remove(j.warmKind); PumpWarm(); }
-                if (j.generation != generation) j.done = null; // asked by a scene that has ended
+                if (j.generation != generation && !j.kept) j.done = null; // asked by a scene that has ended
                 if (j.error == null && j.samples != null && j.warmKind == null && j.samples.Length <= SpeechCacheSamples)
                     lock (gate)
                     {
@@ -558,6 +566,7 @@ namespace Lonapse
                 {
                     r.clip = AudioClip.Create(j.id, j.samples.Length, 1, RuntimeSpeech.OutRate, false);
                     r.clip.SetData(j.samples, 0);
+                    r.samples = j.samples;
                 }
                 r.queueToReadyMs = (float)j.sw.Elapsed.TotalMilliseconds;
                 if (r.error != null) Log.Warn("Runtime voice: " + r.error);

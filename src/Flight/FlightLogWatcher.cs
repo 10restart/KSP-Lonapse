@@ -110,7 +110,12 @@ namespace Lonapse
             double ut = Planetarium.GetUniversalTime();
             string ship = Names.Of(v);
             List<ProtoCrewMember> crew = v.RealCrew();
-            foreach (ProtoCrewMember pcm in crew) if (pcm != null) AddRider(b, pcm.name, Names.Localize(pcm.name), false, ship, ut, v);
+            foreach (ProtoCrewMember pcm in crew)
+            {
+                if (pcm == null) continue;
+                AddRider(b, pcm.name, Names.Localize(pcm.name), false, ship, ut, v);
+                FlightLogModule.Person(b.Find(Trip.Clean(pcm.name)), pcm);
+            }
             if (crew.Count == 0 && host.probeMode) AddRider(b, FlightLogModule.ProbeKey + v.id, ship, true, ship, ut, v);
             if (riders.Count == 0) return;
 

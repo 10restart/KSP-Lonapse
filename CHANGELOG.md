@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.4.0
+
+### New
+
+- **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
+- **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
+
+### Changed
+
+- There are many more debrief scenes for the crew and the probes, so you hear the same one less often.
+
+### Fixed
+
+- Tourists got questions for the crew in a debrief, like how the docking went. Their answers could also be missing when their contract was done.
+
+- Small talk could claim things that were not true. The crew counted "lots of days" an hour into the flight, called a roll, max Q or a lost signal that was not there, praised a heat shield the ship did not have, or talked about space while still parked. Mission Control also mentioned a next maneuver or arrival during time warp without one. The crew bragged about a soft landing after a hard one, and about a first try after an aborted one. These lines now wait until they fit the flight.
+- Mission Control told a probe to line up and slow down after it had already docked. Those lines now come during the approach.
+- Mission Control could ask for a deorbit maneuver in any orbit, also with another burn planned. That line is gone, a real deorbit burn has its own calls.
+- Kerbals on EVA squinted at the sun with a ship, a building or a hill in front of it, and at every sunrise in orbit, also when they looked away.
+
 ## 1.3.1
 
 ### Changed

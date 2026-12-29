@@ -27,6 +27,18 @@ namespace Lonapse
         public readonly List<Trip> Silent = new List<Trip>();
         public bool Lost, Probe;
 
+        /// <summary>Only tourists came home, so a probe flew them.</summary>
+        public bool Tour { get { return !Probe && Trips.Count > 0 && Trips.TrueForAll(t => t.Tourist); } }
+
+        /// <summary>The same flight without the passengers. They did not fly it, so nobody asks them about the docking.</summary>
+        public DebriefJob CrewOnly()
+        {
+            if (Probe || Tour || !Trips.Exists(t => t.Tourist)) return this;
+            var j = new DebriefJob { Lost = Lost };
+            j.Trips.AddRange(Trips.FindAll(t => !t.Tourist));
+            return j;
+        }
+
         public void MarkTold()
         {
             foreach (Trip t in Trips) t.told = true;
@@ -76,7 +88,25 @@ namespace Lonapse
             "probe_lost_crash", "probe_lost_heat", "probe_lost_g", "probe_goal_done", "probe_goal_part", "probe_goal_failed", "probe_aim_missed",
             "drive", "drive_first", "drive_long", "drive_record", "wheel", "wheel_fixed", "rolled",
             "probe_drive", "probe_drive_first", "probe_drive_long", "probe_drive_record", "probe_wheel", "probe_rolled",
-            "probe_turn", "probe_close_first", "probe_close_record", "probe_close_rough", "probe_close_part", "probe_lost_launch", "probe_lost_at" };
+            "probe_turn", "probe_close_first", "probe_close_record", "probe_close_rough", "probe_close_part", "probe_lost_launch", "probe_lost_at",
+            "tour_open", "tour_land", "tour_orbit", "tour_flyby", "tour_orbit_home", "tour_space", "tour_land_home", "tour_splash", "tour_quiet", "tour_short",
+            "tour_long", "tour_g", "tour_faint", "tour_panic", "tour_part_lost", "tour_dock", "tour_drive", "tour_guest", "tour_close", "tour_lost" };
+
+        /// <summary>What a tourist says about a topic of the crew. Null for what only a crew does, like a record or an experiment.</summary>
+        static string ForTourist(string id)
+        {
+            switch (id)
+            {
+                case "land_home": case "splash": case "quiet": case "short": case "faint": case "panic": case "dock": return "tour_" + id;
+                case "late": return "tour_quiet";
+                case "g": case "g_record": return "tour_g";
+                case "long": case "long_record": return "tour_long";
+            }
+            if (id.StartsWith("orbit_home", StringComparison.Ordinal)) return "tour_orbit_home";
+            foreach (string what in new[] { "land", "orbit", "flyby", "space", "drive" })
+                if (id.StartsWith(what, StringComparison.Ordinal)) return "tour_" + what;
+            return id == "part_lost" || id.StartsWith("lost_", StringComparison.Ordinal) ? "tour_part_lost" : null;
+        }
 
         public static bool Known(string trigger)
         {
@@ -147,7 +177,7 @@ namespace Lonapse
             /// <summary>The triggers that fit, the best one first.</summary>
             public string[] Ids = new string[0];
             public string Body, Other, Target;
-            public Trip Who;
+            public Trip Who, With;      // With: the partner, anybody when it is null
             public Sort Kind;
             public News New;
             public double Ratio = 1, Score;
@@ -177,6 +207,12 @@ namespace Lonapse
                 Plan();
                 // the log missed a part of it, so nobody can say that it was a quiet flight
                 if (!All.Exists(t => t.Kind != Sort.Daily || t.Score == Unmet)) Add(Sort.Daily, 20, null, job.Trips, job.Trips.Exists(t => t.joined) ? "late" : "quiet");
+                if (job.Tour)
+                {
+                    foreach (Topic t in All) t.Ids = Array.FindAll(Array.ConvertAll(t.Ids, ForTourist), x => x != null);
+                    All.RemoveAll(t => t.Ids.Length == 0);
+                    if (All.Count == 0) Add(Sort.Daily, 20, null, job.Trips, "tour_quiet");
+                }
                 // two flights that look the same do not get the same talk
                 foreach (Topic t in All) t.Score *= 0.85 + 0.3 * rng.NextDouble();
                 All.Sort((a, b) => b.Score.CompareTo(a.Score));
@@ -415,7 +451,7 @@ namespace Lonapse
         /// <summary>Every topic of the flight with its score, for the log window.</summary>
         public static List<string> Explain(DebriefJob job, DebriefWorld world, FlightHistory past, Random rng)
         {
-            return new Judge(job, world, past, rng).All.ConvertAll(t => t.Score.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "  " + string.Join(" or ", t.Ids)
+            return new Judge(job.CrewOnly(), world, past, rng).All.ConvertAll(t => t.Score.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + "  " + string.Join(" or ", t.Ids)
                 + (string.IsNullOrEmpty(t.Body) ? "" : " " + t.Body) + (string.IsNullOrEmpty(t.Target) ? "" : " " + t.Target)
                 + (t.New > News.Unknown ? ", new: " + t.New.ToString().ToLowerInvariant() : "")
                 + (t.Ratio > 1 ? ", " + t.Ratio.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + " times the record" : ""));
@@ -428,12 +464,18 @@ namespace Lonapse
         {
             var lines = new List<CenterLine>();
             if (table == null || job == null || job.Trips.Count == 0) return lines;
+            DebriefJob all = job;
+            List<Trip> guests = job.Tour ? new List<Trip>() : job.Trips.FindAll(t => t.Tourist);
+            bool tour = job.Tour;
+            // a loss is about everybody aboard
+            if (!job.Lost) job = job.CrewOnly();
             var tell = new Teller { table = table, job = job, world = world, mem = mem, rng = rng, lines = lines };
             string p = job.Probe ? "probe_" : "";
             Trip first = job.Trips[rng.Next(job.Trips.Count)];
             var plain = new Topic { Who = first };
             if (job.Lost)
             {
+                if (tour && tell.Say(plain, MaxLines, "tour_lost")) return lines;
                 plain.Body = first.body;
                 bool away = first.body.Length > 0 && first.body != world.Home && !world.Stars.Contains(first.body);
                 bool launch = !first.joined && first.phase == "up" && first.body == world.Home && !first.Has("space", world.Home ?? "") && first.end - first.start < ShortFlight;
@@ -441,7 +483,7 @@ namespace Lonapse
                 tell.Say(plain, MaxLines, p + "lost");
                 return lines;
             }
-            foreach (Trip t in job.Trips)
+            foreach (Trip t in all.Trips)
             {
                 TripMoment m = t.moments.Find(x => x.kind == "mate_lost");
                 if (job.Probe || m.kind == null) continue;
@@ -458,7 +500,7 @@ namespace Lonapse
             bool history = main.New >= News.Crew, rough = cost != null && cost.Score >= 36 && ReferenceEquals(main, cost);
 
             const int closing = 2;     // lines kept free for the end of the talk
-            tell.Say(plain, MaxLines - closing, history ? p + "open_first" : rough ? p + "open_rough" : null, p + "open");
+            tell.Say(plain, MaxLines - closing, tour ? "tour_open" : history ? p + "open_first" : rough ? p + "open_rough" : null, p + "open");
 
             // the main thing, and then another side of the same flight: what it cost, how it went with the plan, or what was good about it
             var order = new List<Topic>(topics);
@@ -469,11 +511,20 @@ namespace Lonapse
             var told = new List<Topic>();
             foreach (Topic t in order)
             {
-                if (told.Count == MaxTopics) break;
+                // with a tourist aboard the second topic is theirs
+                if (told.Count == (guests.Count > 0 ? 1 : MaxTopics)) break;
                 // a flight with something to tell needs no talk about the landing at home, unless it is all there is left
                 int room = MaxLines - closing - lines.Count;
                 if (told.Count == 1 && t.Kind == Sort.Cost && told[0].Kind != Sort.Cost && room >= 4) { tell.Say(plain, 1, p + "turn"); room = MaxLines - closing - lines.Count; }
                 if (tell.Say(t, room, t.Ids)) told.Add(t);
+            }
+
+            if (guests.Count > 0)
+            {
+                Trip shy = guests.Find(t => t.Num("faint") > 0) ?? guests.Find(t => t.Num("panic") > 0), guest = shy ?? guests[rng.Next(guests.Count)];
+                var ask = new Teller { table = table, job = all, world = world, mem = mem, rng = rng, lines = lines };
+                ask.Say(new Topic { Who = guest, With = first }, MaxLines - closing - lines.Count,
+                        shy == null || rng.Next(3) == 0 ? null : shy.Num("faint") > 0 ? "tour_faint" : "tour_panic", "tour_guest");
             }
 
             // the end comes back to what the talk was about
@@ -482,6 +533,7 @@ namespace Lonapse
                        : hurt != null && !hurt.Ids[0].EndsWith("panic", StringComparison.Ordinal) ? "close_rough" : told.Exists(t => t.Ids[0] == p + "goal_part") ? "close_part" : null;
             var last = new Topic { Who = end == "close_first" ? main.Who : record != null ? record.Who : first, Body = end == "close_first" ? main.Body : null };
             if (end != null && rng.Next(5) == 0) end = null;
+            if (tour) { end = "tour_close"; last = plain; }
             tell.Say(last, MaxLines - lines.Count, end != null ? p + end : null, p + "close");
             return lines;
         }
@@ -542,7 +594,7 @@ namespace Lonapse
                 if (!job.Probe)
                 {
                     List<Trip> rest = job.Trips.FindAll(x => !ReferenceEquals(x, who));
-                    if (rest.Count > 0) other = rest[rng.Next(rest.Count)];
+                    if (rest.Count > 0) other = t.With ?? rest[rng.Next(rest.Count)];
                     Put(names, "kerbal", First(who.name));
                     Put(names, "other", First(t.Other ?? (other != null ? other.name : null)));
                 }

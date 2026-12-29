@@ -189,7 +189,7 @@ namespace Lonapse
         private float testUntil = -1f, testStart;
         private bool wasEnabled;
         private bool exprOn, headOn, armsOn, lidsOn;
-        private float lastImpulse, lidSyncAt, lidTestStart, lidTestUntil = -1f;
+        private float lastImpulse, lidSyncAt, sunCheckAt, lidTestStart, lidTestUntil = -1f;
         private string lidTestName = "";
         /// <summary>Debug tab: holds the lids at this closure, below 0 is off. Not saved.</summary>
         public float lidForce = -1f;
@@ -690,7 +690,7 @@ namespace Lonapse
                 sp.feelLine = speakerLines[i];
             }
             // Mission Control has no face, but everybody aboard hears it
-            VoiceChannel mc = host.control;
+            VoiceChannel mc = SceneStage.Active ? SceneStage.Control : host.control;
             Emotion news = mc != null && mc.src != null && mc.Busy && !mc.paused ? mc.emotion : Emotion.None;
             Vessel radio = news != Emotion.None ? FlightGlobals.ActiveVessel : null;
             foreach (Face f in faces.Values)
@@ -908,11 +908,13 @@ namespace Lonapse
             speakerEmotions.Clear();
             speakingCount = 0;
             VoiceChannel[] crew = host.crew;
-            int need = (crew != null ? crew.Length : 0) + 1;
+            VoiceChannel[] stage = SceneStage.Speakers;
+            int need = (crew != null ? crew.Length : 0) + stage.Length + 1;
             if (speakingCh.Length < need) speakingCh = new VoiceChannel[need];
             if (crew != null)
                 for (int i = 0; i < crew.Length; i++) AddSpeaker(crew[i]);
             AddSpeaker(host.calloutCh);
+            for (int i = 0; i < stage.Length; i++) AddSpeaker(stage[i]);
             for (int i = 0; i < speakingCount; i++)
             {
                 VoiceChannel c = speakingCh[i];
@@ -1005,7 +1007,12 @@ namespace Lonapse
             if (r == EyeReaction.None || !lidsOn) return;
             Vessel v = FlightGlobals.ActiveVessel;
             foreach (Face f in faces.Values)
-                if (f.lid != null && f.vessel != null && ReferenceEquals(f.vessel, v)) f.lid.React(r);
+            {
+                if (f.lid == null || f.root == null || f.vessel == null || !ReferenceEquals(f.vessel, v)) continue;
+                // outside it is known whether the sun is in the face
+                if (r == EyeReaction.Glare && f.eva && SunGlare(f) <= 0f) continue;
+                f.lid.React(r);
+            }
         }
 
         /// <summary>
@@ -1032,7 +1039,33 @@ namespace Lonapse
             // behind the gold visor the sun is no trouble
             if (f.evaBody != null && (f.evaBody.VisorState == KerbalEVA.VisorStates.Lowered || f.evaBody.VisorState == KerbalEVA.VisorStates.Lowering)) return 0f;
             Vector3 sun = ((Vector3)(Planetarium.fetch.Sun.position - f.vessel.GetWorldPos3D())).normalized;
-            return LidState.Smooth((Vector3.Dot(ForwardWorld(f, activeTuning), sun) - 0.6f) / 0.3f);
+            float glare = LidState.Smooth((Vector3.Dot(ForwardWorld(f, activeTuning), sun) - 0.6f) / 0.3f);
+            // the ray comes last, most kerbals do not look at the sun
+            return glare > 0f && !SunBlocked(f, sun) ? glare : 0f;
+        }
+
+        private const float SunCheckEvery = 0.25f;     // s
+        private const float SunRay = 5000f;            // m. Loaded ships are closer than this
+        private const int SunBlockers = 1 | 1 << 15;   // parts, and the terrain with the buildings
+        private static readonly RaycastHit[] sunHits = new RaycastHit[8];
+
+        /// <summary>A planet, a hill, a building or a part stands between the eyes and the sun.</summary>
+        private static bool SunBlocked(Face f, Vector3 sun)
+        {
+            CelestialBody b = f.vessel.mainBody;
+            if (b != null)
+            {
+                Vector3d p = f.vessel.GetWorldPos3D() - b.position, s = Planetarium.fetch.Sun.position - b.position;
+                if (DcMath.InShadow(p.x, p.y, p.z, s.x, s.y, s.z, b.Radius)) return true;
+            }
+            int n = Physics.RaycastNonAlloc(f.root.position, sun, sunHits, SunRay, SunBlockers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                Collider c = sunHits[i].collider;
+                // the suit and the helmet of this kerbal do not count
+                if (c != null && (f.evaBody == null || !c.transform.IsChildOf(f.evaBody.transform))) return true;
+            }
+            return false;
         }
 
         private void TickLids()
@@ -1045,6 +1078,8 @@ namespace Lonapse
             lastImpulse = impulse;
             bool sync = now >= lidSyncAt;
             if (sync) lidSyncAt = now + 1f;
+            bool sunCheck = now >= sunCheckAt;
+            if (sunCheck) sunCheckAt = now + SunCheckEvery;
             if (lidsOn)
             {
                 for (int k = 0; k < host.crew.Length; k++) HearLine(host.crew[k]);
@@ -1072,7 +1107,8 @@ namespace Lonapse
                     if (f.evaBody != null) f.bumps = EvaBumps.On(f.evaBody);
                     f.lidsLogAt = f.eva ? now + 3f : 0f;
                 }
-                else if (sync) { f.lids.Sync(); f.glare = SunGlare(f); }
+                else if (sync) f.lids.Sync();
+                if (sunCheck) f.glare = SunGlare(f);
 
                 f.lids.Follow();
                 if (f.lidsLogAt > 0f && now > f.lidsLogAt)

@@ -9,12 +9,12 @@ namespace Lonapse
     [KSPAddon(KSPAddon.Startup.Flight, false)]
     public class LonapseAddon : MonoBehaviour, ISettingsHost
     {
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
 
         // gate reasons (constant strings, no per-frame allocation)
         public const string GateOpenReason = "open";
         private const string RDisabled = "disabled", RMuted = "muted", RScene = "not flight", RNoVessel = "no vessel",
-                             RNotLoaded = "not loaded", REva = "EVA", RNoCrew = "no crew", RWarp = "warp",
+                             RNotLoaded = "not loaded", REva = "EVA", RNoCrew = "no crew", RWarp = "warp", RScenePlays = "Director Mode",
                              RPaused = "paused", RDestroyed = "vessel destroyed";
 
         public Settings settings;
@@ -236,6 +236,17 @@ namespace Lonapse
         public bool CanStartAudio
         {
             get { return started && gateOpen && !paused && settings != null; }
+        }
+
+        /// <summary>Director Mode closed the gate. Nobody talks by themselves, but the sounds of the ship and the suit go on.</summary>
+        private bool ScenePlays { get { return ReferenceEquals(gateReason, RScenePlays); } }
+        /// <summary>CanStartAudio for the sounds of the ship and the suit.</summary>
+        public bool CanStartSounds { get { return CanStartAudio || started && ScenePlays && !paused && settings != null; } }
+
+        /// <summary>A sound of the ship or the suit, not somebody who talks or the radio.</summary>
+        private bool IsShipSound(VoiceChannel c)
+        {
+            return c.kind == ChannelKind.Sfx && !ReferenceEquals(c, blackoutBedCh) && !ReferenceEquals(c, blackoutBurstCh) || ReferenceEquals(c, breathCh);
         }
 
         // ---------------------------------------------------------------- lifecycle
@@ -632,7 +643,7 @@ namespace Lonapse
 
         private void PlaySfx(string folder, bool enabled, float slider, float scale, VoiceChannel ch)
         {
-            if (!CanStartAudio || !enabled) return;
+            if (!CanStartSounds || !enabled) return;
             AudioClip c = ClipLibrary.Next(folder, rng);
             if (c == null) return;
             ch.userGain = SliderGain(slider);
@@ -1314,7 +1325,7 @@ namespace Lonapse
                 // active vessel is destroyed (the director keeps the pending call until the gate opens again)
                 TickEvents(dt);
                 // the whole crew is gone: a pending crew_lost may still play its MC call with the gate closed
-                if (!gateOpen) director.UpdateClosedGate(silenced && FinalCallAllowed(reason));
+                if (!gateOpen) director.UpdateClosedGate(silenced && FinalCallAllowed(reason) && !SceneStage.Active);
                 if (probeMode) UpdateProbeMoments(v, dt);
                 flightLog.Tick(dt, v);
                 if (settings.subtitles != lastSubtitles) { lastSubtitles = settings.subtitles; if (!lastSubtitles) subtitles.Clear(); }
@@ -1389,6 +1400,7 @@ namespace Lonapse
                 float mul = finalCall && ReferenceEquals(c, control) ? settings.masterVolume * gameGain : globalMul;
                 if (ReferenceEquals(c, staticCh) && Time.unscaledTime < crashStaticUntil) mul = settings.masterVolume * gameGain;
                 if (c.kind == ChannelKind.Sfx) mul = sfxMul;   // sfxCh, airlockCh, thrustCh, groundCh and stepCh
+                if (ScenePlays && IsShipSound(c)) mul = settings.masterVolume * gameGain * (ReferenceEquals(c, breathCh) && evaMode ? settings.evaRadioVolume : 1f);
                 c.Update(dt, CategoryVolume(c), mul);
             }
         }
@@ -1717,6 +1729,7 @@ namespace Lonapse
             if (railsWarp && !settings.warpChatter) return RWarp;
             warpChatter = railsWarp;
             evaMode = eva;
+            if (SceneStage.Active) return RScenePlays;
             return GateOpenReason;
         }
 
@@ -1880,7 +1893,7 @@ namespace Lonapse
         /// </summary>
         private void UpdateJetpackThrust()
         {
-            bool want = CanStartAudio && settings.jetpackLoopSfx && evaMode && sample.valid && sample.evaThrusting
+            bool want = CanStartSounds && settings.jetpackLoopSfx && evaMode && sample.valid && sample.evaThrusting
                         && ClipLibrary.CountOf("sfx/jetpack_loop") > 0;
             thrustCh.userGain = SliderGain(settings.jetpackVolume);
             if (want)
@@ -1904,7 +1917,7 @@ namespace Lonapse
             Tuning tu = settings.tuning;
             float run = evaMode && sample.valid ? sample.evaRun : 0f;
             evaExertion = DcMath.Exertion(evaExertion, run, dt, tu.evaExertRise, tu.evaExertFall);
-            bool want = gateOpen && settings.radioEnabled && settings.evaBreathing && p != null && p.BedClip != null && ClipLibrary.CountOf(p.BedClip) > 0;
+            bool want = (gateOpen || ScenePlays) && settings.radioEnabled && settings.evaBreathing && p != null && p.BedClip != null && ClipLibrary.CountOf(p.BedClip) > 0;
             float rate = 1f + (tu.evaBreathRate - 1f) * evaExertion;
             breathCh.userGain = SliderGain(settings.breathVolume);
             float gain = p != null ? p.BedGain * (1f + (tu.evaBreathGain - 1f) * evaExertion) : 0f;
@@ -1942,7 +1955,7 @@ namespace Lonapse
         /// <summary>Fan loop of the cabin in IVA, and the power down when the batteries run flat (CabinAmbience).</summary>
         private void UpdateCabin()
         {
-            bool inCabin = CanStartAudio && settings.cabinSfx && !evaMode && InIva();
+            bool inCabin = CanStartSounds && settings.cabinSfx && !evaMode && InIva();
             UpdateCabinRattle(inCabin);
             cabinSeparationCh.userGain = SliderGain(settings.cabinSeparationVolume);
             if (!inCabin) cabinSeparationCh.FadeOutOnce(0.1f);
@@ -1970,7 +1983,7 @@ namespace Lonapse
 
         private void PlayCabinSeparation(int stage)
         {
-            if (!CanStartAudio || !settings.cabinSfx || evaMode || !InIva() || StageContents(stage) != StageKind.Separation) return;
+            if (!CanStartSounds || !settings.cabinSfx || evaMode || !InIva() || StageContents(stage) != StageKind.Separation) return;
             PlaySfx("sfx/cabin_separation", true, settings.cabinSeparationVolume, 1f, cabinSeparationCh);
         }
 
@@ -2034,6 +2047,7 @@ namespace Lonapse
         {
             for (int i = 0; i < allChannels.Length; i++)
             {
+                if (ReferenceEquals(why, RScenePlays) && IsShipSound(allChannels[i])) continue;
                 try { allChannels[i].Stop(); } catch (Exception e) { Log.Exception("HardSilence", e); }
             }
             gateGain = 0f;

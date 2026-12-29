@@ -32,8 +32,8 @@ rd_land_open_b09_2	rd_land_open_b09_2	rd_land_open_b09	2	probe	flight.probe_land
 rd_land_open_b10_1	rd_land_open_b10_1	rd_land_open_b10	1	probe	flight.probe_land_open	radio				0		[beeps sleepily]	none	chatter	both	any	any	any	any	any	any	sleepy					
 rd_land_open_b10_2	rd_land_open_b10_2	rd_land_open_b10	2	mission_control	flight.probe_land_open	radio				0	Despierta, sonda. Toca aterrizar.	Wake up, probe. Time to land.	none	chatter	m	any	any	any	any	any	any						
 rd_land_open_b10_2__v02	rd_land_open_b10_2	rd_land_open_b10	2	mission_control	flight.probe_land_open	radio				0	Arriba, sonda. Ahora viene el suelo.	Up, probe. Here comes the ground.	none	chatter	m	any	any	any	any	any	any						
-rd_land_open_b11_1	rd_land_open_b11_1	rd_land_open_b11	1	mission_control	flight.probe_land_open	radio				0	Pon las patas primero. Es todo el truco.	Put the legs first. That's the whole trick.	none	chatter	m	any	any	any	any	any	any						
-rd_land_open_b11_1__v02	rd_land_open_b11_1	rd_land_open_b11	1	mission_control	flight.probe_land_open	radio				0	El truco es llegar con las patas.	The trick is to arrive legs first.	none	chatter	m	any	any	any	any	any	any						
+rd_land_open_b11_1	rd_land_open_b11_1	rd_land_open_b11	1	mission_control	flight.probe_land_open	radio			has_legs=1	0	Pon las patas primero. Es todo el truco.	Put the legs first. That's the whole trick.	none	chatter	m	any	any	any	any	any	any						
+rd_land_open_b11_1__v02	rd_land_open_b11_1	rd_land_open_b11	1	mission_control	flight.probe_land_open	radio			has_legs=1	0	El truco es llegar con las patas.	The trick is to arrive legs first.	none	chatter	m	any	any	any	any	any	any						
 rd_land_open_b11_2	rd_land_open_b11_2	rd_land_open_b11	2	probe	flight.probe_land_open	radio				0		[beeps annoyed]	none	chatter	both	any	any	any	any	any	any	offended					
 rd_land_open_b12_1	rd_land_open_b12_1	rd_land_open_b12	1	probe	flight.probe_land_open	radio				0		[beeps casually]	none	chatter	both	any	any	any	any	any	any	bored					
 rd_land_open_b12_2	rd_land_open_b12_2	rd_land_open_b12	2	mission_control	flight.probe_land_open	radio				0	Qué sangre fría, sonda. Leemos la altura.	Such a cool head, probe. We'll read the height.	none	chatter	m	any	any	any	any	any	any						
@@ -255,8 +255,8 @@ rd_land_far_b12_2__v02	rd_land_far_b12_2	rd_land_far_b12	2	mission_control	fligh
 rd_land_far_b13_1	rd_land_far_b13_1	rd_land_far_b13	1	mission_control	flight.probe_land_far	radio				0	Si algo falla, la culpa es de la luz.	If something fails, blame the light.	none	chatter	m	any	any	any	any	any	any						
 rd_land_far_b13_1__v02	rd_land_far_b13_1	rd_land_far_b13	1	mission_control	flight.probe_land_far	radio				0	No podemos correr más que la luz, sonda.	We can't outrun light, probe.	none	chatter	m	any	any	any	any	any	any						
 rd_land_far_b13_2	rd_land_far_b13_2	rd_land_far_b13	2	probe	flight.probe_land_far	radio				0		[beeps annoyed]	none	chatter	both	any	any	any	any	any	any	offended					
-rd_land_far_b14_1	rd_land_far_b14_1	rd_land_far_b14	1	mission_control	flight.probe_land_far	radio				0	Patas abajo, motor listo, buena suerte.	Legs down, engine ready, good luck.	none	chatter	m	any	any	any	any	any	any						
-rd_land_far_b14_1__v02	rd_land_far_b14_1	rd_land_far_b14	1	mission_control	flight.probe_land_far	radio				0	Patas, motor, suerte. En ese orden.	Legs, engine, luck. In that order.	none	chatter	m	any	any	any	any	any	any						
+rd_land_far_b14_1	rd_land_far_b14_1	rd_land_far_b14	1	mission_control	flight.probe_land_far	radio			has_legs=1	0	Patas abajo, motor listo, buena suerte.	Legs down, engine ready, good luck.	none	chatter	m	any	any	any	any	any	any						
+rd_land_far_b14_1__v02	rd_land_far_b14_1	rd_land_far_b14	1	mission_control	flight.probe_land_far	radio			has_legs=1	0	Patas, motor, suerte. En ese orden.	Legs, engine, luck. In that order.	none	chatter	m	any	any	any	any	any	any						
 rd_land_far_b14_2	rd_land_far_b14_2	rd_land_far_b14	2	probe	flight.probe_land_far	radio				0		[beeps carefully]	none	chatter	both	any	any	any	any	any	any	curious					
 rd_land_far_b15_1	rd_land_far_b15_1	rd_land_far_b15	1	probe	flight.probe_land_far	radio				0		[beeps confidently]	none	chatter	both	any	any	any	any	any	any	proud					
 rd_land_far_b15_2	rd_land_far_b15_2	rd_land_far_b15	2	mission_control	flight.probe_land_far	radio				0	Eso queríamos oír. Hasta abajo, sonda.	That's what we wanted to hear. See you down there, probe.	none	chatter	m	any	any	any	any	any	any						
@@ -308,7 +308,7 @@ rd_land_far_b30_2	rd_land_far_b30_2	rd_land_far_b30	2	mission_control	flight.pro
 rd_land_far_b30_2__v02	rd_land_far_b30_2	rd_land_far_b30	2	mission_control	flight.probe_land_far	radio				0	Hoy las respuestas las tienes tú.	Today the answers are with you.	none	chatter	m	any	any	any	any	any	any						
 																											
 # probe_land_done																											
-rd_land_done_b01_1	rd_land_done_b01_1	rd_land_done_b01	1	probe	flight.probe_land_done	radio				0		[beeps proudly]	none	chatter	both	any	any	any	any	any	any	proud					
+rd_land_done_b01_1	rd_land_done_b01_1	rd_land_done_b01	1	probe	flight.probe_land_done	radio			land_ms<=3.5 land_bounces=0	0		[beeps proudly]	none	chatter	both	any	any	any	any	any	any	proud					
 rd_land_done_b01_2	rd_land_done_b01_2	rd_land_done_b01	2	mission_control	flight.probe_land_done	radio				0	Aterrizaje perfecto. Y sin manos.	Perfect landing. And no hands.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b01_2__v02	rd_land_done_b01_2	rd_land_done_b01	2	mission_control	flight.probe_land_done	radio				0	Perfecto, sonda. Y no tienes ni manos.	Perfect, probe. And you don't even have hands.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b02_1	rd_land_done_b02_1	rd_land_done_b02	1	mission_control	flight.probe_land_done	radio				0	Estás en el suelo, sonda. ¿Todo bien?	You're on the ground, probe. All okay?	none	chatter	m	any	any	any	any	any	any						
@@ -375,10 +375,10 @@ rd_land_done_b22_1	rd_land_done_b22_1	rd_land_done_b22	1	probe	flight.probe_land
 rd_land_done_b22_2	rd_land_done_b22_2	rd_land_done_b22	2	mission_control	flight.probe_land_done	radio				0	El trabajo, luego. Primero disfruta.	Work later. Enjoy it first.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b22_2__v02	rd_land_done_b22_2	rd_land_done_b22	2	mission_control	flight.probe_land_done	radio				0	Espera. Antes miramos si estás entera.	Wait. First we check you're in one piece.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b23_1	rd_land_done_b23_1	rd_land_done_b23	1	mission_control	flight.probe_land_done	radio				0	De pie y en hora, sonda.	Upright and on time, probe.	none	chatter	m	any	any	any	any	any	any						
-rd_land_done_b23_1__v02	rd_land_done_b23_1	rd_land_done_b23	1	mission_control	flight.probe_land_done	radio				0	De pie, sonda. Y a la primera.	Upright, probe. And first try.	none	chatter	m	any	any	any	any	any	any						
+rd_land_done_b23_1__v02	rd_land_done_b23_1	rd_land_done_b23	1	mission_control	flight.probe_land_done	radio			land_tries=1	0	De pie, sonda. Y a la primera.	Upright, probe. And first try.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b23_2	rd_land_done_b23_2	rd_land_done_b23	2	probe	flight.probe_land_done	radio				0		[beeps happily]	none	chatter	both	any	any	any	any	any	any	proud					
 rd_land_done_b24_1	rd_land_done_b24_1	rd_land_done_b24	1	probe	flight.probe_land_done	radio				0		[beeps grumpily]	none	chatter	both	any	any	any	any	any	any	offended					
-rd_land_done_b24_2	rd_land_done_b24_2	rd_land_done_b24	2	mission_control	flight.probe_land_done	radio				0	Sí, hay polvo. Es lo que hay, sonda.	Yes, there's dust. That's how it is, probe.	none	chatter	m	any	any	any	any	any	any						
+rd_land_done_b24_2	rd_land_done_b24_2	rd_land_done_b24	2	mission_control	flight.probe_land_done	radio			splashed=0	0	Sí, hay polvo. Es lo que hay, sonda.	Yes, there's dust. That's how it is, probe.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b24_2__v02	rd_land_done_b24_2	rd_land_done_b24	2	mission_control	flight.probe_land_done	radio				0	No podemos limpiarte desde aquí.	We can't clean you from here.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b25_1	rd_land_done_b25_1	rd_land_done_b25	1	mission_control	flight.probe_land_done	radio				0	Mándanos algo bonito cuando puedas.	Send us something nice when you can.	none	chatter	m	any	any	any	any	any	any						
 rd_land_done_b25_1__v02	rd_land_done_b25_1	rd_land_done_b25	1	mission_control	flight.probe_land_done	radio				0	Cuando quieras, cuéntanos qué ves.	Whenever you like, tell us what you see.	none	chatter	m	any	any	any	any	any	any						
@@ -555,8 +555,8 @@ rd_land_party_b18_2	rd_land_party_b18_2	rd_land_party_b18	2	probe	flight.probe_l
 rd_land_party_b19_1	rd_land_party_b19_1	rd_land_party_b19	1	probe	flight.probe_land_party	radio				0		[beeps to the stars]	none	chatter	both	any	any	any	any	any	any	happy					
 rd_land_party_b19_2	rd_land_party_b19_2	rd_land_party_b19	2	mission_control	flight.probe_land_party	radio				0	Las estrellas también aplauden, sonda.	The stars are clapping too, probe.	none	chatter	m	any	any	any	any	any	any						
 rd_land_party_b19_2__v02	rd_land_party_b19_2	rd_land_party_b19	2	mission_control	flight.probe_land_party	radio				0	Seguro que te han oído.	They must have heard you.	none	chatter	m	any	any	any	any	any	any						
-rd_land_party_b20_1	rd_land_party_b20_1	rd_land_party_b20	1	mission_control	flight.probe_land_party	radio				0	¿Bailas, sonda? Con los paneles.	Dance with us, probe? Use your panels.	none	chatter	m	any	any	any	any	any	any						
-rd_land_party_b20_1__v02	rd_land_party_b20_1	rd_land_party_b20	1	mission_control	flight.probe_land_party	radio				0	Mueve un panel si estás feliz.	Wiggle a panel if you're happy.	none	chatter	m	any	any	any	any	any	any						
+rd_land_party_b20_1	rd_land_party_b20_1	rd_land_party_b20	1	mission_control	flight.probe_land_party	radio			has_solar=1	0	¿Bailas, sonda? Con los paneles.	Dance with us, probe? Use your panels.	none	chatter	m	any	any	any	any	any	any						
+rd_land_party_b20_1__v02	rd_land_party_b20_1	rd_land_party_b20	1	mission_control	flight.probe_land_party	radio			has_solar=1	0	Mueve un panel si estás feliz.	Wiggle a panel if you're happy.	none	chatter	m	any	any	any	any	any	any						
 rd_land_party_b20_2	rd_land_party_b20_2	rd_land_party_b20	2	probe	flight.probe_land_party	radio				0		[beeps rhythmically]	none	chatter	both	any	any	any	any	any	any	happy					
 rd_land_party_b21_1	rd_land_party_b21_1	rd_land_party_b21	1	probe	flight.probe_land_party	radio				0		[beeps about the party]	none	chatter	both	any	any	any	any	any	any	curious					
 rd_land_party_b21_2	rd_land_party_b21_2	rd_land_party_b21	2	mission_control	flight.probe_land_party	radio				0	Eso es música, sonda. Más o menos.	That's music, probe. More or less.	none	chatter	m	any	any	any	any	any	any						
@@ -2508,7 +2508,7 @@ rd_entry_back_b09_1__v02	rd_entry_back_b09_1	rd_entry_back_b09	1	mission_control
 rd_entry_back_b09_2	rd_entry_back_b09_2	rd_entry_back_b09	2	probe	flight.probe_entry_back	radio				0		[beeps around itself]	none	chatter	both	any	any	any	any	any	any	curious					
 rd_entry_back_b10_1	rd_entry_back_b10_1	rd_entry_back_b10	1	probe	flight.probe_entry_back	radio				0		[beeps tiredly]	none	chatter	both	any	any	any	any	any	any	sleepy					
 rd_entry_back_b10_2	rd_entry_back_b10_2	rd_entry_back_b10	2	mission_control	flight.probe_entry_back	radio				0	Ya casi está. Luego descansas.	Almost done. Rest after.	none	chatter	m	any	any	any	any	any	any						
-rd_entry_back_b10_2__v02	rd_entry_back_b10_2	rd_entry_back_b10	2	mission_control	flight.probe_entry_back	radio				0	No te duermas, falta el paracaídas.	Don't fall asleep, there's still the parachute.	none	chatter	m	any	any	any	any	any	any						
+rd_entry_back_b10_2__v02	rd_entry_back_b10_2	rd_entry_back_b10	2	mission_control	flight.probe_entry_back	radio			has_chute=1	0	No te duermas, falta el paracaídas.	Don't fall asleep, there's still the parachute.	none	chatter	m	any	any	any	any	any	any						
 rd_entry_back_b11_1	rd_entry_back_b11_1	rd_entry_back_b11	1	probe	flight.probe_entry_back	radio				0		[beeps curiously]	none	chatter	both	any	any	any	any	any	any	curious					
 rd_entry_back_b11_2	rd_entry_back_b11_2	rd_entry_back_b11	2	mission_control	flight.probe_entry_back	radio				0	Sí, seguimos aquí. No nos movimos.	Yes, still here. We didn't move.	none	chatter	m	any	any	any	any	any	any						
 rd_entry_back_b11_2__v02	rd_entry_back_b11_2	rd_entry_back_b11	2	mission_control	flight.probe_entry_back	radio				0	Aquí seguimos, sonda. Mordiendo lápices.	Still here, probe. Chewing pencils.	none	chatter	m	any	any	any	any	any	any						
@@ -2566,7 +2566,7 @@ rd_entry_back_b28_2	rd_entry_back_b28_2	rd_entry_back_b28	2	probe	flight.probe_e
 rd_entry_back_b29_1	rd_entry_back_b29_1	rd_entry_back_b29	1	probe	flight.probe_entry_back	radio				0		[beeps three times]	none	chatter	both	any	any	any	any	any	any	happy					
 rd_entry_back_b29_2	rd_entry_back_b29_2	rd_entry_back_b29	2	mission_control	flight.probe_entry_back	radio				0	Tres pitidos. Está contenta.	Three beeps. It's happy.	none	chatter	m	any	any	any	any	any	any						
 rd_entry_back_b29_2__v02	rd_entry_back_b29_2	rd_entry_back_b29	2	mission_control	flight.probe_entry_back	radio				0	Te oímos las tres veces, sonda.	We heard all three, probe.	none	chatter	m	any	any	any	any	any	any						
-rd_entry_back_b30_1	rd_entry_back_b30_1	rd_entry_back_b30	1	mission_control	flight.probe_entry_back	radio				0	Ahora el paracaídas, sonda. Y a casa.	Parachute next, probe. Then home.	none	chatter	m	any	any	any	any	any	any						
+rd_entry_back_b30_1	rd_entry_back_b30_1	rd_entry_back_b30	1	mission_control	flight.probe_entry_back	radio			has_chute=1	0	Ahora el paracaídas, sonda. Y a casa.	Parachute next, probe. Then home.	none	chatter	m	any	any	any	any	any	any						
 rd_entry_back_b30_1__v02	rd_entry_back_b30_1	rd_entry_back_b30	1	mission_control	flight.probe_entry_back	radio				0	Lo difícil ya está. Queda bajar.	The hard part's done. Now just come down.	none	chatter	m	any	any	any	any	any	any						
 rd_entry_back_b30_2	rd_entry_back_b30_2	rd_entry_back_b30	2	probe	flight.probe_entry_back	radio				0		[beeps impatiently]	none	chatter	both	any	any	any	any	any	any	curious					
 																											

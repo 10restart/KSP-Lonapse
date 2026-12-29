@@ -1,6 +1,4 @@
 id	line	scene	seq	speaker	trigger	channel	on	to	when	prefer	spanish	english	band	type	gender	phase	cause	job	trait	topic	core	beep	body	who	cooldown	priority	registration	emotion
-re_orb_s1_1	re_orb_s1_1	re_orb_s1	1	mission_control	flight.chatter	radio				0	Preparad la maniobra de desorbitación.	Prepare the deorbit maneuver.	calm	chatter	m	orbit	any	any	any	any	any							
-re_orb_s1_2	re_orb_s1_2	re_orb_s1	2	kerbal_a	flight.chatter	radio				0	Recibido, orientando al retrógrado.	Copy, pointing retrograde.	calm	chatter	both	orbit	any	any	any	any	any							focused
 in_pl_calm_a_1	in_pl_calm_a_1	in_pl_calm_a	1	kerbal_a	flight.part_lost	radio				0	¿Eso que se aleja es nuestro?	Is that thing drifting away ours?	calm	chatter	both	any	any	any	any	any	any							
 in_pl_calm_a_2	in_pl_calm_a_2	in_pl_calm_a	2	mission_control	flight.part_lost	radio				0	Parece que sí. No pasa nada, seguid.	Looks like it. No problem, carry on.	calm	chatter	m	any	any	any	any	any	any							
 in_pl_calm_b_1	in_pl_calm_b_1	in_pl_calm_b	1	kerbal_a	flight.part_lost	radio				0	Algo pequeño se ha soltado. Nada grave.	Something small came loose. Nothing serious.	calm	chatter	both	any	any	any	any	any	any							focused
@@ -458,7 +456,7 @@ rl_solo_02	rl_solo_02	rl_solo_02	1	kerbal_a	flight.relief	radio				0	La radio vu
 rl_solo_03	rl_solo_03	rl_solo_03	1	kerbal_a	flight.relief	radio				0	Nada se ha soltado. Creo.	Nothing came loose. I think.	none	chatter	both	any	any	any	any	any	any							
 rl_solo_04	rl_solo_04	rl_solo_04	1	kerbal_a	flight.relief	radio				0	Eso ha sido intenso. Pero ya pasó.	That was intense. But it's over.	none	chatter	both	any	any	any	any	any	any							
 rl_solo_05	rl_solo_05	rl_solo_05	1	kerbal_a	flight.relief	radio				0	Puedo soltar el asiento. Ya puedo soltarlo.	I can let go of the seat. I can let go now.	none	chatter	both	any	any	any	any	any	any							
-rl_solo_06	rl_solo_06	rl_solo_06	1	kerbal_a	flight.relief	radio				0	El escudo ha cumplido. Gracias, escudo.	The shield did its job. Thanks, shield.	none	chatter	both	any	any	any	any	any	any							
+rl_solo_06	rl_solo_06	rl_solo_06	1	kerbal_a	flight.relief	radio			heat_shield=1	0	El escudo ha cumplido. Gracias, escudo.	The shield did its job. Thanks, shield.	none	chatter	both	any	any	any	any	any	any							
 rl_solo_07	rl_solo_07	rl_solo_07	1	kerbal_a	flight.relief	radio				0	Ya no brilla nada fuera. Qué alivio.	Nothing is glowing outside anymore. What a relief.	none	chatter	both	any	any	any	any	any	any							
 rl_solo_08	rl_solo_08	rl_solo_08	1	kerbal_a	flight.relief	radio				0	Respiro otra vez. Lo prometo.	I'm breathing again. I promise.	none	chatter	both	any	any	any	any	any	any							
 rl_solo_09	rl_solo_09	rl_solo_09	1	kerbal_a	flight.relief	radio				0	¿Se me ha quemado el pelo? No, todo bien.	Did my hair get singed? No, all good.	none	chatter	both	any	any	any	any	any	any							
@@ -484,7 +482,7 @@ rl_pair_04_2__v02	rl_pair_04_2	rl_pair_04	2	kerbal_a	flight.relief	radio				0	Re
 rl_pair_05_1	rl_pair_05_1	rl_pair_05	1	kerbal_a	flight.relief	radio				0	Control, el calor ha bajado. Todo estable.	Control, the heat has dropped. All stable.	none	chatter	both	any	any	any	any	any	any							
 rl_pair_05_1__v02	rl_pair_05_1	rl_pair_05	1	kerbal_a	flight.relief	radio				0	Fuera ya no brilla. Todo estable.	No more glow outside. All stable.	none	chatter	both	any	any	any	any	any	any							
 rl_pair_05_2	rl_pair_05_2	rl_pair_05	2	mission_control	flight.relief	radio				0	Recibido. Buen trabajo con el ángulo.	Copy. Good work with the angle.	none	chatter	m	any	any	any	any	any	any							
-rl_pair_05_2__v02	rl_pair_05_2	rl_pair_05	2	mission_control	flight.relief	radio				0	Perfecto. Preparad los paracaídas.	Perfect. Get the parachutes ready.	none	chatter	m	any	any	any	any	any	any							
+rl_pair_05_2__v02	rl_pair_05_2	rl_pair_05	2	mission_control	flight.relief	radio			has_chute=1	0	Perfecto. Preparad los paracaídas.	Perfect. Get the parachutes ready.	none	chatter	m	any	any	any	any	any	any							
 vl_lost_01	vl_lost_01	vl_lost_01	1	mission_control	flight.vessel_lost	radio				0	Hemos perdido la telemetría.	We've lost telemetry.	tense	warning	m	any	any	any	any	any	any							
 vl_lost_01__v02	vl_lost_01	vl_lost_01	1	mission_control	flight.vessel_lost	radio				0	Sin telemetría. La sonda ya no responde.	No telemetry. The probe isn't responding anymore.	tense	warning	m	any	any	any	any	any	any							
 vl_lost_01__v03	vl_lost_01	vl_lost_01	1	mission_control	flight.vessel_lost	radio				0	Señal perdida. Creo que eso fue el suelo.	Signal lost. I think that was the ground.	tense	warning	m	any	any	any	any	any	any							
@@ -620,7 +618,7 @@ af_crash_30_1	af_crash_30_1	af_crash_30	1	kerbal_a	flight.crash	radio			flight s
 af_crash_30_2	af_crash_30_2	af_crash_30	2	mission_control	flight.crash	radio			flight suborbital orbit escape	0	Comprueba la presión ahora mismo.	Check the pressure right now.	tense	chatter	m	any	any	any	any	any	any							
 af_crash_31_1	af_crash_31_1	af_crash_31	1	kerbal_a	flight.crash	radio			flight suborbital orbit escape	0	¡No responde ningún mando!	None of the controls respond!	tense	chatter	both	any	any	any	any	any	any							
 af_crash_31_2	af_crash_31_2	af_crash_31	2	mission_control	flight.crash	radio			flight suborbital orbit escape	0	Tranquilo todo. Prueba uno cada vez.	Easy now. Try them one at a time.	tense	chatter	m	any	any	any	any	any	any							
-af_crash_32_1	af_crash_32_1	af_crash_32	1	kerbal_a	flight.crash	radio			flight	0	¡Caigo, Control! ¡La nave se ha roto!	I'm falling, Control! The craft broke!	tense	chatter	both	any	any	any	any	any	any							
+af_crash_32_1	af_crash_32_1	af_crash_32	1	kerbal_a	flight.crash	radio			flight has_chute=1	0	¡Caigo, Control! ¡La nave se ha roto!	I'm falling, Control! The craft broke!	tense	chatter	both	any	any	any	any	any	any							
 af_crash_32_2	af_crash_32_2	af_crash_32	2	mission_control	flight.crash	radio			flight	0	Te sigo. Busca el paracaídas.	I'm tracking you. Find the parachute.	tense	chatter	m	any	any	any	any	any	any							
 af_crash_33_1	af_crash_33_1	af_crash_33	1	kerbal_a	flight.crash	radio			flight	0	¡Demasiada presión! ¡Se ha partido!	Too much pressure! It snapped!	tense	chatter	both	any	any	any	any	any	any							
 af_crash_33_2	af_crash_33_2	af_crash_33	2	mission_control	flight.crash	radio			flight	0	Copiado. Mantén la cabina estable.	Copy. Keep the cabin stable.	tense	chatter	m	any	any	any	any	any	any							
@@ -808,7 +806,7 @@ af_after_wreck_59_1	af_after_wreck_59_1	af_after_wreck_59	1	kerbal_a	flight.afte
 af_after_wreck_59_2	af_after_wreck_59_2	af_after_wreck_59	2	mission_control	flight.after_wreck	radio			flight	0	Menos velocidad si puedes.	Less speed if you can.	calm	chatter	m	any	any	any	any	any	any							
 af_after_wreck_60_1	af_after_wreck_60_1	af_after_wreck_60	1	kerbal_a	flight.after_wreck	radio			flight	0	Veo el suelo girar.	I can see the ground spinning.	calm	chatter	both	any	any	any	any	any	any							
 af_after_wreck_60_2	af_after_wreck_60_2	af_after_wreck_60	2	mission_control	flight.after_wreck	radio			flight	0	Mira los instrumentos, no la ventana.	Look at the instruments, not the window.	calm	chatter	m	any	any	any	any	any	any							
-af_after_wreck_61_1	af_after_wreck_61_1	af_after_wreck_61	1	mission_control	flight.after_wreck	radio			flight	0	Cuando puedas, abre el paracaídas.	When you can, open the parachute.	calm	chatter	m	any	any	any	any	any	any							
+af_after_wreck_61_1	af_after_wreck_61_1	af_after_wreck_61	1	mission_control	flight.after_wreck	radio			flight has_chute=1	0	Cuando puedas, abre el paracaídas.	When you can, open the parachute.	calm	chatter	m	any	any	any	any	any	any							
 af_after_wreck_61_2	af_after_wreck_61_2	af_after_wreck_61	2	kerbal_a	flight.after_wreck	radio			flight	0	Voy demasiado rápido todavía.	I'm still going too fast.	calm	chatter	both	any	any	any	any	any	any							
 af_after_wreck_61_3	af_after_wreck_61_3	af_after_wreck_61	3	mission_control	flight.after_wreck	radio			flight	0	Entonces espera. Yo te aviso.	Then wait. I'll tell you when.	calm	chatter	m	any	any	any	any	any	any							
 af_after_wreck_62_1	af_after_wreck_62_1	af_after_wreck_62	1	kerbal_a	flight.after_wreck	radio			flight	0	Ya casi no noto los mandos.	I can barely feel the controls.	calm	chatter	both	any	any	any	any	any	any							
@@ -1311,9 +1309,9 @@ scare_over_02_1	scare_over_02_1	scare_over_02	1	kerbal_a	flight.scare_over	radio
 scare_over_02_2	scare_over_02_2	scare_over_02	2	mission_control	flight.scare_over	radio				0	Lo confirmamos. Seguís vivos.	We confirm. You are still alive.	calm	chatter	m	any	any	any	any	any	any							
 scare_over_03_1	scare_over_03_1	scare_over_03	1	mission_control	flight.scare_over	radio				0	¿Todo bien ahí arriba?	Everything okay up there?	calm	chatter	m	any	any	any	any	any	any							
 scare_over_03_2	scare_over_03_2	scare_over_03	2	kerbal_a	flight.scare_over	radio				0	Ahora sí. Antes no.	Now it is. It was not before.	calm	chatter	both	any	any	any	any	any	any							
-scare_over_04_1	scare_over_04_1	scare_over_04	1	kerbal_a	flight.scare_over	radio				0	¿Habéis oído los gritos?	Did you hear the screaming?	calm	chatter	both	any	any	any	any	any	any							
+scare_over_04_1	scare_over_04_1	scare_over_04	1	kerbal_a	flight.scare_over	radio			screamed=1	0	¿Habéis oído los gritos?	Did you hear the screaming?	calm	chatter	both	any	any	any	any	any	any							
 scare_over_04_2	scare_over_04_2	scare_over_04	2	mission_control	flight.scare_over	radio				0	Los ha oído todo el edificio.	The whole building heard it.	calm	chatter	m	any	any	any	any	any	any							
-scare_over_05_1	scare_over_05_1	scare_over_05	1	kerbal_a	flight.scare_over	radio				0	Control, olvidad esos gritos.	Control, forget that screaming.	calm	chatter	both	any	any	any	any	any	any							
+scare_over_05_1	scare_over_05_1	scare_over_05	1	kerbal_a	flight.scare_over	radio			screamed=1	0	Control, olvidad esos gritos.	Control, forget that screaming.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_05_2	scare_over_05_2	scare_over_05	2	mission_control	flight.scare_over	radio				0	Está todo grabado.	It is all on tape.	calm	chatter	m	any	any	any	any	any	any							
 scare_over_06_1	scare_over_06_1	scare_over_06	1	mission_control	flight.scare_over	radio				0	Eso ha estado muy cerca.	That was very close.	calm	chatter	m	any	any	any	any	any	any							
 scare_over_06_2	scare_over_06_2	scare_over_06	2	kerbal_a	flight.scare_over	radio				0	Demasiado cerca.	Too close.	calm	chatter	both	any	any	any	any	any	any							
@@ -1321,7 +1319,7 @@ scare_over_07_1	scare_over_07_1	scare_over_07	1	kerbal_a	flight.scare_over	radio
 scare_over_07_2	scare_over_07_2	scare_over_07	2	mission_control	flight.scare_over	radio				0	Nosotros tampoco.	Neither do we.	calm	chatter	m	any	any	any	any	any	any							
 scare_over_08_1	scare_over_08_1	scare_over_08	1	kerbal_a	flight.scare_over	radio				0	Ya pasó. Ya pasó.	It is over. It is over.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_08_2	scare_over_08_2	scare_over_08	2	mission_control	flight.scare_over	radio				0	Tranquilo todo el mundo. Buen trabajo.	Everybody calm down. Good work.	calm	chatter	m	any	any	any	any	any	any							
-scare_over_09_1	scare_over_09_1	scare_over_09	1	mission_control	flight.scare_over	radio				0	Ya podéis dejar de gritar.	You can stop screaming now.	calm	chatter	m	any	any	any	any	any	any							
+scare_over_09_1	scare_over_09_1	scare_over_09	1	mission_control	flight.scare_over	radio			screamed=1	0	Ya podéis dejar de gritar.	You can stop screaming now.	calm	chatter	m	any	any	any	any	any	any							
 scare_over_09_2	scare_over_09_2	scare_over_09	2	kerbal_a	flight.scare_over	radio				0	Danos un minuto.	Give us a minute.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_10_1	scare_over_10_1	scare_over_10	1	kerbal_a	flight.scare_over	radio				0	Control, necesito pantalones nuevos.	Control, I need new pants.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_10_2	scare_over_10_2	scare_over_10	2	mission_control	flight.scare_over	radio				0	Lo apuntamos en la lista.	We are adding it to the list.	calm	chatter	m	any	any	any	any	any	any							
@@ -1336,7 +1334,7 @@ scare_over_14_1	scare_over_14_1	scare_over_14	1	kerbal_a	flight.scare_over	radio
 scare_over_15_1	scare_over_15_1	scare_over_15	1	kerbal_a	flight.scare_over	radio				0	Uf. Por los pelos.	Phew. Just barely.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_16_1	scare_over_16_1	scare_over_16	1	kerbal_a	flight.scare_over	radio				0	Eso ha sido divertido. ¿Otra vez?	That was fun. Again?	calm	chatter	both	any	any	any	badass	any	any							
 scare_over_16_2	scare_over_16_2	scare_over_16	2	mission_control	flight.scare_over	radio				0	No. Nunca más.	No. Never again.	calm	chatter	m	any	any	any	badass	any	any							
-scare_over_17_1	scare_over_17_1	scare_over_17	1	kerbal_a	flight.scare_over	radio				0	¿Por qué gritaba todo el mundo?	Why was everybody screaming?	calm	chatter	both	any	any	any	badass	any	any							
+scare_over_17_1	scare_over_17_1	scare_over_17	1	kerbal_a	flight.scare_over	radio			screamed=1	0	¿Por qué gritaba todo el mundo?	Why was everybody screaming?	calm	chatter	both	any	any	any	badass	any	any							
 scare_over_17_2	scare_over_17_2	scare_over_17	2	mission_control	flight.scare_over	radio				0	Mira tu altímetro y lo sabrás.	Look at your altimeter and you will know.	calm	chatter	m	any	any	any	badass	any	any							
 scare_over_18_1	scare_over_18_1	scare_over_18	1	kerbal_a	flight.scare_over	radio				0	Quiero bajarme. Ahora mismo.	I want to get off. Right now.	calm	chatter	both	any	any	any	nervous	any	any							
 scare_over_18_2	scare_over_18_2	scare_over_18	2	mission_control	flight.scare_over	radio				0	Espera a que pare la nave.	Wait until the ship stops.	calm	chatter	m	any	any	any	nervous	any	any							
@@ -1350,11 +1348,11 @@ scare_over_ic_03_1	scare_over_ic_03_1	scare_over_ic_03	1	kerbal_b	flight.scare_o
 scare_over_ic_03_2	scare_over_ic_03_2	scare_over_ic_03	2	kerbal_a	flight.scare_over	intercom				0	Sí. Yo también los abro.	Yes. I am opening mine too.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_04_1	scare_over_ic_04_1	scare_over_ic_04	1	kerbal_a	flight.scare_over	intercom				0	Creía que no lo contábamos.	I thought we were not going to make it.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_04_2	scare_over_ic_04_2	scare_over_ic_04	2	kerbal_b	flight.scare_over	intercom				0	Yo ya me había despedido.	I had already said goodbye.	calm	chatter	both	any	any	any	any	any	any							
-scare_over_ic_05_1	scare_over_ic_05_1	scare_over_ic_05	1	kerbal_a	flight.scare_over	intercom				0	Nadie habla de esos gritos. ¿Vale?	Nobody talks about that screaming. Okay?	calm	chatter	both	any	any	any	any	any	any							
+scare_over_ic_05_1	scare_over_ic_05_1	scare_over_ic_05	1	kerbal_a	flight.scare_over	intercom			screamed=1	0	Nadie habla de esos gritos. ¿Vale?	Nobody talks about that screaming. Okay?	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_05_2	scare_over_ic_05_2	scare_over_ic_05	2	kerbal_b	flight.scare_over	intercom				0	¿Qué gritos?	What screaming?	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_06_1	scare_over_ic_06_1	scare_over_ic_06	1	kerbal_b	flight.scare_over	intercom				0	¿Estamos vivos?	Are we alive?	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_06_2	scare_over_ic_06_2	scare_over_ic_06	2	kerbal_a	flight.scare_over	intercom				0	Eso parece.	Looks like it.	calm	chatter	both	any	any	any	any	any	any							
-scare_over_ic_07_1	scare_over_ic_07_1	scare_over_ic_07	1	kerbal_a	flight.scare_over	intercom				0	Todo controlado.	Everything under control.	calm	chatter	both	any	any	any	any	any	any							
+scare_over_ic_07_1	scare_over_ic_07_1	scare_over_ic_07	1	kerbal_a	flight.scare_over	intercom			screamed=1	0	Todo controlado.	Everything under control.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_07_2	scare_over_ic_07_2	scare_over_ic_07	2	kerbal_b	flight.scare_over	intercom				0	Estabas gritando.	You were screaming.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_07_3	scare_over_ic_07_3	scare_over_ic_07	3	kerbal_a	flight.scare_over	intercom				0	Con control.	With control.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_08_1	scare_over_ic_08_1	scare_over_ic_08	1	kerbal_b	flight.scare_over	intercom				0	Puedes soltarme el brazo.	You can let go of my arm.	calm	chatter	both	any	any	any	any	any	any							
@@ -1363,7 +1361,7 @@ scare_over_ic_09_1	scare_over_ic_09_1	scare_over_ic_09	1	kerbal_a	flight.scare_o
 scare_over_ic_09_2	scare_over_ic_09_2	scare_over_ic_09	2	kerbal_b	flight.scare_over	intercom				0	Lo oigo desde aquí.	I can hear it from here.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_10_1	scare_over_ic_10_1	scare_over_ic_10	1	kerbal_b	flight.scare_over	intercom				0	La próxima vez piloto yo.	Next time I fly.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_10_2	scare_over_ic_10_2	scare_over_ic_10	2	kerbal_a	flight.scare_over	intercom				0	Entonces gritaré yo más.	Then I will scream even more.	calm	chatter	both	any	any	any	any	any	any							
-scare_over_ic_11_1	scare_over_ic_11_1	scare_over_ic_11	1	kerbal_a	flight.scare_over	intercom				0	¿Quién ha gritado tan agudo?	Who screamed that high?	calm	chatter	both	any	any	any	any	any	any							
+scare_over_ic_11_1	scare_over_ic_11_1	scare_over_ic_11	1	kerbal_a	flight.scare_over	intercom			screamed=1	0	¿Quién ha gritado tan agudo?	Who screamed that high?	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_11_2	scare_over_ic_11_2	scare_over_ic_11	2	kerbal_b	flight.scare_over	intercom				0	Prefiero no decirlo.	I would rather not say.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_12_1	scare_over_ic_12_1	scare_over_ic_12	1	kerbal_a	flight.scare_over	intercom				0	Casi nos matamos.	We almost died.	calm	chatter	both	any	any	any	any	any	any							
 scare_over_ic_12_2	scare_over_ic_12_2	scare_over_ic_12	2	kerbal_b	flight.scare_over	intercom				0	Casi no cuenta.	Almost does not count.	calm	chatter	both	any	any	any	any	any	any							

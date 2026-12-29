@@ -52,6 +52,11 @@ namespace Lonapse
         public bool told;           // the Space Center talked about it, or let it pass
         public string voice = "";   // of a probe, the name of its beeps
         public string from = "";    // the ship they left in
+        // Who this kerbal is. KSP takes a tourist off the roster when the contract is done, and the debrief comes after that.
+        public string job = "";     // pilot, engineer, scientist, tourist or any. Empty in a log from before
+        public bool female, badass, veteran;
+        public float courage = 0.5f, stupidity = 0.5f;
+        public bool Tourist { get { return !probe && job == "tourist"; } }
         public string body = "", phase = "";    // where they are now, or where it ended
         public int crew;            // kerbals aboard now
         public readonly List<TripGoal> goals = new List<TripGoal>();
@@ -150,6 +155,8 @@ namespace Lonapse
             if (voice.Length > 0) add("voice", Clean(voice));
             foreach (KeyValuePair<string, double> n in nums) add("num", n.Key + "|" + n.Value.ToString("R", Inv));
             if (from.Length > 0) add("from", Clean(from));
+            if (job.Length > 0) add("person", Clean(job) + "|" + (female ? "f" : "m") + "|" + courage.ToString("R", Inv) + "|" + stupidity.ToString("R", Inv)
+                                            + "|" + (badass ? "1" : "0") + "|" + (veteran ? "1" : "0"));
             if (body.Length > 0) add("body", Clean(body));
             if (phase.Length > 0) add("phase", phase);
             foreach (TripGoal g in goals) add("goal", Clean(g.id) + "|" + g.done.ToString(Inv) + "|" + g.total.ToString(Inv) + "|" + g.state);
@@ -182,6 +189,19 @@ namespace Lonapse
                     case "from": t.from = v; break;
                     case "body": t.body = v; break;
                     case "phase": t.phase = v; break;
+                    case "person":
+                    {
+                        string[] p = v.Split('|');
+                        double c;
+                        if (p.Length != 6 || p[0].Length == 0 || !Read(p[2], out c) || !Read(p[3], out d)) break;
+                        t.job = p[0];
+                        t.female = p[1] == "f";
+                        t.courage = (float)c;
+                        t.stupidity = (float)d;
+                        t.badass = p[4] == "1";
+                        t.veteran = p[5] == "1";
+                        break;
+                    }
                     case "goal":
                     {
                         string[] p = v.Split('|');
@@ -219,7 +239,7 @@ namespace Lonapse
         public string Describe(double now)
         {
             var sb = new StringBuilder();
-            sb.Append(name).Append(probe ? " (probe)" : "").Append(", ").Append(ship).Append(joined ? ", joined in flight" : "");
+            sb.Append(name).Append(probe ? " (probe)" : Tourist ? " (tourist)" : "").Append(", ").Append(ship).Append(joined ? ", joined in flight" : "");
             sb.Append(", ").Append(Span((how == TripEnd.Open ? now : end) - start));
             if (how != TripEnd.Open) sb.Append(", ").Append(how.ToString().ToLowerInvariant());
             if (told) sb.Append(", talked about");

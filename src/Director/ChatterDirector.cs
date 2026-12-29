@@ -1996,6 +1996,8 @@ namespace Lonapse
             if (DockRead) return;   // the numbers are being read
             if (host.probeMode)
             {
+                // Mission Control talks to the probe about the approach, with the real distance and closing speed
+                if (RuntimeOn && host.settings.runtimeReports && TryRuntimeProbeTopic("docking")) return;
                 // the probe has no crew to call it: its own beeps (a probe scene for the event when there is one)
                 string why = PlayProbeCallout("dock_approach", null, "docking approach");
                 if (why != null) Log.Info("Probe docking approach not played: " + why);
@@ -2035,6 +2037,7 @@ namespace Lonapse
         /// <summary>Docked. A hard dock is a warning: it cuts chatter and plays the dock_hard scene.</summary>
         public void EnqueueDocked(bool hard, float speed)
         {
+            tourists.Happened(TouristMoment.Docked);
             if (DockCaptured(hard, speed) || AftermathOn || Somber) return;
             DockedTalk(hard);
         }
@@ -2045,7 +2048,6 @@ namespace Lonapse
             if (AlarmOnAir) return;
             if (host.probeMode)
             {
-                if (!hard && RuntimeOn && host.settings.runtimeReports && TryRuntimeProbeTopic("docking")) return;
                 EnqueueProbeReaction(ProbeRules.Docked, hard ? 0.4f : 0.8f, hard); return;
             }
             if (!host.CanStartAudio || radioSilent) return;
@@ -2444,8 +2446,10 @@ namespace Lonapse
             if (modHold) holdoff = Math.Max(holdoff, 0.5f);
             if (!host.ModHoldsAir) UpdateEvents(modHold);
             if (!modHold) RuntimeTick();
+            FactTick(dt);
             MomentTick(modHold);
             RoverTick(modHold || MaydayWaits);
+            TouristTick(dt, modHold || MaydayWaits);
             ScreamTick(dt);
             PlaneTick(dt, modHold || MaydayWaits);
             AftermathTick(modHold);
@@ -2637,6 +2641,7 @@ namespace Lonapse
                           + (string.IsNullOrEmpty(topic) ? "" : "/topic " + topic);
             if (!host.CanStartAudio) return "not played: gate " + host.gateReason;
             if (!PhraseClips.Loaded) return "not played: Lonapse table not loaded (" + PhraseClips.status + ")";
+            if (TouristWatch.FromEvent(evt) != TouristMoment.None) return DebugPlayTourists(TouristWatch.FromEvent(evt));
             if (host.probeMode) return DebugPlayProbe(evt, phase, topic); // probe scenes only
             if (PhraseTable.IsProbeCrewEvent(evt)) return DebugPlayProbeCrew();
 

@@ -78,7 +78,7 @@ pk_mtm_hail_01_1	pk_mtm_hail_01_1	pk_mtm_hail_01	1	probe	flight.probe_hail	radio
 pk_mtm_hail_01_2	pk_mtm_hail_01_2	pk_mtm_hail_01	2	mission_control	flight.probe_hail	radio				0	Hola, MTM. Sigues en marcha, ¿eh?	Hi, MTM. Still going, huh?	calm	chatter	m	idle	any	any	any	any	mtm						
 pk_mtm_hail_02_1	pk_mtm_hail_02_1	pk_mtm_hail_02	1	probe	flight.probe_hail	radio				0		[beeps a question]	calm	chatter	both	idle	any	any	any	any	mtm	curious					
 pk_mtm_hail_02_2	pk_mtm_hail_02_2	pk_mtm_hail_02	2	mission_control	flight.probe_hail	radio				0	Sí, MTM, la carga va bien atada.	Yes, MTM, the cargo is tied down well.	calm	chatter	m	idle	any	any	any	any	mtm						
-pk_mtm_hail_03_1	pk_mtm_hail_03_1	pk_mtm_hail_03	1	probe	flight.probe_hail	radio				0		[beeps very slowly]	calm	chatter	both	idle	any	any	any	any	mtm	bored					
+pk_mtm_hail_03_1	pk_mtm_hail_03_1	pk_mtm_hail_03	1	probe	flight.probe_hail	radio			day>=2	0		[beeps very slowly]	calm	chatter	both	idle	any	any	any	any	mtm	bored					
 pk_mtm_hail_03_2	pk_mtm_hail_03_2	pk_mtm_hail_03	2	mission_control	flight.probe_hail	radio				0	Ya sabemos que el viaje es largo. Lo dijiste ayer.	We know the trip is long. You said so yesterday.	calm	chatter	m	idle	any	any	any	any	mtm						
 pk_mtm_hail_04_1	pk_mtm_hail_04_1	pk_mtm_hail_04	1	probe	flight.probe_hail	radio				0		[beeps a delivery report]	calm	chatter	both	idle	any	any	any	any	mtm	proud					
 pk_mtm_hail_04_2	pk_mtm_hail_04_2	pk_mtm_hail_04	2	mission_control	flight.probe_hail	radio				0	Entrega a tiempo. Como siempre, MTM.	Delivered on time. As always, MTM.	calm	chatter	m	idle	any	any	any	any	mtm						
@@ -129,7 +129,7 @@ pp_okto_hail_01_2	pp_okto_hail_01_2	pp_okto_hail_01	2	mission_control	flight.pro
 pp_okto_hail_01_3	pp_okto_hail_01_3	pp_okto_hail_01	3	probe	flight.probe_hail	radio				0		[beeps even more smugly]	calm	chatter	both	idle	any	any	any	any	okto	proud					
 pp_okto_hail_02_1	pp_okto_hail_02_1	pp_okto_hail_02	1	probe	flight.probe_hail	radio				0		[beeps impatiently]	calm	chatter	both	idle	any	any	any	any	okto	curious					
 pp_okto_hail_02_2	pp_okto_hail_02_2	pp_okto_hail_02	2	mission_control	flight.probe_hail	radio				0	¿Ya te aburres? Te buscaremos algo más difícil.	Bored already? We'll find you something harder.	calm	chatter	m	idle	any	any	any	any	okto						
-pp_okto_hail_03_1	pp_okto_hail_03_1	pp_okto_hail_03	1	probe	flight.probe_hail	radio				0		[beeps very impatiently]	calm	chatter	both	idle	any	any	any	any	okto	bored					
+pp_okto_hail_03_1	pp_okto_hail_03_1	pp_okto_hail_03	1	probe	flight.probe_hail	radio			has_node=1	0		[beeps very impatiently]	calm	chatter	both	idle	any	any	any	any	okto	bored					
 pp_okto_hail_03_2	pp_okto_hail_03_2	pp_okto_hail_03	2	mission_control	flight.probe_hail	radio				0	Paciencia, Okto. Ya llegará la maniobra.	Patience, Okto. The maneuver will come.	calm	chatter	m	idle	any	any	any	any	okto						
 pp_okto_hail_03_3	pp_okto_hail_03_3	pp_okto_hail_03	3	probe	flight.probe_hail	radio				0		[beeps with a sigh]	calm	chatter	both	idle	any	any	any	any	okto	bored					
 pp_okto_hail_04_1	pp_okto_hail_04_1	pp_okto_hail_04	1	probe	flight.probe_hail	radio				0		[beeps very precisely]	calm	chatter	both	idle	any	any	any	any	okto	proud					
@@ -168,7 +168,7 @@ pp_stayputnik_hail_01_2	pp_stayputnik_hail_01_2	pp_stayputnik_hail_01	2	mission_
 pp_stayputnik_hail_01_3	pp_stayputnik_hail_01_3	pp_stayputnik_hail_01	3	probe	flight.probe_hail	radio				0		[beeps contentedly]	calm	chatter	both	idle	any	any	any	any	stayputnik	happy					
 pp_stayputnik_hail_02_1	pp_stayputnik_hail_02_1	pp_stayputnik_hail_02	1	probe	flight.probe_hail	radio				0		[beeps hopefully]	calm	chatter	both	idle	any	any	any	any	stayputnik	curious					
 pp_stayputnik_hail_02_2	pp_stayputnik_hail_02_2	pp_stayputnik_hail_02	2	mission_control	flight.probe_hail	radio				0	Siempre te escuchamos, veterano.	We always listen, veteran.	calm	chatter	m	idle	any	any	any	any	stayputnik						
-pp_stayputnik_hail_03_1	pp_stayputnik_hail_03_1	pp_stayputnik_hail_03	1	probe	flight.probe_hail	radio				0		[beeps on and on]	calm	chatter	both	idle	any	any	any	any	stayputnik	proud					
+pp_stayputnik_hail_03_1	pp_stayputnik_hail_03_1	pp_stayputnik_hail_03	1	probe	flight.probe_hail	radio			day>=2	0		[beeps on and on]	calm	chatter	both	idle	any	any	any	any	stayputnik	proud					
 pp_stayputnik_hail_03_2	pp_stayputnik_hail_03_2	pp_stayputnik_hail_03	2	mission_control	flight.probe_hail	radio				0	Lo sabemos. Nos lo contaste ayer.	We know. You told us yesterday.	calm	chatter	m	idle	any	any	any	any	stayputnik						
 pp_stayputnik_hail_03_3	pp_stayputnik_hail_03_3	pp_stayputnik_hail_03	3	probe	flight.probe_hail	radio				0		[beeps on anyway]	calm	chatter	both	idle	any	any	any	any	stayputnik	offended					
 pp_stayputnik_hail_04_1	pp_stayputnik_hail_04_1	pp_stayputnik_hail_04	1	probe	flight.probe_hail	radio				0		[beeps slowly]	calm	chatter	both	idle	any	any	any	any	stayputnik	bored					

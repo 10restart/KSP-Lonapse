@@ -249,25 +249,28 @@ namespace Lonapse
             string why = RuntimeVoice.Missing("mc");
             if (why != null) return "no voices (" + why + ")";
             Goals(job);
+            // a flight from before the log kept who they are
+            KerbalRoster roster = HighLogic.CurrentGame != null ? HighLogic.CurrentGame.CrewRoster : null;
+            if (roster != null) foreach (Trip x in job.Trips) if (!x.probe) FlightLogModule.Person(x, roster[x.key]);
             List<CenterLine> lines = Debrief.Write(table, job, World(), FlightLogModule.Current.book.Before(job.Trips), LonapseAddon.LineMemory, rng);
             if (lines.Count == 0) return "no lines fit";
             Trip t = job.Trips[0];
             if (job.Probe && !job.Lost) probe = ProbeVoice(t);
             var voices = new Dictionary<string, KerbalVoice>();
-            foreach (CenterLine l in lines) Add(l, voices, job.Probe ? t.name : null);
+            foreach (CenterLine l in lines) Add(l, voices, job);
             Log.Info("Debrief lines: " + string.Join(" ", lines.ConvertAll(l => l.Id).ToArray()));
             return t.ship + ", " + job.Trips.Count + (job.Probe ? " probe" : " kerbal(s)") + (job.Lost ? " lost" : " recovered") + ", " + lines.Count + " lines";
         }
 
-        void Add(CenterLine l, Dictionary<string, KerbalVoice> voices, string probeName)
+        void Add(CenterLine l, Dictionary<string, KerbalVoice> voices, DebriefJob job)
         {
             var s = new Said { line = l, who = "MC" };
-            if (l.Role == "probe") s.who = string.IsNullOrEmpty(probeName) ? "Probe" : probeName;
+            if (l.Role == "probe") s.who = string.IsNullOrEmpty(job.Trips[0].name) ? "Probe" : job.Trips[0].name;
             else if (l.Kerbal != null)
             {
                 KerbalVoice k;
-                if (!voices.TryGetValue(l.Kerbal, out k)) voices[l.Kerbal] = k = VoiceOf(l.Kerbal);
-                if (k == null) return;      // gone from the roster
+                if (!voices.TryGetValue(l.Kerbal, out k)) voices[l.Kerbal] = k = VoiceOf(l.Kerbal, settings.personalityEffects) ?? VoiceOf(job.Trips.Find(x => x.key == l.Kerbal), settings.personalityEffects);
+                if (k == null) return;      // gone from the roster, and the log does not know them either
                 s.kerbal = k;
                 s.who = k.displayName;
             }
@@ -368,14 +371,25 @@ namespace Lonapse
 
         // ---------------- voices ----------------
 
-        KerbalVoice VoiceOf(string name)
+        /// <summary>The voice of a kerbal in this save, also one who is not in a ship here. Null when the save has no such kerbal.</summary>
+        internal static KerbalVoice VoiceOf(string name, bool personalityEffects)
         {
             Game g = HighLogic.CurrentGame;
             ProtoCrewMember pcm = g != null && g.CrewRoster != null ? g.CrewRoster[name] : null;
             if (pcm == null) return null;
             KerbalVoice k = KerbalVoice.Create(pcm.name, pcm.courage, pcm.stupidity, pcm.isBadass, pcm.gender == ProtoCrewMember.Gender.Female);
             k.displayName = Names.Localize(pcm.name);
-            k.ApplyPersona(new Persona(pcm.courage, pcm.stupidity, pcm.isBadass, pcm.veteran, pcm.trait), settings.personalityEffects);
+            k.ApplyPersona(new Persona(pcm.courage, pcm.stupidity, pcm.isBadass, pcm.veteran, pcm.trait), personalityEffects);
+            return k;
+        }
+
+        /// <summary>The voice of a kerbal who is not on the roster any more, out of the flight log. The same voice as in the flight.</summary>
+        static KerbalVoice VoiceOf(Trip t, bool personalityEffects)
+        {
+            if (t == null || t.job.Length == 0) return null;
+            KerbalVoice k = KerbalVoice.Create(t.key, t.courage, t.stupidity, t.badass, t.female);
+            k.displayName = t.name;
+            k.ApplyPersona(new Persona(t.courage, t.stupidity, t.badass, t.veteran, t.job), personalityEffects);
             return k;
         }
 

@@ -133,9 +133,6 @@ ct_eng_08_1	chatter	chatter	calm	crew	ct_eng_08	1	both	calm	any	engineer	any	any
 ct_eng_08_2	chatter	chatter	calm	mc	ct_eng_08	2	m	calm	any	engineer	any	any	Disfrútalo mientras dure.	Enjoy it while it lasts. | Enjoy it while it lasts. | Enjoy it. It won't last.	
 ct_sci_01_1	chatter	chatter	calm	crew	ct_sci_01	1	both	calm	any	scientist	any	any	Control, tengo datos nuevos. Muchísimos datos.	Control, I have new data. So much data. | Control, I have new data. So much data. | Control, new data. Tons of it.	
 ct_sci_01_2	chatter	chatter	calm	mc	ct_sci_01	2	m	calm	any	scientist	any	any	Envíalos cuando puedas.	Send them when you can. | Send them when you can. | Send it when you're ready.	
-ct_sci_02_1	chatter	chatter	calm	crew	ct_sci_02	1	both	landed	any	scientist	any	any	No pises esa roca. Es una muestra.	Don't step on that rock. It's a sample. | Don't step on that rock. It's a sample. | Careful. That rock is a sample.	
-ct_sci_02_2	chatter	chatter	calm	crew	ct_sci_02	2	both	landed	any	scientist	any	any	Para ti todas las rocas son muestras.	To you, every rock is a sample. | To you, every rock is a sample. | Every rock is a sample to you.	
-ct_sci_02_3	chatter	chatter	calm	crew	ct_sci_02	3	both	landed	any	scientist	any	any	Exacto.	Exactly. | Exactly. | Correct.	
 ct_sci_03_1	chatter	chatter	calm	crew	ct_sci_03	1	both	orbit	any	scientist	any	any	¿Puedo medir cuánto roncas?	Can I measure how loud you snore? | Can I measure how loud you snore? | I want to measure your snoring.	
 ct_sci_03_2	chatter	chatter	calm	crew	ct_sci_03	2	both	orbit	any	scientist	any	any	No.	No. | No. | Absolutely not.	
 ct_sci_03_3	chatter	chatter	calm	crew	ct_sci_03	3	both	orbit	any	scientist	any	any	Ya lo he medido. Es mucho.	I already measured it. It's a lot. | I already measured it. It's a lot. | Too late. It's loud.	

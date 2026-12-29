@@ -262,6 +262,7 @@ namespace Lonapse
             var nums = new Dictionary<string, double>(); var names = new Dictionary<string, string[]>();
             CollectValues(v, SituationOf(v) ?? "other", nums, names);
             names["probe"] = new[] { RuntimeSpeech.Respell(host.ProbeDisplayName), host.ProbeDisplayName };
+            if (topic == "docking" && !DockValues(v, nums, names)) return false;
             return ContextExchange(topic, "{probe}, actualización recibida. Todo queda registrado.",
                 "{probe}, update received. Everything is logged.", ProbeContext.Mood(topic), nums, names, false);
         }

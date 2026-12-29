@@ -135,7 +135,7 @@ ev_eva_05	ev_eva_05	ev_eva_05	1	mission_control	flight.eva_check	radio				0	Te s
 ev_eva_06_1	ev_eva_06_1	ev_eva_06	1	mission_control	flight.eva_check	radio			eva_wonder=1	0	¿Todo bien por ahí fuera?	All good out there?	calm	chatter	m	any	any	any	any	any	any							
 ev_eva_06_2	ev_eva_06_2	ev_eva_06	2	kerbal_a	flight.eva_check	radio			eva_wonder=1	0	Todo bien. ¡Qué vista!	All good. What a view!	calm	chatter	both	any	any	any	any	any	any							
 ev_eva_06_2__v02	ev_eva_06_2	ev_eva_06	2	kerbal_a	flight.eva_check	radio			eva_wonder=1	0	Todo bien. ¡Qué vista de {here}!	Fine. What a view of {here}!	calm	chatter	both	any	any	any	any	any	any							
-ev_eva_07_1	ev_eva_07_1	ev_eva_07	1	mission_control	flight.eva_check	radio				0	¿Te queda propulsor?	Got propellant left?	calm	chatter	m	any	any	any	any	any	any							
+ev_eva_07_1	ev_eva_07_1	ev_eva_07	1	mission_control	flight.eva_check	radio			jet>=50	0	¿Te queda propulsor?	Got propellant left?	calm	chatter	m	any	any	any	any	any	any							
 ev_eva_07_2	ev_eva_07_2	ev_eva_07	2	kerbal_a	flight.eva_check	radio				0	De sobra, control.	Plenty, control.	calm	chatter	both	any	any	any	any	any	any							
 ev_eva_08_1	ev_eva_08_1	ev_eva_08	1	kerbal_a	flight.eva_check	radio				0	Control, estoy fuera.	Control, I'm outside.	calm	chatter	both	any	any	any	any	any	any							
 ev_eva_08_2	ev_eva_08_2	ev_eva_08	2	mission_control	flight.eva_check	radio				0	Recibido. Muévete con calma.	Copy. Move calmly.	calm	chatter	m	any	any	any	any	any	any							

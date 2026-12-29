@@ -77,7 +77,7 @@ namespace Lonapse
                 lookLeft = 0f;   // the next reading looks ahead right away
             }
             rules.Feet = cfg.heightsInFeet;
-            bool on = cfg.cockpitWarnings && host.CanStartAudio && input.plane;
+            bool on = cfg.cockpitWarnings && host.CanStartSounds && input.plane;
             PlaneWarning say = rules.Update(on ? input : WarningInput.None, dt, realDt, playing);
 
             unheard.Update(on ? WarningInput.None : input, dt, realDt, PlaneWarning.None);

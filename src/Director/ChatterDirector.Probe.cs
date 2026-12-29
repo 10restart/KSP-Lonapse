@@ -658,10 +658,10 @@ namespace Lonapse
             if (a == null) return false;
             string band = KerbalVoice.BandNames[(int)(a.band == Band.Panic ? Band.Tense : a.band)];
             Func<string, Func<Predicate<PhraseScene>, PhraseScene>> pick = b =>
-                f => PickProbe(PhraseTable.ProbeCrewEvent, x => x.Band == b && x.Topic != PhraseTable.StagingJokeTopic && f(x));
+                f => PickProbe(PhraseTable.ProbeCrewEvent, x => x.Band == b && x.Topic == PhraseTable.Any && f(x));
             Func<string, Func<Predicate<PhraseScene>, List<PhraseScene>>> all = b =>
                 f => PhraseClips.Loaded ? PhraseClips.table.ProbeScenesFor(PhraseTable.ProbeCrewEvent, Core, CurrentPhase, false,
-                         x => x.Band == b && x.Topic != PhraseTable.StagingJokeTopic && PhraseClips.Playable(x) && f(x) && SlotsOk(x))
+                         x => x.Band == b && x.Topic == PhraseTable.Any && PhraseClips.Playable(x) && f(x) && SlotsOk(x))
                          : new List<PhraseScene>();
             PhraseScene sc = PreferFor(a, band, pick(band), all(band), null);
             if (sc == null && band != "calm") sc = PreferFor(a, "calm", pick("calm"), all("calm"), null);

@@ -113,7 +113,7 @@ pp_stress_ground_any_1	pp_stress_ground_any_1	pp_stress_ground_any	1	mission_con
 pp_stress_ground_any_2	pp_stress_ground_any_2	pp_stress_ground_any	2	probe	flight.probe_stress	radio				0		[beeps in alarm]	tense	chatter	both	any	ground	any	any	any	any	scared					
 pp_stress_heat_any_1	pp_stress_heat_any_1	pp_stress_heat_any	1	mission_control	flight.probe_stress	radio				0	Hace calor ahí fuera, lo sabemos.	It's hot out there, we know.	tense	chatter	m	any	heat	any	any	any	any						
 pp_stress_heat_any_2	pp_stress_heat_any_2	pp_stress_heat_any	2	probe	flight.probe_stress	radio				0		[beeps feverishly]	tense	chatter	both	any	heat	any	any	any	any	scared					
-pp_stress_heat_hecs_1	pp_stress_heat_hecs_1	pp_stress_heat_hecs	1	probe	flight.probe_stress	radio				0		[beeps in panic]	tense	chatter	both	any	heat	any	any	any	hecs	scared					
+pp_stress_heat_hecs_1	pp_stress_heat_hecs_1	pp_stress_heat_hecs	1	probe	flight.probe_stress	radio			heat_shield=1	0		[beeps in panic]	tense	chatter	both	any	heat	any	any	any	hecs	scared					
 pp_stress_heat_hecs_2	pp_stress_heat_hecs_2	pp_stress_heat_hecs	2	mission_control	flight.probe_stress	radio				0	HECS, el escudo aguanta. Confía en él.	HECS, the shield holds. Trust it.	tense	chatter	m	any	heat	any	any	any	hecs						
 pp_stress_impulse_any_1	pp_stress_impulse_any_1	pp_stress_impulse_any	1	mission_control	flight.probe_stress	radio				0	Eso fue un golpe fuerte. ¿Sigues ahí?	That was a hard knock. Still there?	tense	chatter	m	any	impulse	any	any	any	any						
 pp_stress_impulse_any_2	pp_stress_impulse_any_2	pp_stress_impulse_any	2	probe	flight.probe_stress	radio				0		[beeps faintly]	tense	chatter	both	any	impulse	any	any	any	any	scared					

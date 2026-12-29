@@ -35,7 +35,7 @@ bo_postcards_2	bo_postcards_2	bo_postcards	2	kerbal_a	flight.chatter	radio				0	
 bo_first_song_1	bo_first_song_1	bo_first_song	1	kerbal_a	flight.chatter	radio				0	Control, vamos a cantar una canción.	Control, we're going to sing a song.	calm	chatter	both	idle	any	any	any	any	any							
 bo_first_song_2	bo_first_song_2	bo_first_song	2	mission_control	flight.chatter	radio				0	Bajito, que no os oiga {body}.	Quietly, don't let {body} hear you.	calm	chatter	m	idle	any	any	any	any	any							
 bo_first_song_3	bo_first_song_3	bo_first_song	3	kerbal_a	flight.chatter	radio				0	Demasiado tarde. Ya nos ha oído.	Too late. It already heard us.	calm	chatter	both	idle	any	any	any	any	any							happy
-bo_today_1	bo_today_1	bo_today	1	mission_control	flight.chatter	radio				0	¿Qué tal está {body} hoy?	How's {body} today?	calm	chatter	m	idle	any	any	any	any	any							
+bo_today_1	bo_today_1	bo_today	1	mission_control	flight.chatter	radio			day>=2	0	¿Qué tal está {body} hoy?	How's {body} today?	calm	chatter	m	idle	any	any	any	any	any							
 bo_today_2	bo_today_2	bo_today	2	kerbal_a	flight.chatter	radio				0	Igual que ayer. Sigue en su sitio.	Same as yesterday. Still where we left it.	calm	chatter	both	idle	any	any	any	any	any							bored
 bo_museum_1	bo_museum_1	bo_museum	1	mission_control	flight.chatter	radio				0	Haced muchas fotos. El museo quiere ver {body}.	Take lots of photos. The museum wants to see {body}.	calm	chatter	m	idle	any	any	any	any	any							
 bo_museum_2	bo_museum_2	bo_museum	2	kerbal_a	flight.chatter	radio				0	Ya tenemos doscientas. Todas con mi dedo delante.	We have two hundred already. All with my finger in front.	calm	chatter	both	idle	any	any	any	any	any							happy
@@ -117,10 +117,10 @@ tu_tt_06_2	tu_tt_06_2	tu_tt_06	2	kerbal_b	flight.chatter	intercom				0	Cuatrocie
 tu_tt_06_3	tu_tt_06_3	tu_tt_06	3	kerbal_a	flight.chatter	intercom				0	Yo tengo cuatrocientas tuyas mirando la ventana.	I have four hundred of you looking at the window.	calm	chatter	both	coast	any	tourist_pair	any	any	any							bored
 tu_tt_12_1	tu_tt_12_1	tu_tt_12	1	kerbal_a	flight.chatter	intercom				0	¿Tú te mareas?	Do you get sick?	calm	chatter	both	coast	any	tourist_pair	any	any	any							
 tu_tt_12_2	tu_tt_12_2	tu_tt_12	2	kerbal_b	flight.chatter	intercom				0	Solo cuando me miras así.	Only when you look at me like that.	calm	chatter	both	coast	any	tourist_pair	any	any	any							doubtful
-tp_days_1	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom				0	¿Cuánto tiempo llevamos aquí fuera?	How long have we been out here?	calm	chatter	both	coast	any	any	any	any	any							
-tp_days_1__v02	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom				0	¿Qué día es hoy?	What day is it?	calm	chatter	both	coast	any	any	any	any	any							
-tp_days_1__v03	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom				0	{other}, ¿cuántos días han pasado?	{other}, how many days has it been?	calm	chatter	both	coast	any	any	any	any	any							
-tp_days_1__v04	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom				0	He perdido la cuenta de los días.	I've lost count of the days.	calm	chatter	both	coast	any	any	any	any	any							
+tp_days_1	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom			day>=2	0	¿Cuánto tiempo llevamos aquí fuera?	How long have we been out here?	calm	chatter	both	coast	any	any	any	any	any							
+tp_days_1__v02	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom			day>=2	0	¿Qué día es hoy?	What day is it?	calm	chatter	both	coast	any	any	any	any	any							
+tp_days_1__v03	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom			day>=2	0	{other}, ¿cuántos días han pasado?	{other}, how many days has it been?	calm	chatter	both	coast	any	any	any	any	any							
+tp_days_1__v04	tp_days_1	tp_days	1	kerbal_a	flight.chatter	intercom			day>=2	0	He perdido la cuenta de los días.	I've lost count of the days.	calm	chatter	both	coast	any	any	any	any	any							
 tp_days_2	tp_days_2	tp_days	2	kerbal_b	flight.chatter	intercom				0	Día {day}. Demasiados.	Day {day}. Too many.	calm	chatter	both	coast	any	any	any	any	any							
 tp_days_2__v02	tp_days_2	tp_days	2	kerbal_b	flight.chatter	intercom				0	Día {day}, creo.	Day {day}, I think.	calm	chatter	both	coast	any	any	any	any	any							
 tp_days_2__v03	tp_days_2	tp_days	2	kerbal_b	flight.chatter	intercom				0	Ni idea. ¿Día {day}?	No idea. Day {day}?	calm	chatter	both	coast	any	any	any	any	any							
@@ -190,8 +190,8 @@ cm_132_1	cm_132_1	cm_132	1	mission_control	flight.chatter	radio				0	Informe del
 cm_132_2	cm_132_2	cm_132	2	kerbal_a	flight.chatter	radio				0	¿Muy, muy lejos?	Very, very far?	calm	chatter	both	coast	any	any	any	any	any							
 cm_132_3	cm_132_3	cm_132	3	mission_control	flight.chatter	radio				0	Muy, muy lejos.	Very, very far.	calm	chatter	m	coast	any	any	any	any	any							
 cm_133	cm_133	cm_133	1	kerbal_a	flight.chatter	radio				0	El espacio es grande. Mucho más grande que en los dibujos.	Space is big. Much bigger than in the drawings.	calm	chatter	both	coast	any	any	any	any	any							happy
-cm_134	cm_134	cm_134	1	kerbal_a	flight.chatter	radio				0	He empezado a contar los días. Ya voy por muchos.	I started counting the days. I'm at lots.	calm	chatter	both	coast	any	any	any	any	any							bored
-cm_134__v02	cm_134	cm_134	1	kerbal_a	flight.chatter	radio				0	Días contados: muchos. El día {day}, creo.	Day count: lots. Day {day}, maybe.	calm	chatter	both	coast	any	any	any	any	any							bored
+cm_134	cm_134	cm_134	1	kerbal_a	flight.chatter	radio			day>=3	0	He empezado a contar los días. Ya voy por muchos.	I started counting the days. I'm at lots.	calm	chatter	both	coast	any	any	any	any	any							bored
+cm_134__v02	cm_134	cm_134	1	kerbal_a	flight.chatter	radio			day>=3	0	Días contados: muchos. El día {day}, creo.	Day count: lots. Day {day}, maybe.	calm	chatter	both	coast	any	any	any	any	any							bored
 cm_135	cm_135	cm_135	1	mission_control	flight.chatter	radio				0	Seguimos con vosotros. Aunque tardéis en contestar.	We're still with you. Even if you're slow to answer.	calm	chatter	m	coast	any	any	any	any	any							
 cm_152_1	cm_152_1	cm_152	1	kerbal_a	flight.chatter	radio				0	Control, tengo una teoría nueva.	Control, I have a new theory.	calm	chatter	both	coast	any	scientist	any	any	any							
 cm_152_2	cm_152_2	cm_152	2	mission_control	flight.chatter	radio				0	¿Sobre qué?	About what?	calm	chatter	m	coast	any	scientist	any	any	any							
@@ -203,7 +203,7 @@ cm_190_3	cm_190_3	cm_190	3	kerbal_a	flight.chatter	radio				0	Qué filosófico.	
 mj_weather_rain_1	mj_weather_rain_1	mj_weather_rain	1	mission_control	flight.chatter	radio				0	Aquí abajo llueve sin parar.	It's raining nonstop down here.	calm	chatter	m	coast	any	any	any	any	any							
 mj_weather_rain_2	mj_weather_rain_2	mj_weather_rain	2	kerbal_a	flight.chatter	radio				0	Aquí arriba nunca llueve.	It never rains up here.	calm	chatter	both	coast	any	any	any	any	any							
 mj_weather_rain_3	mj_weather_rain_3	mj_weather_rain	3	mission_control	flight.chatter	radio				0	Presumidos.	Show-offs.	calm	chatter	m	coast	any	any	any	any	any							
-mj_coast_cookies_1	mj_coast_cookies_1	mj_coast_cookies	1	mission_control	flight.chatter	radio				0	Os quedan muchos días de viaje.	You have many days of travel left.	calm	chatter	m	coast	any	any	any	any	any							
+mj_coast_cookies_1	mj_coast_cookies_1	mj_coast_cookies	1	mission_control	flight.chatter	radio			soi_h>=48	0	Os quedan muchos días de viaje.	You have many days of travel left.	calm	chatter	m	coast	any	any	any	any	any							
 mj_coast_cookies_2	mj_coast_cookies_2	mj_coast_cookies	2	kerbal_a	flight.chatter	radio				0	¿Cuántas galletas por día?	How many cookies per day?	calm	chatter	both	coast	any	any	any	any	any							
 mj_coast_cookies_3	mj_coast_cookies_3	mj_coast_cookies	3	mission_control	flight.chatter	radio				0	Media.	Half of one.	calm	chatter	m	coast	any	any	any	any	any							
 sp_sock_1	sp_sock_1	sp_sock	1	kerbal_a	flight.chatter	radio				0	Control, he perdido un calcetín.	Control, I lost a sock.	calm	chatter	both	coast	any	any	any	any	any							

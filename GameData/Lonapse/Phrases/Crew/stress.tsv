@@ -117,7 +117,7 @@ pa_heat_p01	pa_heat_p01	pa_heat_p01	1	kerbal_a	flight.chatter	radio				0	¡Qué 
 pa_heat_p02	pa_heat_p02	pa_heat_p02	1	kerbal_a	flight.chatter	radio				0	¡La temperatura... en rojo!	The temperature... it's in the red!	panic	chatter	both	any	heat	any	any	any	any							
 pa_heat_p03	pa_heat_p03	pa_heat_p03	1	kerbal_a	flight.chatter	radio				0	¡Estoy sudando... no aguanto este calor!	I'm sweating... I can't take this heat!	panic	chatter	both	any	heat	any	any	any	any							
 pa_heat_p04_1	pa_heat_p04_1	pa_heat_p04	1	kerbal_a	flight.chatter	radio				0	¡Control, el casco se calienta demasiado!	Control, the hull is getting too hot!	panic	chatter	both	any	heat	any	any	any	any							
-pa_heat_p04_2	pa_heat_p04_2	pa_heat_p04	2	mission_control	flight.chatter	radio				0	Recibido. Escudo al frente. Pasará pronto.	Copy. Shield forward. It'll pass soon.	panic	chatter	m	any	heat	any	any	any	any							
+pa_heat_p04_2	pa_heat_p04_2	pa_heat_p04	2	mission_control	flight.chatter	radio			heat_shield=1	0	Recibido. Escudo al frente. Pasará pronto.	Copy. Shield forward. It'll pass soon.	panic	chatter	m	any	heat	any	any	any	any							
 pa_heat_p05	pa_heat_p05	pa_heat_p05	1	kerbal_a	flight.chatter	radio				0	¡El termómetro... no deja de subir!	The thermometer... won't stop climbing!	panic	chatter	both	any	heat	any	any	any	any							
 pa_heat_p06	pa_heat_p06	pa_heat_p06	1	mission_control	flight.chatter	radio				0	Calma. Bajad la velocidad y el calor bajará.	Stay calm. Slow down and the heat will drop.	panic	chatter	m	any	heat	any	any	any	any							
 pa_heat_p06__v02	pa_heat_p06	pa_heat_p06	1	mission_control	flight.chatter	radio				0	Bajad la velocidad, {vessel}. El calor bajará.	Slow down, {vessel}. The heat drops.	panic	chatter	m	any	heat	any	any	any	any							
@@ -211,12 +211,12 @@ sr_019	sr_019	sr_019	1	mission_control	flight.chatter	radio				0	Bienvenidos de 
 sr_020	sr_020	sr_020	1	mission_control	flight.chatter	radio				0	Ángulo bueno. Mantenedlo.	Good angle. Hold it.	calm	chatter	m	reentry	any	any	any	any	any							
 sr_021	sr_021	sr_021	1	kerbal_a	flight.chatter	radio			air_hot=1	0	Empezamos a notar el aire.	We're starting to feel the air.	calm	chatter	both	reentry	any	any	any	any	any							focused
 sr_022_1	sr_022_1	sr_022	1	kerbal_a	flight.chatter	radio			air_hot=1	0	Control, aquí empieza a brillar.	Control, it's starting to glow here.	calm	chatter	both	reentry	any	any	any	any	any							
-sr_022_2	sr_022_2	sr_022	2	mission_control	flight.chatter	radio				0	Normal. Escudo por delante.	Normal. Shield forward.	calm	chatter	m	reentry	any	any	any	any	any							
+sr_022_2	sr_022_2	sr_022	2	mission_control	flight.chatter	radio			heat_shield=1	0	Normal. Escudo por delante.	Normal. Shield forward.	calm	chatter	m	reentry	any	any	any	any	any							
 sr_023_1	sr_023_1	sr_023	1	kerbal_a	flight.chatter	radio				0	Control, ¿cómo vamos?	Control, how are we doing?	calm	chatter	both	reentry	any	any	any	any	any							
 sr_023_2	sr_023_2	sr_023	2	mission_control	flight.chatter	radio			kerbin	0	Muy bien. Vais a casa.	Very well. You're coming home.	calm	chatter	m	reentry	any	any	any	any	any							
 sr_024	sr_024	sr_024	1	kerbal_a	flight.chatter	radio			kerbin air_hot=1	0	Volvemos a casa. Con algo de calor.	Heading home. With a bit of heat.	calm	chatter	both	reentry	any	any	any	any	any							happy
 sr_025	sr_025	sr_025	1	mission_control	flight.chatter	radio				0	Trayectoria de entrada correcta.	Entry trajectory looks right.	calm	chatter	m	reentry	any	any	any	any	any							
-sr_026	sr_026	sr_026	1	kerbal_a	flight.chatter	radio			air_hot=1	0	El escudo trabaja. Nosotros, también.	The shield is working. So are we.	calm	chatter	both	reentry	any	any	any	any	any							relieved
+sr_026	sr_026	sr_026	1	kerbal_a	flight.chatter	radio			air_hot=1 heat_shield=1	0	El escudo trabaja. Nosotros, también.	The shield is working. So are we.	calm	chatter	both	reentry	any	any	any	any	any							relieved
 sr_027	sr_027	sr_027	1	mission_control	flight.chatter	radio				0	Ya estáis abajo del todo. Casi.	You're almost all the way down. Almost.	calm	chatter	m	descent	any	any	any	any	any							
 sr_028	sr_028	sr_028	1	mission_control	flight.chatter	radio				0	Velocidad bajando. Muy bien.	Speed coming down. Very good.	calm	chatter	m	descent	any	any	any	any	any							
 sr_029_1	sr_029_1	sr_029	1	kerbal_a	flight.chatter	radio				0	Control, ya veo el suelo. Qué bonito es.	Control, I can see the ground. It's so pretty.	calm	chatter	both	descent	any	any	any	rocket	any							
@@ -361,7 +361,7 @@ tm_086	tm_086	tm_086	1	mission_control	flight.chatter	radio				0	Ojo con la altu
 tm_087_1	tm_087_1	tm_087	1	kerbal_a	flight.chatter	radio				0	Control, prefiero el suelo un poco más lejos.	Control, I'd like the ground a bit further away.	tense	chatter	both	any	ground	any	any	any	any							
 tm_087_2	tm_087_2	tm_087	2	mission_control	flight.chatter	radio				0	Nosotros también. Corrige.	So would we. Correct.	tense	chatter	m	any	ground	any	any	any	any							
 tm_088_1	tm_088_1	tm_088	1	kerbal_a	flight.chatter	radio				0	Control, aquí dentro hace calor. Mucho calor.	Control, it's hot in here. Very hot.	tense	chatter	both	any	heat	any	any	any	any							
-tm_088_2	tm_088_2	tm_088	2	mission_control	flight.chatter	radio				0	Lo vemos. El escudo aguanta.	We see it. The shield is holding.	tense	chatter	m	any	heat	any	any	any	any							
+tm_088_2	tm_088_2	tm_088	2	mission_control	flight.chatter	radio			heat_shield=1	0	Lo vemos. El escudo aguanta.	We see it. The shield is holding.	tense	chatter	m	any	heat	any	any	any	any							
 tm_089	tm_089	tm_089	1	kerbal_a	flight.chatter	radio				0	Huele a tostada. Y no hay tostadas.	It smells like toast. And there's no toast.	tense	chatter	both	any	heat	any	any	any	any							
 tm_090	tm_090	tm_090	1	mission_control	flight.chatter	radio				0	La temperatura sube. Vigilad las piezas.	Temperature's rising. Watch the parts.	tense	chatter	m	any	heat	any	any	any	any							
 tm_091	tm_091	tm_091	1	kerbal_a	flight.chatter	radio				0	El casco está caliente. No me gusta.	The hull is hot. I don't like it.	tense	chatter	both	any	heat	any	any	any	any							

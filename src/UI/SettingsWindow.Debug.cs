@@ -19,6 +19,7 @@ namespace Lonapse
             "crew_ready", "crew_ready_alone", "crew_speed", "crew_v1", "crew_rotate", "crew_climb_out", "crew_plane", "landing_rating", "mayday", "mayday_down",
             "haven_ride", "haven_base", "haven_dark", "haven_in_ride", "haven_in", "haven_in_dark", "rescue", "rescue_empty", "rover_go", "rover_bump", "rover_jump", "rover_slope", "rover_fast", "rover_slide", "rover_wheel", "rover_fixed", "rover_rolled", "rover_upright", "rover_mark", "rover_arrive", "rover_back", "rover_fall", "rover_seat", "rover_talk",
             "rocket_ready", "rocket_ready_alone", "rocket_poll", "rocket_clear", "rocket_mach", "rocket_maxq", "rocket_space",
+            "tour_liftoff", "tour_space", "tour_orbit", "tour_arrive", "tour_docked", "tour_part_lost", "tour_landed", "tour_splashed",
             // the crew reads the numbers
             "land_open", "land_open_alone", "land_done", "land_abort", "land_abort_alone", "land_again", "land_again_alone", "land_party", "land_party_alone", "land_home", "land_home_alone", "land_leave", "land_leave_alone", "land_body",
             "land_tipped", "land_tipped_alone", "land_late_open", "land_late_open_alone", "land_late_now", "land_late_now_alone", "land_late_done", "land_late_done_alone", "fuel_short", "fuel_short_alone", "fuel_out", "fuel_out_alone", "fuel_out_fall", "fuel_out_last", "fuel_out_last_alone", "stranded_open", "stranded_open_alone", "stranded", "stranded_alone", "stranded_bridge", "stranded_bridge_alone", "fuel_out_fall_alone", "engine_wait", "engine_wait_alone", "low_climb", "low_climb_alone", "low_fall", "low_fall_alone",
@@ -112,6 +113,8 @@ namespace Lonapse
                 return;
             }
 
+            DrawScene();
+
             Card("Hear a line");
             testKind = Cycle("What", testKind, TestKinds);
             GUI.enabled = testKind == TestKinds[0];
@@ -164,6 +167,36 @@ namespace Lonapse
             EndCard();
 
             DrawStatus(d);
+        }
+
+        private string sceneStatus = "";
+
+        /// <summary>The fixed scene that tests Director Mode in the game.</summary>
+        private void DrawScene()
+        {
+            Card("Director Mode test");
+            Hint("Two kerbals, Mission Control and a probe talk through each other. All other talk is off while the scene is loaded.");
+            SceneStage stage = SceneStage.Current;
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Load"))
+            {
+                stage = SceneStage.Ensure();
+                string why = stage.Load(flight);
+                sceneStatus = why != null ? "Can't load: " + why : "";
+            }
+            GUI.enabled = SceneStage.Active;
+            if (GUILayout.Button("Next") && stage != null) stage.Next();
+            if (GUILayout.Button("Repeat") && stage != null) stage.Repeat();
+            if (GUILayout.Button("Pause") && stage != null) stage.TogglePause();
+            if (GUILayout.Button("Stop") && stage != null) stage.StopTake();
+            if (GUILayout.Button("Close") && stage != null) stage.Close();
+            GUILayout.EndHorizontal();
+            Tip("Alt+O is Next too, also with F2. Pause again to go on. Stop goes back to where the take began.");
+            bool keep = Look.Toggle(stage != null && stage.SubtitlesWithoutUi, "Keep subtitles with F2");
+            if (stage != null) stage.SubtitlesWithoutUi = keep;
+            GUI.enabled = true;
+            GUILayout.Label(sceneStatus.Length > 0 ? sceneStatus : stage != null ? stage.Status : "No scene loaded.", Look.Hint);
+            EndCard();
         }
 
         private void DrawStatus(ChatterDirector d)

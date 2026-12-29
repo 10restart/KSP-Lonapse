@@ -46,7 +46,7 @@ pk_mk2drone_splash_1	pk_mk2drone_splash_1	pk_mk2drone_splash	1	probe	flight.spla
 pk_mk2drone_splash_2	pk_mk2drone_splash_2	pk_mk2drone_splash	2	mission_control	flight.splashdown	radio				0	Un avión en el agua, dron. Eso no lo calculaste.	A plane in the water, drone. You didn't calculate that.	none	chatter	m	any	any	any	any	any	mk2drone						
 pk_mk2drone_stg_1	pk_mk2drone_stg_1	pk_mk2drone_stg	1	probe	flight.staging	radio				0		[beeps a cold farewell]	none	chatter	both	any	any	any	any	separation	mk2drone	bored					
 pk_mk2drone_stg_2	pk_mk2drone_stg_2	pk_mk2drone_stg	2	mission_control	flight.staging	radio				0	Ni una lágrima por esa pieza, ¿eh, dron?	Not one tear for that part, huh, drone?	none	chatter	m	any	any	any	any	separation	mk2drone						
-pk_mk2drone_td_1	pk_mk2drone_td_1	pk_mk2drone_td	1	probe	flight.touchdown	radio				0		[beeps calmly]	none	chatter	both	any	any	any	any	any	mk2drone	proud					
+pk_mk2drone_td_1	pk_mk2drone_td_1	pk_mk2drone_td	1	probe	flight.touchdown	radio			land_ms<=3.5 land_bounces=0	0		[beeps calmly]	none	chatter	both	any	any	any	any	any	mk2drone	proud					
 pk_mk2drone_td_2	pk_mk2drone_td_2	pk_mk2drone_td	2	mission_control	flight.touchdown	radio				0	Aterrizaje perfecto. Los pilotos de pruebas están celosos.	Perfect landing. The test pilots are jealous.	none	chatter	m	any	any	any	any	any	mk2drone						
 pk_mk2drone_thc_1	pk_mk2drone_thc_1	pk_mk2drone_thc	1	probe	flight.throttle_cut	radio				0		[beeps flatly]	none	chatter	both	any	any	any	any	any	mk2drone	bored					
 pk_mk2drone_thc_2	pk_mk2drone_thc_2	pk_mk2drone_thc	2	mission_control	flight.throttle_cut	radio				0	Motor apagado. Ni un suspiro. Los pilotos suspiraban.	Engine off. Not a sigh. The pilots used to sigh.	none	chatter	m	any	any	any	any	any	mk2drone						
@@ -300,7 +300,7 @@ pp_okto_chat_04_2	pp_okto_chat_04_2	pp_okto_chat_04	2	probe	flight.probe_chat	ra
 pp_okto_chat_04_3	pp_okto_chat_04_3	pp_okto_chat_04	3	mission_control	flight.probe_chat	radio				0	Eh... gracias. Creo.	Um... thanks. I think.	calm	chatter	m	idle	any	any	any	any	okto						
 pp_okto_chat_05_1	pp_okto_chat_05_1	pp_okto_chat_05	1	mission_control	flight.probe_chat	radio				0	Okto, deja de presumir.	Okto, stop showing off.	calm	chatter	m	idle	any	any	any	any	okto						
 pp_okto_chat_05_2	pp_okto_chat_05_2	pp_okto_chat_05	2	probe	flight.probe_chat	radio				0		[beeps dismissively]	calm	chatter	both	idle	any	any	any	any	okto	bored					
-pp_okto_chat_06_1	pp_okto_chat_06_1	pp_okto_chat_06	1	mission_control	flight.probe_chat	radio				0	Tu órbita es casi perfecta.	Your orbit is almost perfect.	calm	chatter	m	idle	any	any	any	any	okto						
+pp_okto_chat_06_1	pp_okto_chat_06_1	pp_okto_chat_06	1	mission_control	flight.probe_chat	radio			orbit	0	Tu órbita es casi perfecta.	Your orbit is almost perfect.	calm	chatter	m	idle	any	any	any	any	okto						
 pp_okto_chat_06_2	pp_okto_chat_06_2	pp_okto_chat_06	2	probe	flight.probe_chat	radio				0		[beeps indignantly]	calm	chatter	both	idle	any	any	any	any	okto	offended					
 pp_okto_chat_long_1_1	pp_okto_chat_long_1_1	pp_okto_chat_long_1	1	mission_control	flight.probe_chat	radio				0	Okto, ¿cuál es nuestra órbita?	Okto, what's our orbit?	calm	chatter	m	idle	any	any	any	any	okto						
 pp_okto_chat_long_1_2	pp_okto_chat_long_1_2	pp_okto_chat_long_1	2	probe	flight.probe_chat	radio				0		[beeps very fast]	calm	chatter	both	idle	any	any	any	any	okto	proud					
@@ -471,7 +471,7 @@ pm_045_2	pm_045_2	pm_045	2	mission_control	flight.touchdown	radio				0	Es polvo.
 pm_045_2__v02	pm_045_2	pm_045	2	mission_control	flight.touchdown	radio				0	Polvo. Bienvenida a {here}, tu nuevo hogar.	Dust. Welcome to {here}, your new home.	none	chatter	m	any	any	any	any	any	any						
 pm_046_1	pm_046_1	pm_046	1	probe	flight.touchdown	radio				0		[beeps very impatiently]	none	chatter	both	any	any	any	any	any	rovemate	happy					
 pm_046_2	pm_046_2	pm_046	2	mission_control	flight.touchdown	radio				0	Sí, ya puedes ir a explorar. Despacio.	Yes, you can go explore now. Slowly.	none	chatter	m	any	any	any	any	any	rovemate						
-pm_047_1	pm_047_1	pm_047	1	probe	flight.touchdown	radio				0		[beeps exact coordinates]	none	chatter	both	any	any	any	any	any	okto	proud					
+pm_047_1	pm_047_1	pm_047	1	probe	flight.touchdown	radio			land_ms<=3.5 land_bounces=0	0		[beeps exact coordinates]	none	chatter	both	any	any	any	any	any	okto	proud					
 pm_047_2	pm_047_2	pm_047	2	mission_control	flight.touchdown	radio				0	Aterrizaje de libro, Okto. Te lo apuntamos.	Textbook landing, Okto. We'll note it down.	none	chatter	m	any	any	any	any	any	okto						
 pm_048_1	pm_048_1	pm_048	1	mission_control	flight.touchdown	radio				0	Ha llegado su excelencia. ¿Le gusta el sitio?	Your excellency has arrived. Do you like the place?	none	chatter	m	any	any	any	any	any	snob						
 pm_048_1__v02	pm_048_1	pm_048	1	mission_control	flight.touchdown	radio				0	Bienvenida a {here}, su excelencia. ¿Es aceptable?	Welcome to {here}, your excellency. Acceptable?	none	chatter	m	any	any	any	any	any	snob						
@@ -508,7 +508,7 @@ px_generic_chat_06_3	px_generic_chat_06_3	px_generic_chat_06	3	mission_control	f
 px_generic_sleepy_01_1	px_generic_sleepy_01_1	px_generic_sleepy_01	1	mission_control	flight.probe_sleepy	radio				0	Sonda, te oigo floja.	Probe, you sound weak.	calm	chatter	m	idle	any	any	any	any	generic						
 px_generic_sleepy_01_2	px_generic_sleepy_01_2	px_generic_sleepy_01	2	probe	flight.probe_sleepy	radio				0		[beeps drowsily]	calm	chatter	both	idle	any	any	any	any	generic	sleepy					
 px_generic_sleepy_01_3	px_generic_sleepy_01_3	px_generic_sleepy_01	3	mission_control	flight.probe_sleepy	radio				0	Descansa. Mañana hablamos.	Rest. We'll talk tomorrow.	calm	chatter	m	idle	any	any	any	any	generic						
-px_hecs_chat_01_1	px_hecs_chat_01_1	px_hecs_chat_01	1	mission_control	flight.probe_chat	radio				0	HECS, la órbita está perfecta.	HECS, the orbit is perfect.	calm	chatter	m	idle	any	any	any	any	hecs						
+px_hecs_chat_01_1	px_hecs_chat_01_1	px_hecs_chat_01	1	mission_control	flight.probe_chat	radio			orbit	0	HECS, la órbita está perfecta.	HECS, the orbit is perfect.	calm	chatter	m	idle	any	any	any	any	hecs						
 px_hecs_chat_01_2	px_hecs_chat_01_2	px_hecs_chat_01	2	probe	flight.probe_chat	radio				0		[beeps nervously]	calm	chatter	both	idle	any	any	any	any	hecs	scared					
 px_hecs_chat_01_3	px_hecs_chat_01_3	px_hecs_chat_01	3	mission_control	flight.probe_chat	radio				0	Sí, de verdad. Hasta el último metro.	Yes, really. Down to the last meter.	calm	chatter	m	idle	any	any	any	any	hecs						
 px_hecs_chat_02_1	px_hecs_chat_02_1	px_hecs_chat_02	1	mission_control	flight.probe_chat	radio				0	HECS, ¿por qué has mandado el informe tres veces?	HECS, why did you send the report three times?	calm	chatter	m	idle	any	any	any	any	hecs						
@@ -589,7 +589,7 @@ px_mtm_chat_06_3	px_mtm_chat_06_3	px_mtm_chat_06	3	mission_control	flight.probe_
 px_mtm_sleepy_01_1	px_mtm_sleepy_01_1	px_mtm_sleepy_01	1	mission_control	flight.probe_sleepy	radio				0	MTM, apaga el motor un rato.	MTM, switch the engine off for a while.	calm	chatter	m	idle	any	any	any	any	mtm						
 px_mtm_sleepy_01_2	px_mtm_sleepy_01_2	px_mtm_sleepy_01	2	probe	flight.probe_sleepy	radio				0		[beeps very sleepily]	calm	chatter	both	idle	any	any	any	any	mtm	sleepy					
 px_mtm_sleepy_01_3	px_mtm_sleepy_01_3	px_mtm_sleepy_01	3	mission_control	flight.probe_sleepy	radio				0	Buen descanso. El viaje sigue mañana.	Rest well. The trip goes on tomorrow.	calm	chatter	m	idle	any	any	any	any	mtm						
-px_okto_chat_01_1	px_okto_chat_01_1	px_okto_chat_01	1	mission_control	flight.probe_chat	radio				0	Okto, ¿cuánto falta para el próximo nodo?	Okto, how long until the next node?	calm	chatter	m	idle	any	any	any	any	okto						
+px_okto_chat_01_1	px_okto_chat_01_1	px_okto_chat_01	1	mission_control	flight.probe_chat	radio			has_node=1	0	Okto, ¿cuánto falta para el próximo nodo?	Okto, how long until the next node?	calm	chatter	m	idle	any	any	any	any	okto						
 px_okto_chat_01_2	px_okto_chat_01_2	px_okto_chat_01	2	probe	flight.probe_chat	radio				0		[beeps very precisely]	calm	chatter	both	idle	any	any	any	any	okto	proud					
 px_okto_chat_01_3	px_okto_chat_01_3	px_okto_chat_01	3	mission_control	flight.probe_chat	radio				0	Con decimales. Cómo no.	With decimals. Of course.	calm	chatter	m	idle	any	any	any	any	okto						
 px_okto_chat_02_1	px_okto_chat_02_1	px_okto_chat_02	1	mission_control	flight.probe_chat	radio				0	Okto, ¿quieres jugar al ajedrez?	Okto, want to play chess?	calm	chatter	m	idle	any	any	any	any	okto						
