@@ -206,6 +206,22 @@ static class LidTests
         }
         check(firstStep < 0.2f && most <= 1.61f && took > 0.8f && took < 2f && at > 59.5f && at <= 60f, "face: the head turns to another pose without a jump",
               "95% in " + took.ToString("0.00") + " s, ends at " + at.ToString("0.0"));
+        // 30 degrees to the side and 20 of leaning, and the lean goes
+        double yaw = 15 * Math.PI / 180, lean = 10 * Math.PI / 180;
+        float qx = (float)(Math.Sin(yaw) * Math.Sin(lean)), qy = (float)(Math.Sin(yaw) * Math.Cos(lean)), qz = (float)(Math.Cos(yaw) * Math.Sin(lean)), qw = (float)(Math.Cos(yaw) * Math.Cos(lean));
+        FaceMath.Level(ref qx, ref qy, ref qz, ref qw, 0f, 0f, 1f, 1f);
+        check(Math.Abs(qx) < 0.001f && Math.Abs(qz) < 0.001f && Math.Abs(qy - Math.Sin(yaw)) < 0.001f && Math.Abs(qw - Math.Cos(yaw)) < 0.001f, "face: a scared man looks around without leaning",
+              qx.ToString("0.000") + " " + qy.ToString("0.000") + " " + qz.ToString("0.000"));
+        // the swing of a man in rest, 6 degrees to both sides in 1.5 s, that KSP repeats without end
+        float head = 0f, low = 0f, high = 0f;
+        headSpeed = 0f;
+        for (int n = 0; n < 1500; n++)
+        {
+            float pose = 6f * (float)Math.Sin(n * 0.02 * 2 * Math.PI / 1.5), gap = pose - head;
+            head += Math.Sign(gap) * FaceMath.HeadStep(Math.Abs(gap), ref headSpeed, 0.02f, FaceMath.DriftPull, FaceMath.DriftTop);
+            if (n > 500) { low = Math.Min(low, head); high = Math.Max(high, head); }
+        }
+        check(high - low < 1f, "face: a head with a feeling does not bob along", (high - low).ToString("0.00") + " degrees");
         i = Calm; i.somber = true;
         LidPose m2 = At(i);
         i = Calm; i.mood = -1f;

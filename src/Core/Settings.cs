@@ -536,7 +536,7 @@ namespace Lonapse
         public bool jetpackLoopSfx = true;          // a gas hiss under the radio for as long as the EVA jetpack thrusts
         public bool jetpackSfx = true;              // a gas click and hiss when a kerbal switches the EVA jetpack on or off
         public bool soiSfx = true;                  // a soft ping when the ship enters a new sphere of influence
-        public bool cabinStereo = false;            // in IVA a crew voice comes from the seat of the speaker
+        public bool cabinStereo = true;             // in IVA a crew voice comes from the seat of the speaker
         public bool cabinSfx = true;                // fans and hum of the cabin in IVA, a power down when the batteries run flat
         public float cabinVolume = SfxVolumeDefault;     // cabin fans and power down in IVA
         public float cabinThrustVolume = SfxVolumeDefault;

@@ -37,6 +37,9 @@ namespace Lonapse
             if (tokens >= 1f) { tokens -= 1f; return true; }
             return false;
         }
+
+        /// <summary>The token was taken, but nobody said anything.</summary>
+        public void GiveBack() { tokens = Math.Min(capacity, tokens + 1f); }
     }
 
     // Cooldown per key. A key is ready when `cd` seconds have passed since its last Stamp.

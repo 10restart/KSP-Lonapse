@@ -49,7 +49,7 @@ bigger than the rest of Lonapse.
 - **EVA suit radio.** Breathing in the helmet that speeds up when you run, short check-ins with Mission Control and a
   few words when your kerbal falls over. The suit relays through a ship nearby.
 - **Cabin sound in IVA.** Fans and a soft hum in the cabin while you look through a kerbal's eyes. The cabin rattles while the engines thrust. When the batteries run flat, the fans power down.
-- **Cabin stereo.** In IVA you can hear the crew from where they sit, also while you float around with FreeIva. Turn it on in the Sound tab. It works best with headphones.
+- **Cabin stereo.** In IVA you can hear the crew from where they sit, also while you float around with FreeIva. You can turn it off in the Sound tab. It works best with headphones.
 - **Animated talking kerbals.** Jaws move when a Kerbal talks and the others turn their heads to the speaker. This is visible in EVA, IVA, in
   command seats and in the portraits while flying.
 - **Faces with feelings.** Kerbals blink, squint and look scared, bored or happy, depending on what they say and what happens in the flight. Every kerbal shows it in their own way.

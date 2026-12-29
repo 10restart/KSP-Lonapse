@@ -170,10 +170,10 @@ namespace Lonapse
         {
             switch (e)
             {
-                case Emotion.Happy: return new LidPose(0.2f, 0f, 0f);
+                case Emotion.Happy: return new LidPose(0.26f, 0f, 0f);
                 case Emotion.Excited: return new LidPose(0f, 0f, 0f);
                 case Emotion.Relieved: return t < 0.9f ? new LidPose(1f, 1f, 0f) : new LidPose(0.5f, 0.04f, -0.25f);    // a long blink
-                case Emotion.Doubtful: return new LidPose(0.64f, 0.2f, -0.1f);    // with the inner corners down it looks annoyed
+                case Emotion.Doubtful: return new LidPose(0.58f, 0.14f, -0.1f);    // with the inner corners down it looks annoyed
                 case Emotion.Focused: return new LidPose(0.38f, 0.14f, 0.12f);
                 case Emotion.Bored: return new LidPose(0.76f, 0f, -0.28f);   // low and flat lids look angry, soft ones look tired. Lower than doubtful, or they look the same
                 case Emotion.Worried: return new LidPose(0.3f, 0f, -1f);
@@ -186,10 +186,14 @@ namespace Lonapse
 
         /// <summary>What the other eye of a doubtful kerbal has more than the narrow one. It is lowered too, or it looks like one lid
         /// got stuck. With a small difference it looks bored: -0.45 was one eye and -0.15 was bored.</summary>
-        public static readonly LidPose Skew = new LidPose(-0.3f, -0.1f, -0.15f);
+        public static readonly LidPose Skew = new LidPose(-0.27f, -0.1f, -0.15f);
+
+        /// <summary>How far the upper lid comes down at most. Below this the pupils of a bored kerbal are gone, and the narrow eye
+        /// of a doubtful one looks shut.</summary>
+        public static float LidLimit(Emotion e, float tired) { return e == Emotion.Bored ? 0.78f + 0.04f * tired : e == Emotion.Doubtful ? 0.6f : 1f; }
 
         /// <summary>Degrees that a doubtful head leans to one side.</summary>
-        public const float DoubtTilt = 11f;
+        public const float DoubtTilt = 7f;
 
         /// <summary>Times the normal seconds between two blinks.</summary>
         public static float BlinkGap(Emotion e)
@@ -224,6 +228,9 @@ namespace Lonapse
         public MouthPose Pose { get { return now; } }
         /// <summary>0 is the stock face, 1 is all of the emotion.</summary>
         public float Weight { get { return LidState.Smooth(w) * amount; } }
+        /// <summary>Which mouth it is, 1 is ours. A weak feeling is a small version of its own mouth. A mix with the random mouth of
+        /// KSP turns a closed smile into a row of teeth.</summary>
+        public float Shape { get { return LidState.Smooth(w * 2f) * Math.Min(1f, amount * 4f); } }
         /// <summary>The mouth still changes, so the portrait needs new renders.</summary>
         public bool Moving { get; private set; }
 

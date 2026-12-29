@@ -161,7 +161,7 @@ independently. Both follow Sound effects. The rattle follows actual engine thrus
 including solid motors, and fades out after shutdown or leaving IVA. "Cabin separation noise (IVA)" controls
 the metal clunk on separation stages. It plays independently of radio callouts and stops on leaving IVA. Microphone pickup has its own quieter level.
 
-"Cabin stereo (IVA)" (`cabinStereo`, off by default) puts crew voices at their seat. `CabinStereo` takes the head of the speaker
+"Cabin stereo (IVA)" (`cabinStereo`, on by default) puts crew voices at their seat. `CabinStereo` takes the head of the speaker
 relative to `InternalCamera` every frame, `CabinPan` turns that into a gain per ear and a high cut, and `PanDsp` applies
 them as the last filter of the channel. Before the compressor and the saturation most of the difference would be evened out.
 FreeIva keeps KSP in IVA mode and moves the same camera after you unbuckle, so it needs no code of its own. Your own kerbal,
@@ -462,12 +462,16 @@ With the mod DeepFreeze `comatose` holds the worry until `revived` (`DeepFreezeB
 
 The `Wide` mouths of `FaceStyle` only show in the first seconds of something big. The voice moves the jaw on top of the mouth, so
 somebody who talks gets a `Talk` mouth. A longer mood has the `Quiet` ones. Every 26 seconds the mouth lets go for four, and then the
-idle animations of KSP come by, but only with a good feeling. A mood shows for a part and the stock face fills the rest, so under a
+idle animations of KSP come by, but only with a good feeling. A mood shows for a part and the stock face fills the rest. That is only for how strong the
+mouth is (`MouthState.Weight`). Which mouth it is stays ours (`MouthState.Shape`), because a mix with the random stock mouth turned a closed
+smile into a creepy row of teeth. Under a
 feeling that is not good `FaceMath.NoGrin` takes the stock grin away. While the crew mourns every mouth is sad, whatever the mood was. A probe has a mood too. It has no face, but it picks beeps that fit. Inside a ship KSP picks
-the head pose with the same numbers as the mouth, so `FaceDriver.Steady` lets the head follow at a normal speed. Nothing is saved. After a load, a
+the head pose with the same numbers as the mouth. The poses of the men repeat without end and those of the women play once, so men with a
+feeling kept bobbing their heads. `FaceDriver.Steady` lets the head only drift along, too slow for a bob. A scared man keeps
+the shaking, but `FaceMath.Level` takes the lean to the sides out of it. `Emotions.LidLimit` keeps bored and doubtful lids off the pupils. Nothing is saved. After a load, a
 revert or a scene change a `start_` event gives everybody a feeling that fits the place of the ship. `moodStrength` is in the Kerbals tab, and you can try every event in the Debug tab.
 
-A crew must not look like copies. Every emotion has three to five mouths, everybody has a favourite, and nobody takes the one somebody
+A crew must not look like copies. Every emotion has four to six mouths with slightly other lids (`FaceStyle.Eyes`), everybody has a favourite, and nobody takes the one somebody
 else with that emotion wears while there is another. A long mood takes another mouth after each breather. Kerbals also differ in how much
 they show, how soon they react, how long it lasts and a little in their lids. One in four events gets a neighbouring feeling, like happy where
 the table says excited (`Mood.OwnTake`). It all comes from the name, so a kerbal stays the same kerbal.

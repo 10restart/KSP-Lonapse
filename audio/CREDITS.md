@@ -23,8 +23,8 @@ The two recordings are changed: they are mixed and edited with effects in Audaci
 `build_sfx.py` raises the loudness to a fixed level and limits the peaks.
 
 The other recorded effects (`Sounds/sfx/airlock_dock`, `airlock_undock`, `hatch_open`, `hatch_close`, `jetpack_on`
-and `jetpack_off`) are made by `build_sfx.py` from the recordings in `audio/sfx_sources/`. The source and licence of
-those recordings are not written down here yet.
+and `jetpack_off`) are made by `build_sfx.py` from the recordings in `audio/sfx_sources/`. I made those
+myself from [CC0](https://creativecommons.org/publicdomain/zero/1.0/) sounds and synthesized sounds.
 
 The thruster hiss (`jetpack_loop`), the ground thuds (`thud_heavy`, `thud_light`) and the footsteps (`footstep`) are
 synthesized by `build_sfx.py` from filtered noise and sine tones. They contain no recorded material.

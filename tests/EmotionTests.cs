@@ -47,7 +47,10 @@ static class EmotionTests
                     foreach (bool inside in new[] { true, false })
                     {
                         MouthPose p = Mouth(a, inside, false), q = Mouth(b, inside, false);
-                        d = Math.Min(d, Far(At(With(a)), At(With(b))) + Math.Abs(p.expression - q.expression) + Math.Abs(Emotions.Pupil(a) - Emotions.Pupil(b)));
+                        // the eyes of a doubtful kerbal are not the same, so the other one counts too
+                        LidPose no = new LidPose(0f, 0f, 0f);
+                        float uneven = a == Emotion.Doubtful || b == Emotion.Doubtful ? Far(Emotions.Skew, no) / 2f : 0f;
+                        d = Math.Min(d, uneven + Far(At(With(a)), At(With(b))) + Math.Abs(p.expression - q.expression) + Math.Abs(Emotions.Pupil(a) - Emotions.Pupil(b)));
                     }
                 if (d < least) { least = d; pair = a + " and " + b; }
             }
@@ -98,6 +101,19 @@ static class EmotionTests
             // one eye is clearly further open than both eyes of a bored kerbal, and the two bored eyes are the same
             if (one.Pose(0).up - Math.Min(l, r) < 0.35f || Math.Abs(l - r) < 0.25f || !Same(one.Pose(0), one.Pose(1))) apart = false;
         }
+        float lowBored = 0f, lowDoubt = 0f;
+        for (int seed = 0; seed < 60; seed++)
+            for (int n = 0; n < 6; n++)
+            {
+                LidInput b = With(Emotion.Bored), d = With(Emotion.Doubtful);
+                b.own = FaceStyle.Eyes(Emotion.Bored, n); d.own = FaceStyle.Eyes(Emotion.Doubtful, n);
+                b.tired = 1f;
+                b.still = d.still = true;
+                LidState bs = Run(new LidState(seed), b, 1.5f), ds = Run(new LidState(seed), d, 1.5f);
+                lowBored = Math.Max(lowBored, bs.Pose(0).up);
+                lowDoubt = Math.Max(lowDoubt, Math.Max(ds.Pose(0).up, ds.Pose(1).up));
+            }
+        check(lowBored < 0.83f && lowDoubt < 0.61f, "lids: bored and doubtful lids stay off the pupils with every mouth", lowBored.ToString("0.00") + " " + lowDoubt.ToString("0.00"));
         check(soft, "lids: nobody looks stern when bored or doubtful", "");
         check(apart, "lids: doubtful does not look like bored", "");
         check(both, "lids: doubtful lowers both eyes and one of them more", "");

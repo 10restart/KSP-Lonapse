@@ -133,7 +133,9 @@ namespace Lonapse
             public Quaternion animPose;
             public Quaternion steady;          // the Animator pose without the jumps, see Steady
             public bool steadied;
-            public float headSpeed, steadyLeft;
+            public bool man;
+            public float level;             // 0..1, how much the lean of a scared head is taken away
+            public float headSpeed, steadyLeft, settle;  // settle: seconds that it still comes back quickly after a fright
             public Quaternion lastWritten;
             public bool hasWritten;
             public bool needFinal;
@@ -767,6 +769,7 @@ namespace Lonapse
                 // smoothed for the face, so a short stress jump does not make it twitch (about 0.7 s to follow)
                 f.faceStress = FaceMath.Follow(f.faceStress, f.stress, dt, 1.5f);
                 f.badass = kv != null && kv.BadassEffective;
+                f.man = kv != null && !kv.isFemale;
                 TickMood(f, kv, test || show != Emotion.None, dt);
                 f.outCold = kv != null && kv.outDueToG;
                 f.stupidity = kv != null && kv.personaEffects ? kv.stupidity : 0f;
@@ -842,7 +845,7 @@ namespace Lonapse
                 if (!exprTest && f.screamW > 0f)
                     f.lastExpr += (exprSign * ScreamPose.Mood(f.scream, f.badass) - f.lastExpr) * FaceMath.Smooth01(f.screamW);
                 f.anim.SetFloat(f.exprHash, f.lastExpr);
-                if (f.hasVar) ApplyVariance(f, Math.Max(straight, Math.Max(feel, grin)) * (1f - FaceMath.Smooth01(f.screamW)));
+                if (f.hasVar) ApplyVariance(f, Math.Max(straight, Math.Max(exprTest ? 0f : f.mouth.Shape * Math.Min(1f, exprWeight * 1.25f), grin)) * (1f - FaceMath.Smooth01(f.screamW)));
                 if (f.hasIdle) Wake(f);
                 f.exprWritten = true;
             }
@@ -1127,7 +1130,7 @@ namespace Lonapse
                     mood = FaceMath.FaceMood(f.moodTarget, FaceMath.Smooth01(f.moodW), stock, f.faceStress, f.tenseAt, f.panicAt),
                     stress = f.faceStress, tenseAt = f.tenseAt, panicAt = f.panicAt, badass = f.badass, somber = somber, stupidity = f.stupidity,
                     flinch = aboard && jolt, cue = (f.wasTalking && !talking) || Math.Abs(f.yawTarget - f.lidYaw) > 8f, busy = talking,
-                    glare = f.glare, rest = activeTuning.lidCalm, emotion = f.showing, hears = f.hearsLine, lasting = f.mood != Emotion.None, slow = Eases(f), tired = f.mood != Emotion.None ? f.feels.Tired : 0f,
+                    glare = f.glare, rest = activeTuning.lidCalm, emotion = f.showing, own = FaceStyle.Eyes(f.showing, f.mouthNo), hears = f.hearsLine, lasting = f.mood != Emotion.None, slow = Eases(f), tired = f.mood != Emotion.None ? f.feels.Tired : 0f,
                     emotionW = f.mood != Emotion.None ? activeTuning.moodStrength * MoodLevel(f) : activeTuning.emotionStrength * LineShare(f)
                 };
                 if (f.evaBody != null && f.bumps != null)
@@ -1371,8 +1374,9 @@ namespace Lonapse
 
         /// <summary>
         /// Inside a ship KSP picks the turn of the head with the same numbers as the mouth. So every new mouth of ours also
-        /// picked another head pose and the head jumped there. While we steer the mouth the head follows that pose with a normal
-        /// speed. The shaking of a scared head and a scream stay as fast as they are.
+        /// picked another head pose and the head jumped there. The head poses of the men also start again and again, and the women
+        /// have them once, so a man with a feeling kept bobbing. While we steer the mouth the head only drifts toward that pose, too
+        /// slow for a bob. The shaking of a scared head and a scream stay as fast as they are, but a scared man does not lean to the sides, and after that it comes back quickly.
         /// </summary>
         private void Steady(Face f, float dt)
         {
@@ -1387,13 +1391,25 @@ namespace Lonapse
                 f.headSpeed = 0f;
                 return;
             }
-            float angle = Quaternion.Angle(f.steady, f.animPose);
-            float step = FaceMath.HeadStep(angle, ref f.headSpeed, dt);
             // free is how much of the pose comes through at once: with fear, and in the end when we let go of the head
             float fear = FaceMath.Clamp01((-exprSign * f.lastExpr - 0.6f) / 0.3f);
             float free = Math.Max(Math.Max(FaceMath.Smooth01(f.screamW), f.awake ? fear : 0f), FaceMath.Smooth01(1f - f.steadyLeft / letGo));
+            // one of the fear poses rocks the head 20 degrees to both sides, and a man does that without end
+            f.level = FaceMath.Ramp(f.level, f.man && f.awake && (f.showing == Emotion.Scared || fear > 0f), dt, 0.2f, 0.6f);
+            Quaternion to = f.animPose;
+            if (f.level > 0f)
+            {
+                Transform p = f.head.parent;
+                Vector3 ahead = ForwardWorld(f, activeTuning);
+                if (p != null) ahead = p.InverseTransformDirection(ahead);
+                FaceMath.Level(ref to.x, ref to.y, ref to.z, ref to.w, ahead.x, ahead.y, ahead.z, FaceMath.Smooth01(f.level));
+            }
+            float angle = Quaternion.Angle(f.steady, to);
+            if (free > 0f) f.settle = 1.5f;
+            else f.settle -= dt;
+            float step = f.settle > 0f ? FaceMath.HeadStep(angle, ref f.headSpeed, dt) : FaceMath.HeadStep(angle, ref f.headSpeed, dt, FaceMath.DriftPull, FaceMath.DriftTop);
             step += (angle - step) * free;
-            f.steady = angle > 1e-3f ? Quaternion.Slerp(f.steady, f.animPose, step / angle) : f.animPose;
+            f.steady = angle > 1e-3f ? Quaternion.Slerp(f.steady, to, step / angle) : to;
         }
 
         /// <summary>A bone value different from our last write came from the Animator: it is the new Animator pose.</summary>

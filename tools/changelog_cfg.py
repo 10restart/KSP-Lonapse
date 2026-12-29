@@ -24,7 +24,9 @@ HEADER = [
     "\tshowChangelog = True",
     "\tmodName = Lonapse",
     "\tauthor = D3rpyy",
-    "\tlicense = MIT (code), CC BY 4.0 (sounds and phrases)",
+    "\tlicense = MIT (code), CC BY 4.0 (sounds, phrases and voices). "
+    "Bundled speech programs: MIT, GPL-3.0-or-later, Apache-2.0 and BSD-2-Clause. "
+    "RPM glyphs: OFL 1.1 and CC0. Chinese pronunciation data: Unicode License v3. See LICENSING.md",
     "\twebsite = forum.kerbalspaceprogram.com/topic/232071-lonapse-dynamic-radio-chatter-for-crew-and-probes/",
 ]
 

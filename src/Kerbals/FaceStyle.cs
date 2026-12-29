@@ -1,6 +1,6 @@
 // Why a crew with one feeling does not look like copies of each other. Every emotion has a few mouths, every kerbal has a
 // favourite, and two of them do not wear the same one while there is another. Kerbals also differ in how much they show.
-// Inside a ship the numbers of the mouth also pick the pose of the head, so with another mouth the head moves differently too.
+// Every mouth has slightly other lids too.
 // Pure maths, so the offline tests can check it.
 using System;
 
@@ -57,7 +57,18 @@ namespace Lonapse
 
         static MouthPose P(float expression, float variance, float second) { return new MouthPose(expression, variance, second); }
 
-        // The numbers pick the mouths of KSP. The Animator inside a ship has other places for them than the one outside.
+        /// <summary>What the lids do extra with this mouth, so two happy kerbals also have other eyes.</summary>
+        public static LidPose Eyes(Emotion e, int variant)
+        {
+            if (e == Emotion.None || e == Emotion.Scared || variant < 0) return new LidPose(0f, 0f, 0f);   // fear needs open eyes
+            int n = variant % eyeUp.Length;
+            return new LidPose(eyeUp[n], 0f, eyeSlant[n]);
+        }
+
+        static readonly float[] eyeUp = { 0f, .09f, -.07f, .14f, -.04f, .05f }, eyeSlant = { 0f, -.1f, .06f, -.14f, .1f, -.05f };
+
+        // A second number above 0.3 with variance 0 is a flat row of teeth inside a ship. With open eyes that looks creepy, so
+        // no smile has it. The numbers pick the mouths of KSP. The Animator inside a ship has other places for them than the one outside.
         // Inside, the smiles get crooked with a variance above 0.5, and a frown that is not at its strongest is mixed with those.
         // So a bad feeling stays at 0.5 or below, and so does everybody who talks: a crooked mouth with a moving jaw looks broken.
         static readonly MouthPose[] None = { P(0, 0, 0) };
@@ -73,62 +84,64 @@ namespace Lonapse
 
         static FaceStyle()
         {
-            int i = (int)Emotion.Happy;     // smile, smile with teeth, crooked to one side and to the other, open smile
-            quietIn[i] = new[] { P(.45f, 0, 0), P(.45f, 0, 1), P(.4f, 1, .1f), P(.45f, .25f, 0), P(.4f, 1, .9f) };
-            quietOut[i] = new[] { P(.45f, 0, 0), P(.5f, 0, 1), P(.3f, 0, .5f), P(.5f, .4f, 0), P(.35f, .2f, 0) };
-            talkIn[i] = new[] { P(.45f, 0, 0), P(.45f, 0, .7f), P(.3f, 0, .15f), P(.35f, 0, .4f), P(.4f, .1f, 0) };
-            talkOut[i] = new[] { P(.45f, 0, 0), P(.45f, 0, .7f), P(.3f, 0, .5f), P(.4f, .1f, 0), P(.3f, 0, 0) };
-            wideIn[i] = new[] { P(.5f, .5f, 0), P(.5f, 0, 1), P(.5f, 1, .5f) };
-            wideOut[i] = new[] { P(.5f, 1, 0), P(.5f, 0, 1), P(.8f, 1, 0) };
+            int i = (int)Emotion.Happy;     // closed smile, open smile, crooked to one side, small laugh, crooked to the other side, crooked laugh
+            quietIn[i] = new[] { P(.45f, 0, 0), P(.45f, .25f, 0), P(.4f, 1, .1f), P(.42f, .5f, .55f), P(.4f, 1, .9f), P(.42f, 1, .3f) };
+            quietOut[i] = new[] { P(.45f, 0, 0), P(.5f, .4f, 0), P(.4f, .5f, .5f), P(.5f, 1, 0), P(.35f, .2f, 0), P(.45f, .7f, .3f) };
+            talkIn[i] = new[] { P(.45f, 0, 0), P(.4f, .1f, 0), P(.3f, 0, .1f), P(.4f, .3f, .5f), P(.4f, .5f, 1), P(.35f, .15f, 0) };
+            talkOut[i] = new[] { P(.45f, 0, 0), P(.4f, .1f, 0), P(.3f, 0, 0), P(.4f, .3f, 0), P(.45f, .2f, .2f), P(.35f, .1f, 0) };
+            wideIn[i] = new[] { P(.5f, .5f, 0), P(.55f, .35f, 0), P(.5f, 1, .5f) };
+            wideOut[i] = new[] { P(.5f, 1, 0), P(.5f, .7f, .5f), P(.8f, 1, 0) };
 
-            i = (int)Emotion.Excited;       // always an open mouth, but only wide in the first moment
-            quietIn[i] = new[] { P(.55f, .5f, 0), P(.5f, 1, .5f), P(.55f, .35f, 0), P(.75f, 0, .5f) };
-            quietOut[i] = new[] { P(.5f, 1, 0), P(.7f, 1, 0), P(.5f, .7f, 0), P(.75f, 0, .6f) };
-            talkIn[i] = new[] { P(.5f, 0, 1), P(.5f, .12f, .3f), P(.45f, 0, .7f), P(.5f, 0, .85f) };
-            talkOut[i] = new[] { P(.5f, 0, 1), P(.5f, .15f, .2f), P(.45f, 0, .7f), P(.5f, 0, .85f) };
+            i = (int)Emotion.Excited;       // always an open mouth, but only wide in the first moment. Above 0.57 a weaker mood loses the open mouth
+            quietIn[i] = new[] { P(.55f, .5f, 0), P(.5f, 1, .5f), P(.55f, .35f, 0), P(.5f, 1, .32f), P(.55f, .6f, .4f), P(.5f, 1, .64f) };
+            quietOut[i] = new[] { P(.5f, 1, 0), P(.7f, 1, 0), P(.5f, .7f, 0), P(.5f, 1, .5f), P(.55f, .7f, .6f), P(.5f, 1, 1) };
+            talkIn[i] = new[] { P(.5f, .3f, 0), P(.5f, .12f, .3f), P(.45f, .2f, 0), P(.5f, .4f, .3f), P(.5f, .3f, .5f), P(.45f, .4f, 0) };
+            talkOut[i] = new[] { P(.5f, .4f, 0), P(.5f, .15f, .2f), P(.45f, .5f, 0), P(.5f, .3f, .3f), P(.5f, .6f, 0), P(.45f, .35f, 0) };
             wideIn[i] = new[] { P(1, .4f, 0), P(1, 1, 1), P(1, 0, 1) };
             wideOut[i] = new[] { P(1, 1, 1), P(1, 1, 0), P(1, 0, 1) };
 
-            i = (int)Emotion.Relieved;      // small smiles
-            quietIn[i] = new[] { P(.25f, 0, 0), P(.3f, 0, .5f), P(.22f, 1, .1f), P(.22f, 1, .9f) };
-            talkIn[i] = new[] { P(.25f, 0, 0), P(.3f, 0, .5f), P(.2f, 0, .2f), P(.35f, 0, .2f) };
-            quietOut[i] = new[] { P(.25f, 0, 0), P(.35f, 0, .6f), P(.3f, .2f, 0), P(.2f, 0, 1) };
+            i = (int)Emotion.Relieved;      // small smiles, and one that lets the air out
+            quietIn[i] = new[] { P(.25f, 0, 0), P(.25f, .25f, .5f), P(.22f, 1, .1f), P(.22f, 1, .9f), P(.3f, .5f, 1) };
+            talkIn[i] = new[] { P(.25f, 0, 0), P(.3f, .2f, .3f), P(.2f, 0, .1f), P(.35f, 0, .1f), P(.3f, .5f, 1) };
+            quietOut[i] = new[] { P(.25f, 0, 0), P(.3f, .4f, 0), P(.3f, .2f, 0), P(.35f, .5f, .5f), P(.35f, 0, 0) };
 
-            i = (int)Emotion.Doubtful;      // crooked. Outside there is no crooked one. A straight mouth is for bored
-            quietIn[i] = new[] { P(.4f, 1, .1f), P(.4f, 1, .9f), P(.28f, 1, .1f) };
-            talkIn[i] = new[] { P(.12f, 0, 0), P(-.05f, 0, .4f), P(-.15f, 0, 0) };
-            quietOut[i] = new[] { P(.2f, 0, 0), P(-.2f, 1, 1), P(.14f, 0, .5f) };
-            talkOut[i] = new[] { P(.12f, 0, 0), P(-.05f, 0, 0), P(-.15f, 0, 0) };
+            i = (int)Emotion.Doubtful;      // a small smile, mostly crooked. A big crooked one looks smug and a flat one grumpy
+            quietIn[i] = new[] { P(.24f, 1, .9f), P(.2f, 0, 0), P(.24f, 1, .1f), P(.14f, 1, 1), P(.24f, .5f, 1) };
+            talkIn[i] = new[] { P(.18f, 0, 0), P(.08f, 0, .2f), P(.12f, .2f, .3f) };
+            quietOut[i] = new[] { P(.2f, 0, 0), P(.28f, 0, .1f), P(.12f, 0, 0), P(.2f, .3f, 0), P(.3f, .15f, .3f) };
+            talkOut[i] = new[] { P(.18f, 0, 0), P(.08f, 0, 0), P(.15f, .2f, 0) };
 
-            i = (int)Emotion.Focused;       // straight or a slight grin. A mood shows about half of it
-            quietIn[i] = new[] { P(0, 0, 0), P(.28f, 0, 0), P(.06f, 0, 0), P(.32f, 0, .5f) };
-            quietOut[i] = new[] { P(0, 0, 0), P(.28f, 0, 0), P(.06f, 0, 0), P(.32f, 0, .5f) };
+            i = (int)Emotion.Focused;       // straight or a slight grin, and one to the side. A mood shows about half of it
+            quietIn[i] = new[] { P(0, 0, 0), P(.28f, 0, 0), P(.06f, 0, 0), P(.2f, .5f, 1), P(.08f, 1, 1), P(.32f, 0, .1f) };
+            talkIn[i] = new[] { P(0, 0, 0), P(.28f, 0, 0), P(.06f, 0, 0), P(.2f, .5f, 1), P(.12f, 0, 0), P(.32f, 0, .1f) };
+            quietOut[i] = new[] { P(0, 0, 0), P(.28f, 0, 0), P(.06f, 0, 0), P(.2f, 0, 0), P(.12f, 0, 0), P(.32f, 0, .1f) };
 
             i = (int)Emotion.Bored;         // almost straight. Corners that hang far down look angry
-            quietIn[i] = new[] { P(-.12f, 0, 0), P(0, 0, 0), P(-.08f, 0, .4f) };
-            quietOut[i] = new[] { P(-.2f, 0, 0), P(0, 0, 0), P(-.1f, 0, 0) };
+            quietIn[i] = new[] { P(-.12f, 0, 0), P(0, 0, 0), P(-.08f, 0, .4f), P(-.05f, 1, 1), P(.04f, 1, 1) };
+            talkIn[i] = new[] { P(-.12f, 0, 0), P(0, 0, 0), P(-.08f, 0, .4f) };
+            quietOut[i] = new[] { P(-.2f, 0, 0), P(0, 0, 0), P(-.1f, 0, 0), P(-.2f, 1, 1), P(-.1f, 1, .5f) };
 
             i = (int)Emotion.Worried;
-            quietIn[i] = new[] { P(-.33f, .5f, 1), P(-.36f, .4f, .5f), P(-.48f, .5f, 1), P(-.24f, .5f, .8f) };
-            quietOut[i] = new[] { P(-.5f, 1, 0), P(-.45f, 0, 1), P(-.6f, 1, .3f), P(-.3f, 1, 0) };
+            quietIn[i] = new[] { P(-.33f, .5f, 1), P(-.36f, .4f, .5f), P(-.48f, .5f, 1), P(-.24f, .5f, .8f), P(-.3f, 0, .6f), P(-.42f, .2f, .7f) };
+            quietOut[i] = new[] { P(-.5f, 1, 0), P(-.45f, 0, 1), P(-.6f, 1, .3f), P(-.3f, 1, 0), P(-.4f, 1, .5f), P(-.35f, .5f, .3f) };
             talkIn[i] = new[] { P(-.33f, .5f, 1), P(-.36f, .4f, .5f), P(-.4f, .5f, 1), P(-.24f, .5f, .8f) };
             talkOut[i] = new[] { P(-.5f, 1, 0), P(-.4f, 0, 1), P(-.45f, 1, .3f), P(-.3f, 1, 0) };
 
             i = (int)Emotion.Scared;
-            quietIn[i] = new[] { P(-.5f, 0, 1), P(-.55f, .5f, 0), P(-.6f, .5f, 1) };
-            quietOut[i] = new[] { P(-.55f, 0, 0), P(-.65f, 1, 0), P(-.6f, 0, .5f) };
+            quietIn[i] = new[] { P(-.5f, 0, 1), P(-.55f, .5f, 0), P(-.6f, .5f, 1), P(-.55f, 0, .5f) };
+            quietOut[i] = new[] { P(-.55f, 0, 0), P(-.65f, 1, 0), P(-.6f, 0, .5f), P(-.55f, 0, 1) };
             talkIn[i] = new[] { P(-.5f, 0, 1), P(-.5f, .5f, 0), P(-.45f, .5f, 1) };
             talkOut[i] = new[] { P(-.55f, 0, 0), P(-.5f, 1, 0), P(-.5f, 0, .5f) };
             wideIn[i] = new[] { P(-1, 0, 0), P(-1, .5f, 1), P(-1, 0, 1) };
             wideOut[i] = new[] { P(-1, 0, 0), P(-1, 0, .5f), P(-1, 1, 0) };
 
             i = (int)Emotion.Sad;
-            quietIn[i] = new[] { P(-.3f, 0, 1), P(-.28f, 0, .5f), P(-.2f, 0, 1) };
-            quietOut[i] = new[] { P(-.5f, 0, 0), P(-.45f, .5f, .5f), P(-.33f, 0, 0) };
+            quietIn[i] = new[] { P(-.3f, 0, 1), P(-.28f, 0, .5f), P(-.2f, 0, 1), P(-.3f, 0, 0) };
+            quietOut[i] = new[] { P(-.5f, 0, 0), P(-.45f, .5f, .5f), P(-.33f, 0, 0), P(-.4f, 1, .4f) };
 
             i = (int)Emotion.Angry;
-            quietIn[i] = new[] { P(-.36f, .5f, .9f), P(-.4f, .5f, .2f), P(-.32f, .3f, .6f) };
-            quietOut[i] = new[] { P(-.5f, 1, 0), P(-.5f, 0, 1), P(-.45f, .5f, .6f) };
+            quietIn[i] = new[] { P(-.36f, .5f, .9f), P(-.4f, .5f, .2f), P(-.32f, .3f, .6f), P(-.38f, .2f, .3f) };
+            quietOut[i] = new[] { P(-.5f, 1, 0), P(-.5f, 0, 1), P(-.45f, .5f, .6f), P(-.45f, 0, .5f) };
             wideIn[i] = new[] { P(-.5f, .5f, 0), P(-.6f, .5f, .9f), P(-.45f, .4f, .4f) };
             wideOut[i] = new[] { P(-.6f, 0, 1), P(-.65f, 1, 0), P(-.55f, .5f, .6f) };
         }

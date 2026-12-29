@@ -332,7 +332,7 @@ namespace Lonapse
             // no pet talk scene for this phase and core: a telemetry ping now and then
             Log.Info("Pet talk: no scene for " + ev + " in phase " + CurrentPhase + ", core " + Core
                      + (sc != null ? " (" + sc.Id + " not queued)" : ""));
-            if (!ProbeTense && cfg.beepsEnabled && rng.NextDouble() < 0.5) Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
+            PingOnly(ProbeTense ? 0 : 0.5);
             return true;
         }
 

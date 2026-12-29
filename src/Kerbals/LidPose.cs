@@ -21,6 +21,7 @@ namespace Lonapse
 
     public struct LidInput
     {
+        public LidPose own;             // what the lids do extra with the mouth of this emotion, see FaceStyle.Eyes
         public bool outCold;            // passed out from the G force, or comatose
         public Scream scream;
         public float screamW;           // 0..1, how much of the scream shows on the face
@@ -200,9 +201,11 @@ namespace Lonapse
             if (feel != Emotion.None && react == EyeReaction.None && !i.outCold && !i.somber && i.scream == Scream.None && to.up < 0.9f)
             {
                 float w = Clamp01(FeelingW) * (1f - Clamp01(i.gStrain));
-                to.up = Clamp01(to.up + ownUp * w);
+                to.up = Clamp01(to.up + (ownUp + i.own.up) * w);
+                float limit = Emotions.LidLimit(feel, Clamp01(i.tired)), g = Clamp01(i.gStrain);
+                to.up = Math.Min(to.up, limit + (1f - limit) * g);
                 // never toward stern in these two, a bit is enough to make them look angry
-                to.slant += (feel == Emotion.Bored || feel == Emotion.Doubtful ? -Math.Abs(ownSlant) : ownSlant) * w;
+                to.slant += (feel == Emotion.Bored || feel == Emotion.Doubtful ? -Math.Abs(ownSlant + i.own.slant) : ownSlant + i.own.slant) * w;
             }
             if (!i.outCold)
             {

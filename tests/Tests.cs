@@ -5768,6 +5768,11 @@ public static class Tests
                 bool capped = true;
                 for (int i = 0; i < 4; i++) if (!tb.TryTake(1000f)) capped = false;
                 Check(capped && !tb.TryTake(1000f), "core: token bucket caps at capacity", null);
+                tb.GiveBack();
+                Check(tb.TryTake(1000f) && !tb.TryTake(1000f), "core: a token given back can be taken again", null);
+                TokenBucket full = new TokenBucket(1f, 8f);
+                full.GiveBack();
+                Check(full.TryTake(0f) && !full.TryTake(0f), "core: a token given back never goes over the capacity", null);
             }
 
             // ---- Pacing: Cooldowns ----

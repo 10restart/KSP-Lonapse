@@ -287,7 +287,7 @@ static class MoodTests
                 {
                     var style = new FaceStyle(who);
                     int n = FaceStyle.Count(e);
-                    if (e != Emotion.None && n < 3) same += e + " ";
+                    if (e != Emotion.None && n < 4) same += e + " ";
                     for (int i = 0; i < n; i++)
                     {
                         MouthPose p = style.Mouth(e, MouthKind.Talk, i, inside, false), q = style.Mouth(e, MouthKind.Quiet, i, inside, false);
@@ -311,8 +311,8 @@ static class MoodTests
                     if (x > 0.15f) grins++;
                     else straights++;
                 }
-        check(stern == "" && grins == 8 && straights == 8, "faces: somebody focused has a straight mouth or a slight grin", stern);
-        check(same == "", "faces: every emotion has at least three different mouths", same);
+        check(stern == "" && grins == 12 && straights == 12, "faces: somebody focused has a straight mouth or a slight grin", stern);
+        check(same == "", "faces: every emotion has at least four different mouths", same);
         // Inside, the smiles at 0.26 to 0.57 turn into crooked smirks from variance 0.5 to 1. A mouth on the way from a frown at -0.3
         // to there gets a part of that
         string crooked = "";
@@ -333,6 +333,20 @@ static class MoodTests
                             }
                         }
         check(crooked == "", "faces: nobody talks or worries with a crooked mouth", crooked);
+        // variance 0 with a high second number is a flat row of teeth, inside and outside
+        string teeth = "";
+        foreach (bool inside in new[] { true, false })
+            foreach (MouthKind kind in new[] { MouthKind.Quiet, MouthKind.Talk })
+                foreach (Emotion e in new[] { Emotion.Happy, Emotion.Excited, Emotion.Relieved, Emotion.Focused, Emotion.Doubtful })
+                    for (int i = 0; i < FaceStyle.Count(e); i++)
+                    {
+                        MouthPose p = new FaceStyle("Bill Kerman").Mouth(e, kind, i, inside, false);
+                        if (p.expression > 0.1f && p.variance < 0.1f && p.second > 0.3f) teeth += kind + " " + e + " " + i + ", ";
+                    }
+        check(teeth == "", "faces: no smile is only a row of teeth", teeth);
+        var weak = new MouthState();
+        for (int i = 0; i < 50; i++) weak.Update(true, new MouthPose(0.45f, 0f, 0f), 0.4f, 0.02f);
+        check(weak.Weight < 0.41f && weak.Shape == 1f, "faces: a weak feeling is a small version of its own mouth", weak.Shape.ToString("0.00"));
         check(shut == "", "faces: somebody excited has an open mouth when they do not talk", shut);
         int taken = 0;
         for (int i = 0; i < 4; i++) taken |= 1 << FaceStyle.Pick(2, taken, 4);

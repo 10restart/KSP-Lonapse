@@ -8,13 +8,15 @@
 - **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
 - **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
 - **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
-- **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. It is off by default, you turn it on with "Cabin stereo (IVA)" in the Sound tab.
+- **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. You can turn it off with "Cabin stereo (IVA)" in the Sound tab.
 
 ### Changed
 
 - There are many more debrief scenes for the crew and the probes, so you hear the same one less often.
+- Telemetry pings no longer take the place of a talk. In calm flight almost a third of the radio turns of the crew was only a ping, so they talk more often now.
 - No more jokes in real danger. When you fall too fast, tumble, overheat or lose your engine on the way down, small talk stops and news about the battery, the signal or science waits. The crew, Mission Control and the probe talk about the worst problem first.
 - A kerbal who panics keeps sounding scared until it is over. Before, the next lines were often only tense.
+- More faces. Every emotion now has four to six mouths with slightly other eyes, so a crew with the same mood looks less alike. Doubtful got small, mostly crooked smiles instead of a big crooked grin.
 
 ### Fixed
 
@@ -23,6 +25,8 @@
 - Small talk could claim things that were not true. The crew counted "lots of days" an hour into the flight, called a roll, max Q or a lost signal that was not there, praised a heat shield the ship did not have, or talked about space while still parked. Mission Control also mentioned a next maneuver or arrival during time warp without one. The crew bragged about a soft landing after a hard one, and about a first try after an aborted one. These lines now wait until they fit the flight.
 - Mission Control told a probe to line up and slow down after it had already docked. Those lines now come during the approach.
 - Mission Control could ask for a deorbit maneuver in any orbit, also with another burn planned. That line is gone, a real deorbit burn has its own calls.
+- Male kerbals inside a ship kept bobbing their heads while they were in a mood, and rocked them from side to side when scared.
+- A happy kerbal sometimes had a creepy smile, with only a flat row of teeth and wide open eyes.
 - Kerbals on EVA squinted at the sun with a ship, a building or a hill in front of it, and at every sunrise in orbit, also when they looked away.
 
 ## 1.3.1

@@ -945,7 +945,7 @@ namespace Lonapse
                 if (r == StartResult.Started)
                 {
                     if (IsChatItem(k)) { if (IsIntercomItem(k)) chatStarted = true; lastChatClock = clock; }
-                    else lastRadioClock = clock;
+                    else if (k != UttKind.PingPattern) lastRadioClock = clock;   // a ping is no transmission, the intercom does not wait after it
                 }
                 if (r == StartResult.Started && ch != null)
                 {
@@ -1761,6 +1761,23 @@ namespace Lonapse
             return false;
         }
 
+        private bool turnPinged;   // a turn that has to try again does not ping again
+
+        /// <summary>Now and then a ping goes in front of a talk. It never takes the turn of the crew, and the talk waits for it.</summary>
+        private void PingBeforeTalk(double chance)
+        {
+            if (turnPinged || !host.settings.beepsEnabled || rng.NextDouble() >= chance) return;
+            turnPinged = true;
+            Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
+        }
+
+        /// <summary>A ping without a talk. It does not count for the limit on talking.</summary>
+        private void PingOnly(double chance)
+        {
+            if (host.settings.beepsEnabled && rng.NextDouble() < chance) Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
+            if (bucket != null) bucket.GiveBack();
+        }
+
         /// <summary>Scheduled radio activity. Returns false when the rate limiter said no (try again later).</summary>
         private bool Fire(bool appendOverlap)
         {
@@ -1789,9 +1806,9 @@ namespace Lonapse
                         if (r < 0.6) TryEvaChat();
                         return true;
                     }
-                    if (r < 0.15) { if (host.settings.beepsEnabled) Enqueue(UttKind.PingPattern, null, 0f, 0f, null); }
-                    else if (r < 0.45 && TryEvaChat()) { }   // two kerbals of an EVA group on the suit radio
-                    else if (r < 0.7 && QueueEvaLine()) { }
+                    PingBeforeTalk(0.15);
+                    if (r < 0.35 && TryEvaChat()) { }   // two kerbals of an EVA group on the suit radio
+                    else if (r < 0.65 && QueueEvaLine()) { }
                     else if (!EnqueueRadioScene(PickScene("eva_check", null, EvaSceneOk), null, U(0f, 0.3f)) && !PhraseClips.Loaded)
                         EnqueueMcFor("eva_check", U(0f, 0.3f));
                     return true;
@@ -1801,7 +1818,7 @@ namespace Lonapse
             {
                 // Local suit and vessel calls do not need the scheduled Control check-in.
                 if (s < tu.quietBand && HasRadioPartners && rng.NextDouble() < 0.3 && TryEvaChat()) return true;
-                if (host.settings.beepsEnabled && rng.NextDouble() < 0.5) Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
+                PingOnly(0.5);
                 return true;
             }
 
@@ -1830,14 +1847,9 @@ namespace Lonapse
             // It needs no link to Mission Control.
             if (s < tu.quietBand && HasRadioPartners && rng.NextDouble() < (McUnreachable ? 0.5 : 0.3) && TryEvaChat()) return true;
 
-            if (s < tu.quietBand && rng.NextDouble() < 0.3)
-            {
-                if (host.settings.beepsEnabled) Enqueue(UttKind.PingPattern, null, 0f, 0f, null);
-                return true;
-            }
-
             KerbalVoice sp = PickRested();
             if (sp == null && RuntimeDelivery.TowerOnAir) return false;
+            if (s < tu.quietBand) PingBeforeTalk(0.3);
             if (sp == null)
             {
                 EnqueueMcFor("chatter", U(0f, 0.3f));
@@ -2551,6 +2563,7 @@ namespace Lonapse
                         {
                             if (Fire(false))
                             {
+                                turnPinged = false;
                                 progress = 0f;
                                 target = U(0.6f, 1.4f);
                             }

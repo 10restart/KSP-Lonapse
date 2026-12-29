@@ -19,14 +19,34 @@ namespace Lonapse
         public const float MoodCalm = 0.2f;     // other calm lines (plain callouts): a hint of a smile
         public const float ListenerScale = 0.5f; // listeners in the same vessel react at half strength
         public const float GlanceScale = 0.5f;  // the speaker glances at a listener at half the angle
+        /// <summary>Takes the lean to one side out of the turn of a head, and keeps the look to the side and up or down. x, y, z and w
+        /// are the turn, and the axis points where the face looks. share 1 takes all of it.</summary>
+        public static void Level(ref float x, ref float y, ref float z, ref float w, float ax, float ay, float az, float share)
+        {
+            float len = (float)Math.Sqrt(ax * ax + ay * ay + az * az);
+            if (!(len > 1e-6f) || !(share > 0f)) return;
+            ax /= len; ay /= len; az /= len;
+            double half = Math.Atan2(x * ax + y * ay + z * az, w);
+            if (half > Math.PI / 2) half -= Math.PI;
+            else if (half < -Math.PI / 2) half += Math.PI;
+            half *= -Math.Min(1f, share);
+            float s = (float)Math.Sin(half), c = (float)Math.Cos(half), bx = ax * s, by = ay * s, bz = az * s;
+            float nx = w * bx + x * c + y * bz - z * by, ny = w * by - x * bz + y * c + z * bx, nz = w * bz + x * by - y * bx + z * c;
+            w = w * c - x * bx - y * by - z * bz;
+            x = nx; y = ny; z = nz;
+        }
+
+        /// <summary>For a head that only drifts along with the poses of KSP. A bob of a second or two is gone at this speed.</summary>
+        public const float DriftPull = 0.25f, DriftTop = 10f;
+
         /// <summary>
         /// How far a head turns this frame toward a pose that is angle degrees away. It starts and stops gently. speed is in degrees
         /// per second and stays with the head.
         /// </summary>
-        public static float HeadStep(float angle, ref float speed, float dt)
+        public static float HeadStep(float angle, ref float speed, float dt, float pull = 5f, float top = 80f)
         {
             if (!(angle > 0f) || !(dt > 0f)) { speed = 0f; return 0f; }
-            speed = Math.Min(Math.Min(angle * 5f, 80f), speed + 250f * dt);
+            speed = Math.Min(Math.Min(angle * pull, top), speed + 250f * dt);
             return Math.Min(angle, speed * dt);
         }
 
