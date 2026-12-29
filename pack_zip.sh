@@ -8,8 +8,8 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO"
 VERSION="${1:?usage: pack_zip.sh <version>}"
 RUNTIME="$REPO/audio/build/runtime/Runtime"
-for f in windows/piper.exe linux/piper voices/es_ES-davefx-medium.onnx voices/es_MX-claude-high.onnx \
-         voices/es_MX-ald-medium.onnx LICENSES/README.md; do
+for f in windows/piper.exe linux/piper voices/lonapse-noiro-medium.onnx voices/lonapse-seratna-medium.onnx \
+         voices/lonapse-lortnoc-medium.onnx LICENSES/README.md; do
   [[ -f "$RUNTIME/$f" ]] || { echo "ERROR: $RUNTIME/$f is missing, run ./fetch_runtime.sh first" >&2; exit 1; }
 done
 [[ -f GameData/Lonapse/Plugins/Lonapse.dll ]] || { echo "ERROR: GameData/Lonapse/Plugins/Lonapse.dll is missing" >&2; exit 1; }
@@ -48,7 +48,7 @@ for f in Icons/button.png Plugins/Lonapse.dll LICENSE-UNICODE.txt Fonts/unicode.
          Phrases/Crew/readout.tsv Phrases/Probe/readout.tsv Phrases/SpaceCenter/debrief.tsv; do
   grep -qx "GameData/Lonapse/$f" <<<"$LIST" || { echo "ERROR: $f is missing from the zip" >&2; exit 1; }
 done
-for kind in yelp spin fall impact gasp whimper; do
+for kind in yelp spin fall impact gasp whimper sniff; do
   for g in m f; do
     grep -qx "GameData/Lonapse/Sounds/screams/${kind}_$g/screams_${kind}_${g}_000.ogg" <<<"$LIST" || { echo "ERROR: scream $kind ($g) missing from the zip" >&2; exit 1; }
   done

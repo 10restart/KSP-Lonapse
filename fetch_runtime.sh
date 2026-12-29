@@ -14,8 +14,9 @@
 # then plays the recorded lines only.
 # Every download and every shipped voice is checked against a pinned sha256.
 # Usage: ./fetch_runtime.sh [--python <python with runtime/requirements.txt>]
-#   The python is only needed when the voices in audio/build/runtime_voices are missing or differ. They are then made
-#   from the original voices in audio/voices, which are downloaded from Hugging Face (pinned sha256) when missing.
+#   The python is only needed when a voice in audio/build/runtime_voices is missing or differs and has to be made again
+#   from the original in audio/voices. The English originals are downloaded from Hugging Face (pinned sha256) when missing.
+#   The loñapsE voices are trained for Lonapse (audio/CREDITS.md). They are not in git, see OWN_URL.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -42,29 +43,28 @@ DOWNLOADS=(
 )
 # the voices as they ship (README, Runtime voice files)
 declare -A VOICE_SHA=(
-  [es_ES-davefx-medium]=558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034
-  [es_MX-claude-high]=d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe
-  [es_MX-ald-medium]=07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468
+  [lonapse-noiro-medium]=7c09b1706c05b734f654c1e3d6a1d405b047d7f696e73c950b2e9fedcd276ec6
+  [lonapse-seratna-medium]=d7580ab656a538b84ebdaaadf0d76feab4e4392a762e8cb49b128959285facd3
+  [lonapse-lortnoc-medium]=b32d625d73e19453a6ae28279716d6389d6e71d3f9dc5d129e36ac02bb977b13
   [en_US-libritts-high]=353d587a9caf9e81d71c278e651113928fb362ba82ad3bb3ff4883111732c3bb
   [en_US-ljspeech-high]=8e282de7b60f26bc5224ff0b4d6e25332e49af33f4da3563547a38ee24c17319
 )
 
-# the .onnx.json of each voice as it ships. The ald config on Hugging Face says "PhonemeType.ESPEAK", a known
-# export mistake: it is fixed to "espeak" like in the other two voices.
+# the .onnx.json of each voice as it ships
 declare -A JSON_SHA=(
-  [es_ES-davefx-medium]=0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842
-  [es_MX-claude-high]=1afc81f703c0e4cb3b4d7c0dca096b8b54a98806807f0170cf5eb5557723c12d
-  [es_MX-ald-medium]=5a71498158e04afc8099bfd019c7e87c68eb9d042505a2b1a87e5c1ac2b1a61d
+  [lonapse-noiro-medium]=11352616c3837c610d257f2676889d654da41ed204fbfa8a1419b9e7a404b450
+  [lonapse-seratna-medium]=030bd96ecf13b90167a49137855f9503f625477f6c6769a4b3a89bcfe797aa3d
+  [lonapse-lortnoc-medium]=06927f483e2edfe04302cb60fbb2c03817091aa5e7704818e0973ab87352c283
   [en_US-libritts-high]=2efdc6d7f954588b8180132cbd9b8001933fdd00932c92bc92fd0d2028a9eb3d
   [en_US-ljspeech-high]=7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14
 )
-# the original voices (audio/CREDITS.md), only downloaded when the runtime voices have to be made
-HF="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/es"
+# The folder on the internet with the finished loñapsE voices, for a computer that does not have them, like the release
+# workflow. Empty: they are not online yet, so a release can only be packed on a computer that has the files.
+OWN_URL=""
+OWN=(lonapse-noiro-medium lonapse-seratna-medium lonapse-lortnoc-medium)
+# the original English voices (audio/CREDITS.md), only downloaded when the runtime voices have to be made
 HF_EN="https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/en"
 ORIGINALS=(
-  "es_ES-davefx-medium|$HF/es_ES/davefx/medium|6658b03b1a6c316ee4c265a9896abc1393353c2d9e1bca7d66c2c442e222a917"
-  "es_MX-claude-high|$HF/es_MX/claude/high|3ef40a71ea63852cd8ab7e6fa7d2ecdcfa67a0b47c9c48e3f10e02ee02083ea0"
-  "es_MX-ald-medium|$HF/es_MX/ald/medium|019b3803293c93e34a206dd2e53a3889209a514e786fd7144f7b70196c579b63"
   "en_US-libritts-high|$HF_EN/en_US/libritts/high|9127a559e11603f10b366d1a20ac7426826081dbc521de4c2420c57728d73f0f"
   "en_US-ljspeech-high|$HF_EN/en_US/ljspeech/high|5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a"
 )
@@ -124,18 +124,26 @@ for f in "${ESPEAK_KEEP[@]}"; do
 done
 
 # ---- voices ----
-voices_ok() {
-  local v
-  for v in "${!VOICE_SHA[@]}"; do
-    [[ -f "$VOICES/$v.onnx" && -f "$VOICES/$v.onnx.json" ]] || return 1
-    [[ "$(sha "$VOICES/$v.onnx")" == "${VOICE_SHA[$v]}" ]] || return 1
-    [[ "$(sha "$VOICES/$v.onnx.json")" == "${JSON_SHA[$v]}" ]] || return 1
-  done
+voice_ok() { # name
+  [[ -f "$VOICES/$1.onnx" && -f "$VOICES/$1.onnx.json" ]] || return 1
+  [[ "$(sha "$VOICES/$1.onnx")" == "${VOICE_SHA[$1]}" && "$(sha "$VOICES/$1.onnx.json")" == "${JSON_SHA[$1]}" ]]
 }
-if ! voices_ok; then
-  [[ -n "$PY" ]] || { echo "ERROR: $VOICES is missing or differs. Make it with --python <python with onnx>" >&2; exit 1; }
+todo=()
+for v in "${!VOICE_SHA[@]}"; do
+  voice_ok "$v" && continue
+  if [[ " ${OWN[*]} " == *" $v "* && ! ( -n "$PY" && -f "$REPO/audio/voices/$v.onnx" ) ]]; then
+    [[ -n "$OWN_URL" ]] || { echo "ERROR: $VOICES/$v.onnx(.json) is missing or differs, and OWN_URL is empty. Copy the voice there, or put its original in audio/voices and use --python" >&2; exit 1; }
+    fetch "$v.onnx" "$OWN_URL/$v.onnx" "${VOICE_SHA[$v]}" "$VOICES"
+    fetch "$v.onnx.json" "$OWN_URL/$v.onnx.json" "${JSON_SHA[$v]}" "$VOICES"
+  else
+    todo+=("$v")
+  fi
+done
+if [[ ${#todo[@]} -gt 0 ]]; then
+  [[ -n "$PY" ]] || { echo "ERROR: missing or different in $VOICES: ${todo[*]}. Make them with --python <python with onnx>" >&2; exit 1; }
   for o in "${ORIGINALS[@]}"; do
     IFS='|' read -r n u s <<<"$o"
+    [[ " ${todo[*]} " == *" $n "* ]] || continue
     fetch "$n.onnx" "$u/$n.onnx" "$s" "$REPO/audio/voices"
     j="$REPO/audio/voices/$n.onnx.json"
     [[ -f "$j" ]] || fetch "$n.onnx.json" "$u/$n.onnx.json" "" "$REPO/audio/voices"
@@ -145,8 +153,8 @@ if ! voices_ok; then
     fi
     [[ "$(sha "$j")" == "${JSON_SHA[$n]}" ]] || { echo "ERROR: $j has sha256 $(sha "$j"), expected ${JSON_SHA[$n]}" >&2; exit 1; }
   done
-  "$PY" -I "$REPO/audio/quantize_runtime_voices.py" --out "$VOICES"
-  voices_ok || { echo "ERROR: the new voices differ from the pinned sha256 (other onnx or onnxruntime version?)" >&2; exit 1; }
+  "$PY" -I "$REPO/audio/quantize_runtime_voices.py" --out "$VOICES" --only "${todo[@]}"
+  for v in "${todo[@]}"; do voice_ok "$v" || { echo "ERROR: $v differs from the pinned sha256 (other onnx or onnxruntime version?)" >&2; exit 1; }; done
 fi
 # every voice must speak an espeak language that is kept
 for v in "${!VOICE_SHA[@]}"; do

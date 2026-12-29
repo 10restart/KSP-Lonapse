@@ -4,7 +4,7 @@
 The runtime voice (PluginData/Runtime/voices) uses smaller copies of the build voices in audio/voices/. ONNX Runtime
 quantize_dynamic turns the weights into 8 bit (QUInt8). The decoder, the last part of the model that makes the
 waveform, is excluded and stays float32, because quantizing it too gives static in the pauses (measured about 13 dB
-more noise floor for davefx and claude). Size per voice goes from about 63 MB to about 22 MB.
+more noise floor for davefx and claude). The loñapsE voices go from about 77 MB to about 25 MB.
 
 The decoder is found by structure, so it works for exports with and without node names: it starts at the last Conv
 before the first ConvTranspose, and runs to the end of the graph (ONNX nodes are in topological order).
@@ -14,7 +14,7 @@ noise floor in the pauses (RMS of the quietest 10 percent of 20 ms frames) is pr
 
 Needs: onnx, onnxruntime, numpy (not in audio/.venv by default: pip install onnx onnxruntime numpy).
 Usage: python3 -I audio/quantize_runtime_voices.py [--voices audio/voices] [--out audio/build/runtime_voices]
-                                                    [--compare audio/.venv/bin/python]
+                                                    [--compare audio/.venv/bin/python] [--only <voice> ...]
 Then: ./fetch_runtime.sh stages them with Piper for package.sh and build.sh."""
 import argparse
 import hashlib
@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-VOICES = ["es_ES-davefx-medium", "es_MX-claude-high", "es_MX-ald-medium",
+VOICES = ["lonapse-noiro-medium", "lonapse-seratna-medium", "lonapse-lortnoc-medium",
           # English mode (the englishVoice setting)
           "en_US-libritts-high", "en_US-ljspeech-high"]
 # Voices quantized whole, decoder included. None: it costs little noise in the English voices, but Piper's ONNX Runtime
@@ -69,6 +69,7 @@ def main():
     ap.add_argument("--voices", type=Path, default=REPO / "audio" / "voices")
     ap.add_argument("--out", type=Path, default=REPO / "audio" / "build" / "runtime_voices")
     ap.add_argument("--compare", metavar="PIPER_PYTHON", help="python that has piper-tts, to measure the noise floor")
+    ap.add_argument("--only", nargs="+", choices=VOICES, default=VOICES, metavar="VOICE", help="only these voices")
     args = ap.parse_args()
 
     try:
@@ -81,7 +82,7 @@ def main():
     print("onnx %s, onnxruntime %s" % (onnx.__version__, onnxruntime.__version__))
 
     args.out.mkdir(parents=True, exist_ok=True)
-    for v in VOICES:
+    for v in args.only:
         src = args.voices / (v + ".onnx")
         if not src.is_file() or not Path(str(src) + ".json").is_file():
             sys.exit("ERROR: missing %s(.json)" % src)
@@ -97,7 +98,7 @@ def main():
         if args.compare:
             print("  pause noise floor: original %.1f dB, quantized %.1f dB" % (
                 floor_db(render(args.compare, src)), floor_db(render(args.compare, dst))))
-    print("Wrote %d voices to %s" % (len(VOICES), args.out))
+    print("Wrote %d voices to %s" % (len(args.only), args.out))
 
 
 if __name__ == "__main__":

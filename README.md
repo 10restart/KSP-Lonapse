@@ -324,7 +324,7 @@ own computer. Lonapse does not download anything.
 | Piper | `piper.exe`, `piper_phonemize.dll` | 1.2.0, release [2023.11.14-2](https://github.com/rhasspy/piper/releases/tag/2023.11.14-2) of [rhasspy/piper](https://github.com/rhasspy/piper) and [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | MIT |
 | espeak-ng | `espeak-ng.dll`, `espeak-ng-data/` (one copy for both platforms, only Spanish and English) | 1.52, the build in that Piper release, source at [espeak-ng](https://github.com/espeak-ng/espeak-ng) | GPL-3.0-or-later |
 | ONNX Runtime | `onnxruntime.dll`, `onnxruntime_providers_shared.dll` | the build in that Piper release, [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT |
-| Voices | `voices/*.onnx`, `voices/*.onnx.json` | the three loñapsE voices in [audio/CREDITS.md](audio/CREDITS.md), from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), changed by me: weights quantized to int8, decoder kept float32 (see below) | CC0, Apache-2.0, Unlicense |
+| Voices | `voices/*.onnx`, `voices/*.onnx.json` | Noiro, Seratna and Lortnoc, trained for Lonapse on loñapsE (how is in [audio/CREDITS.md](audio/CREDITS.md)), with smaller weights (see below) | CC BY 4.0 |
 
 The program files for Windows and Linux are unchanged from the official Piper release. On Linux the libraries are
 stored under the name Piper loads, so there are no symlinks in the zip. You can check the files yourself, or look the
@@ -341,9 +341,9 @@ hashes up on [VirusTotal](https://www.virustotal.com):
 | `linux/libespeak-ng.so.1` | `a18ed1133dd1594f9d076ecdf8eec51c87d9138d879de0f1516417a2679d5ecf` |
 | `linux/libpiper_phonemize.so.1` | `602f2c559fc279f8d90b873f78ffbf56c1a5304a64351279d4a8c0cb5eb21fbd` |
 | `linux/libonnxruntime.so.1.14.1` | `9a6828636dd7bed5887e6ce898cac1010cbbd593e6931b63423d189d42165434` |
-| `voices/es_ES-davefx-medium.onnx` | `558ede4ebfd7bcb1c9cec4026a8575fff386d98de3afd372e78b722c08d8e034` |
-| `voices/es_MX-claude-high.onnx` | `d6c55bd42f7b00a54d1ab18ac849c7940283764359890155988011386cff65fe` |
-| `voices/es_MX-ald-medium.onnx` | `07cfd143e350cc5e6400f2da0b98409b8a16ca4524e3b26c11900d709c573468` |
+| `voices/lonapse-noiro-medium.onnx` | `7c09b1706c05b734f654c1e3d6a1d405b047d7f696e73c950b2e9fedcd276ec6` |
+| `voices/lonapse-seratna-medium.onnx` | `d7580ab656a538b84ebdaaadf0d76feab4e4392a762e8cb49b128959285facd3` |
+| `voices/lonapse-lortnoc-medium.onnx` | `b32d625d73e19453a6ae28279716d6389d6e71d3f9dc5d129e36ac02bb977b13` |
 
 The two English voices are in [Lonapse - English Voices](https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices), made the same way. Their hashes are in that repo's README.
 
@@ -357,10 +357,9 @@ piper-phonemize and espeak-ng is on GitHub at the commits listed in
 `./fetch_runtime.sh` in the repo downloads the Piper release, checks every file against these hashes and puts the
 runtime folder together.
 
-The voices are smaller than the originals (about 22 MB instead of 63 MB each). I quantized them with ONNX Runtime
+The voices are smaller than the originals (about 25 MB instead of 77 MB each). I quantized them with ONNX Runtime
 `quantize_dynamic` (8 bit weights). The decoder, the last part of the model that makes the waveform, is left at
-float32, because quantizing it too gave audible static in the pauses. Because of this change the voice hashes differ
-from the ones on Hugging Face. `audio/quantize_runtime_voices.py` makes them, and gives the same hashes with
+float32, because quantizing it too gave audible static in the pauses. `audio/quantize_runtime_voices.py` makes them, and gives the same hashes with
 onnx 1.23.2 and onnxruntime 1.31.1.
 
 `piper.exe` is not code signed, and a game that starts another program can look suspicious to a virus scanner. I

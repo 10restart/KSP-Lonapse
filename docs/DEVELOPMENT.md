@@ -60,7 +60,9 @@ The two English voices go to `audio/build/runtime/LonapseEnglishVoices` with the
 `runtime/licenses-english`, laid out as the separate mod Lonapse - English Voices. Every
 download and every voice is checked against a pinned sha256. The voices come from `audio/build/runtime_voices`. When
 they are missing, pass `--python <python with onnx and onnxruntime>` and the script makes them with
-`audio/quantize_runtime_voices.py`. The source of Piper, piper-phonemize and espeak-ng is not zipped: the docs
+`audio/quantize_runtime_voices.py` from the originals in `audio/voices`. The English originals are downloaded. The loñapsE voices
+are trained for Lonapse and not in git: the script needs them on your computer, or online at `OWN_URL`. While that is empty, the
+release workflow stops at this step. The source of Piper, piper-phonemize and espeak-ng is not zipped: the docs
 link it at the pinned commits (`runtime/licenses/README.md`).
 
 When a GitHub release is published, `.github/workflows/release.yml` does the same on its own: it installs the

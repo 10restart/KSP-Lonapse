@@ -10,9 +10,8 @@ These files ship in `GameData/Lonapse/PluginData/Runtime/LICENSES`. They cover t
 | piper-phonemize | `piper_phonemize.dll`, `libpiper_phonemize.so.1` | MIT | `piper-phonemize-LICENSE.md` |
 | ONNX Runtime 1.14.1 | `onnxruntime*.dll`, `libonnxruntime.so.1.14.1` | MIT | `onnxruntime-LICENSE.txt`, `onnxruntime-ThirdPartyNotices.txt` |
 | espeak-ng 1.52 | `espeak-ng.dll`, `libespeak-ng.so.1`, `espeak-ng-data/` | GPL-3.0-or-later, some parts Apache-2.0, BSD-2-Clause and the Unicode licence | `espeak-ng-COPYING*.txt` |
-| Voice `es_ES-davefx-medium` | `voices/es_ES-davefx-medium.onnx(.json)` | CC0 | `CC0-1.0.txt`, `es_ES-davefx-medium-MODEL_CARD.md` |
-| Voice `es_MX-claude-high` | `voices/es_MX-claude-high.onnx(.json)` | Apache-2.0 | `Apache-2.0.txt`, `es_MX-claude-high-MODEL_CARD.md` |
-| Voice `es_MX-ald-medium` | `voices/es_MX-ald-medium.onnx(.json)` | Unlicense | `Unlicense.txt`, `es_MX-ald-medium-MODEL_CARD.md` |
+| Voices Noiro, Seratna and Lortnoc | `voices/lonapse-*-medium.onnx(.json)` | CC BY 4.0, credit "Lonapse by D3rpyy" | `LICENSE-CC-BY-4.0.txt` in the Lonapse folder |
+| What those voices were made from | not in the files themselves | CC0, Apache-2.0, Unlicense | `CC0-1.0.txt`, `Apache-2.0.txt`, `Unlicense.txt`, the three `MODEL_CARD.md` files |
 
 The two voices of English mode are not here. They are a separate mod, Lonapse - English Voices
 (https://github.com/D3rpyy/KSP-Lonapse-EnglishVoices), with their own licence files.
@@ -28,11 +27,13 @@ The two voices of English mode are not here. They are a separate mod, Lonapse - 
   English need (`phontab`, `phonindex`, `phondata`, `intonations`, `es_dict`, `en_dict` and the language files
   `es`, `es-419`, `en` and `en-US`). These files are unchanged and the same in the Windows and the Linux release.
   The dictionaries of the other languages are left out.
-- The voices come from [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices) v1.0.0. They are
-  changed: the weights are quantized to int8 with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept
-  at float32. The script is `audio/quantize_runtime_voices.py` in the Lonapse repo. The `.onnx.json` files are
-  unchanged, except one fix in `es_MX-ald-medium.onnx.json`: its `phoneme_type` says `PhonemeType.ESPEAK` (an
-  export mistake) and is set to `espeak`, as in the other two voices. The model cards state the licence of the training dataset and no separate licence for the weights.
+- The voices are trained for Lonapse on loñapsE, starting from the Piper checkpoint of `es_ES-davefx-medium` (dataset CC0).
+  The training lines were spoken by Qwen3-TTS (Apache-2.0), and by Piper voices I trained earlier on its lines. Seed-VC
+  then gave them the sound of the voices
+  Lonapse used before: `es_ES-davefx-medium` (CC0) for Noiro, `es_MX-claude-high` (Apache-2.0) for Seratna and
+  `es_MX-ald-medium` (Unlicense) for Lortnoc.
+- The weights are quantized to int8 with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept at float32. The
+  script is `audio/quantize_runtime_voices.py` in the Lonapse repo.
 
 ## Source code
 

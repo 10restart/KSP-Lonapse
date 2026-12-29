@@ -191,16 +191,8 @@ RT_SRC="$REPO/audio/build/runtime/Runtime"
 if [[ -f "$RT_SRC/windows/piper.exe" ]]; then
   case "$GD/PluginData/Runtime" in */GameData/Lonapse/PluginData/Runtime) ;; *) echo "ERROR: runtime path sanity check failed" >&2; exit 1 ;; esac
   mkdir -p "$GD/PluginData/Runtime"
-  rsync -a --delete --exclude='/voices/lonapse-*' "$RT_SRC/" "$GD/PluginData/Runtime/"
+  rsync -a --delete "$RT_SRC/" "$GD/PluginData/Runtime/"
   echo "Installed runtime voice from: $RT_SRC"
-  # The trained voices (Noiro, Seratna and Lortnoc). They are kept in runtime_voices, because fetch_runtime.sh empties the Runtime folder.
-  OWN_SRC="$REPO/audio/build/runtime_voices"
-  mkdir -p "$GD/PluginData/Runtime/voices"
-  rsync -a --delete --include='/lonapse-*.onnx' --include='/lonapse-*.onnx.json' --exclude='*' "$OWN_SRC/" "$GD/PluginData/Runtime/voices/"
-  for v in noiro seratna lortnoc; do
-    if [[ -f "$OWN_SRC/lonapse-$v-medium.onnx" && -f "$OWN_SRC/lonapse-$v-medium.onnx.json" ]]; then echo "Installed trained voice: $v"
-    else echo "Trained voice not installed: no lonapse-$v-medium.onnx with its .json in $OWN_SRC"; fi
-  done
 else
   echo "Runtime voice not installed: no $RT_SRC, run ./fetch_runtime.sh first"
 fi

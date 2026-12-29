@@ -86,15 +86,41 @@ part of Lonapse. Each part keeps its own licence. The texts are in `PluginData/R
 | [piper-phonemize](https://github.com/rhasspy/piper-phonemize) | Michael Hansen | MIT |
 | [espeak-ng](https://github.com/espeak-ng/espeak-ng) 1.52 (rhasspy fork) | the espeak-ng contributors | GPL-3.0-or-later |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) 1.14.1 | Microsoft | MIT |
-| The five voices below | see the tables below | CC0, Apache-2.0, Unlicense, CC BY 4.0, public domain |
+| Noiro, Seratna and Lortnoc | D3rpyy, made from the parts below | CC BY 4.0 |
+| The two English voices | see the table below | CC BY 4.0, public domain |
 
 The program files are unchanged from the Piper release. The voices are changed: their weights are quantized to int8
 and the decoder is kept at float32 (`audio/quantize_runtime_voices.py`). The source code of Piper, piper-phonemize
 and espeak-ng is on GitHub at the commits listed in [runtime/licenses](../runtime/licenses/README.md#source-code).
 
-## Lonapse voices: Piper
+## The loñapsE voices: Noiro, Seratna and Lortnoc
 
-The loñapsE voice clips (`audio/build_lonapse.py`, phrase table in `audio/lonapse/`) are spoken by Piper
+The crew and Mission Control speak with three Piper voices that are trained for Lonapse on loñapsE itself. They ship in
+`PluginData/Runtime/voices` under CC BY 4.0. This is what they were made with:
+
+| Part | Used for | License |
+|---|---|---|
+| Piper checkpoint of [`es_ES-davefx-medium`](https://huggingface.co/datasets/rhasspy/piper-checkpoints) | the start of the training | CC0 dataset, MIT checkpoint repo |
+| [Qwen3-TTS](https://huggingface.co/Qwen) by the Qwen team | acted the training lines | Apache-2.0 |
+| [Seed-VC](https://github.com/Plachtaa/seed-vc) by Plachtaa | gave the lines the sound of the voice below | GPL-3.0 |
+| `es_ES-davefx-medium` | the sound of Noiro | CC0 |
+| `es_MX-claude-high` | the sound of Seratna | Apache-2.0 |
+| `es_MX-ald-medium` | the sound of Lortnoc | Unlicense |
+| [piper1-gpl](https://github.com/OHF-Voice/piper1-gpl) | the training program | GPL-3.0-or-later |
+
+Many calm lines were first spoken by a Spanish Piper voice I trained on Qwen3-TTS lines, and many of Seratna's by
+Lortnoc. No code of Seed-VC or piper1-gpl ships with Lonapse, they were only used as tools. Whether what a GPL program
+makes falls under the GPL is a legal question this project has not settled.
+
+| Voice | sha256 of the original .onnx |
+|---|---|
+| `lonapse-noiro-medium` | `6e72bac3ed8d1c5b7e79dbbd71cf7ba18c3611a2361215e1f4f63972018e262b` |
+| `lonapse-seratna-medium` | `a424258cc7909ebca1e0bad9dbee29c7ff16b8031ca504a539ce6b78ae9ed069` |
+| `lonapse-lortnoc-medium` | `010811fcf283a2ed1362bbc1178898ed7f2468786e72dbfb716b4a3be99a0eb6` |
+
+## Recorded voice clips: Piper
+
+The recorded loñapsE clips, like the countdown (`audio/build_lonapse.py`, phrase table in `audio/lonapse/`) are spoken by Piper
 (`piper-tts` 1.8.0, https://github.com/OHF-Voice/piper1-gpl, GPL-3.0-or-later) with these voice models from
 https://huggingface.co/rhasspy/piper-voices. The license of each voice is the one stated on its model card
 (`MODEL_CARD` in the voice folder), checked on 2026-11-02:
@@ -107,9 +133,7 @@ https://huggingface.co/rhasspy/piper-voices. The license of each voice is the on
 
 The model cards state the license of the training dataset. They do not state a separate license for the
 model weights. All three are permissive, and the Apache-2.0 voice needs this attribution, which this file provides.
-The recorded clips are rendered with these models. Changed copies of the same three models ship in
-`GameData/Lonapse/PluginData/Runtime/voices` for the runtime voice. The change: the weights are quantized to int8
-with ONNX Runtime `quantize_dynamic` (QUInt8), and the decoder is kept at float32. See the README, Runtime voice files.
+The recorded clips are rendered with these models. The models themselves no longer ship with Lonapse.
 
 English mode (the "Speak English instead of loñapsE" setting) uses two more voices from the same place, only at
 runtime. They ship as changed copies in the same way, in the separate mod Lonapse - English Voices
