@@ -4,6 +4,8 @@
 
 ### New
 
+- **Three new voices, made for loñapsE.** Noiro speaks for the men, Seratna for the women and Lortnoc for Mission Control and the tower. The old voices were normal Spanish voices reading words backwards. The new ones learned loñapsE itself, so it sounds more natural. English mode keeps its own voices.
+- **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
 - **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
 - **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
 - **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. It is off by default, you turn it on with "Cabin stereo (IVA)" in the Sound tab.
@@ -11,6 +13,8 @@
 ### Changed
 
 - There are many more debrief scenes for the crew and the probes, so you hear the same one less often.
+- No more jokes in real danger. When you fall too fast, tumble, overheat or lose your engine on the way down, small talk stops and news about the battery, the signal or science waits. The crew, Mission Control and the probe talk about the worst problem first.
+- A kerbal who panics keeps sounding scared until it is over. Before, the next lines were often only tense.
 
 ### Fixed
 
