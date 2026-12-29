@@ -4,6 +4,8 @@ If you want Lonapse to talk about something your mod does, copy [LonapseWrapper.
 into your mod and change its namespace. You can then call it when something happens. Your mod does not need
 `Lonapse.dll` as a reference. If Lonapse is missing, the wrapper returns false and your mod keeps working.
 
+New to the tables? Start with [Writing your own lines](WRITING_LINES.md).
+
 The API version is still **1**. For probe parts, voices and Module Manager patches, see
 [ModuleLonapse](ModuleLonapse.md).
 
@@ -135,7 +137,7 @@ These are the fields you can use:
 - `body` limits a flight scene to one body. Leave it empty when the same line can use `{body}` for its name.
 - `who`, `cooldown` and `priority` set how a mod event is handled. See Mod event settings below.
 - `registration` holds the KSP experiment ID, part name or contract class for a registration row.
-- `emotion` is optional and sets the eyes and the mouth while the line plays. See Emotions below.
+- `emotion` is optional and sets the eyes and the mouth while the line plays. See [Emotions](#emotions).
 
 The first row of a scene sets its shared fields. Empty cells in later rows inherit `trigger`, `channel`, `on`,
 `band`, `type`, `phase`, `cause`, `job`, `trait`, `topic`, `core`, `who`, `cooldown` and `priority`. A different

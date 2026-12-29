@@ -231,15 +231,16 @@ change when it saves.
   talk, time warp, the launch countdown with its hotkey, which lines they pick, and a button that puts the fine tuning
   back to normal.
 - **Sound**: the volumes, the radio (static, roger beep, master alarm, tones), the sounds in the cabin and on EVA, each
-  with its switch and volume in one row, and the crew voice modifier.
+  with its switch and volume in one row.
 - **Crew**: the topics, the callouts, what Mission Control reacts to and the lines for action groups.
 - **Kerbals**: personality, screams, and the faces: mouths, expressions, eyelids, blinking, eyelashes, the head turn and
-  the arms.
+  the arms. The modifiers for the faces and for the pitch, speed and sound of the crew voices are here too.
 - **Planes**: the V1 and rotate callouts, the airfield towers and the cockpit computer.
 - **Probes**: probe mode, what a probe reacts to, sleepy on low power, chats with the crew and the voice of the probe.
 - **Signal**: the signal mode, noise and dropouts on a weak signal, the light delay and the suit radio.
 - **Subtitles**: on or off, speaker name, colour per speaker, a preview, position, size, background and time on screen.
 - **Contracts**: your own lines for contracts.
+- **Director**: the scenes of Director Mode with their editor, the buttons and the keys.
 - **Mods** lists mods that supply dialogue, with a toggle for each one and tools to reload and test lines.
 - **Debug**: the log, the readouts, buttons to hear a line or see a face, and what Lonapse is doing now.
 
@@ -272,6 +273,10 @@ These keys are not all in the window, but you can edit them in the file:
 | `intercomVolume` | `0.8` | Volume of intercom chats |
 | `muteKey` | `Y` | Unity KeyCode name of the mute hotkey |
 | `muteModifier` | `LeftAlt` | KeyCode that must be held, or `None`. Left/right variants both count |
+| `directorNext`, `directorPrevious`, `directorRepeat`, `directorPause`, `directorStop`, `directorAuto` | `LeftAlt+O`, the rest `None` | Keys of Director Mode, a KeyCode with an optional modifier before a `+`. The key of a line is in its scene |
+| `directorGap` | `0.5` | Seconds of silence between the steps of autoplay |
+| `directorSubtitles` | `False` | The subtitles of a scene stay on the screen with F2 |
+| `directorScene` | empty | The folder of the scene that was open last |
 | `countdownKey` | `C` | KeyCode of the launch countdown hotkey (start on the pad, press again to stop), `None` = off. "Set key" in the window |
 | `countdownModifier` | `LeftAlt` | KeyCode that must be held for the countdown hotkey, or `None` |
 | `weakSignalVolume` | `0.4` | How loud the extra static, bursts and grit on Mission Control get at a weak signal, linear gain 0 to 2 |
@@ -594,9 +599,22 @@ rover that is carried by another ship are not tested.
 ## Hotkeys
 
 Alt+Y mutes and unmutes and shows a short message on screen. Alt+C starts the launch countdown on the pad and stops it
-while it runs. You can pick other keys with "Set key" in the window (Esc cancels, Del clears). The hotkeys do nothing
+while it runs. You can pick other keys in the window (Esc cancels, Del clears). Director Mode has its own keys in the Director tab. The hotkeys do nothing
 while you are typing in a text field. Some Linux window managers grab Alt combinations. If a hotkey does nothing, set
 `muteModifier = None` or pick another key.
+
+## Director Mode
+
+What a player can do with it is in [DIRECTOR.md](DIRECTOR.md). The code is in `src/Studio` and
+`src/UI/SettingsWindow.Director.cs`.
+
+- `SceneStage` plays a scene. It lives outside `LonapseAddon`, because a quickload, a revert and a switch to a far vessel
+  destroy the addon. It keeps the sound of every line, so all takes sound the same.
+- A scene that is on closes the gate of the normal talk. Ship sounds, suit sounds and cockpit warnings go on.
+- `SceneTiming` works out when the lines of a step start, and `SceneScript` holds the lines. Both are tested offline.
+- `SceneLibrary` reads and writes the scene files in `LonapseDirector`.
+- A line with an emotion sets `directed` on the face in `FaceDriver`. Stress, G force, a mood and mourning then don't
+  change that face.
 
 ## How stress works
 

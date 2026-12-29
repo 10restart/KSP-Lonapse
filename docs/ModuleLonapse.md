@@ -108,7 +108,7 @@ core ID. Register it before referring to it from a voice or dialogue table. The 
 registration labels the lineset; set the voice/module `displayName` to control the probe's displayed name.
 
 A custom voice uses synthesized beeps and can define additional sound parameters and `MOOD` patterns.
-See [Probe voices](../README.md#probe-voices) for the sound parameters. The voice's `lines` controls dialogue
+See [Probe voices](PROBE_VOICES.md) for the sound parameters. The voice's `lines` controls dialogue
 independently of its beep sound; registering a new sound does not require a new lineset.
 
 ## Add the dialogue

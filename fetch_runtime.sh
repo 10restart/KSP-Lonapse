@@ -41,7 +41,7 @@ DOWNLOADS=(
   "piper_windows_amd64.zip|$PIPER/piper_windows_amd64.zip|f3c58906402b24f3a96d92145f58acba6d86c9b5db896d207f78dc80811efcea"
   "piper_linux_x86_64.tar.gz|$PIPER/piper_linux_x86_64.tar.gz|a50cb45f355b7af1f6d758c1b360717877ba0a398cc8cbe6d2a7a3a26e225992"
 )
-# the voices as they ship (README, Runtime voice files)
+# the voices as they ship (docs/RUNTIME_VOICE.md)
 declare -A VOICE_SHA=(
   [lonapse-noiro-medium]=7c09b1706c05b734f654c1e3d6a1d405b047d7f696e73c950b2e9fedcd276ec6
   [lonapse-seratna-medium]=d7580ab656a538b84ebdaaadf0d76feab4e4392a762e8cb49b128959285facd3
@@ -176,7 +176,7 @@ cp "$REPO"/runtime/licenses/* "$OUT/LICENSES/"
 cp "$REPO"/runtime/licenses-english/* "$EN_OUT/LICENSES/"
 
 echo
-echo "sha256 of the shipped program files and voices (README, Runtime voice files):"
+echo "sha256 of the shipped program files and voices (docs/RUNTIME_VOICE.md):"
 (cd "$OUT" && find windows linux voices -maxdepth 1 -type f ! -name '*.json' | sort | while read -r f; do
   echo "  $(sha "$f")  $f"; done)
 (cd "$EN_OUT" && find PluginData/voices -maxdepth 1 -type f ! -name '*.json' | sort | while read -r f; do

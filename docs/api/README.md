@@ -3,7 +3,8 @@
 These examples use the current dialogue format. The TSV files start with their column names so they also open
 properly in table view. Every row has the same 28 columns. Each spoken alternative pairs its Spanish text with
 its English subtitle.
-The full field descriptions are in the [API guide](../API.md).
+[Writing your own lines](../WRITING_LINES.md) explains them step by step. The full field descriptions are in the
+[API guide](../API.md).
 
 ## Mod events
 
