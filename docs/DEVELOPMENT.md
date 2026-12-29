@@ -33,8 +33,11 @@ You need your own KSP 1.12 install, because the plugin compiles against the game
 When those are the newer `netstandard` ones and `KSP_x64_Data/Managed/` has the 1.12 DLLs, the scripts use that
 folder. Set `KSP_MANAGED` to pick a folder yourself.
 Those can't be in the repo. The scripts are bash and need Mono (`mcs` and `mono`), Python 3 and `zip`. On Windows
-that means WSL or Git Bash with Mono. Module Manager, RasterPropMonitor and DeepFreeze are optional, only for testing
-the patches and the compat code.
+that means WSL or Git Bash with Mono. RasterPropMonitor and DeepFreeze are optional, only for testing the compat code.
+
+Module Manager is a recommended dependency, not a required one. Without it Lonapse gives the stock probe cores their
+voices and the command parts their voicelines by itself. You only miss the Comms page on RasterPropMonitor screens and
+patches of your own or from other mods that use Module Manager. CKAN installs it together with Lonapse, so test with it.
 
 First tell the scripts where your KSP install is. You can set `KSP_DIR`, or write the path into a file called
 `.ksp_dir` in the repo root (one line, it stays out of git).

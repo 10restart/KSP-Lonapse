@@ -21,7 +21,7 @@ The [README](../README.md) has the short version.
 - **Cabin stereo.** In IVA you can hear the crew from where they sit, also while you float around with FreeIva. You can turn it off in the Sound tab. It works best with headphones.
 - **Animated talking kerbals.** Jaws move when a Kerbal talks and the others turn their heads to the speaker. This is visible in EVA, IVA, in
   command seats and in the portraits while flying.
-- **Faces with feelings.** Kerbals blink, squint and look scared, bored or happy, depending on what they say and what happens in the flight. Every kerbal shows it in their own way.
+- **Animated faces with eyelids and expressions.** Kerbals have eyelids and eyelashes. They blink, squint and look scared, bored or happy, depending on what they say and what happens in the flight. Every kerbal shows it in their own way.
 - **Debriefs at the Space Center.** After a recovery the crew and Mission Control talk about what was special about that flight, like a first landing or a record. Probes get one too.
 - **Rovers.** The crew or the probe reacts to bumps, jumps, broken wheels, rollovers and the distance you drove.
 - **Stranded crews.** Kerbals who lost their ship look for another ship or a base nearby, and greet the ship that comes to pick them up.

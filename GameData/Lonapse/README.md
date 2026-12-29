@@ -28,8 +28,8 @@ Everybody speaks loñapsE, the language of the kerbals. Under the hood it is Spa
 - **They react to your flight.** Staging, landings, docking, maneuvers, reentry, science, lost parts, rovers, EVA and
   much more. After a recovery there is a small debrief about the flight at the Space Center.
 - **The radio sounds like a radio.** Sound effects, quindar tones, static that follows your signal strength, blackout static and optional signal delay
-- **Faces with feelings.** Mouths move,  heads turn to who is talking, and you can see when a kerbal is happy, bored or
-  scared. They scream when it all goes wrong.
+- **Animated faces with eyelids and expressions.** Mouths move, heads turn to whoever is talking, and you can see when a
+  Kerbal is happy, bored or scared.
 - **Probes with moods.** Every stock probe core has its own beeps.
 - **Planes.** Tower clears you for takeoff and landing, and the cockpit warns you to pull up.
 - **Launch countdown.** Press Alt+C on the pad.
@@ -94,6 +94,8 @@ You can change all of these keys in the window.
   [hashes](docs/RUNTIME_VOICE.md).
 
 Does something sound wrong? Please open an issue and attach your `KSP.log`. Lines from this mod start with `[Lonapse]`.
+
+Want to help with code, lines or sounds? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Credits and license
 

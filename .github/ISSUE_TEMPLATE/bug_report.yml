@@ -1,0 +1,56 @@
+name: Bug report
+description: Something is broken, sounds wrong or doesn't fit the flight
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! The more of this you can fill in, the faster I can find it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Tell me what you saw or heard, and what you expected. Screenshots and videos are welcome.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I make it happen?
+      description: What kind of vessel was it, where were you and what did you do right before?
+  - type: input
+    id: lonapse
+    attributes:
+      label: Lonapse version
+      placeholder: "1.4.0"
+    validations:
+      required: true
+  - type: input
+    id: ksp
+    attributes:
+      label: KSP version
+      placeholder: "1.12.5"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - Linux (Proton or Wine)
+        - Linux (native)
+        - macOS
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: KSP.log
+      description: Drag your `KSP.log` in here. It's in your KSP folder. Zip it if it's too big. Copy it before you start the game again, because KSP overwrites it.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Which mods do you think matter here? A CKAN export or a screenshot of your GameData folder works too.

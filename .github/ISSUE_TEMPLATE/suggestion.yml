@@ -1,0 +1,20 @@
+name: Suggestion
+description: An idea for a feature, a line or a sound
+labels: ["suggestion"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's your idea?
+      description: For a dialogue line, tell me when it should play and who says it.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it be nice to have?
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Examples, screenshots or other mods it should work with.
