@@ -137,6 +137,23 @@ namespace Lonapse
             if (scenes != null) foreach (SceneScript s in scenes) if (s.version != s.saved) Save(s);
         }
 
+        /// <summary>Writes the subtitles of a take next to the scene file, under the first free number or over the file it got before.
+        /// Gives the file name, or null with the reason.</summary>
+        public static string SaveSubtitles(SceneScript s, string srt, string file, out string why)
+        {
+            why = null;
+            try
+            {
+                string dir = Path.Combine(Root, s.folder);
+                Directory.CreateDirectory(dir);
+                for (int n = 1; file == null; n++) if (!File.Exists(Path.Combine(dir, "take " + n + ".srt"))) file = "take " + n + ".srt";
+                File.WriteAllText(Path.Combine(dir, file), srt);
+                Log.Info("Director Mode: subtitles saved in " + s.folder + "/" + file);
+                return file;
+            }
+            catch (Exception e) { why = e.Message; Log.Exception("SceneLibrary.SaveSubtitles", e); return null; }
+        }
+
         static void Save(SceneScript s)
         {
             try

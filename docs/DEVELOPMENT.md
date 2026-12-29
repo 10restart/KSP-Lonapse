@@ -612,6 +612,7 @@ What a player can do with it is in [DIRECTOR.md](DIRECTOR.md). The code is in `s
   destroy the addon. It keeps the sound of every line, so all takes sound the same.
 - A scene that is on closes the gate of the normal talk. Ship sounds, suit sounds and cockpit warnings go on.
 - `SceneTiming` works out when the lines of a step start, and `SceneScript` holds the lines. Both are tested offline.
+- `SceneSubtitles` makes the `.srt` of a take. `SceneStage` keeps when every line was really heard.
 - `SceneLibrary` reads and writes the scene files in `LonapseDirector`.
 - A line with an emotion sets `directed` on the face in `FaceDriver`. Stress, G force, a mood and mourning then don't
   change that face.

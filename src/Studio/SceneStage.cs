@@ -76,9 +76,43 @@ namespace Lonapse
         float[] times = new float[0];
         int started;
         float clock;
-        bool playing;
+        bool playing, previewing;
         bool auto;                           // the scene goes on by itself after every step
         float quiet;                         // seconds of silence since the last step
+
+        // what was heard in the last take, for the .srt. It stays when the scene goes off
+        sealed class Heard { public HeardLine line; public VoiceChannel on; public Cue cue; }
+        readonly List<HeardLine> take = new List<HeardLine>();
+        readonly List<Heard> hearing = new List<Heard>();
+        double takeAt;
+        SceneScript takeOf;
+        string takeFile;                     // the file of this take, so a second save writes the same one
+
+        /// <summary>This scene has a take with lines that can be saved as subtitles.</summary>
+        public static bool HasTake(SceneScript s) { return instance != null && s != null && instance.takeOf == s && instance.take.Count > 0; }
+
+        /// <summary>Saves the subtitles of the last take next to its scene. Gives what to tell the player.</summary>
+        public string SaveTake()
+        {
+            if (takeOf == null || take.Count == 0) return "There is no take yet.";
+            string why;
+            string file = SceneLibrary.SaveSubtitles(takeOf, SceneSubtitles.Srt(take), takeFile, out why);
+            if (file == null) return "The subtitles are not saved, " + why + ".";
+            takeFile = file;
+            return "Saved LonapseDirector/" + takeOf.folder + "/" + file;
+        }
+
+        /// <summary>Moves the end of every line that can still be heard. A line that fades out is over.</summary>
+        void Listen()
+        {
+            for (int i = hearing.Count - 1; i >= 0; i--)
+            {
+                Heard h = hearing[i];
+                Cue c;
+                h.line.end = Time.realtimeSinceStartup - takeAt;
+                if (!h.on.Busy || h.on.FadingOut || !cueOn.TryGetValue(h.on, out c) || c != h.cue) hearing.RemoveAt(i);
+            }
+        }
 
         public static SceneStage Ensure()
         {
@@ -387,9 +421,19 @@ namespace Lonapse
             started = 0;
             clock = 0f;
             playing = true;
+            previewing = only;
             if (!only)
             {
-                if (!takeOpen) { takeOpen = true; takeStart = first; }
+                if (!takeOpen)
+                {
+                    takeOpen = true;
+                    takeStart = first;
+                    take.Clear();
+                    hearing.Clear();
+                    takeAt = Time.realtimeSinceStartup;
+                    takeOf = script;
+                    takeFile = null;
+                }
                 now = first;
                 played.Clear();
                 foreach (Cue c in run) played.Add(c.line);
@@ -401,6 +445,8 @@ namespace Lonapse
         /// <summary>Stops every line. A short fade, because a hard stop clicks.</summary>
         void Silence(float fade)
         {
+            Listen();
+            hearing.Clear();
             playing = false;
             started = times.Length;
             wanted = null;
@@ -451,6 +497,7 @@ namespace Lonapse
             if (host.paused != gamePaused) { gamePaused = host.paused; HoldChannels(); }
             if (!gamePaused && Input.anyKeyDown) Keys();
 
+            Listen();
             bool still = Paused || gamePaused;
             if (still) subtitles.Hold(dt);
             else if (wanted != null && !Sounding() && Ready()) Begin();
@@ -601,6 +648,13 @@ namespace Lonapse
             cueOn[ch] = c;
             string who = k != null ? k.displayName : l.IsProbe ? LonapseAddon.Instance.ProbeDisplayName : "MC";
             subtitles.Show(who, shown, ch.duration);
+            if (!previewing)
+            {
+                double at = Time.realtimeSinceStartup - takeAt;
+                var heard = new HeardLine { who = SubtitleLayout.SpeakerLabel(who), text = shown, start = at, end = at };
+                take.Add(heard);
+                hearing.Add(new Heard { line = heard, on = ch, cue = c });
+            }
             int talking = 0;
             foreach (VoiceChannel o in all) if (o.Busy && !o.FadingOut) talking++;
             Log.Info("Director Mode: " + who + " at " + clock.ToString("0.00") + " s, " + (late * 1000f).ToString("0") + " ms late, "

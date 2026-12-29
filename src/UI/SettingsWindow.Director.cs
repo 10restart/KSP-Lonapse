@@ -14,7 +14,7 @@ namespace Lonapse
         private SceneScript scene;            // the one in the window
         private SceneLine editing;            // the line that is open
         private bool deleteArmed;             // the first click on Delete scene, the second one does it
-        private string directorNote = "";
+        private string directorNote = "", takeNote = "";
         /// <summary>A click that changes which controls there are. It runs on the next Layout event.</summary>
         private Action directorDo;
         private readonly List<string> actors = new List<string>();      // raw names of the kerbals to pick from
@@ -36,6 +36,7 @@ namespace Lonapse
                 {
                     scene = SceneStage.Active ? SceneStage.Current.Script : all.Find(x => x.folder == s.directorScene) ?? (all.Count > 0 ? all[0] : null);
                     editing = null;
+                    takeNote = "";
                 }
                 if (editing != null && !scene.lines.Contains(editing)) editing = null;
                 if (Time.unscaledTime > actorsAt + 2f) { actorsAt = Time.unscaledTime; FindActors(); }
@@ -173,6 +174,12 @@ namespace Lonapse
             Tip("Plays every line from the first to the last, so you don't have to press anything. Stop autoplay lets the line that plays finish and then waits for you.");
             GUI.enabled = true;
             GUILayout.Label(stage != null ? stage.Status : " ", Look.Hint);
+            GUI.enabled = SceneStage.HasTake(scene);
+            if (GUILayout.Button("Save subtitles (.srt)")) directorDo = () => takeNote = SceneStage.Current.SaveTake();
+            Tip(GUI.enabled ? "Saves what was said since you started, with the real times, for your video editor. The first line is at 0:00, so put the file where that line starts in your video."
+                            : "Play the scene first. Then this saves the subtitles with the real times, for your video editor.");
+            GUI.enabled = true;
+            if (takeNote.Length > 0) Hint(takeNote);
             s.directorGap = Mathf.Round(Row("Silence in autoplay", s.directorGap, 0f, 10f, s.directorGap, "0.0' s'", "Seconds between two lines that would wait for your key. Lines that start by themselves keep their own time.") * 10f) / 10f;
             Switch(ref s.directorSubtitles, "Keep subtitles with F2", "F2 hides the interface of the game. With this on, the subtitles of your scene stay on the screen. The keys work with F2 either way.");
             if (!s.faceExpressions) Hint("The faces don't move, because Face expressions is off in the Kerbals tab.");

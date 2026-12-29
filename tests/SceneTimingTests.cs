@@ -37,6 +37,13 @@ static class SceneTimingTests
         times("a negative wait never overlaps", SceneTiming.Times(new[] { Cue("a", key, 0f, 5f), Cue("b", after, -3f, 2f) }), new[] { 0f, 5f });
         times("a line without a sound doesn't stop the rest", SceneTiming.Times(new[] { Cue("a", key, 0f, 0f), Cue("b", after, 0.3f, 2f) }), new[] { 0f, 0.3f });
 
+        string srt = SceneSubtitles.Srt(new[] {
+            new HeardLine { who = "Mission Control", text = "Go.", start = 0, end = 1.25 }, new HeardLine { who = "Jeb", text = "Skipped", start = 2, end = 2.05 },
+            new HeardLine { who = "Val", text = "¡Up!", start = 3661.5, end = 3662 } });
+        ok(srt == "1\r\n00:00:00,000 --> 00:00:01,250\r\nMission Control: Go.\r\n\r\n2\r\n01:01:01,500 --> 01:01:02,000\r\nVal: ¡Up!\r\n\r\n",
+           "scene: the subtitle file has the real times and leaves out a line that was skipped right away", srt);
+        ok(SceneSubtitles.Time(59.9996) == "00:01:00,000", "scene: a subtitle time rounds to the next minute", SceneSubtitles.Time(59.9996));
+
         ok(new SceneLine { emotion = "scared" }.Sounds == "scared" && new SceneLine { emotion = "worried" }.Sounds == "tense" && new SceneLine { emotion = "happy" }.Sounds == "calm"
            && new SceneLine { emotion = "happy", voice = "sad" }.Sounds == "sad", "scene: the voice goes along with the emotion until the writer picks one", "");
         ok(SceneLine.Filter("a // b {c}\n|d") == "a / b c d" && SceneLine.Filter(new string('x', 999)).Length == SceneLine.MaxText, "scene: a text can't break the scene file", SceneLine.Filter("a // b {c}\n|d"));

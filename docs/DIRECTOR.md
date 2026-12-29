@@ -27,6 +27,7 @@ scene off to get the normal chatter back.
 | Pause | Holds the voices in the middle of a word. The game goes on |
 | Stop | Stops and goes back to the line where you started |
 | Autoplay | Plays every line from the first to the last. "Silence in autoplay" sets the pause between them |
+| Save subtitles (.srt) | Saves the subtitles of what you just played, see below |
 
 Every button can have a hotkey, and so can every line. Only Next has one from the start, Alt+O. The keys also work with
 F2. KSP doesn't know about these keys, so pick one that the game doesn't use. KSP uses O for the helmet on EVA, for
@@ -36,6 +37,17 @@ F2 hides the subtitles too, unless you turn on "Keep subtitles with F2".
 
 A quickload or a revert goes back to the line where you started, like Stop. When you switch to a ship far away, the line
 that played stops and Next plays it again.
+
+## Subtitles for a video
+
+Record with F2 and put the subtitles on in your video editor, so you can pick the font and fix a typo later.
+
+1. Play your scene. The take starts at the first line you play, after you turn the scene on, press Stop or start Autoplay.
+2. Press **Save subtitles (.srt)**. You find `take 1.srt` in the folder of your scene, and the next take gets the next number.
+3. Import it in your video editor and put it where the first line starts.
+
+The file has the real times, also when you skipped a line or paused. Every subtitle starts with the name of who talks.
+Lines that talk through each other also overlap in the file, and not every editor likes that. A Preview is not in it.
 
 ## The options of a line
 

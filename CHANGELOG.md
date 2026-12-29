@@ -4,28 +4,28 @@
 
 ### New
 
-- **Director Mode.** Write a custom dialogue scene and play it line by line, with buttons, hotkeys or autoplay. You pick who talks, the emotion on the face, the voice and when a line starts. In a flight you choose from Mission Control, your probe and the kerbals on your ship or close by. All other talk is quiet while a scene is on. You find it in the new Director tab, with an example to start from.
-- **Three new voices, made for loñapsE.** Noiro speaks for the men, Seratna for the women and Lortnoc for Mission Control and the tower. The old voices were normal Spanish voices reading words backwards. The new ones learned loñapsE itself, so it sounds more natural. English mode keeps its own voices.
-- **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed. Calm lines that are one big exclamation are louder and livelier. Mission Control can sound sad after a loss too. A sad kerbal also sniffs now and then, which you switch off together with the screams and gasps.
-- **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight, about the view, the seat and the gift shop. With a crew aboard, the crew tells about the flight and one of the tourists gets a word too.
-- **Tourists react to the flight.** They have something to say about the liftoff, space, an orbit, another world, a docking, a lost part and the landing. They say it to the crew, to each other, or to the probe when nobody else is aboard. It is one short talk each time.
-- **Cabin stereo.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. It also works while you float around with FreeIva. You can turn it off with "Cabin stereo (IVA)" in the Sound tab.
+- **Director Mode.** Write a custom dialogue scene and play it line by line, with buttons, hotkeys or autoplay. You can pick who talks, the emotion on the face, the voice and when a line starts. You can save the subtitles as an `.srt` for your video editor.
+- **Three new voices, made for loñapsE.** Noiro for the men, Seratna for the women and Lortnoc for Mission Control and the tower. These new models are trained on loñapsE itself natively, so it sounds more natural. English mode keeps its own voices.
+- **Voices with a mood.** The crew now really sounds calm, tense, scared or sad, instead of the same voice at another speed, because of the new voice models.
+- **Debriefs for tourists.** Tourists now have their own talk with Mission Control after a flight.
+- **More tourist reactions to the flight.** They now have something to say about the liftoff, space, an orbit, another world, docking, a lost part and the landing.
+- **Spatial sound in IVA.** In IVA you can now hear the crew from where they sit. A voice moves when you turn your head, and gets softer and duller further away in a big ship or station. Works with FreeIVA too.
 
 ### Changed
 
 - There are many more debrief scenes for the crew and the probes, so you hear the same one less often.
 - Telemetry pings no longer take the place of a talk. In calm flight almost a third of the radio turns of the crew was only a ping, so they talk more often now.
-- No more jokes in real danger. When you fall too fast, tumble, overheat or lose your engine on the way down, small talk stops and news about the battery, the signal or science waits. The crew, Mission Control and the probe talk about the worst problem first.
-- A kerbal who panics keeps sounding scared until it is over. Before, the next lines were often only tense.
-- More faces. Every emotion now has four to six mouths with slightly other eyes, so a crew with the same mood looks less alike. Doubtful got small, mostly crooked smiles instead of a big crooked grin.
+- Jokes get less priority when something dangerous is happening
+- A kerbal who panics keeps sounding scared until it is over.
+- Different expressions. Every emotion now has four to six mouths with slightly other eyes, so a crew with the same mood looks less alike.
 - The crew voice modifier moved from the Sound tab to the modifiers in the Kerbals tab. The tabs of the settings window now also say what is in them when you point at them.
 
 ### Fixed
 
 - Tourists got questions for the crew in a debrief, like how the docking went. Their answers could also be missing when their contract was done.
-- Small talk could claim things that were not true. The crew counted "lots of days" an hour into the flight, called a roll, max Q or a lost signal that was not there, praised a heat shield the ship did not have, or talked about space while still parked. Mission Control also mentioned a next maneuver or arrival during time warp without one. The crew bragged about a soft landing after a hard one, and about a first try after an aborted one. These lines now wait until they fit the flight.
+- Small talk could claim things that were not true.
 - Mission Control told a probe to line up and slow down after it had already docked. Those lines now come during the approach.
-- Mission Control could ask for a deorbit maneuver in any orbit, also with another burn planned. That line is gone, a real deorbit burn has its own calls.
+- Mission Control could ask for a deorbit maneuver in any orbit, also with another burn planned.
 - Male kerbals inside a ship kept bobbing their heads while they were in a mood, and rocked them from side to side when scared.
 - A happy kerbal sometimes had a creepy smile, with only a flat row of teeth and wide open eyes.
 - Kerbals on EVA squinted at the sun with a ship, a building or a hill in front of it, and at every sunrise in orbit, also when they looked away.
@@ -367,9 +367,9 @@ Most voicelines are now generated at runtime! This will open up possibilities fo
 
 - **Probe beeps can be louder.** The "Beeps" slider is now called "Probe beeps". Its maximum gives twice the old maximum gain, with a soft limiter. It only changes probe answers, hails and beeps in a crewed cabin.
 
-- **Russian and Chinese names keep the Kerbal accent.** Russian Cyrillic and Chinese names are respelled for the existing Spanish voices, instead of being read as individual letters. 
+- **Russian and Chinese names keep the Kerbal accent.** Russian Cyrillic and Chinese names are respelled for the existing Spanish voices, instead of being read as individual letters.
 
-- **Comms page on RasterPropMonitor screens.** With RasterPropMonitor installed, the stock MFD and the ASET ALCOR MFDs get a Comms page with the subtitles of the last lines. ENTER starts or stops the countdown, UP and DOWN scroll the log. Roger beeps and SOI changes show as short notes. 
+- **Comms page on RasterPropMonitor screens.** With RasterPropMonitor installed, the stock MFD and the ASET ALCOR MFDs get a Comms page with the subtitles of the last lines. ENTER starts or stops the countdown, UP and DOWN scroll the log. Roger beeps and SOI changes show as short notes.
 
 - **Telemetry pings in the subtitles.** A telemetry ping now shows a short line from "Telemetry", like "Downlink ping. Link at 87%." With CommNet or RemoteTech it reads the real link strength.
 
@@ -377,7 +377,7 @@ Most voicelines are now generated at runtime! This will open up possibilities fo
 
 ### Changed
 
-- Spoken ship names no longer have a word or character limit. 
+- Spoken ship names no longer have a word or character limit.
 
 - Separation stages play the owner-provided metal clunk in IVA. Ignition-only stages and undocking do not play it. It has its own "Cabin separation noise (IVA)" volume slider.
 
@@ -385,7 +385,7 @@ Most voicelines are now generated at runtime! This will open up possibilities fo
 
 - Undocking no longer triggers a false staging callout when KSP renumbers the stages. Docking changes reset the fallback observations while the vessel settles. Actual stage activations still call out immediately, for probes and crew.
 
-- The General tab has an "MC check-in gap" slider from 15 to 180 seconds. Station check-ins default to two minutes, including the first wait. Changing the slider starts a new wait immediately. 
+- The General tab has an "MC check-in gap" slider from 15 to 180 seconds. Station check-ins default to two minutes, including the first wait. Changing the slider starts a new wait immediately.
 
 - Game audio stays at its normal volume while kerbals speak. The audio ducking and its slider have been removed.
 
@@ -399,7 +399,7 @@ Most voicelines are now generated at runtime! This will open up possibilities fo
 
 - Below 0.2 vessel or personal stress, kerbal faces stay neutral or happy. Fear eases in above that point.
 
-- The crew sounds like they are talking through a headset now, with faint cabin noise behind the mic. The radio effect is softer when they shout. On EVA you hear the short resonance of the helmet. Mission Control has a fuller desk mic sound, with quiet fans and console hum behind it. When the link gets weak, the radio band gets narrower and the voice gets squeezed more. 
+- The crew sounds like they are talking through a headset now, with faint cabin noise behind the mic. The radio effect is softer when they shout. On EVA you hear the short resonance of the helmet. Mission Control has a fuller desk mic sound, with quiet fans and console hum behind it. When the link gets weak, the radio band gets narrower and the voice gets squeezed more.
 
 - The separate "Static" slider is gone. "Radio static" now sets all hiss, bursts and crackle for the crew and Mission Control, also on a weak link. It responds while a line plays, and at 0% the static is silent. Mission Control's hiss used to follow only its voice volume. Your two old static settings are combined when you update.
 
