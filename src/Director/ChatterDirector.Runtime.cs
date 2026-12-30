@@ -563,7 +563,11 @@ namespace Lonapse
             }
             catch (Exception) { }
             try { if (v.mainBody != null) nums["at_home"] = v.mainBody == FlightGlobals.GetHomeBody() ? 1 : 0; } catch (Exception) { }
-            nums["mechjeb"] = host.mechJeb != null && host.mechJeb.Moment ? 1 : 0;
+            MechJebBridge mj = host.mechJeb;
+            nums["mechjeb"] = mj != null && mj.Moment ? 1 : 0;
+            nums["mechjeb_ascent"] = mj != null && mj.Did(MechJebRules.Ascent) ? 1 : 0;
+            nums["mechjeb_burn"] = mj != null && mj.Burned ? 1 : 0;
+            nums["mechjeb_land"] = mj != null && mj.Did(MechJebRules.Landing) ? 1 : 0;
             // the biome under the vessel, said as a name (Kerbin's "Water" reads badly in a sentence, left out)
             try
             {

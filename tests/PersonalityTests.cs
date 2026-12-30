@@ -462,17 +462,46 @@ public static partial class Tests
                   && MechJebRules.OnEvent("node", false) == "mechjeb.node_on",
                   "MechJeb: switched on is an event, the node executor under another autopilot stays quiet", null);
             Func<string, bool, bool, double, int, int, int, int, string> mjEnd = (k, orb, land, dist, nodes, nodes0, parts, parts0)
-                => MechJebRules.EndEvent(k, MechJebRules.Outcome(k, orb, land, dist, nodes, nodes0, parts, parts0)) ?? "-";
+                => MechJebRules.EndEvent(k, MechJebRules.Outcome(k, orb, false, land, dist, nodes, nodes0, parts, parts0)) ?? "-";
             Check(mjEnd("ascent", true, false, 0, 0, 0, 10, 10) == "-" && mjEnd("ascent", false, false, 0, 0, 0, 10, 10) == "mechjeb.ascent_off"
                   && mjEnd("land", false, true, 0, 0, 0, 10, 10) == "-" && mjEnd("land", false, false, 0, 0, 0, 10, 10) == "mechjeb.land_off"
                   && mjEnd("node", true, false, 0, 0, 1, 10, 10) == "-" && mjEnd("node", true, false, 0, 1, 1, 10, 10) == "-"
                   && mjEnd("rdv", true, false, 400, 0, 0, 10, 10) == "mechjeb.rdv_done" && mjEnd("rdv", true, false, 5000, 0, 0, 10, 10) == "mechjeb.rdv_off"
                   && mjEnd("dock", true, false, 0, 0, 0, 20, 10) == "-" && mjEnd("dock", true, false, 0, 0, 0, 10, 10) == "mechjeb.dock_off"
-                  && MechJebRules.Outcome("ascent", true, false, 0, 0, 0, 1, 1) == "done" && MechJebRules.Outcome("node", true, false, 0, 0, 1, 1, 1) == "done",
+                  && MechJebRules.Outcome("ascent", true, true, false, 0, 0, 0, 1, 1) == "done" && MechJebRules.Outcome("node", true, true, false, 0, 0, 1, 1, 1) == "done",
                   "MechJeb: a done ascent, landing or node burn has no event (Lonapse's own moment plays), early off, rendezvous and docking do", null);
-            Check(MechJebRules.AsksMechJeb("mechjeb=1") && MechJebRules.AsksMechJeb("mechjeb=1 crew>=2") && !MechJebRules.AsksMechJeb("crew=1")
+            Check(MechJebRules.AsksMechJeb("mechjeb=1") && MechJebRules.AsksMechJeb("crew=1 mechjeb_burn=1") && !MechJebRules.AsksMechJeb("mechjeb_land=0") && MechJebRules.AsksMechJeb("mechjeb=1 crew>=2") && !MechJebRules.AsksMechJeb("crew=1")
                   && !MechJebRules.AsksMechJeb("mechjeb=10") && !MechJebRules.AsksMechJeb(null),
                   "MechJeb: a scene asks for the autopilot with mechjeb=1", null);
+            Check(MechJebRules.Outcome("ascent", false, true, false, 0, 0, 0, 1, 1) == null
+                  && MechJebRules.EndEvent("ascent", MechJebRules.Outcome("ascent", false, false, false, 0, 0, 0, 1, 1)) == "mechjeb.ascent_off",
+                  "MechJeb: an ascent that ends high without an orbit is not switched off, one that ends low is", null);
+            Check(MechJebRules.Touched(10f, 10.2f) && MechJebRules.Touched(11f, 10f) && !MechJebRules.Touched(-100f, 10f) && !MechJebRules.Touched(5f, 10f),
+                  "MechJeb: a bounce still counts as landed", null);
+            {
+                // the talk on the real queue: a line that waits is taken back when it is no longer true
+                var mq = new ModEventQueue(); double at = 0;
+                Func<string, AutopilotTalk> talk = k => new AutopilotTalk(k, mq.Cancel, ev => mq.Offer(ev, 1, 120, at, null));
+                Func<string> next = () => { ModEventQueue.Entry e = mq.Take(at, 0); return e == null ? "-" : e.Id; };
+                AutopilotTalk node = talk("node");
+                node.Engaged(false); at = 20; node.Dropped();
+                string held = next(); node.Released("done"); held += next();
+                AutopilotTalk land = talk("land");
+                at = 100; land.Engaged(false); string on = next();
+                at = 105; land.Released("off"); at = 110; land.Engaged(false); at = 140; string again = next();
+                at = 200; land.Released("off"); string off = next();
+                Check(held == "--" && on == "mechjeb.land_on" && again == "-" && off == "mechjeb.land_off",
+                      "MechJeb: no 'it has the burn' after the burn, no 'landing off' while it flies again", held + " " + on + " " + again + " " + off);
+                AutopilotTalk dock = talk("dock");
+                at = 300; dock.Engaged(false); at = 301; dock.Released("off"); string never = next();
+                dock.Engaged(false); dock.Dropped(); dock.Back(); at = 340; string gap = next();
+                Check(never == "-" && gap == "mechjeb.dock_on", "MechJeb: switched on and off unheard says nothing, a short gap loses no line", never + " " + gap);
+                AutopilotTalk rdv = talk("rdv");
+                at = 500; rdv.Engaged(false); next(); at = 540; rdv.Released("done"); rdv.Reset(false); string other = next();
+                AutopilotTalk under = talk("node");
+                at = 700; under.Engaged(true); string quiet = next();
+                Check(other == "-" && quiet == "-", "MechJeb: another ship drops what waits, the node executor under another autopilot is quiet", other + " " + quiet);
+            }
             {
                 string gd = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse"));
                 var mjErrors = new List<string>();
@@ -496,8 +525,26 @@ public static partial class Tests
                             scenes++;
                             if (!l.Alternatives.TrueForAll(a => MechJebRules.AsksMechJeb(a.When))) notAsking.Add(l.Id);
                         }
-                Check(mjErrors.Count == 0 && missing.Count == 0 && scenes >= 30 && notAsking.Count == 0,
-                      "MechJeb: every event has its meta row, Mission Control lines and replies, every autopilot scene asks for mechjeb=1",
+                // a probe has its own scenes for every one of these events, and for what the autopilot did
+                var probeScenes = new Dictionary<string, int>();
+                foreach (string f in new[] { "events.tsv", "readout.tsv" })
+                    foreach (DialogueLine l in DialogueTable.Parse(System.IO.File.ReadAllLines(System.IO.Path.Combine(gd, "Phrases/Probe/" + f)), f, mjErrors).Lines)
+                    {
+                        if (l.Get("seq") != "1") continue;
+                        bool asks = l.Alternatives.Count > 0 && l.Alternatives.TrueForAll(a => MechJebRules.AsksMechJeb(a.When));
+                        string k = l.Get("trigger") == "flight.probe_autopilot" ? l.Get("topic") : asks ? l.Get("trigger") : null;
+                        if (k == null) continue;
+                        int n; probeScenes.TryGetValue(k, out n); probeScenes[k] = n + 1;
+                    }
+                foreach (string k in new List<string>(PhraseTable.AutopilotTopics) { "flight.touchdown", "flight.probe_burn_done", "flight.probe_land_done" })
+                {
+                    int n; probeScenes.TryGetValue(k, out n);
+                    if (k != "any" && n < 3) missing.Add("probe " + k);
+                }
+                foreach (DialogueLine l in mjTable.Lines)
+                    if (l.Get("trigger") == "meta" && Array.IndexOf(PhraseTable.AutopilotTopics, MechJebRules.ProbeTopic(l.Get("on"))) < 0) missing.Add("topic " + l.Get("on"));
+                Check(mjErrors.Count == 0 && missing.Count == 0 && scenes >= 55 && notAsking.Count == 0,
+                      "MechJeb: every event has its meta row, Mission Control lines and replies, every autopilot scene asks for it, a probe has its own",
                       string.Join("; ", mjErrors.ToArray()) + " missing " + string.Join(", ", missing.ToArray()) + " / " + scenes + " scenes, not asking " + string.Join(", ", notAsking.ToArray()));
             }
 

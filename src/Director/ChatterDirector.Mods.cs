@@ -131,6 +131,8 @@ namespace Lonapse
         /// null when nothing fits.</summary>
         string PlayMod(string id, ModData d)
         {
+            string autopilot = host.probeMode ? MechJebRules.ProbeTopic(id) : null;
+            if (autopilot != null) return ProbeAutopilot(autopilot) ? "probe scene" : null;
             ModEventInfo info = ModEvents.Info(PhraseClips.runtimeTemplates, id);
             KerbalVoice k = d.kerbal != null ? host.roster.Find(d.kerbal) : null;
             // the kerbal who did it says line 1: gone or out since, nobody else says it for them (Mission Control may)
@@ -147,6 +149,14 @@ namespace Lonapse
             if (mcOk && ModMc(id, k, d, text)) return "Mission Control line" + tag;
             if (!chatFirst && chatOk && ModChat(id, k, d, text)) return "event chat" + tag;
             return null;
+        }
+
+        /// <summary>A probe and Mission Control about a MechJeb autopilot (probe_autopilot, the topic is the event).</summary>
+        bool ProbeAutopilot(string topic)
+        {
+            if (!host.settings.radioEnabled || !ProbeLink || ProbeAsleep) return false;
+            PhraseScene sc = PickProbe(ProbeRules.AutopilotEvent, x => ProbeRules.SceneFits(ProbeRules.ShapeOf(x), false, true), topic);
+            return sc != null && sc.Topic == topic && EnqueueProbeScene(sc, 0.3f);
         }
 
         bool ModChat(string id, KerbalVoice k, ModData d, bool text)

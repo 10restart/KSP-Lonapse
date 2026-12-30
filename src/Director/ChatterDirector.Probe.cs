@@ -71,6 +71,7 @@ namespace Lonapse
                 sc => PhraseClips.Playable(sc) && (filter == null || filter(sc)) && SlotsOk(sc)
                     && probeRepeat.Allowed(sc.Id, sc.Event, sc.Cause, clock, Tu.causeRepeatGap, Tu.calmRepeatGap));
             if (list.Count == 0) return null;
+            list = AutopilotFirst(list);
             if (!IsAnyKey(topic))
             {
                 List<PhraseScene> exact = list.FindAll(x => x.Topic == topic);

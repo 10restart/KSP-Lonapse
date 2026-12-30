@@ -1568,6 +1568,15 @@ namespace Lonapse
             return p;
         }
 
+        /// <summary>A MechJeb autopilot flies or just did its job: the scenes written for it go first, so nobody praises the
+        /// pilot or the probe for its work.</summary>
+        private System.Collections.Generic.List<PhraseScene> AutopilotFirst(System.Collections.Generic.List<PhraseScene> list)
+        {
+            if (list.Count < 2 || host.mechJeb == null || !host.mechJeb.Moment) return list;
+            var autopilot = list.FindAll(sc => sc.Lines.Count > 0 && MechJebRules.AsksMechJeb(sc.Lines[0].RuntimeWhen));
+            return autopilot.Count > 0 ? autopilot : list;
+        }
+
         /// <summary>The scenes PickCore picks from (after the repeat filters), null when the table is not loaded.</summary>
         private System.Collections.Generic.List<PhraseScene> CoreList(string ev, string band, string cause, bool intercom, Predicate<PhraseScene> filter)
         {
@@ -1585,13 +1594,7 @@ namespace Lonapse
                 var phaseLines = list.FindAll(sc => sc.Phase == phase);
                 if (phaseLines.Count > 0) list = phaseLines;
             }
-            if (list.Count > 1 && host.mechJeb != null && host.mechJeb.Moment)
-            {
-                // a MechJeb autopilot flies or just did its job: the scenes written for it (mechjeb=1) go first, so the
-                // crew doesn't praise the pilot's hands after an autopilot burn
-                var autopilot = list.FindAll(sc => sc.Lines.Count > 0 && MechJebRules.AsksMechJeb(sc.Lines[0].RuntimeWhen));
-                if (autopilot.Count > 0) list = autopilot;
-            }
+            list = AutopilotFirst(list);
             if (!intercom && host.LightDelay >= PacingRules.LongLightDelay)
             {
                 // far out every answer from KSC waits, so ping-pong scenes drag: keep one round trip when there is a choice

@@ -1,8 +1,9 @@
 // MechJeb 2: its autopilots become Lonapse mod events, so the lines in Compat/MechJeb2/mechjeb.tsv play when the
 // ascent, rendezvous, docking, landing or node autopilot takes over or lets go too early. A done ascent, landing or
-// node burn has no event: the bridge sets mechjeb=1 while an autopilot flies and for a moment after, and the scenes
-// written for it go first in Lonapse's own orbit_reached, land_done, touchdown and burn_done (MechJebRules).
-// MechJeb is found through reflection, there is no dependency. Crewed ships only: the lines talk to a crew.
+// node burn has no event: the bridge sets mechjeb_ascent=1, mechjeb_land=1 or mechjeb_burn=1 while that autopilot flies
+// and for a moment after, and the scenes written for it go first in Lonapse's own orbit_reached, land_done, touchdown and
+// burn_done (MechJebRules). A probe gets the same events with its own scenes, probe_autopilot in Phrases/Probe/events.tsv.
+// MechJeb is found through reflection, there is no dependency.
 #if !DC_OFFLINE_TEST
 using System;
 using System.Collections.Generic;
@@ -17,8 +18,9 @@ namespace Lonapse
             public string key;
             public string[] types;
             public readonly AutopilotState state = new AutopilotState();
-            public bool silent;                  // the node executor under another autopilot: no lines for it
+            public AutopilotTalk talk;
             public int nodesAtStart, partsAtStart;
+            public float doneAt = -100f;
         }
 
         private const float PollEvery = 0.25f;
@@ -30,20 +32,52 @@ namespace Lonapse
         private PropertyInfo enabledProp;
         private readonly List<Pilot> pilots = new List<Pilot>();
         private Vessel vessel;
-        private float clock, pollLeft, settleUntil, doneAt = -100f;
+        private float clock, pollLeft, settleUntil, contactAt = -100f;
         private bool failed;
+        // MechJeb searches its whole list for every name, so the modules found are kept
+        private readonly Dictionary<string, object> modules = new Dictionary<string, object>();
+        private object modulesOf;
+        private float searchUntil;
 
         public bool Active { get { return getMaster != null && enabledProp != null && !failed; } }
 
+        /// <summary>There is a ship whose autopilots count. Not on EVA, and not while MechJeb2 is switched off in the Mods
+        /// tab.</summary>
+        private bool Counts
+        {
+            get { return Active && vessel != null && !vessel.isEVA && !PhraseClips.mutedMods.Contains("MechJeb2"); }
+        }
+
+        private bool Flew(Pilot p) { return p.state.On || clock - p.doneAt < MechJebRules.MomentAfter; }
+
         /// <summary>An autopilot flies the active vessel, or did its job less than MechJebRules.MomentAfter ago:
-        /// mechjeb=1 for the tables. Never while MechJeb2 is switched off in the Mods tab.</summary>
+        /// mechjeb=1 for the tables.</summary>
         public bool Moment
         {
             get
             {
-                if (!Active || PhraseClips.mutedMods.Contains("MechJeb2")) return false;
-                foreach (Pilot p in pilots) if (p.state.On) return true;
-                return clock - doneAt < MechJebRules.MomentAfter;
+                if (!Counts) return false;
+                foreach (Pilot p in pilots) if (Flew(p)) return true;
+                return false;
+            }
+        }
+
+        /// <summary>The same for one job: MechJebRules.Ascent is mechjeb_ascent=1 and MechJebRules.Landing mechjeb_land=1.</summary>
+        public bool Did(string key)
+        {
+            if (!Counts) return false;
+            foreach (Pilot p in pilots) if (p.key == key && Flew(p)) return true;
+            return false;
+        }
+
+        /// <summary>mechjeb_burn=1: the node executor did this burn, or another autopilot is flying and burns by itself.</summary>
+        public bool Burned
+        {
+            get
+            {
+                if (!Counts) return false;
+                foreach (Pilot p in pilots) if (p.key == MechJebRules.Node ? Flew(p) : p.state.On) return true;
+                return false;
             }
         }
 
@@ -74,13 +108,15 @@ namespace Lonapse
             catch (Exception e) { getMaster = null; Log.Exception("MechJebBridge.Init", e); }
         }
 
-        private void Add(string key, params string[] types) { pilots.Add(new Pilot { key = key, types = types }); }
+        private void Add(string key, params string[] types) { pilots.Add(new Pilot { key = key, types = types, talk = new AutopilotTalk(key, Cancel, Offer) }); }
 
         /// <summary>Every frame: reads the autopilots a few times a second and offers the events.</summary>
         public void Tick(float dt)
         {
             clock += dt;
             if (!Active) return;
+            // every frame, a bounce can be short
+            if (vessel != null && vessel.LandedOrSplashed) contactAt = clock;
             pollLeft -= dt;
             if (pollLeft > 0f) return;
             pollLeft = PollEvery;
@@ -88,7 +124,8 @@ namespace Lonapse
             catch (Exception e)
             {
                 failed = true;
-                Log.Warn("MechJeb: reading the autopilots failed, stopped: " + e.Message);
+                Exception why = e.InnerException ?? e;   // reflection wraps what MechJeb threw
+                Log.Warn("MechJeb: reading the autopilots failed, stopped: " + why.GetType().Name + ", " + why.Message);
             }
         }
 
@@ -99,26 +136,35 @@ namespace Lonapse
             {
                 vessel = v;
                 settleUntil = clock + SettleAfterSwitch;
-                doneAt = -100f;
+                contactAt = -100f;
+                foreach (Pilot p in pilots) { p.doneAt = -100f; p.talk.Reset(false); }
             }
             if (v == null || v.isEVA || !HighLogic.LoadedSceneIsFlight) return;
             object core = getMaster.Invoke(null, new object[] { v });
+            if (!ReferenceEquals(core, modulesOf)) { modulesOf = core; modules.Clear(); searchUntil = clock + SettleAfterSwitch; }
             bool settling = clock < settleUntil;
             foreach (Pilot p in pilots)
             {
                 bool on = false;
                 if (core != null) foreach (string t in p.types) if (ModuleOn(core, t)) { on = true; break; }
-                if (!p.state.Step(on, clock, settling)) continue;
-                if (p.state.On) Engaged(p, v); else Released(p, v);
+                bool was = p.state.Raw, changed = p.state.Step(on, clock, settling);
+                if (settling) { AtStart(p, v); p.talk.Settle(OtherOn(p)); continue; }
+                if (changed) { if (p.state.On) Engaged(p, v); else Released(p, v); }
+                else if (p.state.On && was != on) { if (on) p.talk.Back(); else p.talk.Dropped(); }
             }
         }
 
         private bool ModuleOn(object core, string type)
         {
-            if (getModule == null)
-                getModule = core.GetType().GetMethod("GetComputerModule", BindingFlags.Public | BindingFlags.Instance, null, new[] { typeof(string) }, null);
-            if (getModule == null) return false;
-            object m = getModule.Invoke(core, new object[] { type });
+            object m;
+            // a name this MechJeb does not have is only searched for in the first seconds
+            if (!modules.TryGetValue(type, out m) || m == null && clock < searchUntil)
+            {
+                if (getModule == null)
+                    getModule = core.GetType().GetMethod("GetComputerModule", BindingFlags.Public | BindingFlags.Instance, null, new[] { typeof(string) }, null);
+                if (getModule == null) throw new MissingMethodException("MechJebCore.GetComputerModule is missing (a new MechJeb version?)");
+                modules[type] = m = getModule.Invoke(core, new object[] { type });
+            }
             return m != null && (bool)enabledProp.GetValue(m, null);
         }
 
@@ -133,24 +179,28 @@ namespace Lonapse
             try { return v.patchedConicSolver != null ? v.patchedConicSolver.maneuverNodes.Count : 0; } catch (Exception) { return 0; }
         }
 
+        private static void AtStart(Pilot p, Vessel v) { p.nodesAtStart = Nodes(v); p.partsAtStart = v.parts.Count; }
+
+        /// <summary>The top of the flight path is clear of the air or the mountains.</summary>
+        private static bool High(Vessel v)
+        {
+            return v.orbit != null && v.mainBody != null && (v.orbit.eccentricity >= 1 || v.orbit.ApR >= v.mainBody.minOrbitalDistance);
+        }
+
         private void Engaged(Pilot p, Vessel v)
         {
-            p.nodesAtStart = Nodes(v);
-            p.partsAtStart = v.parts.Count;
-            string ev = MechJebRules.OnEvent(p.key, OtherOn(p));
-            p.silent = ev == null;
-            if (ev != null) Offer(ev, v);
+            AtStart(p, v);
+            p.talk.Engaged(OtherOn(p));
         }
 
         private void Released(Pilot p, Vessel v)
         {
-            if (p.silent) { p.silent = false; return; }
-            string outcome = MechJebRules.Outcome(p.key, v.situation == Vessel.Situations.ORBITING, v.LandedOrSplashed,
+            bool orbiting = v.situation == Vessel.Situations.ORBITING || v.situation == Vessel.Situations.ESCAPING;
+            string outcome = MechJebRules.Outcome(p.key, orbiting, High(v), MechJebRules.Touched(contactAt, p.state.Since),
                                                   TargetDistance(v), Nodes(v), p.nodesAtStart, v.parts.Count, p.partsAtStart);
-            if (outcome == "done") doneAt = clock;
-            string ev = MechJebRules.EndEvent(p.key, outcome);
-            if (ev != null) Offer(ev, v);
-            else Log.Info("MechJeb " + p.key + " autopilot: " + (outcome ?? "ended") + (outcome == "done" ? ", its scenes go first for a moment" : ""));
+            if (outcome == "done") p.doneAt = clock;
+            Log.Info("MechJeb " + p.key + " autopilot: " + (outcome ?? "ended") + (outcome == "done" ? ", its scenes go first for a moment" : ""));
+            p.talk.Released(outcome);
         }
 
         private static double TargetDistance(Vessel v)
@@ -164,11 +214,12 @@ namespace Lonapse
             catch (Exception) { return double.MaxValue; }
         }
 
-        private void Offer(string ev, Vessel v)
+        private bool Cancel(string ev) { return host != null && host.director != null && host.director.CancelModEvent(ev); }
+
+        private void Offer(string ev)
         {
-            if (host == null || host.director == null) return;
-            if (host.probeMode) { Log.Info("MechJeb " + ev + ": a probe, no line"); return; }
-            string why = host.director.OfferModEvent(ev, v, null, null, null);
+            if (host == null || host.director == null || vessel == null) return;
+            string why = host.director.OfferModEvent(ev, vessel, null, null, null);
             Log.Info("MechJeb " + ev + (why == null ? "" : " (not played: " + why + ")"));
         }
     }
