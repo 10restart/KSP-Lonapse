@@ -3,6 +3,7 @@
 // node burn has no event: the bridge sets mechjeb_ascent=1, mechjeb_land=1 or mechjeb_burn=1 while that autopilot flies
 // and for a moment after, and the scenes written for it go first in Lonapse's own orbit_reached, land_done, touchdown and
 // burn_done (MechJebRules). A probe gets the same events with its own scenes, probe_autopilot in Phrases/Probe/events.tsv.
+// Every burn that an autopilot starts is a beep of MechJeb itself (AutopilotBurns), and the probe or the crew checks it.
 // MechJeb is found through reflection, there is no dependency.
 #if !DC_OFFLINE_TEST
 using System;
@@ -31,6 +32,7 @@ namespace Lonapse
         private MethodInfo getMaster, getModule;
         private PropertyInfo enabledProp;
         private readonly List<Pilot> pilots = new List<Pilot>();
+        private readonly AutopilotBurns burns = new AutopilotBurns();
         private Vessel vessel;
         private float clock, pollLeft, settleUntil, contactAt = -100f;
         private bool failed;
@@ -137,6 +139,7 @@ namespace Lonapse
                 vessel = v;
                 settleUntil = clock + SettleAfterSwitch;
                 contactAt = -100f;
+                burns.Reset();
                 foreach (Pilot p in pilots) { p.doneAt = -100f; p.talk.Reset(false); }
             }
             if (v == null || v.isEVA || !HighLogic.LoadedSceneIsFlight) return;
@@ -152,6 +155,33 @@ namespace Lonapse
                 if (changed) { if (p.state.On) Engaged(p, v); else Released(p, v); }
                 else if (p.state.On && was != on) { if (on) p.talk.Back(); else p.talk.Dropped(); }
             }
+            if (settling) burns.Reset(); else Burn(v);
+        }
+
+        /// <summary>The node executor also flies the burns of the others, so another autopilot goes first.</summary>
+        private string Flying()
+        {
+            string key = null;
+            foreach (Pilot p in pilots) if (p.state.On && (key == null || p.key != MechJebRules.Node)) key = p.key;
+            return key;
+        }
+
+        private void Burn(Vessel v)
+        {
+            string key = Flying();
+            bool throttle = v.ctrlState != null && v.ctrlState.mainThrottle > 0.01f;
+            string topic = burns.Step(key, throttle, key != null && throttle && Pushes(v), High(v), clock);
+            if (topic == null || !Counts || host == null || host.director == null) return;
+            bool check = burns.WantsCheck;
+            if (host.director.ComputerBurn(topic, ref check)) burns.Played(check, clock);
+        }
+
+        private static bool Pushes(Vessel v)
+        {
+            if (v.packed || v.LandedOrSplashed) return false;
+            foreach (ModuleEngines e in v.FindPartModulesImplementing<ModuleEngines>())
+                if (e != null && e.EngineIgnited && e.finalThrust > 0f) return true;
+            return false;
         }
 
         private bool ModuleOn(object core, string type)

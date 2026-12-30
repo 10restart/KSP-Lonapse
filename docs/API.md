@@ -390,6 +390,13 @@ Flight actions:
   `Compat/MechJeb2/mechjeb.tsv` (`mechjeb.ascent_on`, `mechjeb.ascent_off`, `mechjeb.rdv_on`, `mechjeb.rdv_done`,
   `mechjeb.rdv_off`, `mechjeb.dock_on`, `mechjeb.dock_off`, `mechjeb.land_on`, `mechjeb.land_off` and `mechjeb.node_on`). A probe
   plays `flight.probe_autopilot` for them, with the part after the dot as `topic`, such as `ascent_on`.
+- MechJeb beeps itself too, with its own voice and its name in the subtitle. It does so at these events, and at every burn an autopilot
+  starts (`mechjeb.burn` for a node or a rendezvous, `mechjeb.burn_orbit` in an ascent and `mechjeb.burn_land` in a landing). The probe
+  or the crew then only checks its work, at most three times per job. In `flight.probe_autopilot` the first line of a scene is that
+  beep, and its id starts with `mechjeb_says_`. A `LONAPSE_PROBE_VOICE` with the name `mechjeb` changes how it sounds.
+- `{computer}` is the name of the autopilot. That is MechJeb, or the name the player gave the MechJeb part with "Configure Vessel
+  Naming". Use it in place of the word MechJeb. When that part is the only probe core of a ship, the probe and MechJeb are the same
+  computer, so Mission Control answers it with the scenes of topic `computer`.
 - `flight.land_tipped`, `fuel_out`, `fuel_out_fall`, `engine_wait`, `low_climb`, `low_fall`, `land_late_open`, `land_late_now` and `land_late_done` are
   talk about the flight itself, with the same `_alone` and `probe_` names. One kerbal aboard says the `_alone` lines on an open radio
   microphone, the channel stays `intercom` in the table. These all work in `when`, as 1 or 0: `has_air` (the body has an atmosphere), `in_air` (the ship is

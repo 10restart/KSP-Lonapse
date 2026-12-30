@@ -421,6 +421,7 @@ namespace Lonapse
             string probe = null;
             try { if (host.probeMode) probe = host.ProbeDisplayName; } catch (Exception) { }   // the subtitle name of the probe
             var values = SubtitleSlots.FlightValues(host.missionTime, LonapseAddon.DayLength(), here, vessel, alt, probe);
+            values["computer"] = host.ComputerName;
             if (!string.IsNullOrEmpty(here)) values["body"] = here;
             string home = Names.OfHome();
             if (!string.IsNullOrEmpty(home)) values["home"] = home;

@@ -64,6 +64,44 @@ namespace Lonapse
             return null;
         }
 
+        /// <summary>The topic of a burn that this autopilot starts, null when MechJeb has nothing to say about it. An ascent only
+        /// counts with the top of its path in space, or the liftoff would raise the orbit.</summary>
+        public static string BurnTopic(string key, bool high)
+        {
+            switch (key)
+            {
+                case Ascent: return high ? "burn_orbit" : null;
+                case Landing: return "burn_land";
+                case Rendezvous: case Node: return "burn";
+                default: return null;
+            }
+        }
+
+        /// <summary>Lines with this id are beeps of MechJeb itself and not of the probe.</summary>
+        public const string BeepId = "mechjeb_says_";
+        public static bool IsBeep(string id) { return id != null && id.StartsWith(BeepId, StringComparison.Ordinal); }
+
+        /// <summary>MechJeb beeps lower and more even than the probes. A LONAPSE_PROBE_VOICE with this name replaces it.</summary>
+        public const string VoiceName = "mechjeb", DisplayName = "MechJeb";
+        public static ProbeVoiceSpec Voice()
+        {
+            return new ProbeVoiceSpec(VoiceName, 380, "fm", "even", 0.0) { DisplayName = DisplayName, Speed = 1.25 };
+        }
+
+        /// <summary>The MechJeb case itself, not a pod or core that got MechJeb from a config. KSP writes a _ in a part name as a dot.</summary>
+        public static bool IsPart(string partName) { return partName != null && partName.StartsWith("mumech", StringComparison.OrdinalIgnoreCase); }
+
+        /// <summary>What everybody calls MechJeb: the name the player gave its part, when a voice can say it.</summary>
+        public static string NameOf(string given)
+        {
+            if (string.IsNullOrEmpty(given) || given.StartsWith("#", StringComparison.Ordinal) || RuntimeLines.VesselSpeakable(given) == null) return DisplayName;
+            string clean = RuntimeLines.CleanName(given);
+            return string.IsNullOrEmpty(clean) ? DisplayName : clean;
+        }
+
+        /// <summary>The topic of what Mission Control answers when MechJeb is the only probe core. It can not check itself.</summary>
+        public const string AloneTopic = "computer";
+
         /// <summary>A scene written for an autopilot: its when asks for mechjeb=1 or for the job it did.</summary>
         public static bool AsksMechJeb(string when)
         {
@@ -133,6 +171,44 @@ namespace Lonapse
             silent = unheard = false;
             if (ev != null) offer(ev);
         }
+    }
+
+    /// <summary>MechJeb beeps when it starts a burn. Every burn counts, but an engine that goes on and off all the time is one
+    /// burn, and only the first few of a job get an answer.</summary>
+    public sealed class AutopilotBurns
+    {
+        /// <summary>The throttle was closed this long before, seconds between two beeps, and how late a beep may still come.</summary>
+        public const float MinClosed = 2f, MinGap = 20f, Late = 8f;
+        /// <summary>So many burns of one job get a check from the probe or the crew, also with a lot of radio talk.</summary>
+        public const int MaxChecks = 3;
+
+        private string job;
+        private bool open = true, waiting;
+        private float closedAt, openedAt, beepAt = -100f;
+        private int checks;
+
+        /// <summary>Another ship or a load. A burn that already runs is not a new one.</summary>
+        public void Reset() { job = null; open = true; waiting = false; checks = 0; beepAt = -100f; }
+
+        /// <summary>A new reading: which autopilot flies (null for none), the throttle, and if an engine really pushes. Returns the
+        /// topic of the beep that is due, and again until Played or until it is too late.</summary>
+        public string Step(string key, bool throttle, bool pushes, bool high, float now)
+        {
+            if (key != job) { job = key; checks = 0; }
+            if (!throttle)
+            {
+                if (open) { open = false; closedAt = now; }
+                waiting = false;
+                return null;
+            }
+            if (!open) { open = true; openedAt = now; waiting = now - closedAt >= MinClosed && now - beepAt >= MinGap; }
+            if (waiting && now - openedAt > Late) waiting = false;
+            return waiting && pushes && key != null ? MechJebRules.BurnTopic(key, high) : null;
+        }
+
+        public bool WantsCheck { get { return checks < MaxChecks; } }
+
+        public void Played(bool check, float now) { waiting = false; beepAt = now; if (check) checks++; }
     }
 
     /// <summary>One autopilot: its raw state from MechJeb and the state that counts after MechJebRules.Settle.</summary>

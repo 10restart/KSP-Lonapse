@@ -365,7 +365,7 @@ namespace Lonapse
         public static readonly string[] GoodbyeTopics = { "any", "data", "away" };
         public static readonly string[] MilestoneTopics = { "any", "day1", "day10", "day100", "day365", "orbit", "landing" };
         /// <summary>What a MechJeb autopilot does: the mod events mechjeb.*, for a probe.</summary>
-        public static readonly string[] AutopilotTopics = { "any", "ascent_on", "ascent_off", "rdv_on", "rdv_done", "rdv_off", "dock_on", "dock_off", "land_on", "land_off", "node_on" };
+        public static readonly string[] AutopilotTopics = { "any", "ascent_on", "ascent_off", "rdv_on", "rdv_done", "rdv_off", "dock_on", "dock_off", "land_on", "land_off", "node_on", "burn", "burn_orbit", "burn_land", MechJebRules.AloneTopic };
         public static readonly string[] RoverTopics = { "any", "fast", "air", "tilt", "bump", "slide", "idle" };
         // probe_crew topic staging: a tourist calls the stage, the probe reacts (only tourists aboard, at a staging)
         public const string StagingJokeTopic = "staging";

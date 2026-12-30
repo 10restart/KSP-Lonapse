@@ -186,10 +186,10 @@ NUMBER_SLOTS = ["alt_km", "climb_ms", "pe_km", "ap_km", "speed", "fuel", "day", 
                 "is_station", "is_base", "pair_parked", "pair_target", "pair_station", "pair_base",
                 "link", "apart", "a_eva", "b_eva", "has_solar", "has_rcs", "has_legs", "is_tourist",
                 "temp_c", "press_kpa", "grav_g", "sci_flight", "exp_runs", "exp_count", "data_sent", "resource_pct", "splashed", "wreck", "home_tower", "from_pad", "after_burn", "slope", "touch_ms", "bounces", "engine_out", "no_engine", "list_again", "haven", "haven_base", "haven_km", "wreck_rover", "rescue_crew", "rescue_room", "rescue_fits", "stranded", "tower_air", "near_field", "off_runway", "fuel_call", "fast_call", "sunlit", "heat_shield", "air_hot", "eva_thrusting", "eva_grounded", "eva_first", "eva_program_first", "eva_wonder", "has_air", "in_air", "has_chute", "main_chute", "chute_out", "engine_on", "plane", "tips", "late_call", "screamed", "sci_new", "sci_sit", "arrival_base", "trip_g", "trip_min", "trip_days", "trip_ratio", "rover", "drive_km", "jump_s", "wheels_broken", "rover_said", "uphill", "arrive_kind", "fell", "falls", "trip_km", "mechjeb", "mechjeb_ascent", "mechjeb_burn", "mechjeb_land", "danger", "has_node", "prograde", "turn_deg", "rolling", "spinning", "supersonic", "max_q", "blackout_soon", "blackout_over", "part_lost", "flag_near", "flight_min", "low_g", "rookies", "land_ms", "land_bounces", "land_tries"]
-NAME_SLOTS = ["here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "resource", "home", "base", "resident"]
+NAME_SLOTS = ["here", "vessel", "body", "exp", "target", "next", "biome", "flag", "my_ship", "their_ship", "device", "contract", "exp_list", "probe", "computer", "resource", "home", "base", "resident"]
 RUNTIME_PERSONS = ["other", "self", "kerbal"]
 # On every flight, also without the runtime voice (Slots.Flight)
-FLIGHT_SLOTS = ["day", "here", "vessel", "alt_km", "probe"]
+FLIGHT_SLOTS = ["day", "here", "vessel", "alt_km", "probe", "computer"]
 # Numbers only the runtime voice can say: a version that uses one needs its spanish_rt (Slots.IsRuntimeNumber)
 RUNTIME_NUMBERS = [n for n in NUMBER_SLOTS if n not in FLIGHT_SLOTS]
 # In a subtitle template, intercom only (SubtitleSlots.PersonSlots)

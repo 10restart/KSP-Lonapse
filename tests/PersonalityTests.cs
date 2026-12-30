@@ -503,6 +503,48 @@ public static partial class Tests
                 Check(other == "-" && quiet == "-", "MechJeb: another ship drops what waits, the node executor under another autopilot is quiet", other + " " + quiet);
             }
             {
+                // MechJeb beeps at every burn. Seconds with the throttle open, one reading every quarter of a second
+                Func<string, bool, bool, Func<float, bool>, float, string> fly = (job, pushes, high, lit, end) =>
+                {
+                    var b = new AutopilotBurns(); string said = "";
+                    for (float t = 0; t < end; t += 0.25f)
+                    {
+                        string topic = b.Step(job, lit(t), lit(t) && pushes, high, t);
+                        if (topic == null) continue;
+                        bool check = b.WantsCheck; b.Played(check, t);
+                        said += topic + (check ? "+ " : " ");
+                    }
+                    return said.Trim();
+                };
+                Func<float, bool> twice = t => t > 10 && t < 40 || t > 100 && t < 130;
+                Check(fly("node", true, true, twice, 200) == "burn+ burn+" && fly("rdv", true, true, twice, 200) == "burn+ burn+" && fly("land", true, false, twice, 200) == "burn_land+ burn_land+",
+                      "MechJeb: every burn of an autopilot is one beep", fly("node", true, true, twice, 200));
+                Check(fly("ascent", true, false, twice, 200) == "" && fly("ascent", true, true, twice, 200) == "burn_orbit+ burn_orbit+" && fly("dock", true, true, twice, 200) == ""
+                      && fly(null, true, true, twice, 200) == "" && fly("node", false, true, twice, 200) == "" && fly("node", true, true, t => true, 200) == "",
+                      "MechJeb: no beep for the liftoff, a burn of the player, an engine that does not push or a burn that ran at the load", null);
+                Check(fly("land", true, false, t => t > 10 && t % 2 < 1, 40) == "burn_land+" && fly("land", true, false, t => t > 10 && t % 6 < 3, 40).Split(' ').Length == 2,
+                      "MechJeb: a throttle that goes on and off does not keep beeping", fly("land", true, false, t => t > 10 && t % 6 < 3, 40));
+                Check(fly("rdv", true, true, t => t % 60 > 30, 600) == "burn+ burn+ burn+ burn burn burn burn burn burn burn",
+                      "MechJeb: every burn beeps, but only three of a job get a check", fly("rdv", true, true, t => t % 60 > 30, 600));
+                var late = new AutopilotBurns(); late.Step("node", false, false, true, 0);
+                late.Step("node", true, true, true, 10); string soon = late.Step("node", true, true, true, 15), gone = late.Step("node", true, true, true, 19);
+                Check(soon == "burn" && gone == null, "MechJeb: a beep waits for free air, but not for long", soon + " " + gone);
+                Check(MechJebRules.NameOf("Otto") == "Otto" && MechJebRules.NameOf(null) == "MechJeb" && MechJebRules.NameOf("") == "MechJeb" && MechJebRules.NameOf("#autoLOC_501232") == "MechJeb"
+                      && MechJebRules.IsPart("mumech.MJ2.AR202") && !MechJebRules.IsPart("probeCoreHex.v2") && !MechJebRules.IsPart(null),
+                      "MechJeb: it goes by the name of its part, and only the MechJeb case is that part", MechJebRules.NameOf("Otto"));
+                var named = new List<string>();
+                foreach (string f in System.IO.Directory.GetFiles(System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse")), "*.tsv", System.IO.SearchOption.AllDirectories))
+                    foreach (string row in System.IO.File.ReadAllLines(f))
+                    {
+                        string[] c = row.Split('\t');
+                        if (c.Length > 13 && !row.StartsWith("#") && (c[11].Contains("MechJeb") || c[12].Contains("MechJeb"))) named.Add(c[0]);
+                    }
+                Check(named.Count == 0, "MechJeb: no line has its name written in, because a player can rename it", string.Join(", ", named.ToArray()));
+                ProbeVoiceSpec mjVoice = MechJebRules.Voice();
+                Check(Array.TrueForAll(ProbeVoiceSpec.Stock(), v => !v.SameSound(mjVoice) && v.Name != mjVoice.Name) && ProbeSynth.Render(mjVoice, "happy", 0, (lo, hi) => (lo + hi) / 2).Length > 1000
+                      && Array.IndexOf(ProbeVoiceSpec.Waves, mjVoice.Wave) >= 0, "MechJeb: it has a voice of its own", null);
+            }
+            {
                 string gd = System.IO.Path.GetFullPath(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../GameData/Lonapse"));
                 var mjErrors = new List<string>();
                 var mjTable = DialogueTable.Parse(System.IO.File.ReadAllLines(System.IO.Path.Combine(gd, "Compat/MechJeb2/mechjeb.tsv")), "mechjeb.tsv", mjErrors);
@@ -534,6 +576,7 @@ public static partial class Tests
                         bool asks = l.Alternatives.Count > 0 && l.Alternatives.TrueForAll(a => MechJebRules.AsksMechJeb(a.When));
                         string k = l.Get("trigger") == "flight.probe_autopilot" ? l.Get("topic") : asks ? l.Get("trigger") : null;
                         if (k == null) continue;
+                        if (l.Get("trigger") == "flight.probe_autopilot" && k != MechJebRules.AloneTopic && !l.Alternatives.TrueForAll(x => MechJebRules.IsBeep(x.Id))) missing.Add("beep " + l.Id);
                         int n; probeScenes.TryGetValue(k, out n); probeScenes[k] = n + 1;
                     }
                 foreach (string k in new List<string>(PhraseTable.AutopilotTopics) { "flight.touchdown", "flight.probe_burn_done", "flight.probe_land_done" })
